@@ -1,0 +1,172 @@
+/* Styles communs de Virgule : couleurs, thèmes et règles de base.
+ *
+ * Chaque couleur est donnée pour le thème clair et le thème sombre avec light-dark() :
+ * le thème suit `color-scheme`, fixé par l'attribut data-theme de <html>
+ * (« systeme » suit Windows, « clair » ou « sombre » l'imposent). */
+
+:root {
+  color-scheme: light dark;
+
+  --fond: light-dark(#f4f6fb, #0f121a);
+  --surface: light-dark(#ffffff, #171b26);
+  --surface-2: light-dark(#f8f9fd, #1c2130);
+  --bord: light-dark(#e3e7f0, #2a3042);
+  --texte: light-dark(#1b2134, #e7eaf3);
+  --texte-doux: light-dark(#5d667d, #a3abc0);
+  --texte-pale: light-dark(#8a92a6, #7a8299);
+  --accent: light-dark(#4f46e5, #7c74ff);
+  --accent-doux: light-dark(#eef0ff, #25264a);
+  --accent-texte: #ffffff;
+  --voile: light-dark(rgba(20, 25, 45, 0.35), rgba(0, 0, 0, 0.55));
+  --ombre: 0 1px 2px light-dark(rgba(20, 25, 45, 0.04), rgba(0, 0, 0, 0.3)),
+    0 4px 16px light-dark(rgba(20, 25, 45, 0.06), rgba(0, 0, 0, 0.25));
+  --ombre-forte: 0 12px 40px light-dark(rgba(20, 25, 45, 0.18), rgba(0, 0, 0, 0.5));
+  --rayon: 14px;
+
+  /* Une couleur par famille de faute ; la forme du trait les distingue aussi. */
+  --f-orthographe: light-dark(#e5484d, #ff6b70);
+  --f-grammaire: light-dark(#3e63dd, #6f8dff);
+  --f-conjugaison: light-dark(#8e4ec6, #b78af0);
+  --f-typographie: light-dark(#c26a00, #f0a43a);
+  --f-style: light-dark(#0f8a7c, #3cc7b4);
+  /* Passages modifiés depuis l'origine. */
+  --modifie: light-dark(rgba(34, 160, 90, 0.16), rgba(60, 200, 120, 0.18));
+  --succes: light-dark(#1f8a4c, #4cc98a);
+
+  --police: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+:root[data-theme="clair"] {
+  color-scheme: light;
+}
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Couleur de famille, utilisée par les pastilles, fiches et soulignements. */
+.f-orthographe {
+  --c: var(--f-orthographe);
+}
+.f-grammaire {
+  --c: var(--f-grammaire);
+}
+.f-conjugaison {
+  --c: var(--f-conjugaison);
+}
+.f-typographie {
+  --c: var(--f-typographie);
+}
+.f-style {
+  --c: var(--f-style);
+}
+
+/* Boutons communs */
+.bouton {
+  border-radius: 10px;
+  padding: 9px 18px;
+  font-weight: 600;
+  border: 1px solid var(--bord);
+  transition: all 0.15s;
+}
+.bouton.secondaire {
+  background: var(--surface);
+  color: var(--texte);
+}
+.bouton.secondaire:not(:disabled):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.bouton.principal {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-texte);
+  padding: 9px 26px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.bouton.principal:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+.bouton:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+.lien {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+.lien:disabled {
+  color: var(--texte-pale);
+}
+.lien:not(:disabled):hover {
+  text-decoration: underline;
+}
+.icone {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--bord);
+  background: var(--surface);
+  color: var(--texte-doux);
+  transition: all 0.15s;
+}
+.icone:not(:disabled):hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.icone:disabled {
+  opacity: 0.45;
+}
+.icone svg {
+  width: 17px;
+  height: 17px;
+}
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
