@@ -310,9 +310,9 @@ On garde la disposition qui a fait ses preuves dans Correcteur, en la modernisan
 | Élément | Choix | Raison |
 |---|---|---|
 | Cadre d'application | **Tauri 2** | application légère, peu de mémoire au repos, modules officiels pour le raccourci global, le presse-papiers, l'icône de notification, le démarrage automatique et les mises à jour ; portable vers macOS et Linux |
-| Interface | **TypeScript**, avec un cadre web léger (Svelte ou SolidJS, à trancher au prototype) | interface moderne, rapide, bien outillée |
+| Interface | **TypeScript** avec **Svelte 5** (choisi à l'étape 0) | interface moderne, rapide, bien outillée |
 | Système | **Rust** (côté Tauri) | accès à Windows : simulation de touches, fenêtre active, détection matérielle, coffre de clés |
-| Correction | **Grammalecte**, en version JavaScript si elle convient, sinon en Python embarqué | voir 7.3 |
+| Correction | **Grammalecte**, version JavaScript (option A, retenue à l'étape 0) | voir 7.3 |
 | IA locale | **Ollama**, interrogé par son API HTTP locale | répandu, simple à installer, gère les modèles |
 | Analyse renforcée | **LanguageTool** en serveur local, téléchargé à la demande | facultatif, car il demande Java et beaucoup d'espace |
 
@@ -435,7 +435,7 @@ JavaScript (option A), interface en Svelte 5, raccourci par défaut Ctrl+Alt+R.
 
 | Question | Quand trancher |
 |---|---|
-| Objectif mémoire réaliste (moteur et dictionnaires : ~110 Mo à eux seuls) | étape 1 |
+| Objectif mémoire réaliste (moteur et dictionnaires : ~110 Mo à eux seuls ; libération fenêtre fermée en place depuis la 0.2) | mesure sur la version compilée |
 | Disponibilité du nom « Virgule » (GitHub, marque, nom de domaine) | avant la publication |
 | Sources libres pour les synonymes et les définitions | étape 4 |
 | Corpus de référence : constitution et licence | étape 1, enrichi ensuite |

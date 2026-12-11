@@ -1,0 +1,148 @@
+# Guide de développement
+
+Tout ce qu'il faut pour installer, lancer, tester et modifier Virgule.
+Voir aussi : [ARCHITECTURE.md](ARCHITECTURE.md) (comment le code est organisé) et
+[VERSIONS.md](VERSIONS.md) (Git, versions et publication).
+
+## Prérequis
+
+| Outil | Version | Rôle |
+|---|---|---|
+| Windows | 10 ou 11 | seule plateforme prise en charge pour l'instant |
+| [Node.js](https://nodejs.org) | 23.6 ou plus (24 conseillé) | interface, tests (Node lit le TypeScript directement) |
+| [Rust](https://rustup.rs) | stable récent | partie système (Tauri) |
+| Outils de compilation C++ de Visual Studio | — | exigés par Rust sous Windows ([prérequis Tauri](https://v2.tauri.app/start/prerequisites/)) |
+| WebView2 | — | déjà présent sur Windows 10 et 11 à jour |
+
+## Premiers pas
+
+```powershell
+git clone <adresse du dépôt> virgule
+cd virgule
+npm install
+npm run tauri dev
+```
+
+Le premier lancement compile la partie Rust (quelques minutes) ; les suivants sont
+rapides. La fenêtre s'ouvre, Virgule s'installe dans la zone de notification et le
+raccourci Ctrl+Alt+R devient actif.
+
+## Commandes
+
+| Commande | Effet |
+|---|---|
+| `npm run tauri dev` | lance l'application, rechargée à chaque modification |
+| `npm run dev` | lance seulement l'interface dans un navigateur (http://localhost:1420) ; pratique pour travailler l'interface, sans raccourci ni remplacement |
+| `npm test` | tests de la logique et corpus de référence |
+| `npm run corpus` | rapport détaillé sur le corpus (fautes manquées, fausses alertes) |
+| `npm run check` | vérification des types TypeScript et du code Svelte |
+| `npm run tauri build` | construit l'installeur (dans `src-tauri/target/release/bundle`) |
+| `cargo test` (dans `src-tauri`) | tests de la partie Rust |
+| `cargo clippy --all-targets -- -D warnings` | analyse du code Rust |
+| `cargo fmt` | mise en forme du code Rust |
+
+Avant chaque commit : `npm run check`, `npm test`, et pour le Rust `cargo fmt`,
+`cargo clippy` et `cargo test`. L'intégration continue refait ces vérifications sur
+GitHub (voir `.github/workflows/ci.yml`).
+
+## Organisation des dossiers
+
+```
+virgule/
+├── src/                     interface (Svelte 5 + TypeScript)
+│   ├── routes/+page.svelte  fenêtre principale : relie l'interface, le moteur et le Rust
+│   ├── lib/correction/      logique de correction, sans interface (testée sous Node)
+│   ├── lib/composants/      éditeur, fiche de faute, réglages
+│   ├── lib/reglages.svelte.ts  réglages et dictionnaire partagés
+│   └── app.css              couleurs, thèmes clair et sombre
+├── static/
+│   ├── analyse-grammalecte.js  analyse d'un paragraphe (partagée application / tests)
+│   └── worker-grammalecte.js   fil d'analyse qui charge Grammalecte
+├── src-tauri/               partie système (Rust)
+│   ├── src/lib.rs           raccourci, commandes, icône de notification
+│   ├── src/systeme.rs       accès à Windows : fenêtre active, touches, presse-papiers
+│   └── src/reglages.rs      fichiers de réglages et de dictionnaire
+├── vendor/grammalecte/      moteur Grammalecte, copié tel quel (voir vendor/PROVENANCE.md)
+├── tests/
+│   ├── unitaires/           tests de la logique
+│   └── corpus/reference.json  phrases fautives et correctes de référence
+├── outils/                  scripts : corpus, chargement du moteur sous Node, copie du moteur
+└── docs/                    cahier des charges, feuille de route, bilans, guides
+```
+
+## Conventions
+
+**Langue.** Tout est en français : noms de variables et de fonctions, commentaires,
+messages de commit, documentation. Seuls les mots imposés par les outils restent en
+anglais (`onMount`, `invoke`…).
+
+**Textes de l'interface.** Le tutoiement, des phrases courtes, pas de jargon. Un
+message d'erreur dit ce qui se passe et quoi faire.
+
+**Code.**
+- La logique (correction, fusion, filtres, historique) ne dépend pas de l'interface :
+  elle vit dans `src/lib/correction` et se teste sans fenêtre.
+- Les modules de logique s'importent avec leur extension `.ts` et n'utilisent que du
+  TypeScript « effaçable » (pas d'`enum`, pas de paramètres-propriétés), pour que Node
+  les exécute directement.
+- Un commentaire explique le **pourquoi**, pas le quoi.
+- Le texte de l'utilisateur ne doit **jamais** apparaître dans un journal ni quitter la
+  machine sans action explicite (voir le cahier des charges, section 8).
+
+**Grammalecte.** Le dossier `vendor/grammalecte` n'est jamais modifié : on règle le
+moteur par ses options (`static/analyse-grammalecte.js`) et on complète ses résultats
+dans `src/lib/correction`. Pour changer de version, voir plus bas.
+
+**Accessibilité.** Tout doit rester utilisable au clavier ; chaque famille de faute a
+une couleur **et** une forme de trait ; les boutons sans texte ont un `aria-label`.
+
+## Tests
+
+### Tests de la logique
+
+Dans `tests/unitaires/`, avec le lanceur intégré de Node (`node:test`). Chaque module
+de `src/lib/correction` a ses tests. Ajouter un test à chaque correction de défaut.
+
+### Corpus de référence
+
+`tests/corpus/reference.json` contient des phrases **écrites pour le projet** (aucune
+n'est reprise d'un autre correcteur) :
+- `fautes` : une phrase, le fragment fautif qui doit être signalé, et, si elle est sans
+  ambiguïté, la correction attendue ;
+- `correctes` : des phrases sans faute, qui ne doivent rien déclencher.
+
+`npm run corpus` mesure trois taux : détection, bonne suggestion (la correction attendue
+dans les trois premières) et fausses alertes. `tests/corpus.test.mjs` échoue si un taux
+recule sous son seuil : **on relève les seuils à chaque progrès**, jamais l'inverse.
+
+Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
+version correcte dans `correctes` si elle apporte quelque chose.
+
+### Essais manuels
+
+Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
+1. Sélectionner un texte dans le Bloc-notes, Ctrl+Alt+R : la fenêtre s'ouvre avec le texte.
+2. « Corriger l'évident », puis « Remplacer » : le texte corrigé remplace la sélection.
+3. Rien de sélectionné : la fenêtre s'ouvre vide avec un message.
+4. Dans un terminal : aucun Ctrl+C n'est envoyé.
+5. Réglages : changer le raccourci, le thème ; relancer Virgule, ils sont conservés.
+6. Pause (bouton ou menu de l'icône) : le raccourci n'agit plus.
+
+## Mettre à jour Grammalecte
+
+1. Télécharger la nouvelle extension Firefox depuis
+   [addons.mozilla.org](https://addons.mozilla.org/fr/firefox/addon/grammalecte-fr/).
+2. Remplacer le contenu de `vendor/grammalecte` par le dossier `grammalecte` de
+   l'extension, sans rien y modifier.
+3. Mettre à jour `vendor/PROVENANCE.md` (version, adresse, empreinte SHA-256).
+4. Vérifier que les fichiers chargés dans `static/worker-grammalecte.js` et
+   `outils/grammalecte-node.cjs` existent toujours.
+5. `npm test` et `npm run corpus` : comparer les résultats avant de valider.
+
+## Où sont les données de l'utilisateur
+
+Dans `%APPDATA%\fr.virgule.app\` :
+- `reglages.json` : réglages (un champ manquant reprend sa valeur par défaut) ;
+- `dictionnaire.txt` : dictionnaire personnel, un mot par ligne, modifiable à la main.
+
+Supprimer ce dossier remet Virgule à zéro.

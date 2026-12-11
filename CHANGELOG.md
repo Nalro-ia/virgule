@@ -9,6 +9,35 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.2.0] — 2026-12-11
+
+Noyau de correction (étape 1). Bilan : [docs/BILAN-ETAPE-1.md](docs/BILAN-ETAPE-1.md).
+
+### Ajouté
+
+- Réglages enregistrés : thème (clair, sombre, système), raccourci modifiable,
+  typographie stricte, libération de la mémoire.
+- Dictionnaire personnel : « Ajouter au dictionnaire » depuis une fiche, liste
+  modifiable dans les réglages et dans `dictionnaire.txt`.
+- « Ne plus signaler cette règle », réversible dans les réglages.
+- Pause du raccourci (bouton, menu de l'icône de notification).
+- Annuler et rétablir (Ctrl+Z, Ctrl+Y), y compris pour les corrections appliquées.
+- Passages modifiés surlignés en vert ; « Revenir à l'original ».
+- Format commun des signalements (sources, confiance) et fusion multi-sources.
+- Corpus de référence (59 fautes, 29 phrases correctes) et tests automatiques.
+- Intégration continue GitHub Actions.
+- Icône propre au projet.
+- Documentation : guide de développement, architecture, versions, contribution,
+  sécurité.
+
+### Modifié
+
+- Suggestions d'orthographe retriées selon une distance adaptée au français.
+- Les suggestions reprennent l'apostrophe utilisée dans le texte.
+- Les espaces en trop sont signalés.
+- Fenêtre fermée, le moteur libère sa mémoire après un délai réglable.
+- « Corriger l'évident » n'applique que les corrections de confiance haute.
+
 ## [0.1.0] — 2026-12-11
 
 Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE-0.md).
@@ -25,5 +54,6 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/OWNER/virgule/compare/v0.1.0...HEAD
+[Non publié]: https://github.com/OWNER/virgule/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/OWNER/virgule/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OWNER/virgule/releases/tag/v0.1.0
