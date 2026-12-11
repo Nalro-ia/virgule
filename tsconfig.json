@@ -9,11 +9,11 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": true,
-    "moduleResolution": "bundler"
+    "moduleResolution": "bundler",
+    // Les modules de logique s'importent avec leur extension `.ts`, pour que les
+    // tests tournent directement sous Node (qui retire les types à la volée).
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true
   }
-  // Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
-  // except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
-  //
-  // If you want to overwrite includes/excludes, make sure to copy over the relevant includes/excludes
-  // from the referenced tsconfig.json - TypeScript does not merge them in
+  // Les alias de chemins sont gérés par SvelteKit (voir svelte.config.js).
 }
