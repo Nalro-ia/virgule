@@ -1,0 +1,5 @@
+# Fichiers compilés par Cargo
+/target/
+
+# Schémas générés par Tauri (complétion des droits)
+/gen/schemas

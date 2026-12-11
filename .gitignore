@@ -1,0 +1,21 @@
+# Dépendances et constructions
+node_modules/
+/build/
+/.svelte-kit/
+/package/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Copie du moteur Grammalecte servie à l'interface (recréée par `npm run vendor`)
+/static/grammalecte/
+
+# Fichiers propres à chaque poste
+.env
+.env.*
+!.env.example
+.claude/
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
