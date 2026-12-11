@@ -1,0 +1,145 @@
+// Source d'analyse Grammalecte : dialogue avec le fil d'analyse
+// (static/worker-grammalecte.js) et conversion au format commun.
+//
+// Le fil peut être arrêté pour libérer la mémoire (`liberer`) : il est relancé tout
+// seul à la prochaine analyse. Les résultats déjà calculés restent en cache.
+
+import { confiance, familleDuType, type Signalement } from "./signalement.ts";
+import { trierSuggestions } from "./suggestions.ts";
+
+/** Erreur telle que la rend static/analyse-grammalecte.js. */
+export interface ErreurBrute {
+  debut: number;
+  fin: number;
+  type: string;
+  regle: string;
+  message: string;
+  suggestions: string[];
+  lien: string;
+}
+
+export interface ReglagesMoteur {
+  typographieStricte: boolean;
+}
+
+/**
+ * Grammalecte propose l'apostrophe typographique (’). Si l'utilisateur écrit avec
+ * l'apostrophe droite ('), on lui propose la même, pour ne pas mélanger les deux.
+ */
+function harmoniserApostrophes(suggestions: string[], paragraphe: string): string[] {
+  if (paragraphe.includes("’")) return suggestions;
+  return [...new Set(suggestions.map((s) => s.replaceAll("’", "'")))];
+}
+
+/** Convertit une erreur d'un paragraphe en signalement, décalé à sa place dans le texte. */
+export function versSignalement(e: ErreurBrute, paragraphe: string, decalage: number): Signalement {
+  const proposees = harmoniserApostrophes(e.suggestions, paragraphe);
+  const suggestions = e.type === "ortho" ? trierSuggestions(paragraphe.slice(e.debut, e.fin), proposees) : proposees;
+  return {
+    debut: e.debut + decalage,
+    fin: e.fin + decalage,
+    famille: familleDuType(e.type),
+    regle: e.regle,
+    message: e.message,
+    suggestions,
+    lien: e.lien,
+    sources: ["grammalecte"],
+    confiance: confiance(1, suggestions.length),
+  };
+}
+
+type Attente = { resoudre: (v: any) => void; rejeter: (e: Error) => void };
+
+const TAILLE_CACHE = 2000;
+
+export class SourceGrammalecte {
+  private fil: Worker | null = null;
+  private demarrage: Promise<void> | null = null;
+  private attentes = new Map<number, Attente>();
+  private prochainId = 1;
+  /** Résultat par paragraphe : seul un paragraphe modifié est réanalysé. */
+  private cache = new Map<string, ErreurBrute[]>();
+  private reglages: ReglagesMoteur = { typographieStricte: false };
+  version = "";
+  dureeChargement = 0;
+
+  get chargee(): boolean {
+    return this.fil !== null;
+  }
+
+  private demander<T>(commande: string, donnees?: unknown): Promise<T> {
+    const fil = this.fil;
+    if (!fil) return Promise.reject(new Error("Moteur arrêté"));
+    const id = this.prochainId++;
+    return new Promise<T>((resoudre, rejeter) => {
+      this.attentes.set(id, { resoudre, rejeter });
+      fil.postMessage({ id, commande, donnees });
+    });
+  }
+
+  /** Lance le fil d'analyse et charge le moteur (environ une seconde). */
+  demarrer(): Promise<void> {
+    if (this.demarrage) return this.demarrage;
+    this.demarrage = (async () => {
+      const debut = performance.now();
+      this.fil = new Worker("/worker-grammalecte.js");
+      this.fil.onmessage = (e) => {
+        const { id, resultat, erreur } = e.data;
+        const attente = this.attentes.get(id);
+        if (!attente) return;
+        this.attentes.delete(id);
+        if (erreur) attente.rejeter(new Error(erreur));
+        else attente.resoudre(resultat);
+      };
+      const { version } = await this.demander<{ version: string }>("init", this.reglages);
+      this.version = version;
+      this.dureeChargement = performance.now() - debut;
+    })();
+    this.demarrage.catch(() => this.liberer());
+    return this.demarrage;
+  }
+
+  /** Arrête le fil d'analyse pour rendre sa mémoire au système. */
+  liberer(): void {
+    this.fil?.terminate();
+    this.fil = null;
+    this.demarrage = null;
+    for (const a of this.attentes.values()) a.rejeter(new Error("Moteur arrêté"));
+    this.attentes.clear();
+  }
+
+  async definirReglages(reglages: ReglagesMoteur): Promise<void> {
+    if (reglages.typographieStricte === this.reglages.typographieStricte) return;
+    this.reglages = { ...reglages };
+    this.cache.clear(); // les résultats en cache dépendaient des anciennes options
+    if (this.fil) await this.demander("options", this.reglages);
+  }
+
+  /** Analyse le texte complet ; rend les signalements et le temps d'analyse effectif. */
+  async analyser(texte: string): Promise<{ signalements: Signalement[]; duree: number; nouveaux: number }> {
+    const paragraphes = texte.split("\n");
+    const manquants = [...new Set(paragraphes.filter((p) => p.trim() && !this.cache.has(p)))];
+    let duree = 0;
+    if (manquants.length) {
+      await this.demarrer();
+      const r = await this.demander<{ paragraphes: ErreurBrute[][]; duree: number }>("analyser", {
+        paragraphes: manquants,
+      });
+      if (this.cache.size + manquants.length > TAILLE_CACHE) this.cache.clear();
+      manquants.forEach((p, i) => this.cache.set(p, r.paragraphes[i]));
+      duree = r.duree;
+    }
+    const signalements: Signalement[] = [];
+    let decalage = 0;
+    for (const p of paragraphes) {
+      for (const e of this.cache.get(p) ?? []) signalements.push(versSignalement(e, p, decalage));
+      decalage += p.length + 1;
+    }
+    return { signalements, duree, nouveaux: manquants.length };
+  }
+
+  async synonymes(mot: string): Promise<[string, string[]][]> {
+    await this.demarrer();
+    return this.demander("synonymes", { mot });
+  }
+}

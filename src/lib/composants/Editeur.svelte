@@ -1,0 +1,172 @@
+<!--
+  Zone de texte surlignée.
+
+  Une zone de saisie transparente est posée sur deux « miroirs » qui reproduisent le
+  texte au caractère près : l'un surligne en vert les passages modifiés, l'autre
+  souligne les fautes. Les trois couches partagent la même police, les mêmes marges et
+  le même défilement.
+-->
+<script lang="ts">
+  import type { Signalement } from "$lib/correction/signalement.ts";
+  import type { Plage } from "$lib/correction/differences.ts";
+
+  interface Props {
+    texte: string;
+    signalements: Signalement[];
+    /** Index (dans `signalements`) de la faute dont la fiche est ouverte. */
+    active: number | null;
+    modifications: Plage[];
+    placeholder: string;
+    onsaisie: () => void;
+    /** Le curseur s'est déplacé (clic ou flèches). */
+    oncurseur: (position: number) => void;
+  }
+
+  let { texte = $bindable(), signalements, active, modifications, placeholder, onsaisie, oncurseur }: Props = $props();
+
+  let zone: HTMLTextAreaElement;
+  let miroirFautes: HTMLDivElement;
+  let miroirModifs: HTMLDivElement;
+
+  /** Espace invisible final : garde la dernière ligne vide à la même hauteur que dans la zone de saisie. */
+  const FIN = "​";
+
+  const segmentsFautes = $derived.by(() => {
+    const morceaux: { texte: string; signalement?: Signalement; index?: number }[] = [];
+    let pos = 0;
+    signalements.forEach((s, i) => {
+      if (s.debut < pos) return; // chevauchement : la première faute l'emporte à l'affichage
+      if (s.debut > pos) morceaux.push({ texte: texte.slice(pos, s.debut) });
+      morceaux.push({ texte: texte.slice(s.debut, s.fin), signalement: s, index: i });
+      pos = s.fin;
+    });
+    morceaux.push({ texte: texte.slice(pos) + FIN });
+    return morceaux;
+  });
+
+  const segmentsModifs = $derived.by(() => {
+    const morceaux: { texte: string; modifie: boolean }[] = [];
+    let pos = 0;
+    for (const p of modifications) {
+      if (p.debut < pos || p.fin > texte.length) continue;
+      morceaux.push({ texte: texte.slice(pos, p.debut), modifie: false });
+      morceaux.push({ texte: texte.slice(p.debut, p.fin), modifie: true });
+      pos = p.fin;
+    }
+    morceaux.push({ texte: texte.slice(pos) + FIN, modifie: false });
+    return morceaux;
+  });
+
+  function synchroniser() {
+    miroirFautes.scrollTop = zone.scrollTop;
+    miroirModifs.scrollTop = zone.scrollTop;
+  }
+
+  export function focaliser() {
+    zone?.focus();
+  }
+
+  export function selectionner(debut: number, fin = debut) {
+    zone.focus();
+    zone.setSelectionRange(debut, fin);
+  }
+
+  export function curseur(): number {
+    return zone?.selectionStart ?? 0;
+  }
+</script>
+
+<div class="editeur">
+  <div class="surface miroir" bind:this={miroirModifs} aria-hidden="true">
+    {#each segmentsModifs as s}{#if s.modifie}<span class="modifie">{s.texte}</span>{:else}{s.texte}{/if}{/each}
+  </div>
+  <div class="surface miroir" bind:this={miroirFautes} aria-hidden="true">
+    {#each segmentsFautes as s}{#if s.signalement}<mark class="f-{s.signalement.famille}" class:actif={s.index === active}
+          >{s.texte}</mark
+        >{:else}{s.texte}{/if}{/each}
+  </div>
+  <textarea
+    class="surface"
+    bind:this={zone}
+    bind:value={texte}
+    oninput={onsaisie}
+    onscroll={synchroniser}
+    onclick={() => oncurseur(zone.selectionStart)}
+    onkeyup={(e) => (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") && oncurseur(zone.selectionStart)}
+    spellcheck="false"
+    aria-label="Texte à corriger"
+    {placeholder}
+  ></textarea>
+</div>
+
+<style>
+  .editeur {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    margin: 0 6px 6px;
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .surface {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 14px 16px;
+    border: 0;
+    font: 16px/1.65 var(--police);
+    letter-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    tab-size: 4;
+  }
+  .miroir {
+    overflow-y: hidden;
+    color: transparent;
+    pointer-events: none;
+  }
+  textarea {
+    background: transparent;
+    color: var(--texte);
+    caret-color: var(--accent);
+    resize: none;
+    outline: none;
+  }
+  textarea::placeholder {
+    color: var(--texte-pale);
+  }
+  .modifie {
+    background: var(--modifie);
+    border-radius: 3px;
+  }
+  mark {
+    color: transparent;
+    background: transparent;
+    border-radius: 3px;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    text-decoration-skip-ink: none;
+    transition: background-color 0.15s;
+  }
+  mark.f-orthographe {
+    text-decoration: underline wavy var(--f-orthographe) 1.5px;
+  }
+  mark.f-grammaire {
+    text-decoration: underline solid var(--f-grammaire) 2px;
+  }
+  mark.f-conjugaison {
+    text-decoration: underline double var(--f-conjugaison) 2px;
+  }
+  mark.f-typographie {
+    text-decoration: underline dotted var(--f-typographie) 2px;
+  }
+  mark.f-style {
+    text-decoration: underline dashed var(--f-style) 1.5px;
+  }
+  mark.actif {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+</style>

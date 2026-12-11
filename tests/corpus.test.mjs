@@ -1,0 +1,23 @@
+// Garde-fou du corpus de référence : échoue si la qualité recule sous les seuils.
+// Les seuils sont relevés à chaque progrès (voir docs/DEVELOPPEMENT.md, « Corpus »).
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { mesurer } from "../outils/corpus.mjs";
+
+const SEUILS = {
+  detection: 0.78,
+  suggestion: 0.9,
+  faussesAlertes: 0.05,
+};
+
+test("corpus de référence", () => {
+  const r = mesurer();
+  assert.ok(r.tauxDetection >= SEUILS.detection, `détection ${r.tauxDetection} < ${SEUILS.detection}`);
+  assert.ok(r.tauxSuggestion >= SEUILS.suggestion, `suggestion ${r.tauxSuggestion} < ${SEUILS.suggestion}`);
+  assert.ok(
+    r.tauxFaussesAlertes <= SEUILS.faussesAlertes,
+    `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`,
+  );
+});

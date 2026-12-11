@@ -1,64 +1,93 @@
+<!--
+  Fenêtre principale de Virgule : texte à gauche, fautes à droite, actions en bas.
+  La logique de correction est dans src/lib/correction (testée sans fenêtre) ; cette
+  page relie l'interface, la partie Rust et le moteur.
+-->
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { invoke } from "@tauri-apps/api/core";
   import { listen } from "@tauri-apps/api/event";
-  import { Moteur, evidentes, appliquer, type Erreur, type Famille } from "$lib/moteur";
 
-  const FAMILLES: { cle: Famille; libelle: string }[] = [
-    { cle: "orthographe", libelle: "Orthographe" },
-    { cle: "grammaire", libelle: "Grammaire" },
-    { cle: "conjugaison", libelle: "Conjugaison" },
-    { cle: "typographie", libelle: "Typographie" },
-    { cle: "style", libelle: "Style" },
-  ];
+  import Editeur from "$lib/composants/Editeur.svelte";
+  import Fiche from "$lib/composants/Fiche.svelte";
+  import Reglages from "$lib/composants/Reglages.svelte";
+  import { configuration, dansTauri } from "$lib/reglages.svelte.ts";
+  import { SourceGrammalecte } from "$lib/correction/grammalecte.ts";
+  import { FAMILLES, fusionner, type Famille, type Signalement } from "$lib/correction/signalement.ts";
+  import { appliquer, evidentes } from "$lib/correction/corrections.ts";
+  import { cleOccurrence, filtrer } from "$lib/correction/filtres.ts";
+  import { plagesModifiees } from "$lib/correction/differences.ts";
+  import { Historique } from "$lib/correction/historique.ts";
+
   const MAX_FICHES = 80;
   const DELAI_ANALYSE_MS = 250;
+  const MAX_PASSES_EVIDENT = 5;
 
-  const moteur = new Moteur();
+  const grammalecte = new SourceGrammalecte();
+  const historique = new Historique();
+
+  type EtatMoteur = "chargement" | "pret" | "veille" | "erreur";
 
   let texte = $state("");
   let origine = $state("");
-  let erreurs = $state<Erreur[]>([]);
-  let ignorees = $state(new Set<string>());
+  let signalements = $state<Signalement[]>([]);
+  let occurrencesIgnorees = $state(new Set<string>());
   let filtre = $state<Famille | null>(null);
-  /** Fiche dépliée, repérée par sa faute (position et règle) : elle disparaît d'elle-même si le texte change. */
+  /** Fiche dépliée, repérée par sa faute (position et règle) : elle se referme d'elle-même si le texte change. */
   let activeCle = $state<string | null>(null);
-  let pret = $state(false);
-  let analyseEnCours = $state(false);
+  let etatMoteur = $state<EtatMoteur>("chargement");
   let dureeAnalyse = $state(0);
-  let raccourci = $state("");
   let version = $state("");
-  let bandeau = $state<{ nature: "info" | "alerte" | "succes"; message: string } | null>(null);
+  let enPause = $state(false);
+  let reglagesOuverts = $state(false);
+  let bandeau = $state<{ nature: "info" | "alerte"; message: string } | null>(null);
   let annonce = $state("");
+  /** Incrémenté à chaque changement de l'historique, pour rafraîchir les boutons Annuler et Rétablir. */
+  let versionHistorique = $state(0);
 
-  let zone: HTMLTextAreaElement;
-  let miroir: HTMLDivElement;
-  let minuterie: ReturnType<typeof setTimeout> | undefined;
+  let editeur: Editeur;
+  let minuterieAnalyse: ReturnType<typeof setTimeout> | undefined;
   let minuterieAnnonce: ReturnType<typeof setTimeout> | undefined;
+  let minuterieLiberation: ReturnType<typeof setTimeout> | undefined;
+  /** Texte au début de la frappe en cours, mémorisé dans l'historique à la première touche. */
+  let texteAvantFrappe = "";
+  let frappeEnCours = false;
 
-  const cleIgnore = (e: Erreur) => `${e.regle}|${texte.slice(e.debut, e.fin)}`;
-  const cleFiche = (e: Erreur) => `${e.debut}:${e.fin}:${e.regle}`;
-  const visibles = $derived(erreurs.filter((e) => !ignorees.has(cleIgnore(e))));
-  const filtrees = $derived(filtre ? visibles.filter((e) => e.famille === filtre) : visibles);
+  const raccourci = $derived(configuration.reglages.raccourci);
+  const cleFiche = (s: Signalement) => `${s.debut}:${s.fin}:${s.regle}`;
+  const visibles = $derived(
+    filtrer(signalements, texte, {
+      dictionnaire: configuration.motsConnus,
+      reglesIgnorees: configuration.reglesIgnorees,
+      occurrencesIgnorees,
+    }),
+  );
+  const filtrees = $derived(filtre ? visibles.filter((s) => s.famille === filtre) : visibles);
   const nbEvidentes = $derived(evidentes(visibles).length);
   const compte = $derived(
-    Object.fromEntries(FAMILLES.map((f) => [f.cle, visibles.filter((e) => e.famille === f.cle).length])),
+    Object.fromEntries(FAMILLES.map((f) => [f.cle, visibles.filter((s) => s.famille === f.cle).length])),
   );
   const modifie = $derived(origine !== "" && texte !== origine);
-  const active = $derived(activeCle === null ? null : visibles.findIndex((e) => cleFiche(e) === activeCle));
+  const modifications = $derived(plagesModifiees(origine, texte));
+  const active = $derived(activeCle === null ? null : visibles.findIndex((s) => cleFiche(s) === activeCle));
+  const peutAnnuler = $derived.by(() => {
+    void versionHistorique; // l'historique n'est pas réactif : ce compteur signale ses changements
+    return historique.peutAnnuler || frappeEnCours;
+  });
+  const peutRetablir = $derived.by(() => {
+    void versionHistorique;
+    return historique.peutRetablir;
+  });
 
-  /** Découpe le texte en segments pour le miroir surligné (sans chevauchements). */
-  const segments = $derived.by(() => {
-    const morceaux: { texte: string; erreur?: Erreur; index?: number }[] = [];
-    let pos = 0;
-    visibles.forEach((e, i) => {
-      if (e.debut < pos) return;
-      if (e.debut > pos) morceaux.push({ texte: texte.slice(pos, e.debut) });
-      morceaux.push({ texte: texte.slice(e.debut, e.fin), erreur: e, index: i });
-      pos = e.fin;
-    });
-    morceaux.push({ texte: texte.slice(pos) + "​" });
-    return morceaux;
+  // Thème : appliqué à <html>, voir src/app.css.
+  $effect(() => {
+    document.documentElement.dataset.theme = configuration.reglages.theme;
+  });
+
+  // Typographie stricte : les options du moteur changent, le texte est réanalysé.
+  $effect(() => {
+    const typographieStricte = configuration.reglages.typographie_stricte;
+    grammalecte.definirReglages({ typographieStricte }).then(() => analyser());
   });
 
   function annoncer(message: string) {
@@ -68,87 +97,145 @@
   }
 
   async function analyser() {
-    if (!pret) return;
-    analyseEnCours = true;
     const instantane = texte;
-    const r = await moteur.analyser(instantane);
-    if (instantane !== texte) return; // texte modifié entre-temps : une autre analyse suit
-    erreurs = r.erreurs;
-    if (r.nouveaux) dureeAnalyse = r.duree;
-    analyseEnCours = false;
-    if (filtre && compte[filtre] === 0) filtre = null;
-  }
-
-  function planifierAnalyse() {
-    clearTimeout(minuterie);
-    minuterie = setTimeout(analyser, DELAI_ANALYSE_MS);
+    if (!instantane.trim()) {
+      signalements = [];
+      return;
+    }
+    if (!grammalecte.chargee) etatMoteur = "chargement";
+    try {
+      const r = await grammalecte.analyser(instantane);
+      etatMoteur = "pret";
+      if (instantane !== texte) return; // texte modifié entre-temps : une autre analyse suit
+      // Une seule source pour l'instant ; les règles Virgule et l'IA s'ajouteront ici.
+      signalements = fusionner([r.signalements]);
+      if (r.nouveaux) dureeAnalyse = r.duree;
+      if (filtre && compte[filtre] === 0) filtre = null;
+    } catch (e) {
+      if (String(e).includes("Moteur arrêté")) return; // libéré pendant l'analyse
+      etatMoteur = "erreur";
+      bandeau = { nature: "alerte", message: `Le moteur de correction a rencontré une erreur : ${e}` };
+    }
   }
 
   function surSaisie() {
-    planifierAnalyse();
+    if (!frappeEnCours) {
+      historique.memoriser({ texte: texteAvantFrappe, curseur: editeur.curseur() });
+      frappeEnCours = true;
+      versionHistorique++;
+    }
+    clearTimeout(minuterieAnalyse);
+    minuterieAnalyse = setTimeout(() => {
+      frappeEnCours = false;
+      texteAvantFrappe = texte;
+      analyser();
+    }, DELAI_ANALYSE_MS);
   }
 
-  function synchroniserDefilement() {
-    miroir.scrollTop = zone.scrollTop;
+  /** Remplace le texte par programme (correction, annulation) et le réanalyse. */
+  async function changerTexte(nouveau: string, curseur?: number, memoriser = true) {
+    if (memoriser) historique.memoriser({ texte, curseur: editeur.curseur() });
+    clearTimeout(minuterieAnalyse);
+    frappeEnCours = false;
+    texte = nouveau;
+    texteAvantFrappe = nouveau;
+    versionHistorique++;
+    await tick();
+    if (curseur !== undefined) editeur.selectionner(curseur);
+    await analyser();
   }
 
   async function ouvrirTexte(nouveau: string) {
     texte = nouveau;
     origine = nouveau;
-    ignorees = new Set();
+    texteAvantFrappe = nouveau;
+    occurrencesIgnorees = new Set();
     filtre = null;
     activeCle = null;
-    erreurs = [];
+    signalements = [];
+    historique.vider();
+    versionHistorique++;
     await tick();
-    zone?.focus();
+    editeur?.focaliser();
     await analyser();
   }
 
-  async function remplacerTexte(nouveau: string, curseur?: number) {
-    texte = nouveau;
-    await tick();
-    if (curseur !== undefined) zone.setSelectionRange(curseur, curseur);
-    await analyser();
+  /** Texte tapé à la main : l'état d'avant la première correction sert d'original. */
+  function fixerOrigine() {
+    if (!origine) origine = texte;
   }
 
-  async function choisir(e: Erreur, suggestion: string) {
+  async function choisir(s: Signalement, suggestion: string) {
     activeCle = null;
-    await remplacerTexte(appliquer(texte, [{ debut: e.debut, fin: e.fin, par: suggestion }]), e.debut + suggestion.length);
+    fixerOrigine();
+    await changerTexte(appliquer(texte, [{ debut: s.debut, fin: s.fin, par: suggestion }]), s.debut + suggestion.length);
   }
 
-  function ignorer(e: Erreur) {
-    ignorees = new Set([...ignorees, cleIgnore(e)]);
+  function ignorer(s: Signalement) {
+    occurrencesIgnorees = new Set([...occurrencesIgnorees, cleOccurrence(s, texte)]);
     activeCle = null;
+  }
+
+  async function ignorerRegle(s: Signalement) {
+    activeCle = null;
+    await configuration.ignorerRegle(s.regle);
+    annoncer("Règle désactivée (réactivable dans les réglages).");
+  }
+
+  async function ajouterMot(s: Signalement) {
+    const mot = texte.slice(s.debut, s.fin);
+    activeCle = null;
+    await configuration.ajouterMot(mot);
+    annoncer(`« ${mot} » ajouté au dictionnaire.`);
   }
 
   async function corrigerEvident() {
     let total = 0;
+    if (nbEvidentes) fixerOrigine();
+    historique.memoriser({ texte, curseur: editeur.curseur() });
     // Plusieurs passes : une correction peut en révéler une autre.
-    for (let passe = 0; passe < 5; passe++) {
+    for (let passe = 0; passe < MAX_PASSES_EVIDENT; passe++) {
       const lot = evidentes(visibles);
       if (!lot.length) break;
       total += lot.length;
-      await remplacerTexte(appliquer(texte, lot.map((e) => ({ debut: e.debut, fin: e.fin, par: e.suggestions[0] }))));
+      await changerTexte(
+        appliquer(texte, lot.map((s) => ({ debut: s.debut, fin: s.fin, par: s.suggestions[0] }))),
+        undefined,
+        false,
+      );
     }
     annoncer(total ? `${total} correction${total > 1 ? "s" : ""} appliquée${total > 1 ? "s" : ""}.` : "Rien d'évident à corriger.");
   }
 
-  function retablir() {
-    ouvrirTexte(origine);
+  async function annuler() {
+    if (frappeEnCours) {
+      clearTimeout(minuterieAnalyse);
+      frappeEnCours = false;
+    }
+    const etat = historique.annuler({ texte, curseur: editeur.curseur() });
+    if (etat) await changerTexte(etat.texte, etat.curseur, false);
+  }
+
+  async function retablir() {
+    const etat = historique.retablir({ texte, curseur: editeur.curseur() });
+    if (etat) await changerTexte(etat.texte, etat.curseur, false);
+  }
+
+  async function revenirOrigine() {
+    await changerTexte(origine);
     annoncer("Texte d'origine rétabli.");
   }
 
-  function effacer() {
-    texte = "";
+  async function effacer() {
+    await changerTexte("");
     origine = "";
-    erreurs = [];
-    activeCle = null;
-    zone.focus();
+    editeur.focaliser();
   }
 
   async function copier() {
     try {
-      await invoke("copier", { texte });
+      if (dansTauri) await invoke("copier", { texte });
+      else await navigator.clipboard.writeText(texte);
       annoncer("Texte copié dans le presse-papiers.");
     } catch (e) {
       bandeau = { nature: "alerte", message: String(e) };
@@ -163,74 +250,113 @@
     }
   }
 
-  function activer(i: number) {
-    const e = visibles[i];
-    activeCle = active === i ? null : cleFiche(e);
-    if (activeCle !== null && e) {
-      zone.focus();
-      zone.setSelectionRange(e.debut, e.fin);
-    }
+  async function basculerPause() {
+    if (dansTauri) enPause = await invoke<boolean>("mettre_en_pause");
+  }
+
+  function basculerFiche(i: number) {
+    const s = visibles[i];
+    activeCle = active === i ? null : cleFiche(s);
+    if (activeCle !== null && s) editeur.selectionner(s.debut, s.fin);
   }
 
   /** Le curseur dans le texte désigne la fiche de la faute qu'il touche. */
-  function suivreCurseur() {
-    const pos = zone.selectionStart;
-    const i = visibles.findIndex((e) => pos >= e.debut && pos <= e.fin);
-    if (i >= 0) {
-      if (filtre && visibles[i].famille !== filtre) filtre = null;
-      activeCle = cleFiche(visibles[i]);
-      document.getElementById(`fiche-${i}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }
+  function suivreCurseur(position: number) {
+    const i = visibles.findIndex((s) => position >= s.debut && position <= s.fin);
+    if (i < 0) return;
+    if (filtre && visibles[i].famille !== filtre) filtre = null;
+    activeCle = cleFiche(visibles[i]);
+    document.getElementById(`fiche-${i}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  /** Fenêtre fermée depuis un moment : le moteur est arrêté pour rendre sa mémoire. */
+  function planifierLiberation() {
+    clearTimeout(minuterieLiberation);
+    const minutes = configuration.reglages.liberation_memoire_minutes;
+    if (!minutes) return;
+    minuterieLiberation = setTimeout(() => {
+      grammalecte.liberer();
+      etatMoteur = "veille";
+    }, minutes * 60_000);
   }
 
   function clavier(e: KeyboardEvent) {
-    if (e.ctrlKey && e.key === "Enter") {
+    if (reglagesOuverts) return;
+    const ctrl = e.ctrlKey || e.metaKey;
+    const touche = e.key.toLowerCase();
+    if (ctrl && e.key === "Enter") {
       e.preventDefault();
-      if (texte) remplacer();
-    } else if (e.ctrlKey && (e.key === "e" || e.key === "E")) {
+      if (texte && dansTauri) remplacer();
+    } else if (ctrl && touche === "e") {
       e.preventDefault();
       corrigerEvident();
-    } else if (e.key === "Escape") {
+    } else if (ctrl && touche === "z" && !e.shiftKey) {
+      e.preventDefault();
+      annuler();
+    } else if (ctrl && (touche === "y" || (touche === "z" && e.shiftKey))) {
+      e.preventDefault();
+      retablir();
+    } else if (ctrl && e.key === ",") {
+      e.preventDefault();
+      reglagesOuverts = true;
+    } else if (e.key === "Escape" && dansTauri) {
       invoke("masquer");
     }
   }
 
   onMount(() => {
     const debranchements: (() => void)[] = [];
+    const ecouter = async <T,>(nom: string, action: (charge: T) => void) => {
+      if (dansTauri) debranchements.push(await listen<T>(nom, (ev) => action(ev.payload)));
+    };
+
     (async () => {
-      try {
-        const i = await invoke<{ raccourci: string; erreur_raccourci: string | null; version: string }>("infos");
-        raccourci = i.raccourci;
+      await configuration.charger();
+      if (dansTauri) {
+        const i = await invoke<{ erreur_raccourci: string | null; version: string; en_pause: boolean }>("infos");
         version = i.version;
+        enPause = i.en_pause;
         bandeau = i.erreur_raccourci
-          ? { nature: "alerte", message: i.erreur_raccourci }
-          : { nature: "info", message: `Virgule reste actif en arrière-plan. Sélectionne un texte dans n'importe quelle application, puis ${i.raccourci}.` };
-      } catch {
-        // Hors de Tauri (navigateur seul) : l'interface reste utilisable pour les essais.
-        bandeau = { nature: "info", message: "Mode navigateur : colle un texte pour l'analyser." };
+          ? { nature: "alerte", message: `${i.erreur_raccourci} Choisis-en un autre dans les réglages.` }
+          : { nature: "info", message: `Virgule reste actif en arrière-plan. Sélectionne un texte dans n'importe quelle application, puis ${raccourci}.` };
+      } else {
+        bandeau = { nature: "info", message: "Mode navigateur : colle ou écris un texte pour l'analyser." };
       }
-      debranchements.push(
-        await listen<{ texte: string | null; terminal: boolean }>("capture", (ev) => {
-          const { texte: capture, terminal } = ev.payload;
-          if (capture) {
-            bandeau = null;
-            ouvrirTexte(capture);
-          } else {
-            ouvrirTexte("");
-            bandeau = {
-              nature: "info",
-              message: terminal
-                ? "Dans un terminal, Virgule ne copie rien (Ctrl+C y interromprait la commande). Copie le texte, puis colle-le ici."
-                : "Aucun texte sélectionné : colle ou écris ton texte ici.",
-            };
-          }
-        }).catch(() => () => {}),
-      );
+
+      await ecouter<{ texte: string | null; terminal: boolean }>("capture", ({ texte: capture, terminal }) => {
+        if (capture) {
+          bandeau = null;
+          ouvrirTexte(capture);
+        } else {
+          ouvrirTexte("");
+          bandeau = {
+            nature: "info",
+            message: terminal
+              ? "Dans un terminal, Virgule ne copie rien (Ctrl+C y interromprait la commande). Copie le texte, puis colle-le ici."
+              : "Aucun texte sélectionné : colle ou écris ton texte ici.",
+          };
+        }
+      });
+      await ecouter("fenetre-masquee", planifierLiberation);
+      await ecouter("fenetre-montree", () => {
+        clearTimeout(minuterieLiberation);
+        if (!grammalecte.chargee) grammalecte.demarrer().then(() => (etatMoteur = "pret"));
+      });
+      await ecouter("ouvrir-reglages", () => (reglagesOuverts = true));
+      await ecouter<boolean>("pause", (p) => (enPause = p));
     })();
-    moteur.initialiser().then(() => {
-      pret = true;
-      analyser();
-    });
+
+    grammalecte
+      .demarrer()
+      .then(() => {
+        etatMoteur = "pret";
+        analyser();
+      })
+      .catch((e) => {
+        etatMoteur = "erreur";
+        bandeau = { nature: "alerte", message: `Le moteur de correction n'a pas pu démarrer : ${e}` };
+      });
+
     return () => debranchements.forEach((d) => d());
   });
 </script>
@@ -240,16 +366,16 @@
 <div class="app">
   <header>
     <div class="marque">
-      <div class="logo" aria-hidden="true">,</div>
+      <img class="logo" src="/logo.svg" alt="" />
       <span class="nom">Virgule</span>
     </div>
-    <nav>
-      <button class="onglet actif">Correction</button>
-      <button class="onglet" disabled title="Bientôt">Outils</button>
-      <button class="onglet" disabled title="Bientôt">IA</button>
+    <nav aria-label="Modes">
+      <button class="onglet actif" aria-current="page">Correction</button>
+      <button class="onglet" disabled title="Arrive à l'étape 4">Outils</button>
+      <button class="onglet" disabled title="Arrive à l'étape 2">IA</button>
     </nav>
-    <div class="etat-entete">
-      {#if !pret}
+    <div class="droite">
+      {#if etatMoteur === "chargement"}
         <span class="puce chargement">Chargement du moteur…</span>
       {:else if !texte.trim()}
         <span class="puce">Texte vide</span>
@@ -258,10 +384,39 @@
       {:else}
         <span class="puce">{visibles.length} à vérifier{nbEvidentes ? ` · ${nbEvidentes} évidente${nbEvidentes > 1 ? "s" : ""}` : ""}</span>
       {/if}
+      {#if dansTauri}
+        <button
+          class="icone"
+          class:enpause={enPause}
+          onclick={basculerPause}
+          aria-pressed={enPause}
+          title={enPause ? "Reprendre (le raccourci est en pause)" : "Mettre le raccourci en pause"}
+          aria-label={enPause ? "Reprendre" : "Mettre en pause"}
+        >
+          {#if enPause}
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M6 4.5v11l9-5.5z" /></svg>
+          {:else}
+            <svg viewBox="0 0 20 20" fill="currentColor"><rect x="5" y="4" width="3.5" height="12" rx="1" /><rect x="11.5" y="4" width="3.5" height="12" rx="1" /></svg>
+          {/if}
+        </button>
+      {/if}
+      <button class="icone" onclick={() => (reglagesOuverts = true)} title="Réglages (Ctrl+,)" aria-label="Réglages">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="10" r="2.6" />
+          <path
+            d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"
+          />
+        </svg>
+      </button>
     </div>
   </header>
 
-  {#if bandeau}
+  {#if enPause}
+    <div class="bandeau alerte" role="status">
+      <span>Raccourci en pause : {raccourci} est rendu aux autres applications.</span>
+      <button class="lien" onclick={basculerPause}>Reprendre</button>
+    </div>
+  {:else if bandeau}
     <div class="bandeau {bandeau.nature}" role="status">
       <span>{bandeau.message}</span>
       <button class="fermer" onclick={() => (bandeau = null)} aria-label="Fermer le message">×</button>
@@ -269,41 +424,42 @@
   {/if}
 
   <main>
-    <section class="volet texte">
+    <section class="volet">
       <div class="titre-volet">
         <h2>Texte</h2>
         <div class="liens">
-          <button class="lien" onclick={retablir} disabled={!modifie}>Rétablir l'original</button>
+          <button class="mini" onclick={annuler} disabled={!peutAnnuler} title="Annuler (Ctrl+Z)" aria-label="Annuler">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              ><path d="M7 5L3.5 8.5 7 12" /><path d="M4 8.5h7.5a4.5 4.5 0 010 9H9" /></svg
+            >
+          </button>
+          <button class="mini" onclick={retablir} disabled={!peutRetablir} title="Rétablir (Ctrl+Y)" aria-label="Rétablir">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+              ><path d="M13 5l3.5 3.5L13 12" /><path d="M16 8.5H8.5a4.5 4.5 0 000 9H11" /></svg
+            >
+          </button>
+          <button class="lien" onclick={revenirOrigine} disabled={!modifie}>Revenir à l'original</button>
           <button class="lien" onclick={effacer} disabled={!texte}>Tout effacer</button>
         </div>
       </div>
-      <div class="editeur">
-        <div class="surface miroir" bind:this={miroir} aria-hidden="true">
-          {#each segments as s}
-            {#if s.erreur}
-              <mark class="f-{s.erreur.famille}" class:actif={s.index === active}>{s.texte}</mark>
-            {:else}
-              {s.texte}
-            {/if}
-          {/each}
-        </div>
-        <textarea
-          class="surface"
-          bind:this={zone}
-          bind:value={texte}
-          oninput={surSaisie}
-          onscroll={synchroniserDefilement}
-          onclick={suivreCurseur}
-          onkeyup={(e) => e.key.startsWith("Arrow") && suivreCurseur()}
-          spellcheck="false"
-          placeholder="Sélectionne un texte dans une application et appuie sur {raccourci || 'le raccourci'}, ou écris directement ici."
-        ></textarea>
-      </div>
+      <Editeur
+        bind:this={editeur}
+        bind:texte
+        signalements={visibles}
+        {active}
+        {modifications}
+        placeholder="Sélectionne un texte dans une application et appuie sur {raccourci}, ou écris directement ici."
+        onsaisie={surSaisie}
+        oncurseur={suivreCurseur}
+      />
     </section>
 
     <section class="volet fautes">
       <div class="titre-volet">
         <h2>À corriger</h2>
+        {#if modifications.length}
+          <span class="legende"><span class="echantillon"></span>modifié</span>
+        {/if}
       </div>
       <div class="pastilles">
         {#each FAMILLES as f}
@@ -312,6 +468,7 @@
               class="pastille f-{f.cle}"
               class:choisie={filtre === f.cle}
               onclick={() => (filtre = filtre === f.cle ? null : f.cle)}
+              aria-pressed={filtre === f.cle}
               title={filtre === f.cle ? "Tout afficher" : `N'afficher que : ${f.libelle}`}
             >
               <span class="point"></span>{f.libelle}<b>{compte[f.cle]}</b>
@@ -322,39 +479,25 @@
       <div class="liste">
         {#if !texte.trim()}
           <p class="vide">Les fautes détectées s'afficheront ici.</p>
-        {:else if pret && visibles.length === 0}
+        {:else if etatMoteur === "pret" && visibles.length === 0}
           <div class="vide ok">
             <div class="coche">✓</div>
             <p>Aucune faute détectée.</p>
           </div>
         {:else}
-          {#each filtrees.slice(0, MAX_FICHES) as e (e.debut + e.regle)}
-            {@const i = visibles.indexOf(e)}
-            <article id="fiche-{i}" class="fiche f-{e.famille}" class:ouverte={active === i}>
-              <button class="tete" onclick={() => activer(i)}>
-                <span class="point"></span>
-                <span class="extrait">{texte.slice(e.debut, e.fin) || "␣"}</span>
-                <span class="categorie">{FAMILLES.find((f) => f.cle === e.famille)?.libelle}</span>
-              </button>
-              {#if active === i}
-                <div class="detail">
-                  <p class="message">{e.message}</p>
-                  {#if e.suggestions.length}
-                    <div class="suggestions">
-                      {#each e.suggestions.slice(0, 6) as s}
-                        <button class="suggestion" class:unique={e.suggestions.length === 1} onclick={() => choisir(e, s)}>
-                          {s || "(supprimer)"}
-                        </button>
-                      {/each}
-                    </div>
-                  {/if}
-                  <div class="actions-fiche">
-                    <button class="lien" onclick={() => ignorer(e)}>Ignorer</button>
-                    <span class="source">{e.source} · {e.regle}</span>
-                  </div>
-                </div>
-              {/if}
-            </article>
+          {#each filtrees.slice(0, MAX_FICHES) as s (cleFiche(s))}
+            {@const i = visibles.indexOf(s)}
+            <Fiche
+              id="fiche-{i}"
+              signalement={s}
+              extrait={texte.slice(s.debut, s.fin)}
+              ouverte={active === i}
+              onbasculer={() => basculerFiche(i)}
+              onchoisir={(x) => choisir(s, x)}
+              onignorer={() => ignorer(s)}
+              onignorerRegle={() => ignorerRegle(s)}
+              onajouterMot={() => ajouterMot(s)}
+            />
           {/each}
           {#if filtrees.length > MAX_FICHES}
             <p class="vide">… et {filtrees.length - MAX_FICHES} autres.</p>
@@ -366,107 +509,42 @@
 
   <footer class="actions">
     <div class="groupe">
-      <button class="bouton secondaire" onclick={corrigerEvident} disabled={!nbEvidentes} title="Ctrl+E">
-        Corriger l'évident
-      </button>
-      <button class="bouton secondaire" disabled title="Arrive avec l'IA">Tout corriger</button>
-      <button class="bouton secondaire" disabled title="Arrive avec l'IA">Reformuler ▾</button>
+      <button class="bouton secondaire" onclick={corrigerEvident} disabled={!nbEvidentes} title="Ctrl+E">Corriger l'évident</button>
+      <button class="bouton secondaire" disabled title="Arrive avec l'IA (étape 2)">Tout corriger</button>
+      <button class="bouton secondaire" disabled title="Arrive avec l'IA (étape 2)">Reformuler ▾</button>
     </div>
     <div class="groupe">
       <button class="bouton secondaire" onclick={copier} disabled={!texte}>Copier</button>
-      <button class="bouton principal" onclick={remplacer} disabled={!texte} title="Ctrl+Entrée">Remplacer</button>
+      {#if dansTauri}
+        <button class="bouton principal" onclick={remplacer} disabled={!texte} title="Ctrl+Entrée">Remplacer</button>
+      {/if}
     </div>
   </footer>
 
   <div class="ligne-etat">
     <span>
-      {#if pret}
-        Grammalecte {moteur.version} · chargé en {Math.round(moteur.dureeChargement)} ms
+      {#if etatMoteur === "pret"}
+        Grammalecte {grammalecte.version} · chargé en {Math.round(grammalecte.dureeChargement)} ms
         {#if dureeAnalyse}· dernière analyse {dureeAnalyse.toFixed(0)} ms{/if}
+      {:else if etatMoteur === "veille"}
+        Moteur en veille (mémoire libérée) · il se recharge à la prochaine analyse
+      {:else if etatMoteur === "erreur"}
+        Moteur indisponible
       {:else}
         Chargement de Grammalecte…
       {/if}
-      {#if annonce}<span class="annonce">· {annonce}</span>{/if}
+      {#if configuration.dictionnaire.length}· {configuration.dictionnaire.length} mot{configuration.dictionnaire.length > 1 ? "s" : ""} perso{/if}
+      <span class="annonce" role="status">{annonce ? `· ${annonce}` : ""}</span>
     </span>
-    <span>{raccourci ? `Raccourci : ${raccourci}` : ""}{version ? ` · v${version}` : ""}</span>
+    <span>{dansTauri ? `Raccourci : ${raccourci}` : "Mode navigateur"}{version ? ` · v${version}` : ""}</span>
   </div>
 </div>
 
+{#if reglagesOuverts}
+  <Reglages onfermer={() => (reglagesOuverts = false)} />
+{/if}
+
 <style>
-  :global(:root) {
-    --fond: #f4f6fb;
-    --surface: #ffffff;
-    --surface-2: #f8f9fd;
-    --bord: #e3e7f0;
-    --texte: #1b2134;
-    --texte-doux: #5d667d;
-    --texte-pale: #98a0b3;
-    --accent: #4f46e5;
-    --accent-doux: #eef0ff;
-    --accent-texte: #ffffff;
-    --ombre: 0 1px 2px rgba(20, 25, 45, 0.04), 0 4px 16px rgba(20, 25, 45, 0.06);
-    --rayon: 14px;
-    --f-orthographe: #e5484d;
-    --f-grammaire: #3e63dd;
-    --f-conjugaison: #8e4ec6;
-    --f-typographie: #d97706;
-    --f-style: #12a594;
-    --police: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-    color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :global(:root) {
-      --fond: #0f121a;
-      --surface: #171b26;
-      --surface-2: #1c2130;
-      --bord: #2a3042;
-      --texte: #e7eaf3;
-      --texte-doux: #a3abc0;
-      --texte-pale: #6b7389;
-      --accent: #7c74ff;
-      --accent-doux: #25264a;
-      --ombre: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.25);
-      --f-orthographe: #ff6b70;
-      --f-grammaire: #6f8dff;
-      --f-conjugaison: #b78af0;
-      --f-typographie: #f0a43a;
-      --f-style: #3cc7b4;
-      color-scheme: dark;
-    }
-  }
-  :global(*) {
-    box-sizing: border-box;
-  }
-  :global(html, body) {
-    margin: 0;
-    height: 100%;
-    background: var(--fond);
-    color: var(--texte);
-    font-family: var(--police);
-    font-size: 14px;
-    -webkit-font-smoothing: antialiased;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(*) {
-      transition: none !important;
-      animation: none !important;
-    }
-  }
-
-  button {
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-  }
-  button:disabled {
-    cursor: default;
-  }
-  button:focus-visible,
-  textarea:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
   .app {
     display: flex;
     flex-direction: column;
@@ -489,12 +567,7 @@
   .logo {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6 60%, #d946ef);
-    color: white;
-    font: 800 30px/26px Georgia, serif;
-    display: grid;
-    place-items: center;
+    border-radius: 9px;
     box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
   }
   .nom {
@@ -525,8 +598,11 @@
   .onglet:disabled {
     color: var(--texte-pale);
   }
-  .etat-entete {
+  .droite {
     margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .puce {
     font-size: 13px;
@@ -535,9 +611,10 @@
     border: 1px solid var(--bord);
     padding: 5px 12px;
     border-radius: 999px;
+    margin-right: 4px;
   }
   .puce.ok {
-    color: var(--f-style);
+    color: var(--succes);
   }
   .puce.chargement {
     animation: pulsation 1.2s ease-in-out infinite;
@@ -546,6 +623,10 @@
     50% {
       opacity: 0.5;
     }
+  }
+  .icone.enpause {
+    color: var(--f-typographie);
+    border-color: var(--f-typographie);
   }
 
   /* Bandeau */
@@ -556,7 +637,6 @@
     padding: 10px 14px;
     border-radius: 12px;
     background: var(--accent-doux);
-    color: var(--texte);
     border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
     animation: apparition 0.2s ease-out;
   }
@@ -573,12 +653,6 @@
     font-size: 18px;
     line-height: 1;
     color: var(--texte-doux);
-  }
-  @keyframes apparition {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
   }
 
   /* Volets */
@@ -603,7 +677,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px 10px;
+    padding: 10px 16px 8px;
+    min-height: 44px;
   }
   h2 {
     margin: 0;
@@ -615,87 +690,48 @@
   }
   .liens {
     display: flex;
+    align-items: center;
     gap: 14px;
   }
-  .lien {
+  .mini {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-right: -10px;
     border: 0;
+    border-radius: 7px;
     background: none;
-    padding: 0;
-    font-size: 13px;
+    color: var(--texte-doux);
+  }
+  .mini:not(:disabled):hover {
+    background: var(--surface-2);
     color: var(--accent);
   }
-  .lien:disabled {
+  .mini:disabled {
+    color: var(--texte-pale);
+    opacity: 0.6;
+  }
+  .mini svg {
+    width: 17px;
+    height: 17px;
+  }
+  .mini + .lien {
+    margin-left: 12px;
+  }
+  .legende {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
     color: var(--texte-pale);
   }
-  .lien:not(:disabled):hover {
-    text-decoration: underline;
-  }
-
-  /* Éditeur : une zone de saisie transparente posée sur un miroir surligné */
-  .editeur {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    margin: 0 6px 6px;
-    border-radius: 10px;
-    background: var(--surface-2);
-  }
-  .surface {
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    padding: 14px 16px;
-    border: 0;
-    font: 16px/1.65 var(--police);
-    letter-spacing: normal;
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-    word-break: normal;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-    tab-size: 4;
-  }
-  .miroir {
-    overflow-y: hidden;
-    color: transparent;
-    pointer-events: none;
-  }
-  textarea.surface {
-    background: transparent;
-    color: var(--texte);
-    caret-color: var(--accent);
-    resize: none;
-    outline: none;
-  }
-  textarea::placeholder {
-    color: var(--texte-pale);
-  }
-  mark {
-    color: transparent;
-    background: transparent;
+  .echantillon {
+    width: 14px;
+    height: 10px;
     border-radius: 3px;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-    text-decoration-skip-ink: none;
-    transition: background-color 0.15s;
-  }
-  mark.f-orthographe {
-    text-decoration: underline wavy var(--f-orthographe) 1.5px;
-  }
-  mark.f-grammaire {
-    text-decoration: underline solid var(--f-grammaire) 2px;
-  }
-  mark.f-conjugaison {
-    text-decoration: underline double var(--f-conjugaison) 2px;
-  }
-  mark.f-typographie {
-    text-decoration: underline dotted var(--f-typographie) 2px;
-  }
-  mark.f-style {
-    text-decoration: underline dashed var(--f-style) 1.5px;
-  }
-  mark.actif {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    background: var(--modifie);
+    border: 1px solid color-mix(in srgb, var(--succes) 40%, transparent);
   }
 
   /* Volet des fautes */
@@ -724,7 +760,8 @@
     color: var(--texte);
   }
   .pastille.choisie {
-    border-color: currentColor;
+    border-color: var(--c);
+    color: var(--c);
     background: var(--surface-2);
   }
   .point {
@@ -733,24 +770,6 @@
     border-radius: 50%;
     flex: none;
     background: var(--c);
-  }
-  .f-orthographe {
-    --c: var(--f-orthographe);
-  }
-  .f-grammaire {
-    --c: var(--f-grammaire);
-  }
-  .f-conjugaison {
-    --c: var(--f-conjugaison);
-  }
-  .f-typographie {
-    --c: var(--f-typographie);
-  }
-  .f-style {
-    --c: var(--f-style);
-  }
-  .pastille.choisie {
-    color: var(--c);
   }
   .liste {
     flex: 1;
@@ -779,87 +798,8 @@
     place-items: center;
     font-size: 22px;
     color: white;
-    background: var(--f-style);
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--f-style) 40%, transparent);
-  }
-  .fiche {
-    border: 1px solid var(--bord);
-    border-left: 3px solid var(--c);
-    border-radius: 10px;
-    background: var(--surface);
-    transition: box-shadow 0.15s, border-color 0.15s;
-  }
-  .fiche.ouverte {
-    box-shadow: var(--ombre);
-    border-color: color-mix(in srgb, var(--c) 45%, var(--bord));
-    border-left-color: var(--c);
-  }
-  .tete {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    width: 100%;
-    border: 0;
-    background: none;
-    padding: 9px 12px;
-    text-align: left;
-  }
-  .extrait {
-    font-weight: 600;
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .categorie {
-    font-size: 12px;
-    color: var(--texte-pale);
-  }
-  .detail {
-    padding: 0 12px 12px 29px;
-    animation: apparition 0.15s ease-out;
-  }
-  .message {
-    margin: 0 0 10px;
-    color: var(--texte-doux);
-    line-height: 1.5;
-  }
-  .suggestions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .suggestion {
-    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-    background: var(--accent-doux);
-    color: var(--accent);
-    font-weight: 600;
-    padding: 5px 12px;
-    border-radius: 8px;
-    transition: transform 0.1s, filter 0.15s;
-  }
-  .suggestion.unique {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-texte);
-  }
-  .suggestion:hover {
-    filter: brightness(1.05);
-    transform: translateY(-1px);
-  }
-  .actions-fiche {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .source {
-    font-size: 11px;
-    color: var(--texte-pale);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    background: var(--succes);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--succes) 40%, transparent);
   }
 
   /* Boutons d'action */
@@ -872,44 +812,16 @@
     display: flex;
     gap: 8px;
   }
-  .bouton {
-    border-radius: 10px;
-    padding: 9px 18px;
-    font-weight: 600;
-    border: 1px solid var(--bord);
-    transition: all 0.15s;
-  }
-  .bouton.secondaire {
-    background: var(--surface);
-    color: var(--texte);
-  }
-  .bouton.secondaire:not(:disabled):hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .bouton.principal {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-texte);
-    padding: 9px 26px;
-    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent);
-  }
-  .bouton.principal:not(:disabled):hover {
-    filter: brightness(1.08);
-  }
-  .bouton:disabled {
-    opacity: 0.45;
-    box-shadow: none;
-  }
 
   .ligne-etat {
     display: flex;
     justify-content: space-between;
+    gap: 16px;
     font-size: 12px;
     color: var(--texte-pale);
     padding: 6px 2px 10px;
   }
   .annonce {
-    color: var(--f-style);
+    color: var(--succes);
   }
 </style>

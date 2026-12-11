@@ -1,0 +1,94 @@
+// Analyse d'un paragraphe par Grammalecte, au format brut de Virgule.
+//
+// Ce script est partagé : le fil d'analyse de l'application le charge par
+// importScripts (static/worker-grammalecte.js), et les tests le chargent sous Node
+// (outils/grammalecte-node.cjs). Il suppose que les fichiers du moteur Grammalecte
+// sont déjà chargés dans la même portée.
+
+/* global conj, phonet, mfsp, thesaurus, helpers, gc_engine */
+/* exported VirguleGrammalecte */
+
+var VirguleGrammalecte = (function () {
+  "use strict";
+
+  const MAX_SUGGESTIONS = 8;
+  let correcteur = null;
+
+  /** Options Grammalecte selon les réglages de Virgule. */
+  function options(reglages) {
+    const stricte = Boolean(reglages && reglages.typographieStricte);
+    return new Map([
+      // L'apostrophe droite et l'espace insécable multiplient les remarques sans
+      // intérêt dans un message courant : signalées seulement en typographie stricte.
+      ["apos", stricte],
+      ["nbsp", stricte],
+      // Espaces en trop (doubles espaces, espace en début de ligne) : désactivé par
+      // défaut dans l'extension Firefox, car le HTML des pages en est plein ; utile ici.
+      ["esp", true],
+    ]);
+  }
+
+  function initialiser(reglages) {
+    const debut = performance.now();
+    conj.init(helpers.loadFile("grammalecte/fr/conj_data.json"));
+    phonet.init(helpers.loadFile("grammalecte/fr/phonet_data.json"));
+    mfsp.init(helpers.loadFile("grammalecte/fr/mfsp_data.json"));
+    thesaurus.init(
+      helpers.loadFile("grammalecte/fr/thesaurus1_data.json"),
+      helpers.loadFile("grammalecte/fr/thesaurus2_data.json"),
+    );
+    gc_engine.load("JavaScript", "aHSL", "grammalecte/graphspell/_dictionaries");
+    gc_engine.setOptions(options(reglages));
+    correcteur = gc_engine.getSpellChecker();
+    return { version: gc_engine.version, duree: performance.now() - debut };
+  }
+
+  function definirOptions(reglages) {
+    gc_engine.setOptions(options(reglages));
+  }
+
+  /**
+   * Analyse un paragraphe. Chaque erreur : positions dans le paragraphe, type de règle
+   * Grammalecte (converti en famille par l'interface), identifiant de règle, message,
+   * suggestions et lien éventuel.
+   */
+  function analyser(texte) {
+    const erreurs = [];
+    for (const e of gc_engine.parse(texte, "FR", false, null, false)) {
+      erreurs.push({
+        debut: e.nStart,
+        fin: e.nEnd,
+        type: e.sType,
+        regle: e.sRuleId,
+        message: e.sMessage,
+        suggestions: e.aSuggestions || [],
+        lien: e.URL || "",
+      });
+    }
+    for (const e of correcteur.parseParagraph(texte)) {
+      // Un mot déjà signalé par la grammaire n'est pas signalé une seconde fois.
+      if (erreurs.some((g) => g.debut < e.nEnd && g.fin > e.nStart)) continue;
+      const suggestions = [];
+      for (const lot of correcteur.suggest(e.sValue, MAX_SUGGESTIONS)) {
+        suggestions.push(...lot);
+        if (suggestions.length >= MAX_SUGGESTIONS) break;
+      }
+      erreurs.push({
+        debut: e.nStart,
+        fin: e.nEnd,
+        type: "ortho",
+        regle: "ortho",
+        message: `Mot inconnu du dictionnaire : « ${e.sValue} ».`,
+        suggestions: suggestions.slice(0, MAX_SUGGESTIONS),
+        lien: "",
+      });
+    }
+    return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+  }
+
+  function synonymes(mot) {
+    return thesaurus.getSyns(mot);
+  }
+
+  return { initialiser, definirOptions, analyser, synonymes };
+})();

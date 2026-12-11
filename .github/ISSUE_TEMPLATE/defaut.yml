@@ -1,0 +1,22 @@
+name: Défaut
+description: Quelque chose ne fonctionne pas comme prévu
+labels: [défaut]
+body:
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Ce que tu as fait
+      placeholder: "1. Sélectionner un texte dans Word\n2. Appuyer sur Ctrl+Alt+R\n3. …"
+    validations:
+      required: true
+  - type: textarea
+    id: resultat
+    attributes:
+      label: Ce qui s'est passé, et ce que tu attendais
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions de Virgule et de Windows
+      placeholder: Virgule 0.2.0, Windows 11

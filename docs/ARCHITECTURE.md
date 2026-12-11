@@ -1,0 +1,108 @@
+# Architecture
+
+Comment Virgule est construit, et pourquoi. Les choix de fond sont justifiés dans le
+[cahier des charges](CAHIER-DES-CHARGES.md#7-architecture-technique).
+
+## Vue d'ensemble
+
+```
+┌──────────────────── Fenêtre (WebView2) ─────────────────────┐
+│  +page.svelte ── composants (Editeur, Fiche, Reglages)      │
+│       │                                                     │
+│       ├── lib/correction : signalement · fusion · filtres · │
+│       │                    suggestions · corrections ·      │
+│       │                    différences · historique         │
+│       │                                                     │
+│       └── SourceGrammalecte ──▶ fil d'analyse (Web Worker)  │
+│                                  Grammalecte 2.3.0          │
+└───────────────┬─────────────────────────────────────────────┘
+                │ invoke (commandes) · événements
+┌───────────────▼──────────── Rust (Tauri 2) ─────────────────┐
+│  lib.rs : raccourci global, icône de notification,          │
+│           instance unique, commandes                        │
+│  systeme.rs : fenêtre active, Ctrl+C / Ctrl+V simulés,      │
+│               presse-papiers (Win32)                        │
+│  reglages.rs : reglages.json, dictionnaire.txt              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Toute la correction se fait dans la fenêtre**, en TypeScript et en JavaScript. Le
+Rust ne fait que ce que le web ne peut pas faire : agir sur les autres applications,
+le raccourci global et les fichiers.
+
+## Parcours d'une correction
+
+1. **Raccourci.** Le Rust reçoit Ctrl+Alt+R (`tauri-plugin-global-shortcut`), note la
+   fenêtre active, sauvegarde le presse-papiers, simule Ctrl+C, lit la sélection,
+   restaure le presse-papiers, puis montre la fenêtre et émet l'événement `capture`.
+2. **Analyse.** L'interface découpe le texte en paragraphes. Seuls les paragraphes
+   jamais vus sont envoyés au fil d'analyse ; les autres viennent du cache.
+3. **Signalements.** Les erreurs brutes de Grammalecte deviennent des signalements au
+   format commun (`Signalement`, dans `signalement.ts`) : famille, suggestions triées,
+   sources, confiance. La fusion réunit les signalements de plusieurs sources.
+4. **Filtres.** Dictionnaire personnel, règles désactivées et fautes ignorées retirent
+   ce que l'utilisateur ne veut pas voir.
+5. **Affichage.** L'éditeur souligne les fautes et surligne en vert ce qui a changé
+   depuis l'original ; chaque faute a sa fiche.
+6. **Remplacement.** Le Rust masque la fenêtre, remet la fenêtre d'origine au premier
+   plan, colle le texte (Ctrl+V simulé) et restaure le presse-papiers.
+
+## Format commun : le signalement
+
+Défini dans `src/lib/correction/signalement.ts`. Chaque source d'analyse (Grammalecte
+aujourd'hui ; règles Virgule, LanguageTool et IA demain) produit des `Signalement` :
+
+| Champ | Rôle |
+|---|---|
+| `debut`, `fin` | passage concerné, en positions dans le texte complet |
+| `famille` | orthographe, grammaire, conjugaison, typographie ou style |
+| `regle` | identifiant de la règle (« ortho » pour un mot inconnu) |
+| `message` | explication courte |
+| `suggestions` | de la plus probable à la moins probable |
+| `sources` | qui a signalé ce passage |
+| `confiance` | « haute » si plusieurs sources sont d'accord ou s'il n'y a qu'une suggestion |
+
+**Ajouter une source** : écrire une classe qui rend des `Signalement[]` pour un texte,
+puis l'ajouter à l'appel `fusionner([...])` dans `+page.svelte`. Rien d'autre ne change.
+
+## Le moteur Grammalecte
+
+Grammalecte est écrit pour l'extension Firefox : ses fichiers se chargent à la suite
+dans une même portée et lisent leurs données par `XMLHttpRequest` synchrone. C'est
+exactement ce qu'offre un Web Worker : `static/worker-grammalecte.js` charge le moteur
+par `importScripts`, sans le modifier.
+
+`static/analyse-grammalecte.js` contient la seule logique propre à Virgule côté moteur
+(options, conversion des erreurs). Il est **partagé** : le worker le charge dans
+l'application, et `outils/grammalecte-node.cjs` le charge sous Node pour les tests, en
+reproduisant l'environnement d'un worker. Les tests vérifient donc le code réel.
+
+**Mémoire.** Le moteur et ses dictionnaires occupent environ 100 Mo. Fenêtre fermée,
+après le délai choisi dans les réglages, le worker est arrêté
+(`SourceGrammalecte.liberer`) ; il redémarre de lui-même à la prochaine analyse, en
+une seconde environ. Le cache des résultats est conservé.
+
+## Réglages
+
+`src-tauri/src/reglages.rs` lit et écrit les fichiers (écriture dans un fichier
+temporaire puis renommage, pour ne jamais laisser un fichier à moitié écrit).
+`src/lib/reglages.svelte.ts` en garde une copie réactive pour l'interface. Changer de
+raccourci passe par le Rust, qui l'enregistre auprès de Windows **avant** de
+l'enregistrer dans le fichier : en cas d'échec, rien ne change.
+
+## Commandes et événements
+
+| Commande (interface → Rust) | Rôle |
+|---|---|
+| `infos` | version, erreur de raccourci éventuelle, état de pause |
+| `lire_reglages`, `enregistrer_reglages` | réglages |
+| `lire_dictionnaire`, `enregistrer_dictionnaire` | dictionnaire personnel |
+| `remplacer`, `copier` | rendre le texte corrigé |
+| `masquer`, `mettre_en_pause`, `quitter` | fenêtre et application |
+
+| Événement (Rust → interface) | Quand |
+|---|---|
+| `capture` | texte copié après le raccourci (`texte` vide si rien n'était sélectionné) |
+| `fenetre-montree`, `fenetre-masquee` | pour charger ou libérer le moteur |
+| `ouvrir-reglages` | menu de l'icône de notification |
+| `pause` | changement d'état de la pause |

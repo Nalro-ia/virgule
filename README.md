@@ -1,54 +1,76 @@
-# Virgule
+<p align="center"><img src="docs/images/logo.svg" width="96" alt="Logo de Virgule"></p>
 
-Correcteur d'orthographe, de grammaire, de conjugaison et de style pour le français.
-Il fonctionne sur ton poste, et pourra s'appuyer sur un modèle d'IA local ou en ligne.
+<h1 align="center">Virgule</h1>
+
+<p align="center">
+Correcteur d'orthographe, de grammaire, de conjugaison et de style pour le français.<br>
+Local, libre, et bientôt épaulé par un modèle d'IA de ton choix.
+</p>
+
+---
 
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : prototype (version 0.1).** La correction locale par Grammalecte fonctionne ;
-> l'IA arrive à la version 0.3. Voir la [feuille de route](docs/FEUILLE-DE-ROUTE.md).
+> **État : version 0.2, noyau de correction.** La correction locale fonctionne au
+> quotidien ; l'IA arrive à la version 0.3. Voir la [feuille de route](docs/FEUILLE-DE-ROUTE.md).
+
+## Fonctions
+
+- **Partout sous Windows** : un raccourci sur un texte sélectionné, puis « Remplacer ».
+  Ctrl+C et Ctrl+V restent les tiens ; le presse-papiers est restauré.
+- **Fautes classées par famille** (orthographe, grammaire, conjugaison, typographie,
+  style), chacune avec sa couleur et sa forme de soulignement.
+- **Fiches claires** : explication, suggestions triées, « Ignorer », « Ne plus
+  signaler cette règle », « Ajouter au dictionnaire ».
+- **« Corriger l'évident »** : applique d'un coup les corrections sûres, sans toucher
+  aux cas ambigus.
+- **Modifications surlignées en vert**, annulation et rétablissement (Ctrl+Z, Ctrl+Y),
+  retour à l'original.
+- **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause.
+- **Thème clair ou sombre**, utilisable entièrement au clavier.
+- **Confidentialité** : rien ne quitte ta machine, aucune télémétrie.
+
+| Raccourci | Action |
+|---|---|
+| Ctrl+Alt+R | corriger la sélection (dans n'importe quelle application) |
+| Ctrl+E | corriger l'évident |
+| Ctrl+Entrée | remplacer la sélection d'origine |
+| Ctrl+Z / Ctrl+Y | annuler / rétablir |
+| Ctrl+, | réglages |
+| Échap | masquer la fenêtre |
+
+## Qualité mesurée
+
+Sur le [corpus de référence](tests/corpus/reference.json) (59 fautes courantes et
+29 phrases correctes, écrites pour le projet) : **80 %** des fautes détectées,
+**93 %** de bonnes suggestions, **aucune** fausse alerte. `npm run corpus` refait la
+mesure.
 
 ## Documentation
 
-- [Cahier des charges](docs/CAHIER-DES-CHARGES.md) : fonctions, architecture, choix techniques
-- [Feuille de route](docs/FEUILLE-DE-ROUTE.md) : versions et idées futures
+| Document | Contenu |
+|---|---|
+| [Cahier des charges](docs/CAHIER-DES-CHARGES.md) | fonctions, architecture, choix techniques |
+| [Feuille de route](docs/FEUILLE-DE-ROUTE.md) | versions et idées futures |
+| [Guide de développement](docs/DEVELOPPEMENT.md) | installer, lancer, tester |
+| [Architecture](docs/ARCHITECTURE.md) | organisation du code |
+| [Versions](docs/VERSIONS.md) | Git, numéros de version, publication |
+| [Contribuer](CONTRIBUTING.md) | signaler un problème, proposer une modification |
+| [Journal des modifications](CHANGELOG.md) | ce qui change à chaque version |
 
-## Développement
+## Démarrage rapide (développement)
 
-Prérequis : Windows 10 ou 11, Node 20+, Rust stable, WebView2.
+Prérequis : Windows 10 ou 11, Node 23.6+, Rust stable, outils C++ de Visual Studio.
 
 ```powershell
 npm install
 npm run tauri dev
 ```
 
-| Commande | Rôle |
-|---|---|
-| `npm run tauri dev` | lance l'application en mode développement |
-| `npm run tauri build` | construit l'installeur |
-| `npm run check` | vérifie les types TypeScript et Svelte |
-| `node outils/essai-grammalecte.cjs` | banc d'essai du moteur : détection, vitesse, mémoire |
-
-### Organisation
-
-```
-src/                 interface (Svelte 5 + TypeScript)
-  lib/moteur.ts      dialogue avec le fil d'analyse, fusion, « corriger l'évident »
-  routes/+page.svelte fenêtre principale
-static/
-  worker-grammalecte.js  fil d'analyse : fait tourner Grammalecte hors de l'interface
-src-tauri/           partie système (Rust)
-  src/lib.rs         raccourci global, icône de notification, commandes
-  src/systeme.rs     Windows : fenêtre active, touches simulées, presse-papiers
-vendor/grammalecte/  moteur Grammalecte 2.3.0 (voir vendor/PROVENANCE.md)
-outils/              scripts de développement
-docs/                cahier des charges, feuille de route
-```
-
 ## Licence
 
-Virgule est un logiciel libre sous licence **GPL v3 ou ultérieure**.
+Virgule est un logiciel libre sous licence **GPL v3 ou ultérieure** (voir [LICENSE](LICENSE)).
 
 L'analyse repose sur [Grammalecte](https://grammalecte.net) d'Olivier R. (GPL v3),
-fourni tel quel dans `vendor/`.
+fourni tel quel dans `vendor/` (voir [vendor/PROVENANCE.md](vendor/PROVENANCE.md)).
