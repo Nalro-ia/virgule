@@ -5,6 +5,7 @@
 //! l'icône de la zone de notification, l'instance unique et l'enregistrement des
 //! réglages. Toute la correction se fait dans l'interface (TypeScript et Grammalecte).
 
+mod ia;
 mod reglages;
 mod systeme;
 
@@ -312,6 +313,7 @@ pub fn run() {
                 })
                 .build(),
         )
+        .manage(ia::EnCours::default())
         .setup(|app| {
             let handle = app.handle().clone();
             let reglages = reglages::lire(&handle);
@@ -348,7 +350,12 @@ pub fn run() {
             copier,
             masquer,
             mettre_en_pause,
-            quitter
+            quitter,
+            ia::ia_envoyer,
+            ia::ia_annuler,
+            ia::ia_modeles,
+            ia::ia_enregistrer_cle,
+            ia::ia_cle_presente
         ])
         .run(tauri::generate_context!())
         .expect("Virgule n'a pas pu démarrer");

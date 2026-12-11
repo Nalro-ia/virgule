@@ -1,6 +1,6 @@
 [package]
 name = "virgule"
-version = "0.2.0"
+version = "0.3.0"
 description = "Correcteur d'orthographe, de grammaire et de conjugaison français, local, avec IA"
 authors = ["Orlan"]
 license = "GPL-3.0-or-later"
@@ -21,6 +21,12 @@ tauri-plugin-single-instance = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 arboard = "3"
+# IA : requêtes HTTP (TLS du système sous Windows), réponses en flux, annulation
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream", "native-tls"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["sync", "macros"] }
+# Clés d'API dans le Gestionnaire d'identification de Windows
+keyring = { version = "3", features = ["windows-native"] }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [
