@@ -1,0 +1,30 @@
+name: Faute non détectée ou fausse alerte
+description: Virgule rate une faute, ou signale une phrase correcte
+labels: [correction]
+body:
+  - type: markdown
+    attributes:
+      value: Écris une phrase d'exemple qui reproduit le problème. Ne colle jamais un texte personnel ou confidentiel.
+  - type: textarea
+    id: phrase
+    attributes:
+      label: Phrase
+      placeholder: Les enfants ont mangés des pommes.
+    validations:
+      required: true
+  - type: textarea
+    id: constat
+    attributes:
+      label: Ce que Virgule signale (ou ne signale pas)
+    validations:
+      required: true
+  - type: input
+    id: correction
+    attributes:
+      label: Correction attendue
+      placeholder: Les enfants ont mangé des pommes.
+  - type: input
+    id: version
+    attributes:
+      label: Version de Virgule
+      placeholder: 0.2.0
