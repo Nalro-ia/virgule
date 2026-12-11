@@ -9,6 +9,28 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.3.0] — 2026-12-12
+
+IA (étape 2). Bilan : [docs/BILAN-ETAPE-2.md](docs/BILAN-ETAPE-2.md).
+
+### Ajouté
+
+- Fournisseurs d'IA : Ollama (local) et tout service compatible OpenAI (LM Studio,
+  serveur llama.cpp, services en ligne). Réponses affichées au fil de l'eau,
+  demande annulable.
+- « Tout corriger » (Ctrl+Maj+E) : relecture complète par l'IA, sans reformuler.
+- « Reformuler » : professionnel, plus court, plus simple, plus diplomate, plus
+  chaleureux, plus formel.
+- Revue des modifications de l'IA : chacune peut être gardée ou annulée ;
+  « Tout annuler », et Ctrl+Z.
+- Garde-fous : alerte si un chiffre, une date, une heure, un lien, une adresse
+  e-mail ou un code disparaît ; pas de relecture française d'un texte anglais ;
+  confirmation avant d'envoyer en ligne un texte qui ressemble à un secret.
+- Longs textes découpés en blocs.
+- Clés d'API rangées dans le Gestionnaire d'identification de Windows.
+- Réglages de l'IA : fournisseur, adresse, modèle, test de connexion, clé.
+- Évaluation maison des modèles sur le corpus (`npm run evaluer-ia`).
+
 ## [0.2.0] — 2026-12-11
 
 Noyau de correction (étape 1). Bilan : [docs/BILAN-ETAPE-1.md](docs/BILAN-ETAPE-1.md).
