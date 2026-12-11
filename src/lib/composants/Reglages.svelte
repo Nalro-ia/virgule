@@ -1,16 +1,20 @@
-<!-- Panneau des réglages : général, correction, dictionnaire, apparence. -->
+<!-- Panneau des réglages : général, correction, IA, dictionnaire, apparence. -->
 <script lang="ts">
+  import { onMount } from "svelte";
   import { configuration, dansTauri, type Theme } from "$lib/reglages.svelte.ts";
+  import { clePresente, enregistrerCle, listerModeles } from "$lib/ia/client.ts";
+  import { estConseille as conseille, meilleurInstalle } from "$lib/ia/modeles.ts";
 
   interface Props {
     onfermer: () => void;
   }
   let { onfermer }: Props = $props();
 
-  type Section = "general" | "correction" | "dictionnaire" | "apparence";
+  type Section = "general" | "correction" | "ia" | "dictionnaire" | "apparence";
   const SECTIONS: { cle: Section; libelle: string }[] = [
     { cle: "general", libelle: "Général" },
     { cle: "correction", libelle: "Correction" },
+    { cle: "ia", libelle: "IA" },
     { cle: "dictionnaire", libelle: "Dictionnaire" },
     { cle: "apparence", libelle: "Apparence" },
   ];
@@ -27,6 +31,11 @@
   ];
 
   let section = $state<Section>("general");
+  let modeles = $state<string[]>([]);
+  let etatModeles = $state<"" | "recherche" | "ok" | "erreur">("");
+  let erreurModeles = $state("");
+  let nouvelleCle = $state("");
+  let cleEnregistree = $state(false);
   let erreur = $state("");
   let enregistrement = $state("");
   let captureRaccourci = $state(false);
@@ -34,6 +43,51 @@
   let filtreMots = $state("");
 
   const r = $derived(configuration.reglages);
+  const ria = $derived(r.ia);
+  const modeleActuel = $derived(ria.fournisseur === "ollama" ? ria.modele_ollama : ria.modele_openai);
+  const adresseActuelle = $derived(ria.fournisseur === "ollama" ? ria.adresse_ollama : ria.adresse_openai);
+
+
+  async function chercherModeles() {
+    etatModeles = "recherche";
+    erreurModeles = "";
+    try {
+      modeles = await listerModeles(ria.fournisseur, adresseActuelle);
+      etatModeles = "ok";
+      // Premier passage : on choisit d'office un modèle conseillé s'il est installé.
+      if (!modeleActuel && ria.fournisseur === "ollama") {
+        const choix = meilleurInstalle(modeles);
+        if (choix) await modifier(() => configuration.modifierIa({ modele_ollama: choix }), `Modèle choisi : ${choix}.`);
+      }
+    } catch (e) {
+      modeles = [];
+      etatModeles = "erreur";
+      erreurModeles = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  function choisirModele(modele: string) {
+    return modifier(() => configuration.modifierIa(ria.fournisseur === "ollama" ? { modele_ollama: modele } : { modele_openai: modele }));
+  }
+
+  async function changerFournisseur(fournisseur: "ollama" | "openai") {
+    await modifier(() => configuration.modifierIa({ fournisseur }));
+    modeles = [];
+    etatModeles = "";
+    if (fournisseur === "openai") cleEnregistree = await clePresente("openai");
+    chercherModeles();
+  }
+
+  async function sauverCle(cle: string) {
+    await modifier(() => enregistrerCle("openai", cle), cle ? "Clé rangée dans le coffre de Windows." : "Clé supprimée.");
+    nouvelleCle = "";
+    cleEnregistree = await clePresente("openai");
+    if (cle) chercherModeles();
+  }
+
+  onMount(async () => {
+    cleEnregistree = await clePresente("openai");
+  });
   const motsAffiches = $derived(
     configuration.dictionnaire.filter((m) => m.toLowerCase().includes(filtreMots.trim().toLowerCase())),
   );
@@ -167,6 +221,98 @@
             </ul>
           {:else}
             <p class="aide">Aucune. Dans une fiche, « Ne plus signaler cette règle » l'ajoute ici.</p>
+          {/if}
+        </section>
+      {:else if section === "ia"}
+        <section>
+          <h3>Fournisseur</h3>
+          <div class="choix" role="radiogroup" aria-label="Fournisseur">
+            <button role="radio" aria-checked={ria.fournisseur === "ollama"} class:choisi={ria.fournisseur === "ollama"} onclick={() => changerFournisseur("ollama")}
+              >Ollama (sur ce PC)</button
+            >
+            <button role="radio" aria-checked={ria.fournisseur === "openai"} class:choisi={ria.fournisseur === "openai"} onclick={() => changerFournisseur("openai")}
+              >Service compatible OpenAI</button
+            >
+          </div>
+          <p class="aide">
+            {#if ria.fournisseur === "ollama"}
+              Le texte ne quitte pas ton ordinateur. Ollama doit être lancé.
+            {:else}
+              LM Studio, serveur llama.cpp, ou un service en ligne (Mistral, OpenAI, OpenRouter…).
+            {/if}
+          </p>
+        </section>
+
+        {#if ria.fournisseur === "openai"}
+          <section>
+            <h3>Service</h3>
+            <div class="grille">
+              <label for="nom-service">Nom</label>
+              <input id="nom-service" type="text" value={ria.nom_openai} onchange={(e) => modifier(() => configuration.modifierIa({ nom_openai: e.currentTarget.value }))} />
+              <label for="adresse-service">Adresse</label>
+              <input
+                id="adresse-service"
+                type="text"
+                value={ria.adresse_openai}
+                placeholder="https://api.mistral.ai/v1"
+                onchange={(e) => modifier(() => configuration.modifierIa({ adresse_openai: e.currentTarget.value }))}
+              />
+            </div>
+            <label class="case">
+              <input type="checkbox" checked={ria.openai_local} onchange={(e) => modifier(() => configuration.modifierIa({ openai_local: e.currentTarget.checked }))} />
+              Ce service tourne sur mon ordinateur
+            </label>
+            <p class="aide">Décoché, Virgule demande confirmation avant d'envoyer un texte qui ressemble à un mot de passe ou à une clé.</p>
+          </section>
+          <section>
+            <h3>Clé d'API</h3>
+            <p class="aide">
+              {cleEnregistree ? "Une clé est enregistrée." : "Aucune clé (inutile pour un service local)."} Elle est rangée dans le coffre de Windows,
+              jamais dans un fichier, et Virgule ne l'affiche plus.
+            </p>
+            <form class="ligne" onsubmit={(e) => { e.preventDefault(); sauverCle(nouvelleCle.trim()); }}>
+              <input type="password" bind:value={nouvelleCle} placeholder={cleEnregistree ? "Remplacer la clé" : "Coller la clé"} autocomplete="off" aria-label="Clé d'API" disabled={!dansTauri} />
+              <button class="bouton secondaire" type="submit" disabled={!nouvelleCle.trim()}>Enregistrer</button>
+              {#if cleEnregistree}<button class="lien" type="button" onclick={() => sauverCle("")}>Supprimer</button>{/if}
+            </form>
+          </section>
+        {:else}
+          <section>
+            <h3>Adresse d'Ollama</h3>
+            <input
+              type="text"
+              value={ria.adresse_ollama}
+              onchange={(e) => modifier(() => configuration.modifierIa({ adresse_ollama: e.currentTarget.value }))}
+              aria-label="Adresse d'Ollama"
+            />
+          </section>
+        {/if}
+
+        <section>
+          <h3>Modèle</h3>
+          <div class="ligne">
+            {#if modeles.length}
+              <select value={modeleActuel} onchange={(e) => choisirModele(e.currentTarget.value)} aria-label="Modèle">
+                {#if !modeles.includes(modeleActuel)}<option value={modeleActuel}>{modeleActuel || "Choisir…"}</option>{/if}
+                {#each modeles as m}<option value={m}>{m}{conseille(m) ? " (conseillé)" : ""}</option>{/each}
+              </select>
+            {:else}
+              <input type="text" value={modeleActuel} placeholder="nom du modèle" onchange={(e) => choisirModele(e.currentTarget.value.trim())} aria-label="Modèle" />
+            {/if}
+            <button class="bouton secondaire" onclick={chercherModeles} disabled={etatModeles === "recherche"}>
+              {etatModeles === "recherche" ? "Connexion…" : "Tester la connexion"}
+            </button>
+          </div>
+          {#if etatModeles === "ok"}
+            <p class="aide ok">Connexion réussie : {modeles.length} modèle{modeles.length > 1 ? "s" : ""} disponible{modeles.length > 1 ? "s" : ""}.</p>
+          {:else if etatModeles === "erreur"}
+            <p class="erreur">{erreurModeles}</p>
+          {/if}
+          {#if ria.fournisseur === "ollama"}
+            <p class="aide">
+              Conseillés pour le français : <b>qwen2.5:7b</b> (meilleure relecture), <b>gemma3:4b</b> (plus rapide, plus léger). Pour en
+              installer un : <code>ollama pull qwen2.5:7b</code>.
+            </p>
           {/if}
         </section>
       {:else if section === "dictionnaire"}
@@ -323,6 +469,7 @@
     border-color: var(--accent);
   }
   input[type="text"],
+  input[type="password"],
   input[type="search"],
   select {
     font: inherit;
@@ -393,6 +540,20 @@
     color: var(--accent);
     box-shadow: var(--ombre);
     font-weight: 600;
+  }
+  .grille {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 12px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .grille label {
+    font-size: 13px;
+    color: var(--texte-doux);
+  }
+  .aide.ok {
+    color: var(--succes);
   }
   .retour {
     margin: auto 0 0;

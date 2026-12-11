@@ -11,13 +11,19 @@
   import Editeur from "$lib/composants/Editeur.svelte";
   import Fiche from "$lib/composants/Fiche.svelte";
   import Reglages from "$lib/composants/Reglages.svelte";
+  import RevueIA from "$lib/composants/RevueIA.svelte";
   import { configuration, dansTauri } from "$lib/reglages.svelte.ts";
   import { SourceGrammalecte } from "$lib/correction/grammalecte.ts";
   import { FAMILLES, fusionner, type Famille, type Signalement } from "$lib/correction/signalement.ts";
   import { appliquer, evidentes } from "$lib/correction/corrections.ts";
   import { cleOccurrence, filtrer } from "$lib/correction/filtres.ts";
-  import { plagesModifiees } from "$lib/correction/differences.ts";
+  import { appliquerModifications, modifications as listerModifications, plagesModifiees, type Modification } from "$lib/correction/differences.ts";
   import { Historique } from "$lib/correction/historique.ts";
+  import { TONS, consigne, libelleAction, temperature, type Action } from "$lib/ia/consignes.ts";
+  import { assembler, decouper, nettoyerReponse } from "$lib/ia/texte.ts";
+  import { estAnglais, referencesPerdues, secretApparent } from "$lib/ia/garde-fous.ts";
+  import { annuler as annulerEnvoi, connexion, envoyer, listerModeles } from "$lib/ia/client.ts";
+  import { meilleurInstalle } from "$lib/ia/modeles.ts";
 
   const MAX_FICHES = 80;
   const DELAI_ANALYSE_MS = 250;
@@ -40,7 +46,13 @@
   let version = $state("");
   let enPause = $state(false);
   let reglagesOuverts = $state(false);
-  let bandeau = $state<{ nature: "info" | "alerte"; message: string } | null>(null);
+  let bandeau = $state<{ nature: "info" | "alerte"; message: string; action?: { libelle: string; faire: () => void } } | null>(null);
+  /** Demande d'IA en cours : action, bloc traité, aperçu de la réponse. */
+  let ia = $state<{ action: Action; id: number; bloc: number; blocs: number; recu: string } | null>(null);
+  let iaAnnulee = false;
+  /** Revue des modifications de l'IA : texte d'avant, modifications, celles qui sont gardées. */
+  let revue = $state<{ titre: string; avant: string; liste: Modification[]; retenues: Set<number>; perdues: string[] } | null>(null);
+  let menuReformuler = $state(false);
   let annonce = $state("");
   /** Incrémenté à chaque changement de l'historique, pour rafraîchir les boutons Annuler et Rétablir. */
   let versionHistorique = $state(0);
@@ -119,6 +131,7 @@
   }
 
   function surSaisie() {
+    if (revue) revue = null; // le texte est retouché à la main : la revue est terminée
     if (!frappeEnCours) {
       historique.memoriser({ texte: texteAvantFrappe, curseur: editeur.curseur() });
       frappeEnCours = true;
@@ -207,7 +220,118 @@
     annoncer(total ? `${total} correction${total > 1 ? "s" : ""} appliquée${total > 1 ? "s" : ""}.` : "Rien d'évident à corriger.");
   }
 
+  // ── IA ──────────────────────────────────────────────────────────────────────
+
+  const connexionIa = $derived(connexion(configuration.reglages.ia));
+
+  /** Vérifie les garde-fous puis lance l'action ; `forcer` passe la confirmation d'envoi en ligne. */
+  async function lancerIA(action: Action, forcer = false) {
+    menuReformuler = false;
+    if (ia || !texte.trim()) return;
+    let c = connexionIa;
+    if (!c.modele && c.fournisseur === "ollama") {
+      // Premier usage : on prend d'office le meilleur modèle conseillé installé.
+      const choix = meilleurInstalle(await listerModeles("ollama", c.adresse).catch(() => []));
+      if (choix) {
+        await configuration.modifierIa({ modele_ollama: choix });
+        c = connexion(configuration.reglages.ia);
+        annoncer(`Modèle d'IA choisi : ${choix} (modifiable dans les réglages).`);
+      }
+    }
+    if (!c.modele) {
+      bandeau = { nature: "alerte", message: "Aucun modèle d'IA choisi.", action: { libelle: "Choisir un modèle", faire: () => (reglagesOuverts = true) } };
+      return;
+    }
+    if (action === "relecture" && estAnglais(texte)) {
+      bandeau = { nature: "info", message: "Ce texte semble être en anglais : pas de relecture française." };
+      return;
+    }
+    const secret = c.local ? null : secretApparent(texte);
+    if (secret && !forcer) {
+      bandeau = {
+        nature: "alerte",
+        message: `Le texte semble contenir ${secret}. Il partirait vers ${c.nom}, un service en ligne.`,
+        action: { libelle: "Envoyer quand même", faire: () => lancerIA(action, true) },
+      };
+      return;
+    }
+    bandeau = null;
+    revue = null;
+    activeCle = null;
+    fixerOrigine();
+
+    const avant = texte;
+    const blocs = decouper(avant);
+    const textes: string[] = [];
+    iaAnnulee = false;
+    try {
+      // Un bloc après l'autre : un modèle local traite de toute façon une demande à la fois.
+      for (let i = 0; i < blocs.length; i++) {
+        if (!blocs[i].texte) {
+          textes.push("");
+          continue;
+        }
+        const envoi = envoyer(c, consigne(action), blocs[i].texte, temperature(action), (recu) => {
+          if (ia) ia.recu = recu;
+        });
+        ia = { action, id: envoi.id, bloc: i + 1, blocs: blocs.length, recu: "" };
+        const reponse = await envoi.reponse;
+        if (iaAnnulee) return;
+        textes.push(nettoyerReponse(reponse, blocs[i].texte));
+      }
+    } catch (e) {
+      bandeau = { nature: "alerte", message: e instanceof Error ? e.message : String(e) };
+      return;
+    } finally {
+      ia = null;
+    }
+    if (texte !== avant) {
+      bandeau = { nature: "info", message: "Le texte a changé pendant la demande : résultat de l'IA abandonné." };
+      return;
+    }
+    const apres = assembler(blocs, textes);
+    const liste = listerModifications(avant, apres);
+    if (!liste.length) {
+      annoncer(action === "relecture" ? "L'IA n'a trouvé aucune faute." : "L'IA n'a rien changé.");
+      return;
+    }
+    revue = {
+      titre: libelleAction(action),
+      avant,
+      liste,
+      retenues: new Set(liste.map((_, i) => i)),
+      perdues: referencesPerdues(avant, apres),
+    };
+    await changerTexte(apres);
+  }
+
+  function arreterIA() {
+    if (!ia) return;
+    iaAnnulee = true;
+    annulerEnvoi(ia.id);
+    ia = null;
+    annoncer("Demande à l'IA annulée.");
+  }
+
+  async function basculerModification(index: number) {
+    if (!revue) return;
+    const retenues = new Set(revue.retenues);
+    if (retenues.has(index)) retenues.delete(index);
+    else retenues.add(index);
+    revue.retenues = retenues;
+    await changerTexte(appliquerModifications(revue.avant, revue.liste, retenues), undefined, false);
+  }
+
+  async function annulerRevue() {
+    if (!revue) return;
+    const avant = revue.avant;
+    revue = null;
+    await changerTexte(avant, undefined, false);
+    annoncer("Modifications de l'IA annulées.");
+  }
+
   async function annuler() {
+    revue = null;
     if (frappeEnCours) {
       clearTimeout(minuterieAnalyse);
       frappeEnCours = false;
@@ -282,11 +406,20 @@
 
   function clavier(e: KeyboardEvent) {
     if (reglagesOuverts) return;
+    if (e.key === "Escape" && (ia || menuReformuler)) {
+      e.preventDefault();
+      if (menuReformuler) menuReformuler = false;
+      else arreterIA();
+      return;
+    }
     const ctrl = e.ctrlKey || e.metaKey;
     const touche = e.key.toLowerCase();
     if (ctrl && e.key === "Enter") {
       e.preventDefault();
       if (texte && dansTauri) remplacer();
+    } else if (ctrl && e.shiftKey && touche === "e") {
+      e.preventDefault();
+      lancerIA("relecture");
     } else if (ctrl && touche === "e") {
       e.preventDefault();
       corrigerEvident();
@@ -372,7 +505,7 @@
     <nav aria-label="Modes">
       <button class="onglet actif" aria-current="page">Correction</button>
       <button class="onglet" disabled title="Arrive à l'étape 4">Outils</button>
-      <button class="onglet" disabled title="Arrive à l'étape 2">IA</button>
+      <button class="onglet" disabled title="Discussion avec l'IA : arrive plus tard">IA</button>
     </nav>
     <div class="droite">
       {#if etatMoteur === "chargement"}
@@ -419,6 +552,10 @@
   {:else if bandeau}
     <div class="bandeau {bandeau.nature}" role="status">
       <span>{bandeau.message}</span>
+      {#if bandeau.action}
+        {@const action = bandeau.action}
+        <button class="lien" onclick={() => { bandeau = null; action.faire(); }}>{action.libelle}</button>
+      {/if}
       <button class="fermer" onclick={() => (bandeau = null)} aria-label="Fermer le message">×</button>
     </div>
   {/if}
@@ -461,6 +598,27 @@
           <span class="legende"><span class="echantillon"></span>modifié</span>
         {/if}
       </div>
+      {#if ia}
+        <div class="ia-en-cours" role="status">
+          <div class="ia-titre">
+            <span class="ia-point"></span>
+            <b>{libelleAction(ia.action)}</b>
+            <span class="ia-detail">{connexionIa.modele}{ia.blocs > 1 ? ` · bloc ${ia.bloc}/${ia.blocs}` : ""}</span>
+            <button class="lien" onclick={arreterIA}>Arrêter</button>
+          </div>
+          <p class="ia-apercu">{ia.recu ? ia.recu.slice(-280) : "Le modèle réfléchit…"}</p>
+        </div>
+      {:else if revue}
+        <RevueIA
+          titre={revue.titre}
+          liste={revue.liste}
+          retenues={revue.retenues}
+          perdues={revue.perdues}
+          onbasculer={basculerModification}
+          ontoutGarder={() => (revue = null)}
+          ontoutAnnuler={annulerRevue}
+        />
+      {/if}
       <div class="pastilles">
         {#each FAMILLES as f}
           {#if compte[f.cle]}
@@ -510,8 +668,28 @@
   <footer class="actions">
     <div class="groupe">
       <button class="bouton secondaire" onclick={corrigerEvident} disabled={!nbEvidentes} title="Ctrl+E">Corriger l'évident</button>
-      <button class="bouton secondaire" disabled title="Arrive avec l'IA (étape 2)">Tout corriger</button>
-      <button class="bouton secondaire" disabled title="Arrive avec l'IA (étape 2)">Reformuler ▾</button>
+      <button
+        class="bouton secondaire"
+        onclick={() => lancerIA("relecture")}
+        disabled={!texte.trim() || !!ia}
+        title="Relecture complète par l'IA, sans reformuler (Ctrl+Maj+E)">Tout corriger</button
+      >
+      <div class="menu-conteneur">
+        <button
+          class="bouton secondaire"
+          onclick={() => (menuReformuler = !menuReformuler)}
+          disabled={!texte.trim() || !!ia}
+          aria-expanded={menuReformuler}
+          aria-haspopup="menu">Reformuler ▾</button
+        >
+        {#if menuReformuler}
+          <div class="menu" role="menu">
+            {#each TONS as t}
+              <button role="menuitem" onclick={() => lancerIA(t.cle)}>{t.libelle}</button>
+            {/each}
+          </div>
+        {/if}
+      </div>
     </div>
     <div class="groupe">
       <button class="bouton secondaire" onclick={copier} disabled={!texte}>Copier</button>
@@ -533,6 +711,7 @@
       {:else}
         Chargement de Grammalecte…
       {/if}
+      · IA : {connexionIa.modele ? `${connexionIa.nom} (${connexionIa.modele})` : "aucun modèle"}
       {#if configuration.dictionnaire.length}· {configuration.dictionnaire.length} mot{configuration.dictionnaire.length > 1 ? "s" : ""} perso{/if}
       <span class="annonce" role="status">{annonce ? `· ${annonce}` : ""}</span>
     </span>
@@ -811,6 +990,72 @@
   .groupe {
     display: flex;
     gap: 8px;
+  }
+
+  /* IA */
+  .ia-en-cours {
+    margin: 0 8px 10px 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--bord));
+    background: var(--accent-doux);
+    animation: apparition 0.2s ease-out;
+  }
+  .ia-titre {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .ia-detail {
+    flex: 1;
+    color: var(--texte-doux);
+    font-size: 12px;
+  }
+  .ia-point {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulsation 1s ease-in-out infinite;
+  }
+  .ia-apercu {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--texte-doux);
+    white-space: pre-wrap;
+    max-height: 7.5em;
+    overflow: hidden;
+  }
+  .menu-conteneur {
+    position: relative;
+  }
+  .menu {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 0;
+    min-width: 180px;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--bord);
+    border-radius: 10px;
+    box-shadow: var(--ombre);
+    z-index: 10;
+    animation: apparition 0.15s ease-out;
+  }
+  .menu button {
+    border: 0;
+    background: none;
+    text-align: left;
+    padding: 7px 10px;
+    border-radius: 7px;
+  }
+  .menu button:hover {
+    background: var(--accent-doux);
+    color: var(--accent);
   }
 
   .ligne-etat {
