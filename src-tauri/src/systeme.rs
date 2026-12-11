@@ -11,23 +11,23 @@ use windows_sys::Win32::{
     System::DataExchange::GetClipboardSequenceNumber,
     System::Threading::{AttachThreadInput, GetCurrentThreadId},
     UI::Input::KeyboardAndMouse::{
-        GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
+        GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, SendInput,
         VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT,
     },
     UI::WindowsAndMessaging::{
         BringWindowToTop, GetClassNameW, GetForegroundWindow, GetWindowThreadProcessId, IsIconic,
-        SetForegroundWindow, ShowWindow, SW_RESTORE,
+        SW_RESTORE, SetForegroundWindow, ShowWindow,
     },
 };
 
 /// Classes de fenêtre des terminaux : on n'y simule jamais Ctrl+C, qui interromprait
 /// la commande en cours.
 const CLASSES_TERMINAL: &[&str] = &[
-    "ConsoleWindowClass",             // console Windows classique
-    "CASCADIA_HOSTING_WINDOW_CLASS",  // Windows Terminal
-    "mintty",                         // Git Bash, Cygwin
+    "ConsoleWindowClass",            // console Windows classique
+    "CASCADIA_HOSTING_WINDOW_CLASS", // Windows Terminal
+    "mintty",                        // Git Bash, Cygwin
     "PuTTY",
-    "VirtualConsoleClass",            // ConEmu
+    "VirtualConsoleClass", // ConEmu
 ];
 
 #[cfg(windows)]
@@ -55,7 +55,10 @@ pub fn attendre_relachement(delai_max: Duration) {
     let debut = Instant::now();
     let enfoncee = |vk: u16| unsafe { (GetAsyncKeyState(vk as i32) as u16 & 0x8000) != 0 };
     while debut.elapsed() < delai_max {
-        if ![VK_CONTROL, VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN].iter().any(|&vk| enfoncee(vk)) {
+        if ![VK_CONTROL, VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN]
+            .iter()
+            .any(|&vk| enfoncee(vk))
+        {
             return;
         }
         sleep(Duration::from_millis(10));
@@ -89,7 +92,11 @@ pub fn ctrl_plus(lettre: u8) {
         touche(VK_CONTROL, true),
     ];
     unsafe {
-        SendInput(sequence.len() as u32, sequence.as_ptr(), std::mem::size_of::<INPUT>() as i32);
+        SendInput(
+            sequence.len() as u32,
+            sequence.as_ptr(),
+            std::mem::size_of::<INPUT>() as i32,
+        );
     }
 }
 

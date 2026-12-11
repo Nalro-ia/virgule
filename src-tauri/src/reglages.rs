@@ -1,0 +1,124 @@
+//! Réglages et dictionnaire personnel, enregistrés dans le dossier de configuration de
+//! l'utilisateur (sous Windows : `%APPDATA%\<identifiant de l'application>`).
+//!
+//! - `reglages.json` : les réglages ; un champ absent ou illisible reprend sa valeur par
+//!   défaut, pour qu'une ancienne version du fichier reste toujours lisible.
+//! - `dictionnaire.txt` : un mot par ligne, modifiable à la main.
+
+use std::fs;
+use std::path::PathBuf;
+
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Manager};
+
+const FICHIER_REGLAGES: &str = "reglages.json";
+const FICHIER_DICTIONNAIRE: &str = "dictionnaire.txt";
+
+/// Raccourci global proposé au premier lancement.
+pub const RACCOURCI_PAR_DEFAUT: &str = "Ctrl+Alt+R";
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Reglages {
+    /// « systeme », « clair » ou « sombre ».
+    pub theme: String,
+    /// Raccourci global, au format « Ctrl+Alt+R ».
+    pub raccourci: String,
+    /// Identifiants des règles Grammalecte que l'utilisateur ne veut plus voir.
+    pub regles_ignorees: Vec<String>,
+    /// Signale aussi l'apostrophe droite et les espaces insécables manquantes.
+    pub typographie_stricte: bool,
+    /// Minutes d'inactivité, fenêtre fermée, avant de libérer la mémoire du moteur
+    /// (0 = jamais).
+    pub liberation_memoire_minutes: u32,
+}
+
+impl Default for Reglages {
+    fn default() -> Self {
+        Self {
+            theme: "systeme".into(),
+            raccourci: RACCOURCI_PAR_DEFAUT.into(),
+            regles_ignorees: Vec::new(),
+            typographie_stricte: false,
+            liberation_memoire_minutes: 10,
+        }
+    }
+}
+
+fn dossier(app: &AppHandle) -> Result<PathBuf, String> {
+    let dossier = app
+        .path()
+        .app_config_dir()
+        .map_err(|e| format!("Dossier de configuration introuvable : {e}"))?;
+    fs::create_dir_all(&dossier)
+        .map_err(|e| format!("Impossible de créer {}: {e}", dossier.display()))?;
+    Ok(dossier)
+}
+
+/// Écrit d'abord dans un fichier temporaire, puis le renomme : un arrêt brutal pendant
+/// l'écriture ne laisse jamais un fichier à moitié écrit.
+fn ecrire_sans_risque(chemin: &PathBuf, contenu: &str) -> Result<(), String> {
+    let temporaire = chemin.with_extension("tmp");
+    fs::write(&temporaire, contenu)
+        .map_err(|e| format!("Écriture impossible ({}) : {e}", temporaire.display()))?;
+    fs::rename(&temporaire, chemin)
+        .map_err(|e| format!("Écriture impossible ({}) : {e}", chemin.display()))
+}
+
+pub fn lire(app: &AppHandle) -> Reglages {
+    dossier(app)
+        .ok()
+        .and_then(|d| fs::read_to_string(d.join(FICHIER_REGLAGES)).ok())
+        .and_then(|texte| serde_json::from_str(&texte).ok())
+        .unwrap_or_default()
+}
+
+pub fn ecrire(app: &AppHandle, reglages: &Reglages) -> Result<(), String> {
+    let texte = serde_json::to_string_pretty(reglages).map_err(|e| e.to_string())?;
+    ecrire_sans_risque(&dossier(app)?.join(FICHIER_REGLAGES), &texte)
+}
+
+/// Mots du dictionnaire personnel : lignes non vides, sans doublons, dans l'ordre du fichier.
+pub fn lire_dictionnaire(app: &AppHandle) -> Vec<String> {
+    let texte = dossier(app)
+        .ok()
+        .and_then(|d| fs::read_to_string(d.join(FICHIER_DICTIONNAIRE)).ok())
+        .unwrap_or_default();
+    nettoyer_mots(texte.lines())
+}
+
+pub fn ecrire_dictionnaire(app: &AppHandle, mots: &[String]) -> Result<(), String> {
+    let mut texte = nettoyer_mots(mots.iter().map(String::as_str)).join("\n");
+    texte.push('\n');
+    ecrire_sans_risque(&dossier(app)?.join(FICHIER_DICTIONNAIRE), &texte)
+}
+
+fn nettoyer_mots<'a>(lignes: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut mots: Vec<String> = Vec::new();
+    for ligne in lignes {
+        let mot = ligne.trim();
+        if !mot.is_empty() && !mots.iter().any(|m| m == mot) {
+            mots.push(mot.to_string());
+        }
+    }
+    mots
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn un_fichier_incomplet_garde_les_valeurs_par_defaut() {
+        let r: Reglages = serde_json::from_str(r#"{ "theme": "sombre" }"#).unwrap();
+        assert_eq!(r.theme, "sombre");
+        assert_eq!(r.raccourci, RACCOURCI_PAR_DEFAUT);
+        assert_eq!(r.liberation_memoire_minutes, 10);
+    }
+
+    #[test]
+    fn les_mots_sont_nettoyes() {
+        let mots = nettoyer_mots(["  Tauri ", "", "Svelte", "Tauri"].into_iter());
+        assert_eq!(mots, vec!["Tauri", "Svelte"]);
+    }
+}
