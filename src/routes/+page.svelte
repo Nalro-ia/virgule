@@ -20,6 +20,7 @@
   import { cleOccurrence, filtrer } from "$lib/correction/filtres.ts";
   import { appliquerModifications, modifications as listerModifications, plagesModifiees, type Modification } from "$lib/correction/differences.ts";
   import { Historique } from "$lib/correction/historique.ts";
+  import { analyserStyle } from "$lib/correction/style.ts";
   import {
     CONSIGNE_EXPLICATION,
     TONS,
@@ -115,6 +116,14 @@
     grammalecte.definirReglages({ typographieStricte }).then(() => analyser());
   });
 
+  // Réglages de style modifiés : nouvelle analyse (Grammalecte garde ses résultats en cache).
+  let styleConnu = "";
+  $effect(() => {
+    const style = JSON.stringify(configuration.reglages.style);
+    if (styleConnu && style !== styleConnu) analyser();
+    styleConnu = style;
+  });
+
   function annoncer(message: string) {
     annonce = message;
     clearTimeout(minuterieAnnonce);
@@ -132,8 +141,7 @@
       const r = await grammalecte.analyser(instantane);
       etatMoteur = "pret";
       if (instantane !== texte) return; // texte modifié entre-temps : une autre analyse suit
-      // Une seule source pour l'instant ; les règles Virgule et l'IA s'ajouteront ici.
-      signalements = fusionner([r.signalements]);
+      signalements = fusionner([r.signalements, analyserStyle(instantane, configuration.reglages.style)]);
       if (r.nouveaux) dureeAnalyse = r.duree;
       if (filtre && compte[filtre] === 0) filtre = null;
     } catch (e) {

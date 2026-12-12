@@ -5,6 +5,7 @@
 // l'interface avec `npm run dev`), ils sont gardés dans le stockage local.
 
 import { invoke } from "@tauri-apps/api/core";
+import { REGLAGES_STYLE_PAR_DEFAUT, type ReglagesStyle } from "$lib/correction/style.ts";
 
 export type Theme = "systeme" | "clair" | "sombre";
 
@@ -17,6 +18,7 @@ export interface Reglages {
   liberation_memoire_minutes: number;
   ia: ReglagesIa;
   assistant_vu: boolean;
+  style: ReglagesStyle;
 }
 
 /** Même structure que `ReglagesIa` dans src-tauri/src/reglages.rs. */
@@ -48,11 +50,12 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   liberation_memoire_minutes: 10,
   ia: REGLAGES_IA_PAR_DEFAUT,
   assistant_vu: false,
+  style: REGLAGES_STYLE_PAR_DEFAUT,
 };
 
 /** Complète des réglages lus (peut-être d'une version plus ancienne) avec les valeurs par défaut. */
 function completer(lus: Partial<Reglages>): Reglages {
-  return { ...REGLAGES_PAR_DEFAUT, ...lus, ia: { ...REGLAGES_IA_PAR_DEFAUT, ...lus.ia } };
+  return { ...REGLAGES_PAR_DEFAUT, ...lus, ia: { ...REGLAGES_IA_PAR_DEFAUT, ...lus.ia }, style: { ...REGLAGES_STYLE_PAR_DEFAUT, ...lus.style } };
 }
 
 export const dansTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
