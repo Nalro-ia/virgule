@@ -13,6 +13,7 @@
   import Reglages from "$lib/composants/Reglages.svelte";
   import RevueIA from "$lib/composants/RevueIA.svelte";
   import Assistant from "$lib/composants/Assistant.svelte";
+  import MiseAJour from "$lib/composants/MiseAJour.svelte";
   import Outils, { type Outil } from "$lib/composants/Outils.svelte";
   import { configuration, dansTauri } from "$lib/reglages.svelte.ts";
   import { SourceGrammalecte } from "$lib/correction/grammalecte.ts";
@@ -585,28 +586,13 @@
     }
   }
 
-  // Mises à jour signées (src-tauri/src/mises_a_jour.rs) : rien ne s'installe sans accord.
-  const MESSAGE_ACCUEIL = "Virgule reste actif en arrière-plan.";
+  // Mises à jour signées : annoncées par une carte (MiseAJour.svelte), rien ne s'installe sans accord.
+  let miseAJour = $state<{ version: string; notes: string | null } | null>(null);
   async function verifierMiseAJour() {
     try {
-      const maj = await invoke<{ version: string; notes: string | null } | null>("maj_verifier");
-      // Remplace le message d'accueil, mais jamais une alerte ni un message lié à une action.
-      if (!maj || (bandeau && !bandeau.message.startsWith(MESSAGE_ACCUEIL))) return;
-      bandeau = {
-        nature: "info",
-        message: `Virgule ${maj.version} est disponible.`,
-        action: { libelle: "Installer et relancer", faire: installerMiseAJour },
-      };
+      miseAJour = await invoke<{ version: string; notes: string | null } | null>("maj_verifier");
     } catch {
       // Hors ligne, ou aucune version publiée : rien à signaler.
-    }
-  }
-  async function installerMiseAJour() {
-    bandeau = { nature: "info", message: "Téléchargement et vérification de la mise à jour…" };
-    try {
-      await invoke("maj_installer");
-    } catch (e) {
-      bandeau = { nature: "alerte", message: e instanceof Error ? e.message : String(e) };
     }
   }
 
@@ -626,7 +612,7 @@
         enPause = i.en_pause;
         bandeau = i.erreur_raccourci
           ? { nature: "alerte", message: `${i.erreur_raccourci} Choisis-en un autre dans les réglages.` }
-          : { nature: "info", message: `${MESSAGE_ACCUEIL} Sélectionne un texte dans n'importe quelle application, puis ${raccourci}.` };
+          : { nature: "info", message: `Virgule reste actif en arrière-plan. Sélectionne un texte dans n'importe quelle application, puis ${raccourci}.` };
       } else {
         bandeau = { nature: "info", message: "Mode navigateur : colle ou écris un texte pour l'analyser." };
       }
@@ -730,7 +716,7 @@
       <span>{bandeau.message}</span>
       {#if bandeau.action}
         {@const action = bandeau.action}
-        <button class="lien" onclick={() => { bandeau = null; action.faire(); }}>{action.libelle}</button>
+        <button class="lien" onclick={() => { const faire = action.faire; bandeau = null; faire(); }}>{action.libelle}</button>
       {/if}
       <button class="fermer" onclick={() => (bandeau = null)} aria-label="Fermer le message">×</button>
     </div>
@@ -945,6 +931,8 @@
 
 {#if assistantOuvert}
   <Assistant onterminer={() => (assistantOuvert = false)} />
+{:else if miseAJour && !reglagesOuverts}
+  <MiseAJour version={miseAJour.version} versionActuelle={version} notes={miseAJour.notes} onfermer={() => (miseAJour = null)} />
 {/if}
 
 <style>

@@ -20,7 +20,10 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ### Corrigé
 
-- L'annonce d'une mise à jour ne s'affichait pas : le message d'accueil restait en place.
+- Mises à jour : l'annonce restait cachée derrière le message d'accueil, et le bouton
+  « Installer et relancer » n'agissait pas. Elles sont maintenant annoncées par une
+  carte au centre de la fenêtre (« Plus tard » ou « Installer et relancer »).
+- Les boutons d'action des bandeaux (« Choisir un modèle »…) n'agissaient pas.
 
 ## [1.0.0] — 2026-12-12
 
