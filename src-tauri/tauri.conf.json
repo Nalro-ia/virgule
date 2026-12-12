@@ -30,7 +30,7 @@
     "active": true,
     "targets": ["nsis"],
     "publisher": "Virgule",
-    "copyright": "Virgule — licence GPL v3",
+    "copyright": "© 2026 Orlan (Nalro-IA) — GPL v3 ou ultérieure, conditions supplémentaires",
     "category": "Productivity",
     "shortDescription": "Correcteur de français local, avec une IA en option",
     "license": "GPL-3.0-or-later",

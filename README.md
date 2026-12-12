@@ -120,7 +120,10 @@ npm run tauri dev
 
 ## Licence
 
-Virgule est un logiciel libre sous licence **GPL v3 ou ultérieure** (voir [LICENSE](LICENSE)).
+Virgule est un logiciel libre sous licence **GPL v3 ou ultérieure** (voir [LICENSE](LICENSE)),
+avec des [conditions supplémentaires](CONDITIONS-SUPPLEMENTAIRES.md) prévues par son
+article 7 : la mention d'auteur doit être conservée, une version modifiée doit porter
+un autre nom et le nom « Virgule » n'est pas cédé. Créé par Orlan (Nalro-IA).
 
 L'analyse repose sur [Grammalecte](https://grammalecte.net) d'Olivier R. (GPL v3),
 fourni tel quel dans `vendor/` (voir [vendor/PROVENANCE.md](vendor/PROVENANCE.md)).

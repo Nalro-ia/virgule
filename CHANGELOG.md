@@ -9,6 +9,12 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+
+- Conditions supplémentaires de la licence (article 7 de la GPL v3) : mention d'auteur
+  conservée, versions modifiées marquées, nom non cédé.
+- Section « À propos » dans les réglages.
+
 ## [1.0.0] — 2026-12-12
 
 Finition 1.0 (étape 6). Bilan : [docs/BILAN-ETAPE-6.md](docs/BILAN-ETAPE-6.md).
