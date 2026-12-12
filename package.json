@@ -1,6 +1,6 @@
 {
   "name": "virgule",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "Correcteur d'orthographe, de grammaire et de conjugaison français, local, avec IA",
   "type": "module",
   "scripts": {

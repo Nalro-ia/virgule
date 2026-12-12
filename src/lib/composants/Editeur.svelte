@@ -192,7 +192,7 @@
     text-decoration: underline dotted var(--f-typographie) 2px;
   }
   mark.f-style {
-    text-decoration: underline dashed var(--f-style) 1.5px;
+    text-decoration: underline dotted var(--f-style) 1px;
   }
   mark.actif {
     background: color-mix(in srgb, var(--accent) 18%, transparent);

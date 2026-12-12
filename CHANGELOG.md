@@ -9,6 +9,14 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.6.2] — 2026-12-12
+
+### Modifié
+
+- Conseils de style (répétitions, phrases longues) : soulignés en gris discret et en
+  pointillés fins au lieu du vert, qui pouvait passer pour une validation ; ils sont
+  rangés après les fautes dans la liste « À corriger ».
+
 ## [0.6.1] — 2026-12-12
 
 Correctifs issus des essais manuels 12 à 15 sur un vrai texte.
@@ -152,7 +160,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.1...HEAD
+[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/OWNER/virgule/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/OWNER/virgule/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/OWNER/virgule/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/OWNER/virgule/compare/v0.4.0...v0.5.0

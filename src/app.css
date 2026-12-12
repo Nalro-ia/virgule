@@ -28,7 +28,8 @@
   --f-grammaire: light-dark(#3e63dd, #6f8dff);
   --f-conjugaison: light-dark(#8e4ec6, #b78af0);
   --f-typographie: light-dark(#c26a00, #f0a43a);
-  --f-style: light-dark(#0f8a7c, #3cc7b4);
+  /* Style : simple conseil, en gris discret pour ne ressembler ni à une faute ni à une validation. */
+  --f-style: light-dark(#7a808c, #8b92a0);
   /* Passages modifiés depuis l'origine. */
   --modifie: light-dark(rgba(34, 160, 90, 0.16), rgba(60, 200, 120, 0.18));
   --succes: light-dark(#1f8a4c, #4cc98a);

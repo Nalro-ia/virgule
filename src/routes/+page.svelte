@@ -96,7 +96,12 @@
       occurrencesIgnorees,
     }),
   );
-  const filtrees = $derived(filtre ? visibles.filter((s) => s.famille === filtre) : visibles);
+  // Liste affichée : les conseils de style (répétitions, phrases longues) viennent après les fautes.
+  const filtrees = $derived(
+    filtre
+      ? visibles.filter((s) => s.famille === filtre)
+      : [...visibles.filter((s) => s.famille !== "style"), ...visibles.filter((s) => s.famille === "style")],
+  );
   const nbEvidentes = $derived(evidentes(visibles).length);
   const compte = $derived(
     Object.fromEntries(FAMILLES.map((f) => [f.cle, visibles.filter((s) => s.famille === f.cle).length])),
