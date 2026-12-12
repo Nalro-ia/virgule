@@ -6,6 +6,7 @@
 //! réglages. Toute la correction se fait dans l'interface (TypeScript et Grammalecte).
 
 mod ia;
+mod languagetool;
 mod materiel;
 mod reglages;
 mod systeme;
@@ -360,6 +361,9 @@ pub fn run() {
             ia::ia_telecharger,
             ia::ia_modele_charge,
             ia::ouvrir_page_ollama,
+            languagetool::lt_verifier,
+            languagetool::lt_tester,
+            languagetool::ouvrir_page_languagetool,
             materiel::detecter_materiel
         ])
         .run(tauri::generate_context!())

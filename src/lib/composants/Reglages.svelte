@@ -5,6 +5,7 @@
   import { chargerCatalogue, clePresente, detecterMateriel, enregistrerCle, listerModeles } from "$lib/ia/client.ts";
   import { PALIERS, memoireGraphique, memoireVive, palier, type Catalogue, type Materiel } from "$lib/ia/materiel.ts";
   import ChoixModele from "./ChoixModele.svelte";
+  import { ouvrirPageLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
   import { estConseille as conseille, meilleurInstalle } from "$lib/ia/modeles.ts";
 
   interface Props {
@@ -13,6 +14,20 @@
     onassistant: () => void;
   }
   let { onfermer, onassistant }: Props = $props();
+
+  // Analyse renforcée (LanguageTool) : saisie de l'adresse et test de connexion.
+  let adresseLT = $state(configuration.reglages.languagetool.adresse);
+  let testLT = $state<{ ok: boolean; message: string } | null>(null);
+  async function testerLT() {
+    testLT = { ok: true, message: "Test en cours…" };
+    try {
+      const version = await testerLanguageTool(adresseLT);
+      testLT = { ok: true, message: `Connexion réussie : LanguageTool ${version}.` };
+      await configuration.modifier({ languagetool: { ...configuration.reglages.languagetool, adresse: adresseLT } });
+    } catch (e) {
+      testLT = { ok: false, message: e instanceof Error ? e.message : String(e) };
+    }
+  }
 
   type Section = "general" | "correction" | "ia" | "dictionnaire" | "apparence";
   const SECTIONS: { cle: Section; libelle: string }[] = [
@@ -250,6 +265,27 @@
               {#each [20, 25, 30, 35, 40] as n}<option value={n}>{n} mots</option>{/each}
             </select>
           </label>
+        </section>
+        <section>
+          <h3>Analyse renforcée (LanguageTool)</h3>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={r.languagetool.actif}
+              onchange={(e) => modifier(() => configuration.modifier({ languagetool: { ...r.languagetool, actif: e.currentTarget.checked } }))}
+            />
+            Ajouter les signalements d'un serveur LanguageTool installé sur cet ordinateur
+          </label>
+          <div class="ligne">
+            <input type="text" bind:value={adresseLT} aria-label="Adresse du serveur LanguageTool" spellcheck="false" />
+            <button class="bouton secondaire" onclick={testerLT}>Tester</button>
+          </div>
+          {#if testLT}<p class="aide" class:erreur={!testLT.ok}>{testLT.message}</p>{/if}
+          <p class="aide">
+            Facultatif. LanguageTool demande Java et environ 250 Mo. Télécharge le serveur depuis la page officielle, puis
+            lance-le sur le port 8081. Seule une adresse locale est acceptée : ton texte ne quitte pas l'ordinateur.
+            <button class="lien" onclick={() => ouvrirPageLanguageTool()}>Page officielle de LanguageTool</button>
+          </p>
         </section>
         <section>
           <h3>Règles désactivées</h3>

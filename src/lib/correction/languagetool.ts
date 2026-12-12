@@ -1,0 +1,123 @@
+// Module LanguageTool facultatif : convertit les réponses d'un serveur LanguageTool
+// local en signalements Virgule. L'appel passe par le Rust (commande `lt_verifier`,
+// qui refuse toute adresse non locale) ; en mode navigateur, par fetch direct.
+
+import { invoke } from "@tauri-apps/api/core";
+import type { Famille, Signalement } from "./signalement.ts";
+
+export interface ReglagesLanguageTool {
+  actif: boolean;
+  adresse: string;
+}
+
+export const REGLAGES_LT_PAR_DEFAUT: ReglagesLanguageTool = { actif: false, adresse: "http://127.0.0.1:8081" };
+
+/** Correspondance (partielle) d'une réponse de LanguageTool. */
+export interface CorrespondanceLT {
+  message: string;
+  shortMessage?: string;
+  offset: number;
+  length: number;
+  replacements: { value: string }[];
+  rule: { id: string; issueType?: string; category?: { id: string } };
+}
+
+const FAMILLE_PAR_CATEGORIE: Record<string, Famille> = {
+  TYPOS: "orthographe",
+  CASING: "orthographe",
+  GRAMMAR: "grammaire",
+  CONFUSED_WORDS: "grammaire",
+  AGREEMENT: "grammaire",
+  PUNCTUATION: "typographie",
+  TYPOGRAPHY: "typographie",
+  STYLE: "style",
+  REDUNDANCY: "style",
+  REPETITIONS: "style",
+  REPETITIONS_STYLE: "style",
+  PLAIN_ENGLISH: "style",
+  COLLOQUIALISMS: "style",
+};
+
+/** Règles de LanguageTool redondantes avec Virgule ou trop bavardes dans un message courant. */
+export const REGLES_LT_DESACTIVEES = [
+  "WHITESPACE_RULE", // espaces multiples : Grammalecte s'en charge
+  "FRENCH_WHITESPACE", // espaces insécables : seulement en typographie stricte
+  "APOS_TYP", // apostrophe typographique : idem
+  "FR_SPELLING_RULE", // orthographe : Grammalecte et le dictionnaire personnel s'en chargent
+];
+
+export function familleLT(c: CorrespondanceLT): Famille {
+  if (c.rule.issueType === "misspelling") return "orthographe";
+  if (c.rule.issueType === "typographical") return "typographie";
+  if (c.rule.issueType === "style") return "style";
+  return FAMILLE_PAR_CATEGORIE[c.rule.category?.id ?? ""] ?? "grammaire";
+}
+
+/** Signalements Virgule à partir des correspondances de LanguageTool. */
+export function versSignalements(correspondances: CorrespondanceLT[], decalage = 0): Signalement[] {
+  return correspondances
+    .filter((c) => c.length > 0)
+    .map((c) => ({
+      debut: decalage + c.offset,
+      fin: decalage + c.offset + c.length,
+      famille: familleLT(c),
+      regle: `lt_${c.rule.id}`,
+      message: c.message,
+      suggestions: c.replacements.slice(0, 5).map((r) => r.value),
+      lien: "",
+      sources: ["languagetool" as const],
+      confiance: "moyenne" as const,
+    }));
+}
+
+export const dansTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+function desactivees(typographieStricte: boolean): string {
+  return REGLES_LT_DESACTIVEES.filter((r) => !(typographieStricte && (r === "FRENCH_WHITESPACE" || r === "APOS_TYP"))).join(",");
+}
+
+async function demander(adresse: string, texte: string, typographieStricte: boolean): Promise<{ matches: CorrespondanceLT[]; software?: { version?: string } }> {
+  if (dansTauri) return invoke("lt_verifier", { adresse, texte, desactivees: desactivees(typographieStricte) });
+  // Mode navigateur (développement) : le serveur doit avoir été lancé avec --allow-origin.
+  const corps = new URLSearchParams({ text: texte, language: "fr", disabledRules: desactivees(typographieStricte) });
+  const r = await fetch(`${adresse.replace(/\/+$/, "")}/v2/check`, { method: "POST", body: corps }).catch(() => {
+    throw new Error(`LanguageTool ne répond pas à ${adresse}. Le serveur est-il lancé ?`);
+  });
+  if (!r.ok) throw new Error(`LanguageTool a répondu « ${r.status} ».`);
+  return r.json();
+}
+
+/**
+ * Analyse par LanguageTool, avec un cache par texte : la même version du texte n'est
+ * jamais envoyée deux fois.
+ */
+export class SourceLanguageTool {
+  private cache = new Map<string, Signalement[]>();
+
+  async analyser(texte: string, r: ReglagesLanguageTool, typographieStricte: boolean): Promise<Signalement[]> {
+    const cle = `${typographieStricte}|${texte}`;
+    const deja = this.cache.get(cle);
+    if (deja) return deja;
+    const reponse = await demander(r.adresse, texte, typographieStricte);
+    const signalements = versSignalements(reponse.matches ?? []);
+    if (this.cache.size > 50) this.cache.clear();
+    this.cache.set(cle, signalements);
+    return signalements;
+  }
+
+  vider() {
+    this.cache.clear();
+  }
+}
+
+/** Version du serveur : teste la connexion depuis les réglages. */
+export async function testerLanguageTool(adresse: string): Promise<string> {
+  if (dansTauri) return invoke("lt_tester", { adresse });
+  const r = await demander(adresse, "Bonjour.", false);
+  return r.software?.version ?? "version inconnue";
+}
+
+export async function ouvrirPageLanguageTool(): Promise<void> {
+  if (dansTauri) await invoke("ouvrir_page_languagetool");
+  else window.open("https://dev.languagetool.org/http-server", "_blank");
+}
