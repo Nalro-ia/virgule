@@ -265,6 +265,18 @@
             {#each LIBERATION as l}<option value={l.minutes}>{l.libelle}</option>{/each}
           </select>
         </section>
+        <section>
+          <h3>À propos</h3>
+          <p class="aide">
+            <strong>Virgule</strong>, créé par Orlan (Nalro-IA). Logiciel libre sous licence GPL v3 ou ultérieure, avec
+            des conditions supplémentaires : la mention d'auteur doit être conservée, et une version modifiée doit être
+            présentée comme différente de Virgule.
+          </p>
+          <p class="aide">
+            Analyse grammaticale : Grammalecte, d'Olivier R. (GPL v3).<br />
+            Code source : github.com/Nalro-IA/virgule
+          </p>
+        </section>
       {:else if section === "correction"}
         <section>
           <h3>Typographie stricte</h3>
