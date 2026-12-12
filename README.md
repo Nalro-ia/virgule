@@ -108,7 +108,9 @@ Sur le [corpus de référence](tests/corpus/reference.json) (62 fautes courantes
 32 phrases correctes, écrites pour le projet) : **98 %** des fautes détectées (79 % avec
 Grammalecte seul), **94 %** de bonnes suggestions, **aucune** fausse alerte. Sur un
 [second corpus](tests/corpus/validation.json) écrit après les règles : 100 % des fautes,
-aucune fausse alerte. `npm run corpus` refait la mesure.
+aucune fausse alerte. Avec LanguageTool en plus : 96 % de bonnes suggestions sur le
+premier corpus, 100 % sur le second, toujours sans fausse alerte. `npm run corpus`
+refait la mesure (`-- --languagetool` avec un serveur local lancé).
 
 ## Documentation
 
