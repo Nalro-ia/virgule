@@ -173,7 +173,8 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
 
 ## Où sont les données de l'utilisateur
 
-Dans `%APPDATA%\fr.virgule.app\` :
+Dans `%APPDATA%\io.github.nalro-ia.virgule\` (les fichiers de l'ancien dossier
+`fr.virgule.app` y sont repris au premier lancement) :
 - `reglages.json` : réglages (un champ manquant reprend sa valeur par défaut) ;
 - `dictionnaire.txt` : dictionnaire personnel, un mot par ligne, modifiable à la main.
 

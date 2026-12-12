@@ -139,9 +139,34 @@ fn dossier(app: &AppHandle) -> Result<PathBuf, String> {
         .path()
         .app_config_dir()
         .map_err(|e| format!("Dossier de configuration introuvable : {e}"))?;
+    let nouveau = !dossier.exists();
     fs::create_dir_all(&dossier)
         .map_err(|e| format!("Impossible de créer {}: {e}", dossier.display()))?;
+    if nouveau {
+        reprendre_ancien_dossier(&dossier);
+    }
     Ok(dossier)
+}
+
+/// Identifiant provisoire utilisé jusqu'à la version 0.6 : ses fichiers sont repris une
+/// fois, au premier lancement avec le nouvel identifiant. L'ancien dossier est laissé
+/// tel quel (rien n'est supprimé).
+const ANCIEN_IDENTIFIANT: &str = "fr.virgule.app";
+
+fn reprendre_ancien_dossier(dossier: &std::path::Path) {
+    let Some(parent) = dossier.parent() else {
+        return;
+    };
+    let ancien = parent.join(ANCIEN_IDENTIFIANT);
+    if ancien == dossier {
+        return;
+    }
+    for fichier in [FICHIER_REGLAGES, FICHIER_DICTIONNAIRE] {
+        let source = ancien.join(fichier);
+        if source.is_file() {
+            let _ = fs::copy(&source, dossier.join(fichier));
+        }
+    }
 }
 
 /// Écrit d'abord dans un fichier temporaire, puis le renomme : un arrêt brutal pendant

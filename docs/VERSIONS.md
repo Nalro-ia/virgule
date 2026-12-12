@@ -87,7 +87,7 @@ Le dépôt reste **privé** tant que ces points ne sont pas réglés :
 - [x] journal des modifications, guides de développement et de contribution
 - [x] intégration continue
 - [x] icône propre au projet
-- [ ] identifiant d'application définitif (aujourd'hui `fr.virgule.app`, provisoire)
+- [x] identifiant d'application définitif : `io.github.nalro-ia.virgule`
 - [ ] disponibilité du nom « Virgule » vérifiée (GitHub, marque)
 - [x] adresse du dépôt dans `CHANGELOG.md` (Nalro-IA/virgule)
 - [ ] captures d'écran dans le README
