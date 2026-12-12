@@ -185,7 +185,7 @@ l'utilisateur lance l'application avec `--arriere-plan` (fenêtre cachée).
 
 `mises_a_jour.rs` s'appuie sur le module officiel `tauri-plugin-updater`. L'adresse et
 la clé publique sont dans `plugins.updater` de `tauri.conf.json`. La fenêtre vérifie
-8 secondes après le démarrage (si le réglage le permet) et annonce la nouvelle version
+3 secondes après le démarrage (si le réglage le permet) et annonce la nouvelle version
 par une carte au centre (`src/lib/composants/MiseAJour.svelte`) : « Plus tard » ou
 « Installer et relancer », puis progression ou erreur. La publication et la signature sont décrites dans
 [VERSIONS.md](VERSIONS.md#clé-de-signature-des-mises-à-jour).

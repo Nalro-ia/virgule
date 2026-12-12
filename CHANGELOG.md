@@ -9,6 +9,10 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Modifié
+
+- La recherche de mise à jour démarre 3 secondes après l'ouverture (au lieu de 8).
+
 ## [1.0.2] — 2026-12-12
 
 ### Corrigé
