@@ -71,34 +71,88 @@ export function confiance(nbSources: number, nbSuggestions: number): Confiance {
   return "moyenne";
 }
 
+const RANG_CONFIANCE: Record<Confiance, number> = { basse: 0, moyenne: 1, haute: 2 };
+
+/** Une règle générique (mot inconnu du dictionnaire) cède la place à une règle précise. */
+const generique = (s: Signalement) => s.regle === "ortho";
+
 /**
- * Rassemble les signalements de plusieurs sources. Deux signalements sur exactement
- * le même passage n'en font plus qu'un : sources réunies, suggestions mises en commun
- * (celles proposées par plusieurs sources en tête), confiance recalculée.
+ * Rassemble les signalements de plusieurs sources.
+ *
+ * - Même passage, ou passages qui se chevauchent venant de **sources différentes** : une
+ *   seule fiche, sur l'union des passages. (Deux signalements d'une même source qui se
+ *   chevauchent restent séparés : la source les a voulus distincts.)
+ * - Les suggestions sont comparées par le texte qu'elles produisent sur l'union : deux
+ *   sources qui mènent au même résultat votent pour la même correction. Celle qui a le
+ *   plus de voix passe en tête ; à égalité, celles de la règle principale d'abord.
+ * - Règle principale (message, famille) : une règle précise plutôt que « mot inconnu »,
+ *   puis la plus confiante, puis la première source (Grammalecte).
+ * - Confiance : haute si deux sources s'accordent sur la première correction, sinon la
+ *   plus haute des signalements réunis.
+ *
+ * `texte` sert à comparer les corrections de passages différents ; sans lui, seuls les
+ * passages identiques sont réunis.
  */
-export function fusionner(listes: Signalement[][]): Signalement[] {
-  const parPassage = new Map<string, { signalement: Signalement; votes: Map<string, number> }>();
-  for (const liste of listes) {
-    for (const s of liste) {
-      const cle = `${s.debut}:${s.fin}`;
-      const deja = parPassage.get(cle);
-      if (!deja) {
-        const votes = new Map<string, number>();
-        s.suggestions.forEach((x) => votes.set(x, 1));
-        parPassage.set(cle, { signalement: { ...s, sources: [...s.sources] }, votes });
+export function fusionner(listes: Signalement[][], texte?: string): Signalement[] {
+  const tous = listes.flatMap((liste, rangSource) => liste.map((s) => ({ s, rangSource })));
+  tous.sort((a, b) => a.s.debut - b.s.debut || a.s.fin - b.s.fin);
+
+  // Groupes (signalements triés par position) : un signalement rejoint le groupe ouvert s'il a le même passage qu'un membre,
+  // ou s'il le chevauche et vient d'une autre source qu'eux tous.
+  const groupes: (typeof tous)[] = [];
+  for (const e of tous) {
+    const g = groupes[groupes.length - 1];
+    if (g) {
+      // Une remarque de style ne se mêle pas à une faute : deux fiches distinctes.
+      const compatible = g.every((m) => (m.s.famille === "style") === (e.s.famille === "style"));
+      const memePassage = compatible && g.some((m) => m.s.debut === e.s.debut && m.s.fin === e.s.fin);
+      const finGroupe = Math.max(...g.map((m) => m.s.fin));
+      const chevauche = compatible && texte !== undefined && e.s.debut < finGroupe && g.every((m) => !m.s.sources.some((x) => e.s.sources.includes(x)));
+      if (memePassage || chevauche) {
+        g.push(e);
         continue;
       }
-      const f = deja.signalement;
-      for (const source of s.sources) if (!f.sources.includes(source)) f.sources.push(source);
-      for (const x of s.suggestions) deja.votes.set(x, (deja.votes.get(x) ?? 0) + 1);
     }
+    groupes.push([e]);
   }
-  const resultat: Signalement[] = [];
-  for (const { signalement, votes } of parPassage.values()) {
-    // Tri stable : à égalité de votes, l'ordre d'arrivée est conservé.
-    const suggestions = [...votes.entries()].sort((a, b) => b[1] - a[1]).map(([x]) => x);
-    const accordes = signalement.sources.length;
-    resultat.push({ ...signalement, suggestions, confiance: confiance(accordes, suggestions.length) });
-  }
-  return resultat.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+
+  return groupes.map((g) => {
+    if (g.length === 1) return { ...g[0].s, sources: [...g[0].s.sources] };
+    const debut = Math.min(...g.map((m) => m.s.debut));
+    const fin = Math.max(...g.map((m) => m.s.fin));
+    const principal = [...g].sort(
+      (a, b) =>
+        Number(generique(a.s)) - Number(generique(b.s)) ||
+        RANG_CONFIANCE[b.s.confiance] - RANG_CONFIANCE[a.s.confiance] ||
+        a.rangSource - b.rangSource,
+    )[0].s;
+    const ordonnes = [principal, ...g.map((m) => m.s).filter((x) => x !== principal)];
+
+    // Votes sur le texte produit par chaque suggestion, étendu à l'union des passages.
+    const votes = new Map<string, { voix: number; rang: number }>();
+    let rang = 0;
+    for (const m of ordonnes) {
+      const avant = texte !== undefined ? texte.slice(debut, m.debut) : "";
+      const apres = texte !== undefined ? texte.slice(m.fin, fin) : "";
+      for (const x of new Set(m.suggestions)) {
+        const resultat = avant + x + apres;
+        const v = votes.get(resultat);
+        if (v) v.voix++;
+        else votes.set(resultat, { voix: 1, rang: rang++ });
+      }
+    }
+    const classees = [...votes.entries()].sort((a, b) => b[1].voix - a[1].voix || a[1].rang - b[1].rang);
+    const sources: Source[] = [];
+    // Sources dans l'ordre habituel (Grammalecte d'abord).
+    for (const m of [...g].sort((a, b) => a.rangSource - b.rangSource)) for (const x of m.s.sources) if (!sources.includes(x)) sources.push(x);
+    const plusHaute = ordonnes.reduce<Confiance>((c, m) => (RANG_CONFIANCE[m.confiance] > RANG_CONFIANCE[c] ? m.confiance : c), "basse");
+    return {
+      ...principal,
+      debut,
+      fin,
+      sources,
+      suggestions: classees.map(([x]) => x),
+      confiance: classees[0]?.[1].voix >= 2 ? "haute" : plusHaute,
+    };
+  });
 }

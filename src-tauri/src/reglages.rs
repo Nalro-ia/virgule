@@ -37,6 +37,22 @@ pub struct Reglages {
     pub assistant_vu: bool,
     /// Règles de style de Virgule.
     pub style: ReglagesStyle,
+    /// Module LanguageTool facultatif.
+    pub languagetool: ReglagesLanguageTool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ReglagesLanguageTool {
+    pub actif: bool,
+    /// Adresse du serveur local.
+    pub adresse: String,
+}
+
+impl Default for ReglagesLanguageTool {
+    fn default() -> Self {
+        Self { actif: false, adresse: "http://127.0.0.1:8081".into() }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -95,6 +111,7 @@ impl Default for Reglages {
             ia: ReglagesIa::default(),
             assistant_vu: false,
             style: ReglagesStyle::default(),
+            languagetool: ReglagesLanguageTool::default(),
         }
     }
 }

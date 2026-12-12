@@ -22,6 +22,8 @@
   import { appliquerModifications, modifications as listerModifications, plagesModifiees, type Modification } from "$lib/correction/differences.ts";
   import { Historique } from "$lib/correction/historique.ts";
   import { analyserStyle } from "$lib/correction/style.ts";
+  import { analyserReglesVirgule } from "$lib/correction/regles-virgule.ts";
+  import { SourceLanguageTool } from "$lib/correction/languagetool.ts";
   import {
     CONSIGNE_EXPLICATION,
     TONS,
@@ -42,6 +44,10 @@
   const MAX_PASSES_EVIDENT = 5;
 
   const grammalecte = new SourceGrammalecte();
+  const languagetool = new SourceLanguageTool();
+  /** État du module LanguageTool facultatif. */
+  let etatLT = $state<"inactif" | "attente" | "pret" | "erreur">("inactif");
+  let erreurLTSignalee = false;
   const historique = new Historique();
 
   type EtatMoteur = "chargement" | "pret" | "veille" | "erreur";
@@ -117,11 +123,15 @@
     grammalecte.definirReglages({ typographieStricte }).then(() => analyser());
   });
 
-  // Réglages de style modifiés : nouvelle analyse (Grammalecte garde ses résultats en cache).
+  // Réglages de style ou de LanguageTool modifiés : nouvelle analyse (les sources gardent
+  // leurs résultats en cache).
   let styleConnu = "";
   $effect(() => {
-    const style = JSON.stringify(configuration.reglages.style);
-    if (styleConnu && style !== styleConnu) analyser();
+    const style = JSON.stringify([configuration.reglages.style, configuration.reglages.languagetool]);
+    if (styleConnu && style !== styleConnu) {
+      erreurLTSignalee = false;
+      analyser();
+    }
     styleConnu = style;
   });
 
@@ -142,8 +152,36 @@
       const r = await grammalecte.analyser(instantane);
       etatMoteur = "pret";
       if (instantane !== texte) return; // texte modifié entre-temps : une autre analyse suit
-      signalements = fusionner([r.signalements, analyserStyle(instantane, configuration.reglages.style)]);
+      const regles = analyserReglesVirgule(instantane, configuration.reglesIgnorees);
+      const style = analyserStyle(instantane, configuration.reglages.style);
+      // Ordre des sources : il départage les règles à confiance égale (Grammalecte d'abord).
+      signalements = fusionner([r.signalements, regles, style], instantane);
       if (r.nouveaux) dureeAnalyse = r.duree;
+      const lt = configuration.reglages.languagetool;
+      if (lt.actif) {
+        // LanguageTool est plus lent : ses signalements s'ajoutent quand ils arrivent.
+        if (etatLT !== "pret") etatLT = "attente";
+        languagetool
+          .analyser(instantane, lt, configuration.reglages.typographie_stricte)
+          .then((lts) => {
+            etatLT = "pret";
+            erreurLTSignalee = false;
+            if (instantane !== texte) return;
+            const visibles = lts.filter((s) => !configuration.reglesIgnorees.has(s.regle));
+            signalements = fusionner([r.signalements, regles, visibles, style], instantane);
+          })
+          .catch((e) => {
+            etatLT = "erreur";
+            if (!erreurLTSignalee) {
+              erreurLTSignalee = true;
+              bandeau = {
+                nature: "alerte",
+                message: `Analyse renforcée indisponible : ${e instanceof Error ? e.message : e}`,
+                action: { libelle: "Réglages", faire: () => (reglagesOuverts = true) },
+              };
+            }
+          });
+      } else etatLT = "inactif";
       if (filtre && compte[filtre] === 0) filtre = null;
     } catch (e) {
       if (String(e).includes("Moteur arrêté")) return; // libéré pendant l'analyse
@@ -840,6 +878,7 @@
       {:else}
         Chargement de Grammalecte…
       {/if}
+      {#if etatLT !== "inactif"}· LanguageTool {etatLT === "pret" ? "actif" : etatLT === "attente" ? "…" : "injoignable"}{/if}
       · IA : {connexionIa.modele ? `${connexionIa.nom} (${connexionIa.modele})` : "aucun modèle"}
       {#if configuration.dictionnaire.length}· {configuration.dictionnaire.length} mot{configuration.dictionnaire.length > 1 ? "s" : ""} perso{/if}
       <span class="annonce" role="status">{annonce ? `· ${annonce}` : ""}</span>

@@ -141,6 +141,11 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
     être), Analyser ; onglet Outils → Statistiques.
 14. Réglages → Correction → Style : choisir un seuil de phrase longue ; la phrase est
     signalée.
+15. Règles Virgule : « Se serait bien », « Dis-moi ou tu vas », « Ils se sont parlés »
+    sont signalés, avec une fiche du guide.
+16. Analyse renforcée : lancer un serveur LanguageTool local
+    (`java -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 8081`),
+    l'activer dans Réglages → Correction, « Tester » ; serveur arrêté → message clair.
 
 ## Mettre à jour Grammalecte
 

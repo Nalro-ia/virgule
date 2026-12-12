@@ -157,6 +157,53 @@ export const GUIDE: FicheGuide[] = [
     astuce: "Remplace par un verbe du 3ᵉ groupe, comme « prendre » : « il a pris » (participe), « il va prendre » (infinitif).",
   },
   {
+    id: "ppas-pronominal",
+    titre: "Participe passé des verbes pronominaux",
+    regle:
+      "Avec un verbe pronominal, on accorde le participe avec le pronom (se, nous, vous…) seulement s'il est complément d'objet direct. Quand il est complément indirect (parler à, plaire à, se permettre de), le participe reste invariable.",
+    correct: ["Elles se sont levées.", "Ils se sont parlé.", "Elle s'est permis de partir."],
+    fautif: ["Ils se sont parlés.", "Elle s'est permise de partir."],
+    astuce: "Remplace « se » par « à soi » : « ils ont parlé à eux-mêmes » → pas d'accord.",
+  },
+  {
+    id: "conditionnel-politesse",
+    titre: "Conditionnel de politesse",
+    regle: "Pour une demande polie, on emploie le conditionnel : je voudrais, j'aimerais (terminaison -ais). « Je voudrai » est un futur.",
+    correct: ["Je voudrais un café.", "J'aimerais un renseignement."],
+    fautif: ["Je voudrai un café.", "J'aimerai un renseignement."],
+    astuce: "Remplace par « nous » : « nous voudrions » (conditionnel) ou « nous voudrons » (futur) ?",
+  },
+  {
+    id: "chez-a",
+    titre: "Chez ou à",
+    regle: "On va « chez » une personne et « à » un lieu : chez le coiffeur, au salon de coiffure.",
+    correct: ["Je vais chez le dentiste.", "Je vais au cabinet."],
+    fautif: ["Je vais au dentiste."],
+  },
+  {
+    id: "constructions",
+    titre: "Constructions fautives courantes",
+    regle:
+      "Certains verbes se construisent sans préposition : pallier un manque, se rappeler quelque chose. D'autres tournures sont familières : « la faute à », « pour pas que ».",
+    correct: ["Il faut pallier ce problème.", "Je me rappelle cette histoire.", "C'est la faute de Paul."],
+    fautif: ["Il faut pallier à ce problème.", "Je m'en rappelle de cette histoire.", "C'est la faute à Paul."],
+  },
+  {
+    id: "repetition",
+    titre: "Répétition",
+    regle: "Le même mot revient à quelques mots d'intervalle. Un synonyme, un pronom ou une phrase reformulée rendent le texte plus agréable.",
+    correct: ["Le jardin est beau. On y trouve des fleurs."],
+    fautif: ["Le jardin est beau. Dans le jardin, il y a des fleurs."],
+    astuce: "Clic droit sur le mot → Synonymes.",
+  },
+  {
+    id: "phrase-longue",
+    titre: "Phrase longue",
+    regle: "Une phrase très longue se lit difficilement. La couper en deux, à l'endroit d'un « et », d'un « mais » ou d'un « car », la rend plus claire.",
+    correct: ["Il est parti tôt. Il voulait éviter les bouchons."],
+    fautif: ["Il est parti tôt parce qu'il voulait éviter les bouchons qui, à cette heure-là, bloquent toute la ville et rendent le trajet interminable."],
+  },
+  {
     id: "verbe-conjugue",
     titre: "Un verbe conjugué est attendu",
     regle: "Après un pronom sujet (je, tu, il, ils…) ou une négation (ne le…), il faut un verbe conjugué, pas un nom, une préposition ou un participe passé.",
@@ -205,6 +252,19 @@ const PAR_ID = new Map(GUIDE.map((f) => [f.id, f]));
 
 /** Correspondances règle de Grammalecte → fiche, de la plus précise à la plus générale. */
 const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
+  // Règles Virgule.
+  { fiche: "ce-se", regle: /^virgule_ce_serait$/ },
+  { fiche: "ou-ou", regle: /^virgule_ou_relatif$/ },
+  { fiche: "a-a", regle: /^virgule_a_/ },
+  { fiche: "ppas-pronominal", regle: /^virgule_(participe_pronominal|permis_de)$/ },
+  { fiche: "conditionnel-politesse", regle: /^virgule_conditionnel/ },
+  { fiche: "chez-a", regle: /^virgule_chez_le$/ },
+  { fiche: "constructions", regle: /^virgule_(en_rappeler_de|pallier_a|faute_de|pour_pas_que)$/ },
+  { fiche: "pleonasme", regle: /^virgule_pleonasme$/ },
+  { fiche: "orthographe", regle: /^virgule_mots_rares$/ },
+  { fiche: "espaces", regle: /^virgule_espace/ },
+  { fiche: "repetition", regle: /^virgule_repetition$/ },
+  { fiche: "phrase-longue", regle: /^virgule_phrase_longue$/ },
   // Homophones repérés par le mot fautif, quelle que soit la règle.
   { fiche: "a-a", extrait: /^[aà]$/i },
   { fiche: "ou-ou", extrait: /^o[uù]$/i },
