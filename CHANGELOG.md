@@ -11,6 +11,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ### Modifié
 
+- La barre du bas affiche l'état de LanguageTool dès l'ouverture (« en démarrage… »,
+  puis « actif » ou « injoignable »), sans attendre qu'un texte soit analysé.
 - La recherche de mise à jour démarre 3 secondes après l'ouverture (au lieu de 8).
 
 ## [1.0.2] — 2026-12-12

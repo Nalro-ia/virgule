@@ -25,7 +25,7 @@
   import { analyserStyle } from "$lib/correction/style.ts";
   import { analyserReglesVirgule } from "$lib/correction/regles-virgule.ts";
   import { accorderSynonyme } from "$lib/correction/accord.ts";
-  import { SourceLanguageTool } from "$lib/correction/languagetool.ts";
+  import { SourceLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
   import {
     CONSIGNE_EXPLICATION,
     TONS,
@@ -134,6 +134,23 @@
   $effect(() => {
     const typographieStricte = configuration.reglages.typographie_stricte;
     grammalecte.definirReglages({ typographieStricte }).then(() => analyser());
+  });
+
+  // État de LanguageTool affiché dès l'ouverture, sans attendre une analyse : le serveur
+  // peut être en démarrage (lancé par Virgule), le test attend qu'il réponde.
+  let essaiLT = 0;
+  $effect(() => {
+    const { actif, adresse } = configuration.reglages.languagetool;
+    const essai = ++essaiLT;
+    if (!actif || !dansTauri) {
+      etatLT = "inactif";
+      return;
+    }
+    etatLT = "attente";
+    testerLanguageTool(adresse).then(
+      () => essai === essaiLT && (etatLT = "pret"),
+      () => essai === essaiLT && (etatLT = "erreur"),
+    );
   });
 
   // Réglages de style ou de LanguageTool modifiés : nouvelle analyse (les sources gardent
@@ -910,7 +927,7 @@
       {:else}
         Chargement de Grammalecte…
       {/if}
-      {#if etatLT !== "inactif"}· LanguageTool {etatLT === "pret" ? "actif" : etatLT === "attente" ? "…" : "injoignable"}{/if}
+      {#if etatLT !== "inactif"}· LanguageTool {etatLT === "pret" ? "actif" : etatLT === "attente" ? "en démarrage…" : "injoignable"}{/if}
       · IA : {connexionIa.modele ? `${connexionIa.nom} (${connexionIa.modele})` : "aucun modèle"}
       {#if configuration.dictionnaire.length}· {configuration.dictionnaire.length} mot{configuration.dictionnaire.length > 1 ? "s" : ""} perso{/if}
       <span class="annonce" role="status">{annonce ? `· ${annonce}` : ""}</span>
