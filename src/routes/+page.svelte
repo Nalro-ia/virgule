@@ -586,10 +586,12 @@
   }
 
   // Mises à jour signées (src-tauri/src/mises_a_jour.rs) : rien ne s'installe sans accord.
+  const MESSAGE_ACCUEIL = "Virgule reste actif en arrière-plan.";
   async function verifierMiseAJour() {
     try {
       const maj = await invoke<{ version: string; notes: string | null } | null>("maj_verifier");
-      if (!maj || bandeau) return;
+      // Remplace le message d'accueil, mais jamais une alerte ni un message lié à une action.
+      if (!maj || (bandeau && !bandeau.message.startsWith(MESSAGE_ACCUEIL))) return;
       bandeau = {
         nature: "info",
         message: `Virgule ${maj.version} est disponible.`,
@@ -624,7 +626,7 @@
         enPause = i.en_pause;
         bandeau = i.erreur_raccourci
           ? { nature: "alerte", message: `${i.erreur_raccourci} Choisis-en un autre dans les réglages.` }
-          : { nature: "info", message: `Virgule reste actif en arrière-plan. Sélectionne un texte dans n'importe quelle application, puis ${raccourci}.` };
+          : { nature: "info", message: `${MESSAGE_ACCUEIL} Sélectionne un texte dans n'importe quelle application, puis ${raccourci}.` };
       } else {
         bandeau = { nature: "info", message: "Mode navigateur : colle ou écris un texte pour l'analyser." };
       }
