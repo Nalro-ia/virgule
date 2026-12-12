@@ -1,6 +1,6 @@
 # Bilan de l'étape 6 — finition 1.0
 
-12 décembre 2026. Version **1.0.0**. Voir l'étape 6 dans le
+12 décembre 2026. Versions **1.0.0** et **1.0.1**, publiées le même jour. Voir l'étape 6 dans le
 [cahier des charges](CAHIER-DES-CHARGES.md#11-étapes-de-construction).
 
 ## Ce qui a été fait
@@ -15,7 +15,7 @@
 | Installeur signé (11) | ⏸️ reporté : pas de certificat payant pour la 1.0 (voir plus bas) |
 | Intégration continue : construction de l'installeur (9.2) | ✅ workflow « Publication » sur étiquette, version en brouillon |
 | Documentation (11) | ✅ README (installation, captures), publication, architecture, essais 17 à 21 |
-| Publication de la 1.0 sur GitHub (11) | ⏸️ attend l'accord d'Orlan : dépôt privé pour l'instant |
+| Publication de la 1.0 sur GitHub (11) | ✅ dépôt public, 1.0.0 puis 1.0.1 publiées le 12 décembre 2026 |
 
 ## Essais sur le Virgule installé
 
@@ -29,9 +29,12 @@ Faits avec l'installeur, sur la machine d'Orlan :
 - apparence : thème, accent et taille du texte appliqués tout de suite ;
 - démarrage avec Windows : la valeur est bien écrite dans le registre.
 
-Non vérifiés : le lancement réel à l'ouverture de session, la touche Menu, le
-Narrateur, et la mise à jour de bout en bout (possible seulement après une première
-version publiée).
+Mise à jour de bout en bout, vérifiée après la publication de la 1.0.0 : une copie
+de Virgule réglée en 0.6.3 a annoncé la 1.0.0, l'a téléchargée, a vérifié sa
+signature et l'a installée, puis Virgule a redémarré en 1.0.0 avec ses réglages.
+
+Non vérifiés : le lancement réel à l'ouverture de session, la touche Menu et le
+Narrateur.
 
 ## Mesures
 
@@ -71,12 +74,24 @@ Issus des essais manuels faits avec Orlan sur un vrai texte :
 - synonymes accordés au pluriel (0.6.1) ;
 - conseils de style en gris discret, après les fautes (0.6.2) ;
 - seconde passe Grammalecte pour l'accord du verbe (« Les enfant dorme ») (0.6.3) ;
-- règle « à » devant une date ou une heure (« déplacé a jeudi ») (1.0.0).
+- règle « à » devant une date ou une heure (« déplacé a jeudi ») (1.0.0) ;
+- mises à jour annoncées par une carte au centre de la fenêtre, au lieu d'un bandeau
+  qui restait caché ; bouton « Installer et relancer » réparé (1.0.1) ;
+- conditions supplémentaires de la licence et section « À propos » (1.0.1).
+
+La 1.0.0 garde les deux défauts de l'annonce des mises à jour : elle ne propose pas
+la 1.0.1 d'elle-même, il faut l'installer une fois à la main. Les versions suivantes
+s'annoncent normalement à partir de la 1.0.1.
+
+## Publication
+
+Deux problèmes ont été corrigés à la première publication : le réglage de
+signature passé en JSON sur la ligne de commande était mal lu (il est maintenant
+dans `src-tauri/tauri.publication.conf.json`), et le secret de la clé privée était
+incomplet (il est envoyé depuis le fichier de clé, sans copier-coller).
 
 ## Ce qu'il reste après la 1.0
 
-- Rendre le dépôt public et publier la 1.0 (accord d'Orlan).
-- Faire vérifier la mise à jour de bout en bout avec la 1.0.1.
 - Demander une signature gratuite pour projets libres (SignPath), une fois le dépôt
   public.
 - Tester LanguageTool avec un vrai serveur (Java absent de la machine de test).

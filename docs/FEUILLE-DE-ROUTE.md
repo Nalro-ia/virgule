@@ -16,6 +16,8 @@ utilisateurs et les contributions.
 
 ## Jusqu'à la version 1.0
 
+Toutes ces étapes sont faites. Version actuelle : **1.0.1** (12 décembre 2026).
+
 | Version | Thème | Contenu principal |
 |---|---|---|
 | **0.1** | Prototype technique | Tauri 2, raccourci global, capture et remplacement, choix d'intégration de Grammalecte |
@@ -24,7 +26,7 @@ utilisateurs et les contributions.
 | **0.4** | Paliers matériels | détection du matériel, catalogue de modèles, assistant de premier lancement, installation guidée d'Ollama |
 | **0.5** | Explications et outils | explications détaillées, « Pourquoi ? » par l'IA, conjugueur, synonymes, style et statistiques |
 | **0.6** | Détection renforcée | premières règles Virgule, module LanguageTool facultatif, fusion multi-sources, corpus de référence |
-| **1.0** | Publication | accessibilité, réglages complets, installeur signé, mises à jour automatiques, documentation, page GitHub soignée |
+| **1.0** | Publication | accessibilité, réglages complets, mises à jour automatiques signées, documentation, page GitHub soignée (signature de l'installeur reportée) |
 
 ## Idées futures (après la 1.0)
 
