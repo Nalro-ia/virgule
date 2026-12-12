@@ -9,11 +9,14 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.0.1] — 2026-12-12
+
 ### Ajouté
 
 - Conditions supplémentaires de la licence (article 7 de la GPL v3) : mention d'auteur
   conservée, versions modifiées marquées, nom non cédé.
 - Section « À propos » dans les réglages.
+- Lien de téléchargement et badges en haut du README.
 
 ## [1.0.0] — 2026-12-12
 
@@ -199,7 +202,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.0.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/Nalro-IA/virgule/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Nalro-IA/virgule/compare/v0.6.3...v1.0.0
 [0.6.3]: https://github.com/Nalro-IA/virgule/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/Nalro-IA/virgule/compare/v0.6.1...v0.6.2
