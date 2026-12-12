@@ -1,7 +1,8 @@
 <!-- Panneau des réglages : général, correction, IA, dictionnaire, apparence. -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { configuration, dansTauri, type Theme } from "$lib/reglages.svelte.ts";
+  import { piegeFocus } from "$lib/accessibilite.ts";
+  import { configuration, dansTauri, type Accent, type Theme } from "$lib/reglages.svelte.ts";
   import { chargerCatalogue, clePresente, detecterMateriel, enregistrerCle, listerModeles } from "$lib/ia/client.ts";
   import { PALIERS, memoireGraphique, memoireVive, palier, type Catalogue, type Materiel } from "$lib/ia/materiel.ts";
   import ChoixModele from "./ChoixModele.svelte";
@@ -42,6 +43,14 @@
     { cle: "clair", libelle: "Clair" },
     { cle: "sombre", libelle: "Sombre" },
   ];
+  const ACCENTS: { cle: Accent; libelle: string }[] = [
+    { cle: "indigo", libelle: "Indigo" },
+    { cle: "bleu", libelle: "Bleu" },
+    { cle: "vert", libelle: "Vert" },
+    { cle: "rose", libelle: "Rose" },
+    { cle: "orange", libelle: "Orange" },
+  ];
+  const TAILLES = [14, 16, 18, 20, 22];
   const LIBERATION: { minutes: number; libelle: string }[] = [
     { minutes: 0, libelle: "Jamais" },
     { minutes: 5, libelle: "Après 5 minutes" },
@@ -182,7 +191,7 @@
 <svelte:window onkeydowncapture={clavier} />
 
 <div class="voile" role="presentation" onclick={onfermer}></div>
-<div class="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-reglages">
+<div class="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-reglages" tabindex="-1" use:piegeFocus>
   <header>
     <h2 id="titre-reglages">Réglages</h2>
     <button class="icone" onclick={onfermer} aria-label="Fermer les réglages">
@@ -211,6 +220,31 @@
             </button>
           </div>
           <p class="aide">Ctrl+C et Ctrl+V restent ceux de Windows : Virgule les utilise seulement pour copier ta sélection et coller le résultat.</p>
+        </section>
+        <section>
+          <h3>Démarrage</h3>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={r.demarrage_auto}
+              disabled={!dansTauri}
+              onchange={(e) => modifier(() => configuration.modifier({ demarrage_auto: e.currentTarget.checked }))}
+            />
+            Lancer Virgule à l'ouverture de session Windows
+          </label>
+          <p class="aide">Virgule démarre caché : seule son icône apparaît près de l'horloge, et le raccourci est prêt.</p>
+        </section>
+        <section>
+          <h3>Mises à jour</h3>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={r.verifier_mises_a_jour}
+              onchange={(e) => modifier(() => configuration.modifier({ verifier_mises_a_jour: e.currentTarget.checked }))}
+            />
+            Vérifier au démarrage si une nouvelle version existe
+          </label>
+          <p class="aide">Seule la liste des versions est consultée ; rien d'autre n'est envoyé. Aucune télémétrie.</p>
         </section>
         <section>
           <h3>Assistant de démarrage</h3>
@@ -459,6 +493,31 @@
             {/each}
           </div>
         </section>
+        <section>
+          <h3>Couleur d'accent</h3>
+          <div class="choix" role="radiogroup" aria-label="Couleur d'accent">
+            {#each ACCENTS as a}
+              <button
+                role="radio"
+                aria-checked={r.accent === a.cle}
+                class:choisi={r.accent === a.cle}
+                onclick={() => modifier(() => configuration.modifier({ accent: a.cle }))}
+                ><span class="pastille-accent" data-accent={a.cle} aria-hidden="true"></span>{a.libelle}</button
+              >
+            {/each}
+          </div>
+        </section>
+        <section>
+          <h3>Taille du texte</h3>
+          <p class="aide">Taille du texte à corriger.</p>
+          <select
+            value={r.taille_texte}
+            onchange={(e) => modifier(() => configuration.modifier({ taille_texte: Number(e.currentTarget.value) }))}
+            aria-label="Taille du texte"
+          >
+            {#each TAILLES as t}<option value={t}>{t} px{t === 16 ? " (par défaut)" : ""}</option>{/each}
+          </select>
+        </section>
       {/if}
 
       <p class="retour" role="status">
@@ -469,6 +528,29 @@
 </div>
 
 <style>
+  .pastille-accent {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .pastille-accent[data-accent="indigo"] {
+    background: light-dark(#4f46e5, #7c74ff);
+  }
+  .pastille-accent[data-accent="bleu"] {
+    background: light-dark(#1d6fd8, #4f9cff);
+  }
+  .pastille-accent[data-accent="vert"] {
+    background: light-dark(#15803d, #34c46a);
+  }
+  .pastille-accent[data-accent="rose"] {
+    background: light-dark(#c0266d, #f0609f);
+  }
+  .pastille-accent[data-accent="orange"] {
+    background: light-dark(#b45309, #f59e3b);
+  }
   .voile {
     position: fixed;
     inset: 0;

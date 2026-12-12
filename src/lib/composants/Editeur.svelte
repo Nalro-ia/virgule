@@ -95,7 +95,15 @@
     const plage = d !== f && !/\s/.test(texte.slice(d, f).trim()) ? { debut: d, fin: f } : motAutour(d);
     if (!plage) return; // pas de mot : menu habituel (couper, copier, coller)
     e.preventDefault();
-    onmenu({ ...plage, mot: texte.slice(plage.debut, plage.fin).trim(), x: e.clientX, y: e.clientY });
+    // Ouvert au clavier (touche Menu, Maj+F10) : pas de position de souris, menu en haut de la zone.
+    const cadre = zone.getBoundingClientRect();
+    const auClavier = e.clientX === 0 && e.clientY === 0;
+    onmenu({
+      ...plage,
+      mot: texte.slice(plage.debut, plage.fin).trim(),
+      x: auClavier ? cadre.left + 24 : e.clientX,
+      y: auClavier ? cadre.top + 24 : e.clientY,
+    });
   }
 
   export function curseur(): number {
@@ -142,7 +150,7 @@
     margin: 0;
     padding: 14px 16px;
     border: 0;
-    font: 16px/1.65 var(--police);
+    font: var(--taille-texte, 16px) / 1.65 var(--police);
     letter-spacing: normal;
     white-space: pre-wrap;
     overflow-wrap: break-word;

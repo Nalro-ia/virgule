@@ -39,6 +39,14 @@ pub struct Reglages {
     pub style: ReglagesStyle,
     /// Module LanguageTool facultatif.
     pub languagetool: ReglagesLanguageTool,
+    /// Couleur d'accent : « indigo », « bleu », « vert », « rose » ou « orange ».
+    pub accent: String,
+    /// Taille du texte à corriger, en pixels.
+    pub taille_texte: u32,
+    /// Lance Virgule (fenêtre cachée) à l'ouverture de session Windows.
+    pub demarrage_auto: bool,
+    /// Vérifie au démarrage si une nouvelle version existe (désactivable : aucune télémétrie).
+    pub verifier_mises_a_jour: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -112,6 +120,10 @@ impl Default for Reglages {
             assistant_vu: false,
             style: ReglagesStyle::default(),
             languagetool: ReglagesLanguageTool::default(),
+            accent: "indigo".into(),
+            taille_texte: 16,
+            demarrage_auto: false,
+            verifier_mises_a_jour: true,
         }
     }
 }
