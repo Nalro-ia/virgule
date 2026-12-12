@@ -142,4 +142,35 @@ export class SourceGrammalecte {
     await this.demarrer();
     return this.demander("synonymes", { mot });
   }
+
+  /** Tableau de conjugaison ; `null` si le mot n'est pas un verbe connu. */
+  async conjuguer(mot: string, formes: FormesConjugaison = {}): Promise<Conjugaison | null> {
+    await this.demarrer();
+    return this.demander("conjuguer", { mot, formes });
+  }
+
+  /** Natures possibles d'un mot (nom, verbe…), avec leur lemme. */
+  async analyserMot(mot: string): Promise<{ lemme: string; description: string }[]> {
+    await this.demarrer();
+    return this.demander("analyserMot", { mot });
+  }
+}
+
+export interface FormesConjugaison {
+  pronominal?: boolean;
+  negatif?: boolean;
+  /** Temps composés (passé composé, plus-que-parfait…). */
+  composes?: boolean;
+  interrogatif?: boolean;
+  feminin?: boolean;
+}
+
+export interface Conjugaison {
+  verbe: string;
+  /** Autres infinitifs possibles pour la forme demandée (« allions » : allier, aller). */
+  autres: string[];
+  info: string;
+  pronominalPossible: boolean;
+  /** Clés de Grammalecte : t_ipre (titre), ipre1…ipre6 (formes), etc. */
+  table: Record<string, string>;
 }

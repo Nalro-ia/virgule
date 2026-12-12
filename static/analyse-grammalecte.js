@@ -5,7 +5,7 @@
 // (outils/grammalecte-node.cjs). Il suppose que les fichiers du moteur Grammalecte
 // sont déjà chargés dans la même portée.
 
-/* global conj, phonet, mfsp, thesaurus, helpers, gc_engine */
+/* global conj, phonet, mfsp, thesaurus, helpers, gc_engine, lexgraph_fr, Verb */
 /* exported VirguleGrammalecte */
 
 var VirguleGrammalecte = (function () {
@@ -90,5 +90,49 @@ var VirguleGrammalecte = (function () {
     return thesaurus.getSyns(mot);
   }
 
-  return { initialiser, definirOptions, analyser, synonymes };
+  /** Infinitifs possibles d'un mot : lui-même s'il est un infinitif, sinon ses lemmes verbaux. */
+  function infinitifs(mot) {
+    const m = mot.trim().toLowerCase().replace(/’/g, "'");
+    if (!m) return [];
+    if (conj.isVerb(m)) return [m];
+    const lemmes = correcteur
+      .getMorph(m)
+      .filter((x) => x.includes(":V"))
+      .map((x) => x.slice(1, x.indexOf("/")));
+    return [...new Set(lemmes)].filter((v) => conj.isVerb(v));
+  }
+
+  /**
+   * Tableau de conjugaison d'un verbe (ou d'une forme conjuguée : « allions » → aller).
+   * `formes` : pronominal, negatif, composes (temps composés), interrogatif, feminin.
+   * `null` si le mot n'est pas un verbe connu.
+   */
+  function conjuguer(mot, formes) {
+    const f = formes || {};
+    const verbes = infinitifs(mot);
+    if (!verbes.length) return null;
+    const verbe = new Verb(verbes[0]);
+    const pronominalPossible = verbe.nPronominable !== -1;
+    const table = verbe.createConjTable(
+      pronominalPossible && !!f.pronominal,
+      !!f.negatif,
+      !!f.composes,
+      !!f.interrogatif,
+      !!f.feminin,
+    );
+    return { verbe: verbes[0], autres: verbes.slice(1), info: verbe.sInfo, pronominalPossible, table };
+  }
+
+  /** Analyse d'un mot : nature, genre, nombre, lemme (lexicographe de Grammalecte). */
+  function analyserMot(mot) {
+    const m = mot.trim().replace(/’/g, "'");
+    let morphs = correcteur.getMorph(m);
+    if (!morphs.length && m !== m.toLowerCase()) morphs = correcteur.getMorph(m.toLowerCase());
+    return [...new Set(morphs)].map((x) => ({
+      lemme: x.slice(1, x.indexOf("/")),
+      description: lexgraph_fr.readableMorph(x).trim(),
+    }));
+  }
+
+  return { initialiser, definirOptions, analyser, synonymes, conjuguer, analyserMot };
 })();

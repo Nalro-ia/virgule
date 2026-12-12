@@ -20,7 +20,16 @@
   import { cleOccurrence, filtrer } from "$lib/correction/filtres.ts";
   import { appliquerModifications, modifications as listerModifications, plagesModifiees, type Modification } from "$lib/correction/differences.ts";
   import { Historique } from "$lib/correction/historique.ts";
-  import { TONS, consigne, libelleAction, temperature, type Action } from "$lib/ia/consignes.ts";
+  import {
+    CONSIGNE_EXPLICATION,
+    TONS,
+    consigne,
+    demandeExplication,
+    libelleAction,
+    phraseAutour,
+    temperature,
+    type Action,
+  } from "$lib/ia/consignes.ts";
   import { assembler, decouper, nettoyerReponse } from "$lib/ia/texte.ts";
   import { estAnglais, referencesPerdues, secretApparent } from "$lib/ia/garde-fous.ts";
   import { annuler as annulerEnvoi, connexion, envoyer, listerModeles, modeleCharge } from "$lib/ia/client.ts";
@@ -309,6 +318,36 @@
       perdues: referencesPerdues(avant, apres),
     };
     await changerTexte(apres);
+  }
+
+  /** « Pourquoi ? » : explication de l'IA pour une fiche (une seule à la fois). */
+  let pourquoi = $state<{ cle: string; id: number; texte: string; enCours: boolean } | null>(null);
+  const clePourquoi = (s: Signalement) => `${s.debut}:${s.fin}:${s.regle}`;
+
+  async function expliquer(s: Signalement) {
+    const c = connexionIa;
+    if (!c.modele) {
+      bandeau = { nature: "alerte", message: "Aucun modèle d'IA choisi.", action: { libelle: "Choisir un modèle", faire: () => (reglagesOuverts = true) } };
+      return;
+    }
+    if (pourquoi?.enCours) annulerEnvoi(pourquoi.id);
+    const extrait = texte.slice(s.debut, s.fin);
+    const phrase = phraseAutour(texte, s.debut, s.fin);
+    if (!c.local && secretApparent(phrase)) {
+      bandeau = { nature: "alerte", message: `La phrase semble contenir une donnée sensible : elle n'est pas envoyée à ${c.nom}.` };
+      return;
+    }
+    const cle = clePourquoi(s);
+    const envoi = envoyer(c, CONSIGNE_EXPLICATION, demandeExplication(phrase, extrait, s.suggestions[0], s.message), 0.2, (recu) => {
+      if (pourquoi?.id === envoi.id) pourquoi.texte = recu;
+    });
+    pourquoi = { cle, id: envoi.id, texte: "", enCours: true };
+    try {
+      const reponse = await envoi.reponse;
+      if (pourquoi?.id === envoi.id) pourquoi = { ...pourquoi, texte: reponse.trim(), enCours: false };
+    } catch (e) {
+      if (pourquoi?.id === envoi.id) pourquoi = { ...pourquoi, texte: `L'IA n'a pas pu répondre : ${e instanceof Error ? e.message : e}`, enCours: false };
+    }
   }
 
   function arreterIA() {
@@ -665,6 +704,8 @@
               onignorer={() => ignorer(s)}
               onignorerRegle={() => ignorerRegle(s)}
               onajouterMot={() => ajouterMot(s)}
+              pourquoi={pourquoi?.cle === clePourquoi(s) ? pourquoi : null}
+              onpourquoi={connexionIa.modele || connexionIa.fournisseur === "ollama" ? () => expliquer(s) : undefined}
             />
           {/each}
           {#if filtrees.length > MAX_FICHES}

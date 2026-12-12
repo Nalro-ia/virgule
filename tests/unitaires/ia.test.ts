@@ -92,3 +92,17 @@ test("le meilleur modèle conseillé installé est choisi", () => {
   assert.equal(meilleurInstalle(["mistral:latest"]), undefined);
   assert.ok(estConseille("qwen2.5") && !estConseille("qwen2.5-coder:latest"));
 });
+
+import { phraseAutour, demandeExplication } from "../../src/lib/ia/consignes.ts";
+
+test("phraseAutour isole la phrase de la faute", () => {
+  const t = "Il pleut. Le lendemain, personne ne le cru ! Fin.";
+  const i = t.indexOf("cru");
+  assert.equal(phraseAutour(t, i, i + 3), "Le lendemain, personne ne le cru !");
+  assert.equal(phraseAutour("Ligne un\nDeux mots", 10, 14), "Deux mots");
+});
+
+test("demandeExplication mentionne la correction", () => {
+  const d = demandeExplication("Il à faim.", "à", "a", "Confusion.");
+  assert.match(d, /Correction proposée : « a »/);
+});
