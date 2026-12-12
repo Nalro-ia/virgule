@@ -147,7 +147,11 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
     (`java -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 8081`),
     l'activer dans Réglages → Correction, « Tester » ; serveur arrêté → message clair.
     Java 21 (Eclipse Temurin) suffit : `winget install EclipseAdoptium.Temurin.21.JRE`.
-    Mesure : `npm run corpus -- --languagetool`.
+    Mesure : `npm run corpus -- --languagetool`. Démarrage automatique : cocher « Lancer
+    le serveur automatiquement », indiquer le dossier décompressé → « Java trouvé » et
+    « Serveur trouvé » ; le serveur démarre (processus java enfant de Virgule), la barre
+    du bas passe à « LanguageTool actif » sans alerte ; décocher ou quitter Virgule
+    l'arrête.
 17. Accessibilité : tout faire au clavier (Tab, Maj+Tab, Entrée, Échap) ; à l'ouverture
     des réglages le focus entre dans la fenêtre et Tab y reste ; touche Menu sur un mot →
     menu des outils, flèches haut et bas ; lecteur d'écran (Narrateur, Ctrl+Win+Entrée)

@@ -131,7 +131,7 @@ Trois sources tournent à chaque analyse, une quatrième si l'utilisateur l'acti
 | Seconde passe | `correction/seconde-passe.ts` | réanalyse un paragraphe dont un nom n'est pas accordé (« Les enfant dorme ») pour trouver le verbe |
 | Règles Virgule | `correction/regles-virgule.ts` | fautes courantes que Grammalecte laisse passer |
 | Style Virgule | `correction/style.ts` | répétitions, phrases longues |
-| LanguageTool (facultatif) | `correction/languagetool.ts` + `languagetool.rs` | serveur local ; résultats ajoutés à leur arrivée |
+| LanguageTool (facultatif) | `correction/languagetool.ts` + `languagetool.rs` | serveur local, lancé par Virgule si on le demande (sans fenêtre, arrêté en quittant) ; résultats ajoutés à leur arrivée |
 
 Une **règle Virgule** est une expression régulière au contexte étroit, avec un groupe
 nommé `f` qui délimite la faute, des suggestions et des exemples fautifs et justes que
@@ -206,7 +206,8 @@ par une carte au centre (`src/lib/composants/MiseAJour.svelte`) : « Plus tard �
 | `ia_modele_charge` | le modèle est-il déjà en mémoire ? (pour annoncer un chargement) |
 | `ouvrir_page_ollama` | ouvre la page de téléchargement d'Ollama (seules ses pages officielles sont permises) |
 | `ia_enregistrer_cle`, `ia_cle_presente` | clé d'API dans le coffre de Windows (jamais relue par la fenêtre) |
-| `lt_verifier`, `lt_tester` | analyse par un serveur LanguageTool local (adresse non locale refusée), test de connexion |
+| `lt_verifier`, `lt_tester` | analyse par un serveur LanguageTool local (adresse non locale refusée), test de connexion ; attend le serveur s'il est en train de démarrer |
+| `lt_detecter` | Java et `languagetool-server.jar` trouvés pour le démarrage automatique |
 | `ouvrir_page_languagetool` | ouvre la page officielle du serveur LanguageTool |
 | `maj_verifier` | cherche une version plus récente (lit `latest.json` sur GitHub) |
 | `maj_installer` | télécharge, vérifie la signature, installe et relance |

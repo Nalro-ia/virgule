@@ -181,11 +181,12 @@ fn enregistrer_reglages(
     etat: State<Etat>,
     app: AppHandle,
 ) -> Result<(), String> {
-    let (raccourci_change, demarrage_change) = {
+    let (raccourci_change, demarrage_change, lt_change) = {
         let actuels = etat.reglages.lock().unwrap();
         (
             actuels.raccourci != nouveaux.raccourci,
             actuels.demarrage_auto != nouveaux.demarrage_auto,
+            actuels.languagetool != nouveaux.languagetool,
         )
     };
     if raccourci_change {
@@ -195,7 +196,15 @@ fn enregistrer_reglages(
         demarrage::appliquer(nouveaux.demarrage_auto)?;
     }
     reglages::ecrire(&app, &nouveaux)?;
+    let lt = nouveaux.languagetool.clone();
     *etat.reglages.lock().unwrap() = nouveaux;
+    if lt_change {
+        // Option décochée ou serveur changé : on arrête celui de Virgule, puis on relance si besoin.
+        // Un échec (Java ou serveur introuvable) n'empêche pas d'enregistrer : les réglages
+        // affichent ce qui manque (commande `lt_detecter`).
+        languagetool::arreter();
+        let _ = languagetool::demarrer(&lt);
+    }
     Ok(())
 }
 
@@ -247,6 +256,7 @@ fn mettre_en_pause(app: AppHandle) -> bool {
 
 #[tauri::command]
 fn quitter(app: AppHandle) {
+    languagetool::arreter();
     app.exit(0);
 }
 
@@ -282,7 +292,10 @@ fn creer_icone_notification(app: &AppHandle) -> tauri::Result<()> {
                 montrer_fenetre(app);
                 let _ = app.emit("ouvrir-reglages", ());
             }
-            "quitter" => app.exit(0),
+            "quitter" => {
+                languagetool::arreter();
+                app.exit(0);
+            }
             _ => {}
         })
         .on_tray_icon_event(|icone, evenement| {
@@ -336,6 +349,8 @@ pub fn run() {
             if reglages.demarrage_auto {
                 let _ = demarrage::appliquer(true);
             }
+            // Analyse renforcée : Virgule lance le serveur LanguageTool si on le lui a demandé.
+            let _ = languagetool::demarrer(&reglages.languagetool);
             app.manage(Etat {
                 fenetre_source: Mutex::new(0),
                 raccourci: Mutex::new(None),
@@ -383,12 +398,18 @@ pub fn run() {
             languagetool::lt_verifier,
             languagetool::lt_tester,
             languagetool::ouvrir_page_languagetool,
+            languagetool::lt_detecter,
             materiel::detecter_materiel,
             mises_a_jour::maj_verifier,
             mises_a_jour::maj_installer
         ])
-        .run(tauri::generate_context!())
-        .expect("Virgule n'a pas pu démarrer");
+        .build(tauri::generate_context!())
+        .expect("Virgule n'a pas pu démarrer")
+        .run(|_, evenement| {
+            if let tauri::RunEvent::Exit = evenement {
+                languagetool::arreter();
+            }
+        });
 }
 
 #[cfg(test)]
