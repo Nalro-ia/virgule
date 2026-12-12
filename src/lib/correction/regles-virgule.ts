@@ -53,15 +53,15 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_ou_relatif",
     famille: "grammaire",
     motif: new RegExp(
-      `(?:${DEBUT_MOT}(?:sais|sait|savons|savez|savent|savoir|su|savais|savait|demande|demandes|demandait|demandent|ignore|ignores|ignorait|dis-moi|dites-moi|montre-moi|devine|regarde|voir|voilà|c'est là|là|partout|par|endroit|moment|instant|époque|pays|ville|maison|quartier|jour|soir|matin|an|année)(?: (?:pas|plus|bien|trop|vraiment|même|jamais))? (?<f>ou)(?= (?:je|j'|tu|il|elle|on|nous|vous|ils|elles|se|s'|ça|cela|tout|aller|trouver|est|sont|était|va|vont|vas|allez|habite|habites|habitent|vit|vivent|mettre|ranger|chercher)${FIN_MOT})(?! [^\\s]+ (?:ne|n'|pas)${FIN_MOT})|(?<=[dD]['’])(?<g>ou)(?= ))`,
+      `(?:${DEBUT_MOT}(?:sais|sait|savons|savez|savent|savoir|su|savais|savait|demande|demandes|demandait|demandent|ignore|ignores|ignorait|dis-moi|dites-moi|montre-moi|devine|regarde|voir|voilà|c'est là|là|partout|par|endroit|moment|instant|époque|pays|ville|maison|quartier|jour|soir|matin|nuit|semaine|mois|heure|minute|seconde|fois|an|année|période)(?: (?:pas|plus|bien|trop|vraiment|même|jamais))? (?<f>ou)(?= (?:je|j'|tu|il|elle|on|nous|vous|ils|elles|se|s'|ça|cela|tout|aller|trouver|est|sont|était|va|vont|vas|allez|habite|habites|habitent|vit|vivent|mettre|ranger|chercher)${FIN_MOT})(?! [^\\s]+ (?:ne|n'|pas)${FIN_MOT})|(?<=[dD]['’])(?<g>ou)(?= ))`,
       "dgiu",
     ),
     message: "Confusion : pour indiquer le lieu ou le moment, écris « où » avec un accent. « Ou » sans accent marque un choix (ou bien).",
     suggerer: (f) => [memeCasse(f, "où")],
     confiance: "haute",
     exemples: {
-      fautes: ["Dis-moi ou tu vas.", "Je ne sais pas ou il est.", "Le pays ou ils vivent.", "D'ou viens-tu ?"],
-      justes: ["Dis-moi où tu vas.", "Du thé ou du café ?", "Je viens de Paris ou de Lyon.", "Tu sais ou tu ne sais pas ?", "D'où viens-tu ?"],
+      fautes: ["Dis-moi ou tu vas.", "Je ne sais pas ou il est.", "Le pays ou ils vivent.", "D'ou viens-tu ?", "La nuit ou tout a basculé.", "La fois ou il est venu."],
+      justes: ["Dis-moi où tu vas.", "Du thé ou du café ?", "Je viens de Paris ou de Lyon.", "Tu sais ou tu ne sais pas ?", "D'où viens-tu ?", "Une fois ou deux.", "La nuit ou le jour."],
     },
   },
   {

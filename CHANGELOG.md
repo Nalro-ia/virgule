@@ -9,6 +9,18 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.6.1] — 2026-12-12
+
+Correctifs issus des essais manuels 12 à 15 sur un vrai texte.
+
+### Corrigé
+
+- Règle « où » : reconnaît aussi nuit, semaine, mois, heure, minute, seconde, fois et
+  période (« La nuit ou tout a basculé », « la fois ou il est venu »).
+- Répétitions : les formes d'être et d'avoir (était, avait, été…) ne sont plus signalées.
+- Synonymes : le mot choisi est mis au pluriel quand le mot remplacé l'était
+  (« les meubles » → « les mobiliers ») ; sinon un message invite à vérifier l'accord.
+
 ## [0.6.0] — 2026-12-12
 
 Détection renforcée (étape 5). Bilan : [docs/BILAN-ETAPE-5.md](docs/BILAN-ETAPE-5.md).
@@ -140,7 +152,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.0...HEAD
+[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/OWNER/virgule/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/OWNER/virgule/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/OWNER/virgule/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/OWNER/virgule/compare/v0.3.0...v0.4.0

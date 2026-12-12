@@ -47,3 +47,7 @@ test("statistiques", () => {
   assert.ok(s.lisibilite > 70, String(s.lisibilite));
   assert.equal(statistiques("").niveau, "—");
 });
+
+test("les formes d'être et d'avoir ne sont pas des répétitions", () => {
+  assert.deepEqual(repetitions("Il était tard et il était fatigué ; elle avait faim et avait froid."), []);
+});
