@@ -61,8 +61,9 @@ exact d'une version.
    **Publication** (`.github/workflows/publication.yml`) : il construit l'installeur, le
    signe pour les mises à jour et prépare une version en **brouillon** avec
    `latest.json`.
-7. Vérifier le brouillon sur GitHub (installeur, `latest.json`, texte), puis
-   « Publish release ». Les Virgule installés proposent alors la mise à jour.
+7. Vérifier le brouillon sur GitHub (installeur, `.sig`, `latest.json`, texte), puis
+   « Publish release ». Les Virgule installés (1.0.1 et suivantes) proposent alors la
+   mise à jour, par une carte au centre de la fenêtre.
 
 ### Clé de signature des mises à jour
 
@@ -79,9 +80,9 @@ fois, dans Settings → Secrets and variables → Actions :
 Perdre la clé privée empêche toute mise à jour des copies déjà installées : il faudrait
 publier un nouvel installeur avec une nouvelle clé et demander une réinstallation.
 
-## Avant la première publication publique
+## Publication publique
 
-Le dépôt reste **privé** tant que ces points ne sont pas réglés :
+Le dépôt est public depuis le 12 décembre 2026 (version 1.0.0). Points vérifiés avant :
 
 - [x] licence GPL v3 (`LICENSE`) et crédits de Grammalecte
 - [x] journal des modifications, guides de développement et de contribution

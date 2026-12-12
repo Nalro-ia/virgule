@@ -157,8 +157,15 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
 20. Installeur (`npm run tauri build`, puis `src-tauri/target/release/bundle/nsis/`) :
     installation sans droits d'administrateur, raccourci du menu Démarrer,
     désinstallation propre depuis les paramètres de Windows.
-21. Mises à jour (une fois une version publiée) : installer une version plus ancienne,
-    lancer → bandeau « disponible » → « Installer et relancer » → nouvelle version.
+21. Mises à jour : lancer une version plus ancienne que la dernière publiée → au bout
+    de 8 secondes, carte « Nouvelle version disponible » → « Installer et relancer » →
+    téléchargement, vérification de la signature, installation, redémarrage dans la
+    nouvelle version. Sans installer d'ancienne version, une copie de développement
+    peut se faire passer pour plus ancienne, avec un fichier de réglages à part
+    contenant `{"version": "0.6.3", "identifier": "io.github.nalro-ia.virgule.essai"}` :
+    `npm run tauri dev -- --config chemin/du/fichier.json`. L'identifiant différent
+    évite le conflit avec le Virgule installé. Attention : « Installer et relancer »
+    met vraiment à jour le Virgule installé.
 
 ## Mettre à jour Grammalecte
 
