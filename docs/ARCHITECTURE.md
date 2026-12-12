@@ -25,6 +25,8 @@ Comment Virgule est construit, et pourquoi. Les choix de fond sont justifiés da
 │  systeme.rs : fenêtre active, Ctrl+C / Ctrl+V simulés,      │
 │               presse-papiers (Win32)                        │
 │  reglages.rs : reglages.json, dictionnaire.txt              │
+│  materiel.rs : cartes graphiques (registre), mémoire vive,  │
+│                présence d'Ollama                            │
 │  ia.rs : requêtes vers Ollama ou un service compatible      │
 │          OpenAI (flux, annulation), clés dans le coffre     │
 │          de Windows                                         │
@@ -69,6 +71,16 @@ et la clé d'API ne passe jamais par la fenêtre).
 5. **Revue** : les différences mot à mot (`differences.ts`) deviennent une liste de
    modifications, chacune annulable ; les références perdues (chiffres, dates, heures,
    liens, adresses e-mail, codes) déclenchent une alerte. Ctrl+Z annule tout.
+
+## Paliers et catalogue
+
+`materiel.rs` lit les cartes graphiques dans le registre de Windows (la valeur
+`HardwareInformation.qwMemorySize` donne la mémoire dédiée exacte, sans outil du
+fabricant). `lib/ia/materiel.ts` en tire le **palier** (0 à 4) et la **vitesse
+estimée** de chaque modèle : rapide s'il tient sur la carte, plus lent s'il déborde
+sur la mémoire vive. Le catalogue `static/catalogue-modeles.json` est un simple
+fichier de données, rangé du plus conseillé au moins conseillé : le modèle conseillé
+est le premier qui tient sur la carte.
 
 ## Format commun : le signalement
 
@@ -124,6 +136,10 @@ l'enregistrer dans le fichier : en cas d'échec, rien ne change.
 | `masquer`, `mettre_en_pause`, `quitter` | fenêtre et application |
 | `ia_envoyer`, `ia_annuler` | demande à l'IA (réponse en flux par un canal), annulation |
 | `ia_modeles` | liste des modèles (sert aussi à tester la connexion) |
+| `detecter_materiel` | cartes graphiques, mémoire vive, Ollama installé |
+| `ia_telecharger` | télécharge un modèle dans Ollama (avancement par un canal, annulable) |
+| `ia_modele_charge` | le modèle est-il déjà en mémoire ? (pour annoncer un chargement) |
+| `ouvrir_page_ollama` | ouvre la page de téléchargement d'Ollama (seules ses pages officielles sont permises) |
 | `ia_enregistrer_cle`, `ia_cle_presente` | clé d'API dans le coffre de Windows (jamais relue par la fenêtre) |
 
 | Événement (Rust → interface) | Quand |

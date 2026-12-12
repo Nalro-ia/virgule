@@ -1,0 +1,86 @@
+{
+  "version": "2026-12-12",
+  "description": "Modèles Ollama proposés par Virgule. Rangés du plus conseillé au moins conseillé : Virgule propose le premier qui tient dans la mémoire graphique. « qualite » : phrases du corpus corrigées / phrases justes abîmées (docs/MODELES-IA.md), null si pas encore évalué. Tailles et mémoires en Go.",
+  "modeles": [
+    {
+      "nom": "qwen2.5:72b",
+      "libelle": "Qwen 2.5 72B",
+      "parametres": 72,
+      "taille": 47,
+      "memoire": 50,
+      "qualite": null,
+      "licence": "Qwen",
+      "description": "Qualité maximale ; demande une très grosse carte ou un Mac à mémoire partagée."
+    },
+    {
+      "nom": "qwen2.5:32b",
+      "libelle": "Qwen 2.5 32B",
+      "parametres": 32,
+      "taille": 20,
+      "memoire": 23,
+      "qualite": null,
+      "licence": "Apache 2.0",
+      "description": "Très bon en français, pour une carte de 24 Go."
+    },
+    {
+      "nom": "mistral-small:24b",
+      "libelle": "Mistral Small 24B",
+      "parametres": 24,
+      "taille": 14,
+      "memoire": 16,
+      "qualite": null,
+      "licence": "Apache 2.0",
+      "description": "Modèle français de Mistral AI, pour une carte de 16 Go."
+    },
+    {
+      "nom": "gemma3:12b",
+      "libelle": "Gemma 3 12B",
+      "parametres": 12,
+      "taille": 8.1,
+      "memoire": 9.5,
+      "qualite": null,
+      "licence": "Gemma",
+      "description": "Bon compromis pour une carte de 10 à 12 Go."
+    },
+    {
+      "nom": "qwen2.5:7b",
+      "libelle": "Qwen 2.5 7B",
+      "parametres": 7,
+      "taille": 4.7,
+      "memoire": 5.5,
+      "qualite": { "corrigees": 0.9, "abimees": 0.03 },
+      "licence": "Apache 2.0",
+      "description": "Le meilleur de l'évaluation maison : corrige beaucoup, abîme très peu."
+    },
+    {
+      "nom": "mistral-nemo",
+      "libelle": "Mistral Nemo 12B",
+      "parametres": 12,
+      "taille": 7.1,
+      "memoire": 8.5,
+      "qualite": { "corrigees": 0.84, "abimees": 0.07 },
+      "licence": "Apache 2.0",
+      "description": "Correct mais plus lent et moins précis que Qwen 2.5 7B."
+    },
+    {
+      "nom": "gemma3:4b",
+      "libelle": "Gemma 3 4B",
+      "parametres": 4,
+      "taille": 3.3,
+      "memoire": 4.0,
+      "qualite": { "corrigees": 0.86, "abimees": 0.07 },
+      "licence": "Gemma",
+      "description": "Léger et rapide, pour une carte de 4 à 6 Go."
+    },
+    {
+      "nom": "qwen2.5:3b",
+      "libelle": "Qwen 2.5 3B",
+      "parametres": 3,
+      "taille": 1.9,
+      "memoire": 2.6,
+      "qualite": null,
+      "licence": "Qwen Research",
+      "description": "Très léger, pour une petite carte ou un PC sans carte graphique."
+    }
+  ]
+}

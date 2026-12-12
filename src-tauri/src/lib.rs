@@ -6,6 +6,7 @@
 //! réglages. Toute la correction se fait dans l'interface (TypeScript et Grammalecte).
 
 mod ia;
+mod materiel;
 mod reglages;
 mod systeme;
 
@@ -355,7 +356,11 @@ pub fn run() {
             ia::ia_annuler,
             ia::ia_modeles,
             ia::ia_enregistrer_cle,
-            ia::ia_cle_presente
+            ia::ia_cle_presente,
+            ia::ia_telecharger,
+            ia::ia_modele_charge,
+            ia::ouvrir_page_ollama,
+            materiel::detecter_materiel
         ])
         .run(tauri::generate_context!())
         .expect("Virgule n'a pas pu démarrer");

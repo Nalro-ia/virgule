@@ -36,8 +36,12 @@ Corpus : 59 phrases fautives, 29 phrases correctes.
 | mistral (7B) | 4,4 Go | 69 % | 45 % | 2 % | 1,7 |
 | gemma2 (9B) | 5,4 Go | 67 % | 17 % | 0 % | 3,1 |
 
-**Conseillés** (`src/lib/ia/modeles.ts`) : **qwen2.5** par défaut, **gemma3:4b**
-pour un PC plus modeste. Au premier usage, Virgule choisit d'office le meilleur
+**Conseillés** : **qwen2.5** par défaut, **gemma3:4b** pour un PC plus modeste.
+Depuis la version 0.4, le conseil dépend de la machine : voir le catalogue
+`static/catalogue-modeles.json`, rangé du plus conseillé au moins conseillé ; les
+modèles plus gros (Gemma 3 12B, Mistral Small 24B, Qwen 2.5 32B et 72B) y figurent
+pour les cartes de 10 Go et plus, **sans évaluation maison pour l'instant** (pas de
+carte assez grosse pour les mesurer). Au premier usage, Virgule choisit d'office le meilleur
 modèle conseillé déjà installé.
 
 Points notables :
@@ -58,4 +62,5 @@ modifications.
 ## Refaire l'évaluation
 
 À refaire à chaque nouveau modèle intéressant, ou après un changement de consigne.
-Mettre ce tableau à jour, et `MODELES_CONSEILLES` si le classement change.
+Mettre ce tableau à jour, le champ `qualite` du catalogue, son ordre, et
+`MODELES_CONSEILLES` (`src/lib/ia/modeles.ts`, choix automatique au premier usage).
