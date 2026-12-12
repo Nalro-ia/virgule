@@ -9,6 +9,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.0.2] — 2026-12-12
+
 ### Corrigé
 
 - LanguageTool : deux fausses alertes écartées, relevées sur le corpus de validation
@@ -221,7 +223,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.0.1...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/Nalro-IA/virgule/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Nalro-IA/virgule/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Nalro-IA/virgule/compare/v0.6.3...v1.0.0
 [0.6.3]: https://github.com/Nalro-IA/virgule/compare/v0.6.2...v0.6.3
