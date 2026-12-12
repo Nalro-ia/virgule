@@ -24,7 +24,7 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.0.1**, publiée le 12 décembre 2026. Toutes les fonctions prévues
+> **État : version 1.0.2**, publiée le 12 décembre 2026. Toutes les fonctions prévues
 > pour la version 1 sont là. Voir le [journal des modifications](CHANGELOG.md) et la
 > [feuille de route](docs/FEUILLE-DE-ROUTE.md) pour la suite.
 
