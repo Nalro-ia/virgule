@@ -7,6 +7,18 @@ Correcteur d'orthographe, de grammaire, de conjugaison et de style pour le fran�
 Local, libre, et épaulé par un modèle d'IA de ton choix.
 </p>
 
+<p align="center">
+<a href="https://github.com/Nalro-IA/virgule/releases/latest"><img src="https://img.shields.io/github/v/release/Nalro-IA/virgule?label=version&color=7c5cff" alt="Dernière version"></a>
+<img src="https://img.shields.io/badge/Windows-10%20%C2%B7%2011-0f121a" alt="Windows 10 et 11">
+<img src="https://img.shields.io/badge/licence-GPL%20v3-0f121a" alt="Licence GPL v3">
+<img src="https://img.shields.io/badge/t%C3%A9l%C3%A9m%C3%A9trie-aucune-0f121a" alt="Aucune télémétrie">
+</p>
+
+<p align="center">
+<a href="https://github.com/Nalro-IA/virgule/releases/latest"><b>Télécharger pour Windows</b></a>
+· <a href="#installation">Installation</a>
+</p>
+
 ---
 
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
@@ -24,8 +36,8 @@ Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 
 ## Installation
 
-1. Télécharge `Virgule_X.Y.Z_x64-setup.exe` depuis la page des
-   [versions](https://github.com/Nalro-IA/virgule/releases) (environ 7 Mo).
+1. Ouvre la [dernière version](https://github.com/Nalro-IA/virgule/releases/latest) et
+   télécharge `Virgule_X.Y.Z_x64-setup.exe` dans « Assets » (environ 7 Mo).
 2. Lance-le. L'installation se fait pour ton compte seulement, sans droits
    d'administrateur.
 3. **Windows peut afficher « Windows a protégé votre ordinateur ».** L'installeur n'est
