@@ -44,7 +44,20 @@ export const REGLES_LT_DESACTIVEES = [
   "FRENCH_WHITESPACE", // espaces insécables : seulement en typographie stricte
   "APOS_TYP", // apostrophe typographique : idem
   "FR_SPELLING_RULE", // orthographe : Grammalecte et le dictionnaire personnel s'en chargent
+  "J_AIMERAI", // « je souhaiterai » : signale aussi le futur juste ; la règle Virgule, plus étroite, s'en charge
 ];
+
+/**
+ * Écarte les fausses alertes connues de LanguageTool, mesurées sur le corpus de validation.
+ * - WRONG_ETRE_VPPA (« se sont souri » → « ont ») : faux après un pronom réfléchi, où
+ *   l'auxiliaire « être » est obligatoire.
+ */
+export function ecarterFaussesAlertesLT(signalements: Signalement[], texte: string): Signalement[] {
+  return signalements.filter((s) => {
+    if (s.regle === "lt_WRONG_ETRE_VPPA") return !/(?:^|[\s'’])(?:se|s['’]|me|m['’]|te|t['’]|nous|vous)\s*$/iu.test(texte.slice(0, s.debut));
+    return true;
+  });
+}
 
 export function familleLT(c: CorrespondanceLT): Famille {
   if (c.rule.issueType === "misspelling") return "orthographe";
@@ -99,7 +112,7 @@ export class SourceLanguageTool {
     const deja = this.cache.get(cle);
     if (deja) return deja;
     const reponse = await demander(r.adresse, texte, typographieStricte);
-    const signalements = versSignalements(reponse.matches ?? []);
+    const signalements = ecarterFaussesAlertesLT(versSignalements(reponse.matches ?? []), texte);
     if (this.cache.size > 50) this.cache.clear();
     this.cache.set(cle, signalements);
     return signalements;

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { familleLT, versSignalements, type CorrespondanceLT } from "../../src/lib/correction/languagetool.ts";
+import { ecarterFaussesAlertesLT, familleLT, versSignalements, type CorrespondanceLT } from "../../src/lib/correction/languagetool.ts";
 
 const c = (autres: Partial<CorrespondanceLT>): CorrespondanceLT => ({
   message: "Message.",
@@ -32,4 +32,11 @@ test("familles", () => {
 
 test("une correspondance vide est ignorée", () => {
   assert.equal(versSignalements([c({ length: 0 })]).length, 0);
+});
+
+test("« se sont souri » : l'alerte d'auxiliaire de LanguageTool est écartée", () => {
+  const texte = "Les deux sœurs se sont souri. Il est mangé la pomme.";
+  const alerte = (debut: number) => versSignalements([c({ offset: debut, length: 4, rule: { id: "WRONG_ETRE_VPPA" } })])[0];
+  const garde = ecarterFaussesAlertesLT([alerte(texte.indexOf("sont")), alerte(texte.indexOf("est"))], texte);
+  assert.deepEqual(garde.map((s) => texte.slice(s.debut, s.debut + 3)), ["est"]);
 });

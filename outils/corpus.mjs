@@ -4,6 +4,8 @@
 //         npm run corpus -- --grammalecte → Grammalecte seul
 //         npm run corpus -- --validation  → corpus de validation (phrases nouvelles)
 //         npm run corpus -- --json → résultat brut (utilisé par les tests)
+//         npm run corpus -- --languagetool → ajoute un serveur LanguageTool local
+//                                            (http://127.0.0.1:8081, à lancer avant)
 //
 // Pour chaque phrase fautive : la faute est-elle signalée (détection) et la correction
 // attendue est-elle parmi les trois premières suggestions (suggestion) ? Pour chaque
@@ -18,6 +20,7 @@ import { analyserAvecSecondePasse } from "../src/lib/correction/seconde-passe.ts
 import { analyserReglesVirgule } from "../src/lib/correction/regles-virgule.ts";
 import { REGLAGES_STYLE_PAR_DEFAUT, analyserStyle } from "../src/lib/correction/style.ts";
 import { fusionner } from "../src/lib/correction/signalement.ts";
+import { REGLES_LT_DESACTIVEES, ecarterFaussesAlertesLT, versSignalements } from "../src/lib/correction/languagetool.ts";
 
 const require = createRequire(import.meta.url);
 const { charger } = require("./grammalecte-node.cjs");
@@ -29,7 +32,7 @@ const CHEMIN_VALIDATION = fileURLToPath(new URL("../tests/corpus/validation.json
  * `sources` : « grammalecte » seul, ou « toutes » (Grammalecte, règles Virgule et style,
  * fusionnés comme dans l'application).
  */
-export function mesurer(sources = "toutes", fichier = "reference") {
+export function mesurer(sources = "toutes", fichier = "reference", lt = null) {
   const corpus = JSON.parse(readFileSync(fichier === "validation" ? CHEMIN_VALIDATION : CHEMIN_REFERENCE, "utf8"));
   const { moteur, version, duree } = charger();
   const grammalecte = (phrase) => moteur.analyser(phrase).map((e) => versSignalement(e, phrase, 0));
@@ -39,7 +42,11 @@ export function mesurer(sources = "toutes", fichier = "reference") {
   const analyser =
     sources === "grammalecte"
       ? grammalecte
-      : (phrase) => fusionner([grammalecte2(phrase), analyserReglesVirgule(phrase), analyserStyle(phrase, REGLAGES_STYLE_PAR_DEFAUT)], phrase);
+      : (phrase) =>
+          fusionner(
+            [grammalecte2(phrase), analyserReglesVirgule(phrase), analyserStyle(phrase, REGLAGES_STYLE_PAR_DEFAUT), lt?.get(phrase) ?? []],
+            phrase,
+          );
 
   const parFamille = {};
   const manquees = [];
@@ -123,11 +130,22 @@ function afficher(r) {
   }
 }
 
+/** Interroge un serveur LanguageTool local pour chaque phrase du corpus (réglages de l'application). */
+async function analysesLanguageTool(fichier, adresse = "http://127.0.0.1:8081") {
+  const corpus = JSON.parse(readFileSync(fichier === "validation" ? CHEMIN_VALIDATION : CHEMIN_REFERENCE, "utf8"));
+  const resultats = new Map();
+  for (const phrase of [...corpus.fautes.map((c) => c.phrase), ...corpus.correctes]) {
+    const corps = new URLSearchParams({ text: phrase, language: "fr", disabledRules: REGLES_LT_DESACTIVEES.join(",") });
+    const r = await fetch(`${adresse}/v2/check`, { method: "POST", body: corps });
+    resultats.set(phrase, ecarterFaussesAlertesLT(versSignalements((await r.json()).matches ?? []), phrase));
+  }
+  return resultats;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const r = mesurer(
-    process.argv.includes("--grammalecte") ? "grammalecte" : "toutes",
-    process.argv.includes("--validation") ? "validation" : "reference",
-  );
+  const fichier = process.argv.includes("--validation") ? "validation" : "reference";
+  const lt = process.argv.includes("--languagetool") ? await analysesLanguageTool(fichier) : null;
+  const r = mesurer(process.argv.includes("--grammalecte") ? "grammalecte" : "toutes", fichier, lt);
   if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));
   else afficher(r);
 }

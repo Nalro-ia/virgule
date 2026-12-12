@@ -9,6 +9,15 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Corrigé
+
+- LanguageTool : deux fausses alertes écartées, relevées sur le corpus de validation
+  (« se sont souri » → « ont », et le futur « je souhaiterai » pris pour une faute).
+
+### Ajouté
+
+- Mesure du corpus avec un serveur LanguageTool local (`npm run corpus -- --languagetool`).
+
 ## [1.0.1] — 2026-12-12
 
 ### Ajouté

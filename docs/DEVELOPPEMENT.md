@@ -146,6 +146,8 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
 16. Analyse renforcée : lancer un serveur LanguageTool local
     (`java -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 8081`),
     l'activer dans Réglages → Correction, « Tester » ; serveur arrêté → message clair.
+    Java 21 (Eclipse Temurin) suffit : `winget install EclipseAdoptium.Temurin.21.JRE`.
+    Mesure : `npm run corpus -- --languagetool`.
 17. Accessibilité : tout faire au clavier (Tab, Maj+Tab, Entrée, Échap) ; à l'ouverture
     des réglages le focus entre dans la fenêtre et Tab y reste ; touche Menu sur un mot →
     menu des outils, flèches haut et bas ; lecteur d'écran (Narrateur, Ctrl+Win+Entrée)
