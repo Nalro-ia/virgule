@@ -164,7 +164,7 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
     installation sans droits d'administrateur, raccourci du menu Démarrer,
     désinstallation propre depuis les paramètres de Windows.
 21. Mises à jour : lancer une version plus ancienne que la dernière publiée → au bout
-    de 8 secondes, carte « Nouvelle version disponible » → « Installer et relancer » →
+    de 3 secondes, carte « Nouvelle version disponible » → « Installer et relancer » →
     téléchargement, vérification de la signature, installation, redémarrage dans la
     nouvelle version. Sans installer d'ancienne version, une copie de développement
     peut se faire passer pour plus ancienne, avec un fichier de réglages à part

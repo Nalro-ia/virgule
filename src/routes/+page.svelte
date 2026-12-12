@@ -605,7 +605,7 @@
     (async () => {
       await configuration.charger();
       if (!configuration.reglages.assistant_vu) assistantOuvert = true;
-      if (dansTauri && configuration.reglages.verifier_mises_a_jour) setTimeout(verifierMiseAJour, 8000);
+      if (dansTauri && configuration.reglages.verifier_mises_a_jour) setTimeout(verifierMiseAJour, 3000);
       if (dansTauri) {
         const i = await invoke<{ erreur_raccourci: string | null; version: string; en_pause: boolean }>("infos");
         version = i.version;
