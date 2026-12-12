@@ -9,6 +9,18 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.4.1] — 2026-12-12
+
+Corrections après les essais d'Orlan.
+
+### Modifié
+
+- « Remplacer » est grisé quand le texte n'a pas été pris dans une autre application
+  (texte collé ou écrit dans Virgule) ; une bulle explique quoi faire.
+- Les onglets « Outils » et « IA », encore vides, sont retirés en attendant leur contenu.
+- Corpus : « personne ne le cru » (faute) et « Personne ne le crut. » (phrase juste), après
+  une erreur de l'IA observée sur un long texte (« ne le crut » devenu « ne lui crut »).
+
 ## [0.4.0] — 2026-12-12
 
 Paliers matériels (étape 3). Bilan : [docs/BILAN-ETAPE-3.md](docs/BILAN-ETAPE-3.md).

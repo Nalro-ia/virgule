@@ -51,6 +51,8 @@
   /** Demande d'IA en cours : action, bloc traité, aperçu de la réponse. */
   let ia = $state<{ action: Action; id: number; bloc: number; blocs: number; recu: string; chargement: boolean } | null>(null);
   let assistantOuvert = $state(false);
+  /** Vrai quand le texte vient d'une autre application (raccourci) : « Remplacer » sait où le remettre. */
+  let sourceConnue = $state(false);
   let iaAnnulee = false;
   /** Revue des modifications de l'IA : texte d'avant, modifications, celles qui sont gardées. */
   let revue = $state<{ titre: string; avant: string; liste: Modification[]; retenues: Set<number>; perdues: string[] } | null>(null);
@@ -420,7 +422,7 @@
     const touche = e.key.toLowerCase();
     if (ctrl && e.key === "Enter") {
       e.preventDefault();
-      if (texte && dansTauri) remplacer();
+      if (texte && dansTauri && sourceConnue) remplacer();
     } else if (ctrl && e.shiftKey && touche === "e") {
       e.preventDefault();
       lancerIA("relecture");
@@ -462,6 +464,7 @@
       }
 
       await ecouter<{ texte: string | null; terminal: boolean }>("capture", ({ texte: capture, terminal }) => {
+        sourceConnue = true;
         if (capture) {
           bandeau = null;
           ouvrirTexte(capture);
@@ -507,11 +510,6 @@
       <img class="logo" src="/logo.svg" alt="" />
       <span class="nom">Virgule</span>
     </div>
-    <nav aria-label="Modes">
-      <button class="onglet actif" aria-current="page">Correction</button>
-      <button class="onglet" disabled title="Arrive à l'étape 4">Outils</button>
-      <button class="onglet" disabled title="Discussion avec l'IA : arrive plus tard">IA</button>
-    </nav>
     <div class="droite">
       {#if etatMoteur === "chargement"}
         <span class="puce chargement">Chargement du moteur…</span>
@@ -701,7 +699,14 @@
     <div class="groupe">
       <button class="bouton secondaire" onclick={copier} disabled={!texte}>Copier</button>
       {#if dansTauri}
-        <button class="bouton principal" onclick={remplacer} disabled={!texte} title="Ctrl+Entrée">Remplacer</button>
+        <button
+          class="bouton principal"
+          onclick={remplacer}
+          disabled={!texte || !sourceConnue}
+          title={sourceConnue
+            ? "Remet le texte corrigé à sa place d'origine (Ctrl+Entrée)"
+            : `Le texte n'a pas été pris dans une autre application : utilise « Copier ». Pour « Remplacer », sélectionne un texte ailleurs puis ${raccourci}.`}>Remplacer</button
+        >
       {/if}
     </div>
   </footer>
@@ -770,29 +775,6 @@
     font-size: 19px;
     font-weight: 700;
     letter-spacing: -0.02em;
-  }
-  nav {
-    display: flex;
-    gap: 4px;
-    background: var(--surface);
-    border: 1px solid var(--bord);
-    padding: 3px;
-    border-radius: 11px;
-  }
-  .onglet {
-    border: 0;
-    background: transparent;
-    padding: 6px 14px;
-    border-radius: 8px;
-    color: var(--texte-doux);
-    font-weight: 500;
-  }
-  .onglet.actif {
-    background: var(--accent-doux);
-    color: var(--accent);
-  }
-  .onglet:disabled {
-    color: var(--texte-pale);
   }
   .droite {
     margin-left: auto;
