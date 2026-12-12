@@ -234,6 +234,70 @@ async fn executer(
     Ok(())
 }
 
+/// Avancement d'un téléchargement de modèle, relayé à l'interface.
+#[derive(Clone, Serialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+pub enum Avancement {
+    Etape {
+        statut: String,
+        fait: u64,
+        total: u64,
+    },
+    Fin,
+    Erreur {
+        message: String,
+    },
+}
+
+async fn telecharger(
+    adresse: &str,
+    modele: &str,
+    canal: &Channel<Avancement>,
+    arret: Arc<Notify>,
+) -> Result<(), String> {
+    let adresse = adresse_propre(adresse);
+    let requete = client()?
+        .post(format!("{adresse}/api/pull"))
+        .json(&json!({ "model": modele, "stream": true }));
+    let reponse = tokio::select! {
+        r = requete.send() => r.map_err(|e| message_erreur(&e, &adresse, Fournisseur::Ollama))?,
+        _ = arret.notified() => return Ok(()),
+    };
+    let mut flux = verifier_statut(reponse, modele).await?.bytes_stream();
+    let mut tampon: Vec<u8> = Vec::new();
+    loop {
+        let paquet = tokio::select! {
+            p = flux.next() => p,
+            _ = arret.notified() => return Ok(()),
+        };
+        let Some(paquet) = paquet else { return Ok(()) };
+        tampon.extend_from_slice(
+            &paquet.map_err(|e| message_erreur(&e, &adresse, Fournisseur::Ollama))?,
+        );
+        while let Some(fin) = tampon.iter().position(|&o| o == b'\n') {
+            let ligne: Vec<u8> = tampon.drain(..=fin).collect();
+            let Ok(v) = serde_json::from_slice::<Value>(&ligne) else {
+                continue;
+            };
+            if let Some(erreur) = v.get("error").and_then(Value::as_str) {
+                return Err(format!("Téléchargement impossible : {erreur}"));
+            }
+            let statut = v
+                .get("status")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string();
+            let fait = v.get("completed").and_then(Value::as_u64).unwrap_or(0);
+            let total = v.get("total").and_then(Value::as_u64).unwrap_or(0);
+            let _ = canal.send(Avancement::Etape {
+                statut,
+                fait,
+                total,
+            });
+        }
+    }
+}
+
 // ── Commandes ──────────────────────────────────────────────────────────────────
 
 /// Envoie une demande ; la réponse arrive par le canal, terminée par `Fin` ou `Erreur`.
@@ -325,6 +389,70 @@ pub fn ia_enregistrer_cle(fournisseur: Fournisseur, cle: String) -> Result<(), S
 #[tauri::command]
 pub fn ia_cle_presente(fournisseur: Fournisseur) -> bool {
     cle(fournisseur).is_some()
+}
+
+/// Télécharge un modèle dans Ollama ; l'avancement arrive par le canal, terminé par
+/// `Fin` ou `Erreur`. Annulable avec `ia_annuler` et le même identifiant.
+#[tauri::command]
+pub async fn ia_telecharger(
+    id: u32,
+    adresse: String,
+    modele: String,
+    canal: Channel<Avancement>,
+    en_cours: State<'_, EnCours>,
+) -> Result<(), String> {
+    let arret = Arc::new(Notify::new());
+    en_cours.0.lock().unwrap().insert(id, arret.clone());
+    let resultat = telecharger(&adresse, &modele, &canal, arret).await;
+    en_cours.0.lock().unwrap().remove(&id);
+    let _ = canal.send(match resultat {
+        Ok(()) => Avancement::Fin,
+        Err(message) => Avancement::Erreur { message },
+    });
+    Ok(())
+}
+
+/// Vrai si le modèle est déjà chargé en mémoire par Ollama (réponse rapide), faux s'il
+/// faudra d'abord le charger (plusieurs secondes) ou si Ollama ne répond pas.
+#[tauri::command]
+pub async fn ia_modele_charge(adresse: String, modele: String) -> bool {
+    let adresse = adresse_propre(&adresse);
+    let Ok(client) = client() else { return false };
+    let Ok(reponse) = client
+        .get(format!("{adresse}/api/ps"))
+        .timeout(Duration::from_secs(3))
+        .send()
+        .await
+    else {
+        return false;
+    };
+    let Ok(v) = reponse.json::<Value>().await else {
+        return false;
+    };
+    let nom_court = |m: &str| m.strip_suffix(":latest").unwrap_or(m).to_string();
+    v.get("models")
+        .and_then(Value::as_array)
+        .map(|l| {
+            l.iter().any(|m| {
+                m.get("name").and_then(Value::as_str).map(nom_court) == Some(nom_court(&modele))
+            })
+        })
+        .unwrap_or(false)
+}
+
+/// Ouvre une page dans le navigateur ; seules les pages officielles d'Ollama sont permises.
+#[tauri::command]
+pub fn ouvrir_page_ollama(page: String) -> Result<(), String> {
+    let url = match page.as_str() {
+        "telechargement" => "https://ollama.com/download/windows",
+        "modeles" => "https://ollama.com/library",
+        _ => return Err("Page inconnue.".into()),
+    };
+    std::process::Command::new("explorer")
+        .arg(url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Ouverture du navigateur impossible : {e}"))
 }
 
 #[cfg(test)]

@@ -33,6 +33,8 @@ pub struct Reglages {
     pub liberation_memoire_minutes: u32,
     /// Réglages de l'IA.
     pub ia: ReglagesIa,
+    /// Vrai une fois l'assistant de premier lancement terminé (ou passé).
+    pub assistant_vu: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -74,6 +76,7 @@ impl Default for Reglages {
             typographie_stricte: false,
             liberation_memoire_minutes: 10,
             ia: ReglagesIa::default(),
+            assistant_vu: false,
         }
     }
 }
