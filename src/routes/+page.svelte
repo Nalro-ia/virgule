@@ -13,6 +13,7 @@
   import Reglages from "$lib/composants/Reglages.svelte";
   import RevueIA from "$lib/composants/RevueIA.svelte";
   import Assistant from "$lib/composants/Assistant.svelte";
+  import Outils, { type Outil } from "$lib/composants/Outils.svelte";
   import { configuration, dansTauri } from "$lib/reglages.svelte.ts";
   import { SourceGrammalecte } from "$lib/correction/grammalecte.ts";
   import { FAMILLES, fusionner, type Famille, type Signalement } from "$lib/correction/signalement.ts";
@@ -20,7 +21,17 @@
   import { cleOccurrence, filtrer } from "$lib/correction/filtres.ts";
   import { appliquerModifications, modifications as listerModifications, plagesModifiees, type Modification } from "$lib/correction/differences.ts";
   import { Historique } from "$lib/correction/historique.ts";
-  import { TONS, consigne, libelleAction, temperature, type Action } from "$lib/ia/consignes.ts";
+  import { analyserStyle } from "$lib/correction/style.ts";
+  import {
+    CONSIGNE_EXPLICATION,
+    TONS,
+    consigne,
+    demandeExplication,
+    libelleAction,
+    phraseAutour,
+    temperature,
+    type Action,
+  } from "$lib/ia/consignes.ts";
   import { assembler, decouper, nettoyerReponse } from "$lib/ia/texte.ts";
   import { estAnglais, referencesPerdues, secretApparent } from "$lib/ia/garde-fous.ts";
   import { annuler as annulerEnvoi, connexion, envoyer, listerModeles, modeleCharge } from "$lib/ia/client.ts";
@@ -51,6 +62,8 @@
   /** Demande d'IA en cours : action, bloc traité, aperçu de la réponse. */
   let ia = $state<{ action: Action; id: number; bloc: number; blocs: number; recu: string; chargement: boolean } | null>(null);
   let assistantOuvert = $state(false);
+  /** Vrai quand le texte vient d'une autre application (raccourci) : « Remplacer » sait où le remettre. */
+  let sourceConnue = $state(false);
   let iaAnnulee = false;
   /** Revue des modifications de l'IA : texte d'avant, modifications, celles qui sont gardées. */
   let revue = $state<{ titre: string; avant: string; liste: Modification[]; retenues: Set<number>; perdues: string[] } | null>(null);
@@ -104,6 +117,14 @@
     grammalecte.definirReglages({ typographieStricte }).then(() => analyser());
   });
 
+  // Réglages de style modifiés : nouvelle analyse (Grammalecte garde ses résultats en cache).
+  let styleConnu = "";
+  $effect(() => {
+    const style = JSON.stringify(configuration.reglages.style);
+    if (styleConnu && style !== styleConnu) analyser();
+    styleConnu = style;
+  });
+
   function annoncer(message: string) {
     annonce = message;
     clearTimeout(minuterieAnnonce);
@@ -121,8 +142,7 @@
       const r = await grammalecte.analyser(instantane);
       etatMoteur = "pret";
       if (instantane !== texte) return; // texte modifié entre-temps : une autre analyse suit
-      // Une seule source pour l'instant ; les règles Virgule et l'IA s'ajouteront ici.
-      signalements = fusionner([r.signalements]);
+      signalements = fusionner([r.signalements, analyserStyle(instantane, configuration.reglages.style)]);
       if (r.nouveaux) dureeAnalyse = r.duree;
       if (filtre && compte[filtre] === 0) filtre = null;
     } catch (e) {
@@ -309,6 +329,68 @@
     await changerTexte(apres);
   }
 
+  /** Onglet affiché à droite du texte. */
+  let mode = $state<"correction" | "outils">("correction");
+  let outil = $state<Outil>("conjugaison");
+  let motOutil = $state("");
+  /** Mot du texte examiné dans les outils : un synonyme peut le remplacer. */
+  let plageOutil = $state<{ debut: number; fin: number; mot: string } | null>(null);
+  let menuMot = $state<{ debut: number; fin: number; mot: string; x: number; y: number } | null>(null);
+
+  function ouvrirOutil(o: Outil) {
+    if (!menuMot) return;
+    const { debut, fin, mot } = menuMot;
+    plageOutil = { debut, fin, mot };
+    motOutil = mot;
+    outil = o;
+    mode = "outils";
+    menuMot = null;
+  }
+
+  async function remplacerMot(nouveau: string) {
+    const p = plageOutil;
+    if (!p || texte.slice(p.debut, p.fin) !== p.mot) {
+      plageOutil = null;
+      annoncer("Le texte a changé : refais un clic droit sur le mot.");
+      return;
+    }
+    // Majuscule initiale conservée.
+    const remplace = /^\p{Lu}/u.test(p.mot) ? nouveau.charAt(0).toUpperCase() + nouveau.slice(1) : nouveau;
+    await changerTexte(texte.slice(0, p.debut) + remplace + texte.slice(p.fin), p.debut + remplace.length);
+    plageOutil = { debut: p.debut, fin: p.debut + remplace.length, mot: remplace };
+    annoncer(`« ${p.mot} » remplacé par « ${remplace} ».`);
+  }
+
+  /** « Pourquoi ? » : explication de l'IA pour une fiche (une seule à la fois). */
+  let pourquoi = $state<{ cle: string; id: number; texte: string; enCours: boolean } | null>(null);
+  const clePourquoi = (s: Signalement) => `${s.debut}:${s.fin}:${s.regle}`;
+
+  async function expliquer(s: Signalement) {
+    const c = connexionIa;
+    if (!c.modele) {
+      bandeau = { nature: "alerte", message: "Aucun modèle d'IA choisi.", action: { libelle: "Choisir un modèle", faire: () => (reglagesOuverts = true) } };
+      return;
+    }
+    if (pourquoi?.enCours) annulerEnvoi(pourquoi.id);
+    const extrait = texte.slice(s.debut, s.fin);
+    const phrase = phraseAutour(texte, s.debut, s.fin);
+    if (!c.local && secretApparent(phrase)) {
+      bandeau = { nature: "alerte", message: `La phrase semble contenir une donnée sensible : elle n'est pas envoyée à ${c.nom}.` };
+      return;
+    }
+    const cle = clePourquoi(s);
+    const envoi = envoyer(c, CONSIGNE_EXPLICATION, demandeExplication(phrase, extrait, s.suggestions, s.message), 0.2, (recu) => {
+      if (pourquoi?.id === envoi.id) pourquoi.texte = recu;
+    });
+    pourquoi = { cle, id: envoi.id, texte: "", enCours: true };
+    try {
+      const reponse = await envoi.reponse;
+      if (pourquoi?.id === envoi.id) pourquoi = { ...pourquoi, texte: reponse.trim(), enCours: false };
+    } catch (e) {
+      if (pourquoi?.id === envoi.id) pourquoi = { ...pourquoi, texte: `L'IA n'a pas pu répondre : ${e instanceof Error ? e.message : e}`, enCours: false };
+    }
+  }
+
   function arreterIA() {
     if (!ia) return;
     iaAnnulee = true;
@@ -410,6 +492,11 @@
 
   function clavier(e: KeyboardEvent) {
     if (reglagesOuverts || assistantOuvert) return;
+    if (e.key === "Escape" && menuMot) {
+      e.preventDefault();
+      menuMot = null;
+      return;
+    }
     if (e.key === "Escape" && (ia || menuReformuler)) {
       e.preventDefault();
       if (menuReformuler) menuReformuler = false;
@@ -420,7 +507,7 @@
     const touche = e.key.toLowerCase();
     if (ctrl && e.key === "Enter") {
       e.preventDefault();
-      if (texte && dansTauri) remplacer();
+      if (texte && dansTauri && sourceConnue) remplacer();
     } else if (ctrl && e.shiftKey && touche === "e") {
       e.preventDefault();
       lancerIA("relecture");
@@ -462,6 +549,7 @@
       }
 
       await ecouter<{ texte: string | null; terminal: boolean }>("capture", ({ texte: capture, terminal }) => {
+        sourceConnue = true;
         if (capture) {
           bandeau = null;
           ouvrirTexte(capture);
@@ -508,8 +596,8 @@
       <span class="nom">Virgule</span>
     </div>
     <nav aria-label="Modes">
-      <button class="onglet actif" aria-current="page">Correction</button>
-      <button class="onglet" disabled title="Arrive à l'étape 4">Outils</button>
+      <button class="onglet" class:actif={mode === "correction"} aria-current={mode === "correction" ? "page" : undefined} onclick={() => (mode = "correction")}>Correction</button>
+      <button class="onglet" class:actif={mode === "outils"} aria-current={mode === "outils" ? "page" : undefined} onclick={() => (mode = "outils")} title="Conjugaison, synonymes, analyse, statistiques">Outils</button>
       <button class="onglet" disabled title="Discussion avec l'IA : arrive plus tard">IA</button>
     </nav>
     <div class="droite">
@@ -593,9 +681,22 @@
         placeholder="Sélectionne un texte dans une application et appuie sur {raccourci}, ou écris directement ici."
         onsaisie={surSaisie}
         oncurseur={suivreCurseur}
+        onmenu={(m) => (menuMot = m)}
       />
     </section>
 
+    {#if mode === "outils"}
+      <section class="volet fautes">
+        <div class="titre-volet"><h2>Outils</h2></div>
+        <Outils
+          {grammalecte}
+          {texte}
+          bind:outil
+          bind:mot={motOutil}
+          onremplacer={plageOutil && plageOutil.mot === motOutil ? remplacerMot : undefined}
+        />
+      </section>
+    {:else}
     <section class="volet fautes">
       <div class="titre-volet">
         <h2>À corriger</h2>
@@ -662,6 +763,8 @@
               onignorer={() => ignorer(s)}
               onignorerRegle={() => ignorerRegle(s)}
               onajouterMot={() => ajouterMot(s)}
+              pourquoi={pourquoi?.cle === clePourquoi(s) ? pourquoi : null}
+              onpourquoi={connexionIa.modele || connexionIa.fournisseur === "ollama" ? () => expliquer(s) : undefined}
             />
           {/each}
           {#if filtrees.length > MAX_FICHES}
@@ -670,7 +773,19 @@
         {/if}
       </div>
     </section>
+    {/if}
   </main>
+
+  {#if menuMot}
+    <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+    <div class="voile-menu" onclick={() => (menuMot = null)} oncontextmenu={(e) => { e.preventDefault(); menuMot = null; }}></div>
+    <div class="menu-mot" role="menu" style="left: {menuMot.x}px; top: {menuMot.y}px">
+      <div class="menu-titre">{menuMot.mot}</div>
+      <button role="menuitem" onclick={() => ouvrirOutil("synonymes")}>Synonymes</button>
+      <button role="menuitem" onclick={() => ouvrirOutil("conjugaison")}>Conjuguer</button>
+      <button role="menuitem" onclick={() => ouvrirOutil("mot")}>Analyser le mot</button>
+    </div>
+  {/if}
 
   <footer class="actions">
     <div class="groupe">
@@ -701,7 +816,14 @@
     <div class="groupe">
       <button class="bouton secondaire" onclick={copier} disabled={!texte}>Copier</button>
       {#if dansTauri}
-        <button class="bouton principal" onclick={remplacer} disabled={!texte} title="Ctrl+Entrée">Remplacer</button>
+        <button
+          class="bouton principal"
+          onclick={remplacer}
+          disabled={!texte || !sourceConnue}
+          title={sourceConnue
+            ? "Remet le texte corrigé à sa place d'origine (Ctrl+Entrée)"
+            : `Le texte n'a pas été pris dans une autre application : utilise « Copier ». Pour « Remplacer », sélectionne un texte ailleurs puis ${raccourci}.`}>Remplacer</button
+        >
       {/if}
     </div>
   </footer>
@@ -788,6 +910,47 @@
     font-weight: 500;
   }
   .onglet.actif {
+    background: var(--accent-doux);
+    color: var(--accent);
+  }
+  .voile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+  }
+  .menu-mot {
+    position: fixed;
+    z-index: 41;
+    min-width: 170px;
+    background: var(--surface);
+    border: 1px solid var(--bord);
+    border-radius: 10px;
+    box-shadow: var(--ombre);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    animation: apparition 0.1s ease-out;
+  }
+  .menu-titre {
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--texte-pale);
+    border-bottom: 1px solid var(--bord);
+    margin-bottom: 3px;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .menu-mot button {
+    border: 0;
+    background: none;
+    text-align: left;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .menu-mot button:hover,
+  .menu-mot button:focus-visible {
     background: var(--accent-doux);
     color: var(--accent);
   }

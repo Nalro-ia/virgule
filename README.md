@@ -37,6 +37,11 @@ Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 - **Adapté à ton ordinateur** : au premier lancement, Virgule détecte ta carte
   graphique et ta mémoire, conseille un modèle, t'aide à installer Ollama et
   télécharge le modèle pour toi.
+- **Explications** : chaque faute renvoie à une fiche du guide (la règle, un exemple
+  juste, un exemple fautif) ; « Pourquoi ? » demande à l'IA d'expliquer la faute dans ta
+  phrase.
+- **Outils** : conjugueur, synonymes, analyse d'un mot, statistiques et lisibilité ;
+  clic droit sur un mot du texte pour y accéder. Répétitions et phrases longues signalées.
 - **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause.
 - **Thème clair ou sombre**, utilisable entièrement au clavier.
 - **Confidentialité** : aucune télémétrie ; avec Ollama, rien ne quitte ta machine.

@@ -20,9 +20,11 @@
     onsaisie: () => void;
     /** Le curseur s'est déplacé (clic ou flèches). */
     oncurseur: (position: number) => void;
+    /** Clic droit : le mot visé (ou la sélection), avec sa position et celle de la souris. */
+    onmenu?: (m: { debut: number; fin: number; mot: string; x: number; y: number }) => void;
   }
 
-  let { texte = $bindable(), signalements, active, modifications, placeholder, onsaisie, oncurseur }: Props = $props();
+  let { texte = $bindable(), signalements, active, modifications, placeholder, onsaisie, oncurseur, onmenu }: Props = $props();
 
   let zone: HTMLTextAreaElement;
   let miroirFautes: HTMLDivElement;
@@ -71,6 +73,31 @@
     zone.setSelectionRange(debut, fin);
   }
 
+  /** Mot (lettres, apostrophes et traits d'union internes) qui contient la position. */
+  function motAutour(pos: number): { debut: number; fin: number } | null {
+    const lettre = /[\p{L}\p{N}'’-]/u;
+    let a = pos;
+    let b = pos;
+    while (a > 0 && lettre.test(texte[a - 1])) a--;
+    while (b < texte.length && lettre.test(texte[b])) b++;
+    while (a < b && /['’-]/.test(texte[a])) a++;
+    while (b > a && /['’-]/.test(texte[b - 1])) b--;
+    // « l'arbre » : on garde le mot après l'élision.
+    const brut = texte.slice(a, b);
+    const elision = /^[\p{L}]{1,2}['’]/u.exec(brut);
+    if (elision && brut.length > elision[0].length) a += elision[0].length;
+    return b > a ? { debut: a, fin: b } : null;
+  }
+
+  function surMenu(e: MouseEvent) {
+    if (!onmenu) return;
+    const { selectionStart: d, selectionEnd: f } = zone;
+    const plage = d !== f && !/\s/.test(texte.slice(d, f).trim()) ? { debut: d, fin: f } : motAutour(d);
+    if (!plage) return; // pas de mot : menu habituel (couper, copier, coller)
+    e.preventDefault();
+    onmenu({ ...plage, mot: texte.slice(plage.debut, plage.fin).trim(), x: e.clientX, y: e.clientY });
+  }
+
   export function curseur(): number {
     return zone?.selectionStart ?? 0;
   }
@@ -91,6 +118,7 @@
     bind:value={texte}
     oninput={onsaisie}
     onscroll={synchroniser}
+    oncontextmenu={surMenu}
     onclick={() => oncurseur(zone.selectionStart)}
     onkeyup={(e) => (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") && oncurseur(zone.selectionStart)}
     spellcheck="false"

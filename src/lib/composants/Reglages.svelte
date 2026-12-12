@@ -230,6 +230,28 @@
           <p class="aide">Utile pour un texte destiné à l'impression ; inutile dans un message courant.</p>
         </section>
         <section>
+          <h3>Style</h3>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={r.style.repetitions}
+              onchange={(e) => modifier(() => configuration.modifier({ style: { ...r.style, repetitions: e.currentTarget.checked } }))}
+            />
+            Signaler les répétitions proches
+          </label>
+          <label class="case">
+            Signaler les phrases de plus de
+            <select
+              value={r.style.phrase_longue}
+              onchange={(e) => modifier(() => configuration.modifier({ style: { ...r.style, phrase_longue: Number(e.currentTarget.value) } }))}
+              aria-label="Seuil des phrases longues"
+            >
+              <option value={0}>— (désactivé)</option>
+              {#each [20, 25, 30, 35, 40] as n}<option value={n}>{n} mots</option>{/each}
+            </select>
+          </label>
+        </section>
+        <section>
           <h3>Règles désactivées</h3>
           {#if r.regles_ignorees.length}
             <ul class="liste">

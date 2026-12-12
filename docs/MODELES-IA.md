@@ -52,6 +52,11 @@ Points notables :
   « Sa ira » et « Se serait » transformés en phrases bancales, « Toute les
   semaines » devenu « Tout les week-ends ».
 
+Observé sur un long texte (conte d'une vingtaine de paragraphes) : environ 40 fautes
+corrigées pour une seule erreur, « personne ne le crut » devenu « personne ne lui
+crut ». Isolée, la même phrase est bien corrigée : le contexte long rend le modèle
+un peu moins prudent. La revue des modifications permet d'annuler ce genre d'écart.
+
 ## Complémentarité avec Grammalecte
 
 L'IA corrige des fautes que Grammalecte ne voit pas (ou / où, ces / ses, a / à selon

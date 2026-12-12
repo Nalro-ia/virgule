@@ -52,6 +52,12 @@ onmessage = (evenement) => {
       case "synonymes":
         resultat = VirguleGrammalecte.synonymes(donnees.mot);
         break;
+      case "conjuguer":
+        resultat = VirguleGrammalecte.conjuguer(donnees.mot, donnees.formes);
+        break;
+      case "analyserMot":
+        resultat = VirguleGrammalecte.analyserMot(donnees.mot);
+        break;
       default:
         throw new Error(`Commande inconnue : ${commande}`);
     }

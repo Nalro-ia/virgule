@@ -9,6 +9,29 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.5.0] — 2026-12-12
+
+Explications et outils (étape 4). Bilan : [docs/BILAN-ETAPE-4.md](docs/BILAN-ETAPE-4.md).
+
+### Ajouté
+
+- Guide de grammaire : 24 fiches rédigées pour le projet (règle, exemples juste et
+  fautif, astuce), dépliables sur chaque fiche de faute.
+- « Pourquoi ? » : l'IA explique la faute dans le contexte de la phrase.
+- Onglet Outils : conjugueur (négatif, temps composés, interrogatif, féminin,
+  pronominal), synonymes, analyse d'un mot, statistiques et indice de lisibilité.
+- Clic droit sur un mot du texte : Synonymes, Conjuguer, Analyser ; un synonyme cliqué
+  remplace le mot.
+- Règles de style Virgule : répétitions proches (activées) et phrases longues (seuil
+  réglable, désactivé par défaut), dans Réglages → Correction → Style.
+
+### Modifié (corrections après les essais d'Orlan, prévues en 0.4.1)
+
+- « Remplacer » est grisé quand le texte n'a pas été pris dans une autre application
+  (texte collé ou écrit dans Virgule) ; une bulle explique quoi faire.
+- Corpus : « personne ne le cru » (faute) et « Personne ne le crut. » (phrase juste), après
+  une erreur de l'IA observée sur un long texte (« ne le crut » devenu « ne lui crut »).
+
 ## [0.4.0] — 2026-12-12
 
 Paliers matériels (étape 3). Bilan : [docs/BILAN-ETAPE-3.md](docs/BILAN-ETAPE-3.md).
@@ -98,6 +121,9 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/OWNER/virgule/compare/v0.2.0...HEAD
+[Non publié]: https://github.com/OWNER/virgule/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/OWNER/virgule/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/OWNER/virgule/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/OWNER/virgule/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/OWNER/virgule/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/OWNER/virgule/releases/tag/v0.1.0

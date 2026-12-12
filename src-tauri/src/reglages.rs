@@ -35,6 +35,23 @@ pub struct Reglages {
     pub ia: ReglagesIa,
     /// Vrai une fois l'assistant de premier lancement terminé (ou passé).
     pub assistant_vu: bool,
+    /// Règles de style de Virgule.
+    pub style: ReglagesStyle,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ReglagesStyle {
+    /// Signale les mots pleins répétés à peu de distance.
+    pub repetitions: bool,
+    /// Nombre de mots au-delà duquel une phrase est signalée (0 = désactivé).
+    pub phrase_longue: u32,
+}
+
+impl Default for ReglagesStyle {
+    fn default() -> Self {
+        Self { repetitions: true, phrase_longue: 0 }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -77,6 +94,7 @@ impl Default for Reglages {
             liberation_memoire_minutes: 10,
             ia: ReglagesIa::default(),
             assistant_vu: false,
+            style: ReglagesStyle::default(),
         }
     }
 }

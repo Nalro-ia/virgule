@@ -1,6 +1,7 @@
 <!-- Fiche d'une faute : extrait, famille, puis, dépliée, message, suggestions et actions. -->
 <script lang="ts">
   import { FAMILLES, LIBELLE_SOURCE, type Signalement } from "$lib/correction/signalement.ts";
+  import { explication } from "$lib/explications/guide.ts";
 
   interface Props {
     signalement: Signalement;
@@ -12,10 +13,28 @@
     onignorer: () => void;
     onignorerRegle: () => void;
     onajouterMot: () => void;
+    /** Explication de l'IA en cours ou reçue pour cette fiche. */
+    pourquoi?: { texte: string; enCours: boolean } | null;
+    /** Absent : pas d'IA configurée, le bouton « Pourquoi ? » est masqué. */
+    onpourquoi?: () => void;
   }
 
-  let { signalement: s, extrait, ouverte, id, onbasculer, onchoisir, onignorer, onignorerRegle, onajouterMot }: Props =
-    $props();
+  let {
+    signalement: s,
+    extrait,
+    ouverte,
+    id,
+    onbasculer,
+    onchoisir,
+    onignorer,
+    onignorerRegle,
+    onajouterMot,
+    pourquoi = null,
+    onpourquoi,
+  }: Props = $props();
+
+  const guide = $derived(explication(s, extrait));
+  let regleDepliee = $state(false);
 
   const libelle = $derived(FAMILLES.find((f) => f.cle === s.famille)?.libelle ?? "");
 
@@ -39,6 +58,26 @@
   {#if ouverte}
     <div class="detail">
       <p class="message">{s.message}</p>
+      {#if guide}
+        <button class="lien regle-titre" onclick={() => (regleDepliee = !regleDepliee)} aria-expanded={regleDepliee}>
+          {regleDepliee ? "▾" : "▸"} La règle : {guide.titre}
+        </button>
+        {#if regleDepliee}
+          <div class="regle">
+            <p>{guide.regle}</p>
+            <ul>
+              {#each guide.correct as x}<li class="ok">✓ {x}</li>{/each}
+              {#each guide.fautif as x}<li class="ko">✗ {x}</li>{/each}
+            </ul>
+            {#if guide.astuce}<p class="astuce">Astuce : {guide.astuce}</p>{/if}
+          </div>
+        {/if}
+      {/if}
+      {#if pourquoi}
+        <p class="pourquoi" aria-live="polite">
+          {pourquoi.texte || "L'IA réfléchit…"}{#if pourquoi.enCours}<span class="curseur">▍</span>{/if}
+        </p>
+      {/if}
       {#if s.suggestions.length}
         <div class="suggestions">
           {#each s.suggestions.slice(0, 6) as x, rang}
@@ -56,6 +95,9 @@
           <button class="lien" onclick={onajouterMot} title="Ne plus jamais signaler ce mot">Ajouter au dictionnaire</button>
         {:else}
           <button class="lien" onclick={onignorerRegle} title="Réactivable dans les réglages">Ne plus signaler cette règle</button>
+        {/if}
+        {#if onpourquoi && !pourquoi?.enCours}
+          <button class="lien" onclick={onpourquoi} title="L'IA explique cette faute dans ta phrase">Pourquoi ?</button>
         {/if}
       </div>
       <p class="source">
@@ -159,6 +201,57 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 14px;
+  }
+  .regle-titre {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 13px;
+  }
+  .regle {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--fond);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .regle p {
+    margin: 0 0 6px;
+  }
+  .regle ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .regle .ok {
+    color: var(--succes);
+  }
+  .regle .ko {
+    color: var(--f-orthographe);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+  .astuce {
+    margin: 6px 0 0 !important;
+    color: var(--texte-doux);
+    font-style: italic;
+  }
+  .pourquoi {
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-left: 2px solid var(--accent);
+    background: var(--accent-doux);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .curseur {
+    animation: clignote 1s steps(2) infinite;
+  }
+  @keyframes clignote {
+    50% {
+      opacity: 0;
+    }
   }
   .source {
     margin: 8px 0 0;

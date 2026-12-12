@@ -136,6 +136,11 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
     l'assistant ») ; vérifier la carte graphique et le palier détectés.
 11. Téléchargement d'un petit modèle (Qwen 2.5 3B, 1,9 Go) depuis Réglages → IA,
     puis « Arrêter » sur un second.
+12. Fiche de faute : déplier « La règle », puis « Pourquoi ? » (réponse de l'IA en flux).
+13. Clic droit sur un mot : Synonymes (un clic remplace le mot), Conjuguer (« suis » →
+    être), Analyser ; onglet Outils → Statistiques.
+14. Réglages → Correction → Style : choisir un seuil de phrase longue ; la phrase est
+    signalée.
 
 ## Mettre à jour Grammalecte
 

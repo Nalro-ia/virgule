@@ -117,6 +117,24 @@ après le délai choisi dans les réglages, le worker est arrêté
 (`SourceGrammalecte.liberer`) ; il redémarre de lui-même à la prochaine analyse, en
 une seconde environ. Le cache des résultats est conservé.
 
+## Explications, style et outils
+
+- **Guide de grammaire** (`src/lib/explications/guide.ts`) : fiches rédigées pour le
+  projet. `explication(signalement, extrait)` choisit la fiche d'après l'identifiant de
+  la règle de Grammalecte (expressions régulières) et, pour les homophones, d'après le
+  mot fautif. La fiche se déplie sous le message.
+- **« Pourquoi ? »** : la phrase de la faute (`phraseAutour`), le passage, les trois
+  premières suggestions et le message partent vers l'IA avec `CONSIGNE_EXPLICATION`.
+  Une seule explication à la fois ; même garde-fou que la relecture pour un service en
+  ligne.
+- **Règles de style Virgule** (`src/lib/correction/style.ts`) : répétitions proches et
+  phrases longues, en signalements de la famille « style », source « virgule », fusionnés
+  avec ceux de Grammalecte. Statistiques et indice de lisibilité de Kandel et Moles.
+- **Outils** (`Outils.svelte`) : le fil d'analyse expose `conjuguer` (classe `Verb` de
+  Grammalecte, à partir d'un infinitif ou d'une forme conjuguée), `synonymes`
+  (thésaurus de Grammalecte) et `analyserMot` (lexicographe). Le clic droit sur un mot
+  ouvre l'outil choisi ; un synonyme cliqué remplace le mot dans le texte.
+
 ## Réglages
 
 `src-tauri/src/reglages.rs` lit et écrit les fichiers (écriture dans un fichier
