@@ -12,8 +12,9 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 0.3, IA.** Correction locale au quotidien, relecture et
-> reformulation par une IA locale (Ollama) ou en ligne. Voir la
+> **État : version 0.4, paliers matériels.** Correction locale au quotidien,
+> relecture et reformulation par une IA locale (Ollama) ou en ligne, et un assistant
+> qui choisit le modèle adapté à ton ordinateur. Voir la
 > [feuille de route](docs/FEUILLE-DE-ROUTE.md).
 
 ## Fonctions
@@ -33,6 +34,9 @@ Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
   six tons. Chaque modification de l'IA peut être gardée ou annulée, et Virgule
   t'alerte si un chiffre, une date ou un lien a disparu.
   [Modèles conseillés](docs/MODELES-IA.md) : qwen2.5, gemma3:4b.
+- **Adapté à ton ordinateur** : au premier lancement, Virgule détecte ta carte
+  graphique et ta mémoire, conseille un modèle, t'aide à installer Ollama et
+  télécharge le modèle pour toi.
 - **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause.
 - **Thème clair ou sombre**, utilisable entièrement au clavier.
 - **Confidentialité** : aucune télémétrie ; avec Ollama, rien ne quitte ta machine.

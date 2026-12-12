@@ -132,6 +132,10 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
 8. IA : Ollama arrêté → message clair ; « Arrêter » pendant une réponse.
 9. Clé d'API : l'enregistrer, vérifier qu'elle apparaît dans le Gestionnaire
    d'identification de Windows (entrée « Virgule »), puis la supprimer.
+10. Assistant : supprimer `assistant_vu` de `reglages.json` (ou « Relancer
+    l'assistant ») ; vérifier la carte graphique et le palier détectés.
+11. Téléchargement d'un petit modèle (Qwen 2.5 3B, 1,9 Go) depuis Réglages → IA,
+    puis « Arrêter » sur un second.
 
 ## Mettre à jour Grammalecte
 

@@ -9,6 +9,28 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.4.0] — 2026-12-12
+
+Paliers matériels (étape 3). Bilan : [docs/BILAN-ETAPE-3.md](docs/BILAN-ETAPE-3.md).
+
+### Ajouté
+
+- Détection du matériel : cartes graphiques et leur mémoire, mémoire vive, présence
+  d'Ollama.
+- Paliers matériels (0 à 4) et vitesse estimée de chaque modèle sur la machine.
+- Catalogue de modèles (`static/catalogue-modeles.json`), modifiable sans toucher au
+  programme : taille, mémoire nécessaire, licence, qualité mesurée.
+- Modèle conseillé selon la machine ; téléchargement d'un modèle depuis Virgule, avec
+  progression et arrêt.
+- Assistant de premier lancement : présentation, raccourci, matériel, choix de l'IA,
+  installation guidée d'Ollama. Relançable depuis les réglages.
+- Réglages → IA : matériel détecté et catalogue.
+
+### Modifié
+
+- « Chargement du modèle en mémoire » s'affiche quand Ollama doit d'abord charger le
+  modèle, au lieu d'une attente sans explication.
+
 ## [0.3.0] — 2026-12-12
 
 IA (étape 2). Bilan : [docs/BILAN-ETAPE-2.md](docs/BILAN-ETAPE-2.md).
