@@ -14,6 +14,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 import { versSignalement } from "../src/lib/correction/grammalecte.ts";
+import { analyserAvecSecondePasse } from "../src/lib/correction/seconde-passe.ts";
 import { analyserReglesVirgule } from "../src/lib/correction/regles-virgule.ts";
 import { REGLAGES_STYLE_PAR_DEFAUT, analyserStyle } from "../src/lib/correction/style.ts";
 import { fusionner } from "../src/lib/correction/signalement.ts";
@@ -32,10 +33,13 @@ export function mesurer(sources = "toutes", fichier = "reference") {
   const corpus = JSON.parse(readFileSync(fichier === "validation" ? CHEMIN_VALIDATION : CHEMIN_REFERENCE, "utf8"));
   const { moteur, version, duree } = charger();
   const grammalecte = (phrase) => moteur.analyser(phrase).map((e) => versSignalement(e, phrase, 0));
+  // Comme dans l'application : Grammalecte avec sa seconde passe (seconde-passe.ts).
+  const grammalecte2 = (phrase) =>
+    analyserAvecSecondePasse(phrase, (p) => moteur.analyser(p)).map((e) => versSignalement(e, phrase, 0));
   const analyser =
     sources === "grammalecte"
       ? grammalecte
-      : (phrase) => fusionner([grammalecte(phrase), analyserReglesVirgule(phrase), analyserStyle(phrase, REGLAGES_STYLE_PAR_DEFAUT)], phrase);
+      : (phrase) => fusionner([grammalecte2(phrase), analyserReglesVirgule(phrase), analyserStyle(phrase, REGLAGES_STYLE_PAR_DEFAUT)], phrase);
 
   const parFamille = {};
   const manquees = [];

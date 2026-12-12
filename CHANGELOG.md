@@ -9,6 +9,14 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.6.3] — 2026-12-12
+
+### Ajouté
+
+- Seconde passe Grammalecte : quand un nom n'est pas accordé au pluriel (« Les enfant
+  dorme »), le paragraphe est réanalysé avec le nom corrigé pour trouver aussi le verbe
+  mal accordé (« dorment »). Deux cas ajoutés au corpus de référence (61/62, 0 fausse alerte).
+
 ## [0.6.2] — 2026-12-12
 
 ### Modifié
@@ -160,7 +168,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.2...HEAD
+[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/OWNER/virgule/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/OWNER/virgule/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/OWNER/virgule/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/OWNER/virgule/compare/v0.5.0...v0.6.0

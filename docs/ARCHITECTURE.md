@@ -124,6 +124,7 @@ Trois sources tournent à chaque analyse, une quatrième si l'utilisateur l'acti
 | Source | Fichier | Rôle |
 |---|---|---|
 | Grammalecte | `correction/grammalecte.ts` + fil d'analyse | base de la correction |
+| Seconde passe | `correction/seconde-passe.ts` | réanalyse un paragraphe dont un nom n'est pas accordé (« Les enfant dorme ») pour trouver le verbe |
 | Règles Virgule | `correction/regles-virgule.ts` | fautes courantes que Grammalecte laisse passer |
 | Style Virgule | `correction/style.ts` | répétitions, phrases longues |
 | LanguageTool (facultatif) | `correction/languagetool.ts` + `languagetool.rs` | serveur local ; résultats ajoutés à leur arrivée |

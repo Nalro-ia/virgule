@@ -6,6 +6,7 @@
 
 import { confiance, familleDuType, type Signalement } from "./signalement.ts";
 import { trierSuggestions } from "./suggestions.ts";
+import { erreursSecondePasse, preparerSecondePasse } from "./seconde-passe.ts";
 
 /** Erreur telle que la rend static/analyse-grammalecte.js. */
 export interface ErreurBrute {
@@ -125,9 +126,21 @@ export class SourceGrammalecte {
       const r = await this.demander<{ paragraphes: ErreurBrute[][]; duree: number }>("analyser", {
         paragraphes: manquants,
       });
+      duree = r.duree;
+      // Seconde passe pour les paragraphes dont un nom n'est pas accordé (seconde-passe.ts).
+      const preps = manquants.map((p, i) => preparerSecondePasse(p, r.paragraphes[i]));
+      const aRevoir = preps.flatMap((prep, i) => (prep ? [i] : []));
+      if (aRevoir.length) {
+        const r2 = await this.demander<{ paragraphes: ErreurBrute[][]; duree: number }>("analyser", {
+          paragraphes: aRevoir.map((i) => preps[i]!.texte),
+        });
+        aRevoir.forEach((i, k) => {
+          r.paragraphes[i] = [...r.paragraphes[i], ...erreursSecondePasse(preps[i]!, r.paragraphes[i], r2.paragraphes[k])];
+        });
+        duree += r2.duree;
+      }
       if (this.cache.size + manquants.length > TAILLE_CACHE) this.cache.clear();
       manquants.forEach((p, i) => this.cache.set(p, r.paragraphes[i]));
-      duree = r.duree;
     }
     const signalements: Signalement[] = [];
     let decalage = 0;
