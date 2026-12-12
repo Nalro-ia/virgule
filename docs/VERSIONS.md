@@ -90,5 +90,5 @@ Le dépôt reste **privé** tant que ces points ne sont pas réglés :
 - [x] identifiant d'application définitif : `io.github.nalro-ia.virgule`
 - [ ] disponibilité du nom « Virgule » vérifiée (GitHub, marque)
 - [x] adresse du dépôt dans `CHANGELOG.md` (Nalro-IA/virgule)
-- [ ] captures d'écran dans le README
-- [ ] installeur testé sur une machine propre
+- [x] captures d'écran dans le README
+- [ ] installeur testé sur une machine propre (testé sur la machine de développement)

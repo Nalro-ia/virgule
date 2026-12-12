@@ -86,6 +86,23 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     },
   },
   {
+    id: "virgule_a_date",
+    famille: "grammaire",
+    // « déplacé a jeudi », « rendez-vous a midi » : devant un jour, un mois ou une heure,
+    // après un participe passé ou un mot de rendez-vous, c'est la préposition « à ».
+    motif: new RegExp(
+      `(?<=(?:(?:déplacé|reporté|repoussé|décalé|avancé|fixé|programmé|planifié|fermé|ouvert|prévu|remis|repris|convoqué|attendu|invité)(?:e|s|es)?|rendez-vous|rdv|réunion|rentrée) )(?<f>a) (?=(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|midi|minuit|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|\\d{1,2} ?h|\\d{1,2} heures?)${FIN_MOT})`,
+      "dgiu",
+    ),
+    message: "Confusion : devant une date ou une heure, « à » est une préposition et prend un accent (« reporté à jeudi »).",
+    suggerer: (f) => [memeCasse(f, "à")],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["La réunion est déplacée a jeudi.", "Le rendez-vous a midi est annulé.", "C'est reporté a 14h.", "Le magasin est fermé a minuit."],
+      justes: ["La réunion est déplacée à jeudi.", "Il a jeudi de libre.", "Elle a midi et demi pour manger.", "La société a lundi une réunion.", "Le café a midi un monde fou.", "Le comité a examiné le dossier."],
+    },
+  },
+  {
     id: "virgule_participe_pronominal",
     famille: "conjugaison",
     motif: new RegExp(

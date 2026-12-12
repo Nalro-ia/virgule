@@ -12,9 +12,15 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.0 en préparation.** Toutes les fonctions prévues pour la
-> version 1 sont là ; restent les derniers essais avant publication. Voir la
-> [feuille de route](docs/FEUILLE-DE-ROUTE.md).
+> **État : version 1.0.** Toutes les fonctions prévues pour la version 1 sont là. Voir
+> la [feuille de route](docs/FEUILLE-DE-ROUTE.md) pour la suite.
+
+<p align="center">
+<img src="docs/images/capture-correction.jpg" width="720" alt="Fenêtre de Virgule : un courriel avec cinq fautes soulignées et, à droite, la fiche « Se → Ce » ouverte avec son explication">
+</p>
+<p align="center">
+<img src="docs/images/capture-conjugaison.jpg" width="720" alt="Outil de conjugaison ouvert sur le verbe « envoyer » depuis un clic droit dans le texte">
+</p>
 
 ## Installation
 
