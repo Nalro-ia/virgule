@@ -1,6 +1,8 @@
 {
   "description": "Corpus de référence de Virgule : phrases écrites pour le projet. Chaque faute indique le fragment qui doit être signalé et, si elle est sans ambiguïté, la correction attendue parmi les suggestions. Les phrases correctes servent à compter les fausses alertes.",
   "fautes": [
+    { "famille": "accord", "phrase": "Les enfant dorme déjà.", "fragment": "dorme", "correction": "dorment" },
+    { "famille": "accord", "phrase": "Mes ami vient ce soir.", "fragment": "vient", "correction": "viennent" },
     { "famille": "conjugaison", "phrase": "Le lendemain, personne ne le cru.", "fragment": "cru", "correction": "crut" },
     { "famille": "orthographe", "phrase": "Il faut que tu vien demain matin.", "fragment": "vien", "correction": "viennes" },
     { "famille": "orthographe", "phrase": "C'est une erreure de calcul.", "fragment": "erreure", "correction": "erreur" },
@@ -68,6 +70,8 @@
     { "famille": "style", "phrase": "Nous allons collaborer ensemble sur ce projet.", "fragment": "collaborer ensemble" }
   ],
   "correctes": [
+    "Les enfants dorment déjà.",
+    "Mes amis viennent ce soir.",
     "Personne ne le crut.",
     "Les dossiers sont prêts depuis hier.",
     "Ils allaient au marché le samedi matin.",
