@@ -15,7 +15,29 @@ export interface Reglages {
   regles_ignorees: string[];
   typographie_stricte: boolean;
   liberation_memoire_minutes: number;
+  ia: ReglagesIa;
 }
+
+/** Même structure que `ReglagesIa` dans src-tauri/src/reglages.rs. */
+export interface ReglagesIa {
+  fournisseur: "ollama" | "openai";
+  adresse_ollama: string;
+  modele_ollama: string;
+  adresse_openai: string;
+  modele_openai: string;
+  nom_openai: string;
+  openai_local: boolean;
+}
+
+export const REGLAGES_IA_PAR_DEFAUT: ReglagesIa = {
+  fournisseur: "ollama",
+  adresse_ollama: "http://127.0.0.1:11434",
+  modele_ollama: "",
+  adresse_openai: "http://127.0.0.1:1234/v1",
+  modele_openai: "",
+  nom_openai: "Service compatible OpenAI",
+  openai_local: true,
+};
 
 export const REGLAGES_PAR_DEFAUT: Reglages = {
   theme: "systeme",
@@ -23,7 +45,13 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   regles_ignorees: [],
   typographie_stricte: false,
   liberation_memoire_minutes: 10,
+  ia: REGLAGES_IA_PAR_DEFAUT,
 };
+
+/** Complète des réglages lus (peut-être d'une version plus ancienne) avec les valeurs par défaut. */
+function completer(lus: Partial<Reglages>): Reglages {
+  return { ...REGLAGES_PAR_DEFAUT, ...lus, ia: { ...REGLAGES_IA_PAR_DEFAUT, ...lus.ia } };
+}
 
 export const dansTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -36,12 +64,12 @@ class Configuration {
 
   async charger(): Promise<void> {
     if (dansTauri) {
-      this.reglages = { ...REGLAGES_PAR_DEFAUT, ...(await invoke<Reglages>("lire_reglages")) };
+      this.reglages = completer(await invoke<Reglages>("lire_reglages"));
       this.dictionnaire = await invoke<string[]>("lire_dictionnaire");
     } else {
       const r = localStorage.getItem("virgule.reglages");
       const d = localStorage.getItem("virgule.dictionnaire");
-      if (r) this.reglages = { ...REGLAGES_PAR_DEFAUT, ...JSON.parse(r) };
+      if (r) this.reglages = completer(JSON.parse(r));
       if (d) this.dictionnaire = JSON.parse(d);
     }
   }
@@ -52,6 +80,10 @@ class Configuration {
     if (dansTauri) await invoke("enregistrer_reglages", { nouveaux });
     else localStorage.setItem("virgule.reglages", JSON.stringify(nouveaux));
     this.reglages = nouveaux;
+  }
+
+  modifierIa(changements: Partial<ReglagesIa>): Promise<void> {
+    return this.modifier({ ia: { ...this.reglages.ia, ...changements } });
   }
 
   async definirDictionnaire(mots: string[]): Promise<void> {

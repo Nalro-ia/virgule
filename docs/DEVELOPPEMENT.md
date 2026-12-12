@@ -36,6 +36,7 @@ raccourci Ctrl+Alt+R devient actif.
 | `npm test` | tests de la logique et corpus de référence |
 | `npm run corpus` | rapport détaillé sur le corpus (fautes manquées, fausses alertes) |
 | `npm run check` | vérification des types TypeScript et du code Svelte |
+| `npm run evaluer-ia -- qwen2.5` | note un ou plusieurs modèles Ollama sur le corpus (voir [MODELES-IA.md](MODELES-IA.md)) |
 | `npm run tauri build` | construit l'installeur (dans `src-tauri/target/release/bundle`) |
 | `cargo test` (dans `src-tauri`) | tests de la partie Rust |
 | `cargo clippy --all-targets -- -D warnings` | analyse du code Rust |
@@ -127,6 +128,10 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
 4. Dans un terminal : aucun Ctrl+C n'est envoyé.
 5. Réglages : changer le raccourci, le thème ; relancer Virgule, ils sont conservés.
 6. Pause (bouton ou menu de l'icône) : le raccourci n'agit plus.
+7. IA : « Tout corriger » puis « Reformuler » ; annuler une modification, puis tout.
+8. IA : Ollama arrêté → message clair ; « Arrêter » pendant une réponse.
+9. Clé d'API : l'enregistrer, vérifier qu'elle apparaît dans le Gestionnaire
+   d'identification de Windows (entrée « Virgule »), puis la supprimer.
 
 ## Mettre à jour Grammalecte
 

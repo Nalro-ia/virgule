@@ -31,6 +31,38 @@ pub struct Reglages {
     /// Minutes d'inactivité, fenêtre fermée, avant de libérer la mémoire du moteur
     /// (0 = jamais).
     pub liberation_memoire_minutes: u32,
+    /// Réglages de l'IA.
+    pub ia: ReglagesIa,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ReglagesIa {
+    /// « ollama » ou « openai » (tout service compatible OpenAI).
+    pub fournisseur: String,
+    pub adresse_ollama: String,
+    pub modele_ollama: String,
+    pub adresse_openai: String,
+    pub modele_openai: String,
+    /// Nom affiché du service compatible OpenAI (« LM Studio », « Mistral »…).
+    pub nom_openai: String,
+    /// Vrai si le service compatible OpenAI tourne sur cette machine (LM Studio…) :
+    /// le garde-fou d'envoi en ligne ne s'applique pas.
+    pub openai_local: bool,
+}
+
+impl Default for ReglagesIa {
+    fn default() -> Self {
+        Self {
+            fournisseur: "ollama".into(),
+            adresse_ollama: "http://127.0.0.1:11434".into(),
+            modele_ollama: String::new(),
+            adresse_openai: "http://127.0.0.1:1234/v1".into(),
+            modele_openai: String::new(),
+            nom_openai: "Service compatible OpenAI".into(),
+            openai_local: true,
+        }
+    }
 }
 
 impl Default for Reglages {
@@ -41,6 +73,7 @@ impl Default for Reglages {
             regles_ignorees: Vec::new(),
             typographie_stricte: false,
             liberation_memoire_minutes: 10,
+            ia: ReglagesIa::default(),
         }
     }
 }

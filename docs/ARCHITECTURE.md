@@ -7,14 +7,16 @@ Comment Virgule est construit, et pourquoi. Les choix de fond sont justifiés da
 
 ```
 ┌──────────────────── Fenêtre (WebView2) ─────────────────────┐
-│  +page.svelte ── composants (Editeur, Fiche, Reglages)      │
-│       │                                                     │
+│  +page.svelte ── composants (Editeur, Fiche, Reglages,      │
+│       │                      RevueIA)                       │
 │       ├── lib/correction : signalement · fusion · filtres · │
 │       │                    suggestions · corrections ·      │
 │       │                    différences · historique         │
 │       │                                                     │
-│       └── SourceGrammalecte ──▶ fil d'analyse (Web Worker)  │
-│                                  Grammalecte 2.3.0          │
+│       ├── SourceGrammalecte ──▶ fil d'analyse (Web Worker)  │
+│       │                          Grammalecte 2.3.0          │
+│       └── lib/ia : consignes · découpage · garde-fous ·     │
+│                    client (envoi par le Rust)               │
 └───────────────┬─────────────────────────────────────────────┘
                 │ invoke (commandes) · événements
 ┌───────────────▼──────────── Rust (Tauri 2) ─────────────────┐
@@ -23,12 +25,16 @@ Comment Virgule est construit, et pourquoi. Les choix de fond sont justifiés da
 │  systeme.rs : fenêtre active, Ctrl+C / Ctrl+V simulés,      │
 │               presse-papiers (Win32)                        │
 │  reglages.rs : reglages.json, dictionnaire.txt              │
+│  ia.rs : requêtes vers Ollama ou un service compatible      │
+│          OpenAI (flux, annulation), clés dans le coffre     │
+│          de Windows                                         │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 **Toute la correction se fait dans la fenêtre**, en TypeScript et en JavaScript. Le
 Rust ne fait que ce que le web ne peut pas faire : agir sur les autres applications,
-le raccourci global et les fichiers.
+le raccourci global, les fichiers, et les requêtes vers l'IA (pas de blocage CORS,
+et la clé d'API ne passe jamais par la fenêtre).
 
 ## Parcours d'une correction
 
@@ -46,6 +52,23 @@ le raccourci global et les fichiers.
    depuis l'original ; chaque faute a sa fiche.
 6. **Remplacement.** Le Rust masque la fenêtre, remet la fenêtre d'origine au premier
    plan, colle le texte (Ctrl+V simulé) et restaure le presse-papiers.
+
+## Parcours d'une demande à l'IA
+
+1. **Garde-fous avant l'envoi** (`lib/ia/garde-fous.ts`) : un texte anglais n'est pas
+   relu en français ; vers un service en ligne, un texte qui ressemble à un mot de
+   passe ou à une clé demande confirmation.
+2. **Découpage** (`lib/ia/texte.ts`) : le texte est coupé en blocs d'environ
+   1 500 caractères, entre deux paragraphes ou deux phrases. Les espaces et retours à
+   la ligne autour de chaque bloc sont mis de côté : le modèle les perdrait.
+3. **Envoi** (`lib/ia/client.ts` → commande `ia_envoyer` → `ia.rs`) : consigne
+   (`lib/ia/consignes.ts`) et bloc partent au modèle ; la réponse revient morceau par
+   morceau par un canal Tauri et s'affiche au fil de l'eau. « Arrêter » annule.
+4. **Nettoyage** : préambules (« Voici le texte corrigé : »), guillemets et blocs de
+   code ajoutés par le modèle sont retirés.
+5. **Revue** : les différences mot à mot (`differences.ts`) deviennent une liste de
+   modifications, chacune annulable ; les références perdues (chiffres, dates, heures,
+   liens, adresses e-mail, codes) déclenchent une alerte. Ctrl+Z annule tout.
 
 ## Format commun : le signalement
 
@@ -99,6 +122,9 @@ l'enregistrer dans le fichier : en cas d'échec, rien ne change.
 | `lire_dictionnaire`, `enregistrer_dictionnaire` | dictionnaire personnel |
 | `remplacer`, `copier` | rendre le texte corrigé |
 | `masquer`, `mettre_en_pause`, `quitter` | fenêtre et application |
+| `ia_envoyer`, `ia_annuler` | demande à l'IA (réponse en flux par un canal), annulation |
+| `ia_modeles` | liste des modèles (sert aussi à tester la connexion) |
+| `ia_enregistrer_cle`, `ia_cle_presente` | clé d'API dans le coffre de Windows (jamais relue par la fenêtre) |
 
 | Événement (Rust → interface) | Quand |
 |---|---|

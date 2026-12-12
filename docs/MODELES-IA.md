@@ -1,0 +1,61 @@
+# Modèles d'IA : évaluation maison
+
+Virgule conseille des modèles d'après des mesures, pas d'après leur réputation
+(cahier des charges, 5.3). L'outil `outils/evaluer-ia.mjs` passe le
+[corpus de référence](../tests/corpus/reference.json) à chaque modèle, avec la
+consigne de relecture de Virgule (`src/lib/ia/consignes.ts`).
+
+```powershell
+npm.cmd run evaluer-ia -- qwen2.5 gemma3:4b
+```
+
+## Ce qui est mesuré
+
+| Mesure | Définition |
+|---|---|
+| **Corrigées** | phrases fautives rendues exactement comme la correction attendue |
+| **Phrases justes abîmées** | phrases sans faute que le modèle a quand même modifiées |
+| **Réécritures** | phrases fautives où le modèle a changé bien plus que la faute |
+| **Vitesse** | secondes par phrase, modèle déjà chargé |
+
+Une phrase « abîmée » est plus grave qu'une faute manquée : l'utilisateur fait
+confiance à la relecture. Le meilleur modèle est celui qui corrige le plus **sans**
+abîmer.
+
+## Résultats du 12 décembre 2026
+
+PC de référence : GTX 1060 6 Go, 32 Go de RAM, Ollama 0.40, modèles en 4 bits.
+Corpus : 59 phrases fautives, 29 phrases correctes.
+
+| Modèle | Taille | Corrigées | Justes abîmées | Réécritures | s/phrase |
+|---|---|---|---|---|---|
+| **qwen2.5 (7B)** | 4,7 Go | **90 %** | **3 %** | 0 % | 0,8 |
+| **gemma3:4b** | 3,4 Go | 86 % | 7 % | 0 % | 0,6 |
+| mistral-nemo (12B) | 7,1 Go | 84 % | 7 % | 0 % | 2,7 |
+| llama3.2 (3B) | 2,0 Go | 82 % | 31 % | 0 % | 0,3 |
+| mistral (7B) | 4,4 Go | 69 % | 45 % | 2 % | 1,7 |
+| gemma2 (9B) | 5,4 Go | 67 % | 17 % | 0 % | 3,1 |
+
+**Conseillés** (`src/lib/ia/modeles.ts`) : **qwen2.5** par défaut, **gemma3:4b**
+pour un PC plus modeste. Au premier usage, Virgule choisit d'office le meilleur
+modèle conseillé déjà installé.
+
+Points notables :
+- La taille ne fait pas tout : gemma2 (9B) et mistral-nemo (12B), plus gros et plus
+  lents, font moins bien que qwen2.5.
+- llama3.2 et mistral « améliorent » trop souvent des phrases déjà justes.
+- Erreurs restantes de qwen2.5 : « Quand à moi » non corrigé (→ « Quant à moi »),
+  « Sa ira » et « Se serait » transformés en phrases bancales, « Toute les
+  semaines » devenu « Tout les week-ends ».
+
+## Complémentarité avec Grammalecte
+
+L'IA corrige des fautes que Grammalecte ne voit pas (ou / où, ces / ses, a / à selon
+le sens…), et Grammalecte reste plus sûr sur les règles mécaniques. Les deux restent
+donc visibles : Grammalecte en continu, l'IA à la demande avec une revue des
+modifications.
+
+## Refaire l'évaluation
+
+À refaire à chaque nouveau modèle intéressant, ou après un changement de consigne.
+Mettre ce tableau à jour, et `MODELES_CONSEILLES` si le classement change.

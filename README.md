@@ -4,7 +4,7 @@
 
 <p align="center">
 Correcteur d'orthographe, de grammaire, de conjugaison et de style pour le français.<br>
-Local, libre, et bientôt épaulé par un modèle d'IA de ton choix.
+Local, libre, et épaulé par un modèle d'IA de ton choix.
 </p>
 
 ---
@@ -12,8 +12,9 @@ Local, libre, et bientôt épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 0.2, noyau de correction.** La correction locale fonctionne au
-> quotidien ; l'IA arrive à la version 0.3. Voir la [feuille de route](docs/FEUILLE-DE-ROUTE.md).
+> **État : version 0.3, IA.** Correction locale au quotidien, relecture et
+> reformulation par une IA locale (Ollama) ou en ligne. Voir la
+> [feuille de route](docs/FEUILLE-DE-ROUTE.md).
 
 ## Fonctions
 
@@ -27,14 +28,21 @@ Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
   aux cas ambigus.
 - **Modifications surlignées en vert**, annulation et rétablissement (Ctrl+Z, Ctrl+Y),
   retour à l'original.
+- **IA de ton choix** : Ollama sur ton PC, ou tout service compatible OpenAI (LM Studio,
+  Mistral, OpenAI…). « Tout corriger » relit sans reformuler ; « Reformuler » propose
+  six tons. Chaque modification de l'IA peut être gardée ou annulée, et Virgule
+  t'alerte si un chiffre, une date ou un lien a disparu.
+  [Modèles conseillés](docs/MODELES-IA.md) : qwen2.5, gemma3:4b.
 - **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause.
 - **Thème clair ou sombre**, utilisable entièrement au clavier.
-- **Confidentialité** : rien ne quitte ta machine, aucune télémétrie.
+- **Confidentialité** : aucune télémétrie ; avec Ollama, rien ne quitte ta machine.
+  Les clés d'API sont rangées dans le coffre de Windows.
 
 | Raccourci | Action |
 |---|---|
 | Ctrl+Alt+R | corriger la sélection (dans n'importe quelle application) |
 | Ctrl+E | corriger l'évident |
+| Ctrl+Maj+E | tout corriger avec l'IA |
 | Ctrl+Entrée | remplacer la sélection d'origine |
 | Ctrl+Z / Ctrl+Y | annuler / rétablir |
 | Ctrl+, | réglages |
