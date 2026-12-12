@@ -9,6 +9,23 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+Finition 1.0 (étape 6), en cours.
+
+### Ajouté
+
+- Démarrage avec Windows (fenêtre cachée, icône et raccourci prêts).
+- Couleur d'accent (cinq choix) et taille du texte réglables.
+- Mises à jour automatiques signées : vérification au démarrage (désactivable),
+  installation sur accord, signature vérifiée avant installation.
+- Publication automatique des versions par GitHub Actions, en brouillon.
+- Installeur Windows en français, sans droits d'administrateur (environ 7 Mo).
+
+### Modifié
+
+- Accessibilité : focus clavier gardé dans les dialogues et rendu à la fermeture, menus
+  au clavier (flèches, touche Menu), contrastes AA (gris pâle, texte des boutons en thème
+  sombre), titre principal pour les lecteurs d'écran.
+
 ## [0.6.3] — 2026-12-12
 
 ### Ajouté

@@ -12,10 +12,30 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 0.4, paliers matériels.** Correction locale au quotidien,
-> relecture et reformulation par une IA locale (Ollama) ou en ligne, et un assistant
-> qui choisit le modèle adapté à ton ordinateur. Voir la
+> **État : version 1.0 en préparation.** Toutes les fonctions prévues pour la
+> version 1 sont là ; restent les derniers essais avant publication. Voir la
 > [feuille de route](docs/FEUILLE-DE-ROUTE.md).
+
+## Installation
+
+1. Télécharge `Virgule_X.Y.Z_x64-setup.exe` depuis la page des
+   [versions](https://github.com/Nalro-IA/virgule/releases) (environ 7 Mo).
+2. Lance-le. L'installation se fait pour ton compte seulement, sans droits
+   d'administrateur.
+3. **Windows peut afficher « Windows a protégé votre ordinateur ».** L'installeur n'est
+   pas encore signé par un certificat payant : clique sur **Informations
+   complémentaires**, puis **Exécuter quand même**. Le code est public et chaque
+   installeur est construit par GitHub à partir de ce code.
+4. Au premier lancement, un assistant présente le raccourci et t'aide à choisir une IA
+   (facultative).
+
+**Mises à jour** : Virgule vérifie au démarrage si une nouvelle version existe et te
+propose de l'installer. Chaque mise à jour est **signée** : Virgule refuse tout fichier
+dont la signature ne correspond pas à la clé du projet. Rien n'est installé sans ton
+accord, et la vérification se désactive dans Réglages → Général.
+
+Windows 10 ou 11 (64 bits). Une IA locale demande [Ollama](https://ollama.com) ; voir
+les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 
 ## Fonctions
 
@@ -45,8 +65,11 @@ Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 - **Détection renforcée** : des règles écrites pour Virgule complètent Grammalecte
   (ce/se, où, à, participes des verbes pronominaux…), et un serveur LanguageTool local
   peut s'ajouter en option. Les sources sont fusionnées en une seule liste.
-- **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause.
-- **Thème clair ou sombre**, utilisable entièrement au clavier.
+- **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause,
+  démarrage avec Windows.
+- **Thème clair ou sombre**, couleur d'accent et taille du texte au choix ; utilisable
+  entièrement au clavier, contrastes conformes WCAG AA, compatible avec les lecteurs
+  d'écran.
 - **Confidentialité** : aucune télémétrie ; avec Ollama, rien ne quitte ta machine.
   Les clés d'API sont rangées dans le coffre de Windows.
 
@@ -62,10 +85,11 @@ Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 
 ## Qualité mesurée
 
-Sur le [corpus de référence](tests/corpus/reference.json) (59 fautes courantes et
-29 phrases correctes, écrites pour le projet) : **80 %** des fautes détectées,
-**93 %** de bonnes suggestions, **aucune** fausse alerte. `npm run corpus` refait la
-mesure.
+Sur le [corpus de référence](tests/corpus/reference.json) (62 fautes courantes et
+32 phrases correctes, écrites pour le projet) : **98 %** des fautes détectées (79 % avec
+Grammalecte seul), **94 %** de bonnes suggestions, **aucune** fausse alerte. Sur un
+[second corpus](tests/corpus/validation.json) écrit après les règles : 100 % des fautes,
+aucune fausse alerte. `npm run corpus` refait la mesure.
 
 ## Documentation
 

@@ -57,8 +57,27 @@ exact d'une version.
 3. `CHANGELOG.md` : la section « Non publié » devient `[X.Y.Z] — date`.
 4. Pour une fin d'étape : un bilan dans `docs/BILAN-ETAPE-N.md`.
 5. Commit « Version X.Y.Z », fusion dans `main`, étiquette `vX.Y.Z`.
-6. Sur GitHub (quand le dépôt sera public) : `git push --follow-tags`, puis une
-   « Release » avec l'installeur et le contenu du journal des modifications.
+6. Sur GitHub : `git push --follow-tags`. L'étiquette déclenche le workflow
+   **Publication** (`.github/workflows/publication.yml`) : il construit l'installeur, le
+   signe pour les mises à jour et prépare une version en **brouillon** avec
+   `latest.json`.
+7. Vérifier le brouillon sur GitHub (installeur, `latest.json`, texte), puis
+   « Publish release ». Les Virgule installés proposent alors la mise à jour.
+
+### Clé de signature des mises à jour
+
+Les mises à jour automatiques sont signées (module `tauri-plugin-updater`). La clé
+publique est dans `src-tauri/tauri.conf.json` ; la clé privée et son mot de passe sont
+gardés **hors du dépôt** (gestionnaire de mots de passe), et donnés à GitHub une seule
+fois, dans Settings → Secrets and variables → Actions :
+
+| Secret | Contenu |
+|---|---|
+| `TAURI_SIGNING_PRIVATE_KEY` | contenu du fichier de clé privée |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | son mot de passe |
+
+Perdre la clé privée empêche toute mise à jour des copies déjà installées : il faudrait
+publier un nouvel installeur avec une nouvelle clé et demander une réinstallation.
 
 ## Avant la première publication publique
 
