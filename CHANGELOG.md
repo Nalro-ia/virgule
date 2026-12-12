@@ -16,6 +16,9 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ### Ajouté
 
+- LanguageTool peut être lancé par Virgule : case « Lancer le serveur automatiquement »
+  et dossier du serveur dans les réglages ; Java est trouvé tout seul. Le serveur
+  démarre sans fenêtre, Virgule l'attend pendant son démarrage, et l'arrête en quittant.
 - Mesure du corpus avec un serveur LanguageTool local (`npm run corpus -- --languagetool`).
 
 ## [1.0.1] — 2026-12-12

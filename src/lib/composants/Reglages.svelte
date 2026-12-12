@@ -6,7 +6,7 @@
   import { chargerCatalogue, clePresente, detecterMateriel, enregistrerCle, listerModeles } from "$lib/ia/client.ts";
   import { PALIERS, memoireGraphique, memoireVive, palier, type Catalogue, type Materiel } from "$lib/ia/materiel.ts";
   import ChoixModele from "./ChoixModele.svelte";
-  import { ouvrirPageLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
+  import { detecterLanguageTool, ouvrirPageLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
   import { estConseille as conseille, meilleurInstalle } from "$lib/ia/modeles.ts";
 
   interface Props {
@@ -19,6 +19,21 @@
   // Analyse renforcée (LanguageTool) : saisie de l'adresse et test de connexion.
   let adresseLT = $state(configuration.reglages.languagetool.adresse);
   let testLT = $state<{ ok: boolean; message: string } | null>(null);
+  // Démarrage automatique : dossier du serveur et ce que Virgule y trouve.
+  let dossierLT = $state(configuration.reglages.languagetool.dossier);
+  let detectionLT = $state<{ java: string | null; serveur: string | null } | null>(null);
+  async function detecterLT() {
+    detectionLT = await detecterLanguageTool(dossierLT).catch(() => null);
+  }
+  async function enregistrerDossierLT() {
+    await detecterLT();
+    if (dossierLT !== configuration.reglages.languagetool.dossier)
+      await modifier(() => configuration.modifier({ languagetool: { ...configuration.reglages.languagetool, dossier: dossierLT.trim() } }));
+  }
+  $effect(() => {
+    if (section === "correction" && configuration.reglages.languagetool.demarrage_auto) void detecterLT();
+  });
+
   async function testerLT() {
     testLT = { ok: true, message: "Test en cours…" };
     try {
@@ -327,9 +342,44 @@
             <button class="bouton secondaire" onclick={testerLT}>Tester</button>
           </div>
           {#if testLT}<p class="aide" class:erreur={!testLT.ok}>{testLT.message}</p>{/if}
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={r.languagetool.demarrage_auto}
+              disabled={!dansTauri}
+              onchange={(e) =>
+                modifier(() => configuration.modifier({ languagetool: { ...r.languagetool, demarrage_auto: e.currentTarget.checked } }))}
+            />
+            Lancer le serveur automatiquement (et l'arrêter en quittant Virgule)
+          </label>
+          {#if r.languagetool.demarrage_auto}
+            <div class="ligne">
+              <input
+                type="text"
+                bind:value={dossierLT}
+                onchange={enregistrerDossierLT}
+                placeholder="Dossier de LanguageTool, par exemple C:\LanguageTool"
+                aria-label="Dossier de LanguageTool"
+                spellcheck="false"
+              />
+              <button class="bouton secondaire" onclick={enregistrerDossierLT}>Vérifier</button>
+            </div>
+            {#if detectionLT}
+              <p class="aide" class:erreur={!detectionLT.java}>
+                {detectionLT.java ? `Java trouvé : ${detectionLT.java}` : "Java introuvable : installe Java 17 ou plus récent (par exemple Eclipse Temurin)."}
+              </p>
+              <p class="aide" class:erreur={!detectionLT.serveur}>
+                {detectionLT.serveur
+                  ? `Serveur trouvé : ${detectionLT.serveur}`
+                  : "languagetool-server.jar introuvable dans ce dossier. Indique le dossier décompressé de LanguageTool."}
+              </p>
+            {/if}
+            <p class="aide">Le serveur met une dizaine de secondes à démarrer et utilise environ 1 Go de mémoire.</p>
+          {/if}
           <p class="aide">
-            Facultatif. LanguageTool demande Java et environ 250 Mo. Télécharge le serveur depuis la page officielle, puis
-            lance-le sur le port 8081. Seule une adresse locale est acceptée : ton texte ne quitte pas l'ordinateur.
+            Facultatif. LanguageTool demande Java et environ 250 Mo. Télécharge le serveur depuis la page officielle et
+            décompresse-le ; Virgule peut le lancer pour toi, ou lance-le toi-même sur le port 8081. Seule une adresse locale
+            est acceptée : ton texte ne quitte pas l'ordinateur.
             <button class="lien" onclick={() => ouvrirPageLanguageTool()}>Page officielle de LanguageTool</button>
           </p>
         </section>

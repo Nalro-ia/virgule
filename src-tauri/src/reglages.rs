@@ -55,6 +55,10 @@ pub struct ReglagesLanguageTool {
     pub actif: bool,
     /// Adresse du serveur local.
     pub adresse: String,
+    /// Virgule lance lui-même le serveur (et l'arrête en quittant).
+    pub demarrage_auto: bool,
+    /// Dossier qui contient `languagetool-server.jar` (ou son dossier parent).
+    pub dossier: String,
 }
 
 impl Default for ReglagesLanguageTool {
@@ -62,6 +66,8 @@ impl Default for ReglagesLanguageTool {
         Self {
             actif: false,
             adresse: "http://127.0.0.1:8081".into(),
+            demarrage_auto: false,
+            dossier: String::new(),
         }
     }
 }

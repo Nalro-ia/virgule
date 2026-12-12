@@ -8,9 +8,24 @@ import type { Famille, Signalement } from "./signalement.ts";
 export interface ReglagesLanguageTool {
   actif: boolean;
   adresse: string;
+  /** Virgule lance lui-même le serveur, et l'arrête en quittant. */
+  demarrage_auto: boolean;
+  /** Dossier qui contient languagetool-server.jar (ou son dossier parent). */
+  dossier: string;
 }
 
-export const REGLAGES_LT_PAR_DEFAUT: ReglagesLanguageTool = { actif: false, adresse: "http://127.0.0.1:8081" };
+export const REGLAGES_LT_PAR_DEFAUT: ReglagesLanguageTool = {
+  actif: false,
+  adresse: "http://127.0.0.1:8081",
+  demarrage_auto: false,
+  dossier: "",
+};
+
+/** Ce que Virgule trouve pour lancer le serveur lui-même (chemins, ou null). */
+export async function detecterLanguageTool(dossier: string): Promise<{ java: string | null; serveur: string | null }> {
+  if (!dansTauri) return { java: null, serveur: null };
+  return invoke("lt_detecter", { dossier });
+}
 
 /** Correspondance (partielle) d'une réponse de LanguageTool. */
 export interface CorrespondanceLT {
