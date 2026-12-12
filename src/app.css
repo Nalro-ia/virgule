@@ -13,10 +13,13 @@
   --bord: light-dark(#e3e7f0, #2a3042);
   --texte: light-dark(#1b2134, #e7eaf3);
   --texte-doux: light-dark(#5d667d, #a3abc0);
-  --texte-pale: light-dark(#8a92a6, #7a8299);
+  /* Contraste AA (4,5:1) sur toutes les surfaces, y compris le fond gris clair. */
+  --texte-pale: light-dark(#697184, #858da3);
   --accent: light-dark(#4f46e5, #7c74ff);
   --accent-doux: light-dark(#eef0ff, #25264a);
-  --accent-texte: #ffffff;
+  --taille-texte: 16px;
+  /* Texte des boutons pleins : blanc sur accent foncé (clair), sombre sur accent vif (sombre). */
+  --accent-texte: light-dark(#ffffff, #0f121a);
   --voile: light-dark(rgba(20, 25, 45, 0.35), rgba(0, 0, 0, 0.55));
   --ombre: 0 1px 2px light-dark(rgba(20, 25, 45, 0.04), rgba(0, 0, 0, 0.3)),
     0 4px 16px light-dark(rgba(20, 25, 45, 0.06), rgba(0, 0, 0, 0.25));
@@ -67,6 +70,23 @@ button:disabled {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+/* Couleurs d'accent proposées dans Réglages → Apparence (contraste AA avec le texte blanc des boutons). */
+:root[data-accent="bleu"] {
+  --accent: light-dark(#1d6fd8, #4f9cff);
+  --accent-doux: light-dark(#e8f1fd, #1a2a44);
+}
+:root[data-accent="vert"] {
+  --accent: light-dark(#15803d, #34c46a);
+  --accent-doux: light-dark(#e7f6ec, #17321f);
+}
+:root[data-accent="rose"] {
+  --accent: light-dark(#c0266d, #f0609f);
+  --accent-doux: light-dark(#fbe8f1, #3a1a2a);
+}
+:root[data-accent="orange"] {
+  --accent: light-dark(#b45309, #f59e3b);
+  --accent-doux: light-dark(#fdf0e3, #3a2614);
 }
 @media (prefers-reduced-motion: reduce) {
   * {

@@ -19,3 +19,6 @@ vite.config.ts.timestamp-*
 *.log
 .DS_Store
 Thumbs.db
+
+# Clés de signature des mises à jour : jamais dans le dépôt (elles vivent dans KeePass)
+*.key

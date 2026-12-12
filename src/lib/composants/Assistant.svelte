@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import { onMount } from "svelte";
+  import { piegeFocus } from "$lib/accessibilite.ts";
   import { configuration, dansTauri } from "$lib/reglages.svelte.ts";
   import { chargerCatalogue, detecterMateriel, listerModeles, ouvrirPageOllama } from "$lib/ia/client.ts";
   import { PALIERS, memoireGraphique, memoireVive, palier, type Catalogue, type Materiel } from "$lib/ia/materiel.ts";
@@ -66,7 +67,7 @@
 <svelte:window onkeydowncapture={clavier} />
 
 <div class="voile" role="presentation"></div>
-<div class="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-assistant">
+<div class="panneau" role="dialog" aria-modal="true" aria-labelledby="titre-assistant" tabindex="-1" use:piegeFocus>
   <ol class="etapes" aria-label="Étapes">
     {#each ETAPES as nom, i}
       <li class:faite={i < etape} class:courante={i === etape} aria-current={i === etape ? "step" : undefined}>{nom}</li>

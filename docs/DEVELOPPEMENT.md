@@ -146,6 +146,19 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
 16. Analyse renforcée : lancer un serveur LanguageTool local
     (`java -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 8081`),
     l'activer dans Réglages → Correction, « Tester » ; serveur arrêté → message clair.
+17. Accessibilité : tout faire au clavier (Tab, Maj+Tab, Entrée, Échap) ; à l'ouverture
+    des réglages le focus entre dans la fenêtre et Tab y reste ; touche Menu sur un mot →
+    menu des outils, flèches haut et bas ; lecteur d'écran (Narrateur, Ctrl+Win+Entrée)
+    qui annonce les boutons et les fiches.
+18. Apparence : couleur d'accent et taille du texte appliquées tout de suite, en clair et
+    en sombre.
+19. Démarrage avec Windows : cocher l'option, fermer la session, la rouvrir → icône
+    présente, fenêtre cachée, raccourci actif ; décocher → plus de lancement.
+20. Installeur (`npm run tauri build`, puis `src-tauri/target/release/bundle/nsis/`) :
+    installation sans droits d'administrateur, raccourci du menu Démarrer,
+    désinstallation propre depuis les paramètres de Windows.
+21. Mises à jour (une fois une version publiée) : installer une version plus ancienne,
+    lancer → bandeau « disponible » → « Installer et relancer » → nouvelle version.
 
 ## Mettre à jour Grammalecte
 
@@ -160,7 +173,8 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
 
 ## Où sont les données de l'utilisateur
 
-Dans `%APPDATA%\fr.virgule.app\` :
+Dans `%APPDATA%\io.github.nalro-ia.virgule\` (les fichiers de l'ancien dossier
+`fr.virgule.app` y sont repris au premier lancement) :
 - `reglages.json` : réglages (un champ manquant reprend sa valeur par défaut) ;
 - `dictionnaire.txt` : dictionnaire personnel, un mot par ligne, modifiable à la main.
 

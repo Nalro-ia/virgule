@@ -39,6 +39,14 @@ pub struct Reglages {
     pub style: ReglagesStyle,
     /// Module LanguageTool facultatif.
     pub languagetool: ReglagesLanguageTool,
+    /// Couleur d'accent : « indigo », « bleu », « vert », « rose » ou « orange ».
+    pub accent: String,
+    /// Taille du texte à corriger, en pixels.
+    pub taille_texte: u32,
+    /// Lance Virgule (fenêtre cachée) à l'ouverture de session Windows.
+    pub demarrage_auto: bool,
+    /// Vérifie au démarrage si une nouvelle version existe (désactivable : aucune télémétrie).
+    pub verifier_mises_a_jour: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -51,7 +59,10 @@ pub struct ReglagesLanguageTool {
 
 impl Default for ReglagesLanguageTool {
     fn default() -> Self {
-        Self { actif: false, adresse: "http://127.0.0.1:8081".into() }
+        Self {
+            actif: false,
+            adresse: "http://127.0.0.1:8081".into(),
+        }
     }
 }
 
@@ -66,7 +77,10 @@ pub struct ReglagesStyle {
 
 impl Default for ReglagesStyle {
     fn default() -> Self {
-        Self { repetitions: true, phrase_longue: 0 }
+        Self {
+            repetitions: true,
+            phrase_longue: 0,
+        }
     }
 }
 
@@ -112,6 +126,10 @@ impl Default for Reglages {
             assistant_vu: false,
             style: ReglagesStyle::default(),
             languagetool: ReglagesLanguageTool::default(),
+            accent: "indigo".into(),
+            taille_texte: 16,
+            demarrage_auto: false,
+            verifier_mises_a_jour: true,
         }
     }
 }
@@ -121,9 +139,34 @@ fn dossier(app: &AppHandle) -> Result<PathBuf, String> {
         .path()
         .app_config_dir()
         .map_err(|e| format!("Dossier de configuration introuvable : {e}"))?;
+    let nouveau = !dossier.exists();
     fs::create_dir_all(&dossier)
         .map_err(|e| format!("Impossible de créer {}: {e}", dossier.display()))?;
+    if nouveau {
+        reprendre_ancien_dossier(&dossier);
+    }
     Ok(dossier)
+}
+
+/// Identifiant provisoire utilisé jusqu'à la version 0.6 : ses fichiers sont repris une
+/// fois, au premier lancement avec le nouvel identifiant. L'ancien dossier est laissé
+/// tel quel (rien n'est supprimé).
+const ANCIEN_IDENTIFIANT: &str = "fr.virgule.app";
+
+fn reprendre_ancien_dossier(dossier: &std::path::Path) {
+    let Some(parent) = dossier.parent() else {
+        return;
+    };
+    let ancien = parent.join(ANCIEN_IDENTIFIANT);
+    if ancien == dossier {
+        return;
+    }
+    for fichier in [FICHIER_REGLAGES, FICHIER_DICTIONNAIRE] {
+        let source = ancien.join(fichier);
+        if source.is_file() {
+            let _ = fs::copy(&source, dossier.join(fichier));
+        }
+    }
 }
 
 /// Écrit d'abord dans un fichier temporaire, puis le renomme : un arrêt brutal pendant

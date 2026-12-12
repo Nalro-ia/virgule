@@ -30,6 +30,10 @@ Comment Virgule est construit, et pourquoi. Les choix de fond sont justifiés da
 │  ia.rs : requêtes vers Ollama ou un service compatible      │
 │          OpenAI (flux, annulation), clés dans le coffre     │
 │          de Windows                                         │
+│  languagetool.rs : serveur LanguageTool local (facultatif)  │
+│  demarrage.rs : lancement avec Windows (clé Run)            │
+│  mises_a_jour.rs : mises à jour signées (tauri-plugin-      │
+│                    updater)                                 │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -164,7 +168,26 @@ préfère une règle précise à « mot inconnu », et laisse le style à part.
 temporaire puis renommage, pour ne jamais laisser un fichier à moitié écrit).
 `src/lib/reglages.svelte.ts` en garde une copie réactive pour l'interface. Changer de
 raccourci passe par le Rust, qui l'enregistre auprès de Windows **avant** de
-l'enregistrer dans le fichier : en cas d'échec, rien ne change.
+l'enregistrer dans le fichier : en cas d'échec, rien ne change. De même pour le
+démarrage avec Windows (`demarrage.rs`) : la valeur « Virgule » de la clé `Run` de
+l'utilisateur lance l'application avec `--arriere-plan` (fenêtre cachée).
+
+## Accessibilité
+
+- `src/lib/accessibilite.ts` : actions Svelte `piegeFocus` (dialogues : focus placé
+  dedans, Tab gardé à l'intérieur, rendu à la fermeture) et `menuClavier` (menus aux
+  flèches).
+- Couleurs dans `src/app.css` : contrastes AA vérifiés pour le texte, les boutons et les
+  cinq couleurs d'accent ; chaque famille de faute a aussi sa forme de trait.
+- Animations coupées si Windows demande de réduire les animations.
+
+## Mises à jour
+
+`mises_a_jour.rs` s'appuie sur le module officiel `tauri-plugin-updater`. L'adresse et
+la clé publique sont dans `plugins.updater` de `tauri.conf.json`. La fenêtre vérifie
+8 secondes après le démarrage (si le réglage le permet) et propose « Installer et
+relancer » dans le bandeau. La publication et la signature sont décrites dans
+[VERSIONS.md](VERSIONS.md#clé-de-signature-des-mises-à-jour).
 
 ## Commandes et événements
 
@@ -184,6 +207,8 @@ l'enregistrer dans le fichier : en cas d'échec, rien ne change.
 | `ia_enregistrer_cle`, `ia_cle_presente` | clé d'API dans le coffre de Windows (jamais relue par la fenêtre) |
 | `lt_verifier`, `lt_tester` | analyse par un serveur LanguageTool local (adresse non locale refusée), test de connexion |
 | `ouvrir_page_languagetool` | ouvre la page officielle du serveur LanguageTool |
+| `maj_verifier` | cherche une version plus récente (lit `latest.json` sur GitHub) |
+| `maj_installer` | télécharge, vérifie la signature, installe et relance |
 
 | Événement (Rust → interface) | Quand |
 |---|---|

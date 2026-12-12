@@ -45,7 +45,11 @@ fn formulaire(paires: &[(&str, &str)]) -> String {
 
 /// Analyse un texte : renvoie la réponse brute de LanguageTool (`matches`, etc.).
 #[tauri::command]
-pub async fn lt_verifier(adresse: String, texte: String, desactivees: String) -> Result<Value, String> {
+pub async fn lt_verifier(
+    adresse: String,
+    texte: String,
+    desactivees: String,
+) -> Result<Value, String> {
     let base = adresse_verifiee(&adresse)?;
     let url = format!("{}/v2/check", base.as_str().trim_end_matches('/'));
     let mut paires = vec![("text", texte.as_str()), ("language", "fr")];
@@ -61,7 +65,10 @@ pub async fn lt_verifier(adresse: String, texte: String, desactivees: String) ->
         .await
         .map_err(|e| {
             if e.is_connect() {
-                format!("LanguageTool ne répond pas à {}. Le serveur est-il lancé ?", base.as_str())
+                format!(
+                    "LanguageTool ne répond pas à {}. Le serveur est-il lancé ?",
+                    base.as_str()
+                )
             } else if e.is_timeout() {
                 "LanguageTool a mis trop de temps à répondre.".into()
             } else {
@@ -71,7 +78,10 @@ pub async fn lt_verifier(adresse: String, texte: String, desactivees: String) ->
     if !reponse.status().is_success() {
         return Err(format!("LanguageTool a répondu « {} ».", reponse.status()));
     }
-    reponse.json().await.map_err(|e| format!("Réponse de LanguageTool illisible : {e}"))
+    reponse
+        .json()
+        .await
+        .map_err(|e| format!("Réponse de LanguageTool illisible : {e}"))
 }
 
 /// Version du serveur : sert à tester la connexion depuis les réglages.
@@ -110,6 +120,9 @@ mod tests {
 
     #[test]
     fn formulaire_encode() {
-        assert_eq!(formulaire(&[("text", "Ça va ?"), ("language", "fr")]), "text=%C3%87a+va+%3F&language=fr");
+        assert_eq!(
+            formulaire(&[("text", "Ça va ?"), ("language", "fr")]),
+            "text=%C3%87a+va+%3F&language=fr"
+        );
     }
 }

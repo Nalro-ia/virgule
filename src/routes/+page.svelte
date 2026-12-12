@@ -39,6 +39,7 @@
   import { estAnglais, referencesPerdues, secretApparent } from "$lib/ia/garde-fous.ts";
   import { annuler as annulerEnvoi, connexion, envoyer, listerModeles, modeleCharge } from "$lib/ia/client.ts";
   import { meilleurInstalle } from "$lib/ia/modeles.ts";
+  import { menuClavier } from "$lib/accessibilite.ts";
 
   const MAX_FICHES = 80;
   const DELAI_ANALYSE_MS = 250;
@@ -121,6 +122,11 @@
   // Thème : appliqué à <html>, voir src/app.css.
   $effect(() => {
     document.documentElement.dataset.theme = configuration.reglages.theme;
+  });
+  // Couleur d'accent et taille du texte : appliquées à <html>, voir src/app.css.
+  $effect(() => {
+    document.documentElement.dataset.accent = configuration.reglages.accent;
+    document.documentElement.style.setProperty("--taille-texte", `${configuration.reglages.taille_texte}px`);
   });
 
   // Typographie stricte : les options du moteur changent, le texte est réanalysé.
@@ -579,6 +585,29 @@
     }
   }
 
+  // Mises à jour signées (src-tauri/src/mises_a_jour.rs) : rien ne s'installe sans accord.
+  async function verifierMiseAJour() {
+    try {
+      const maj = await invoke<{ version: string; notes: string | null } | null>("maj_verifier");
+      if (!maj || bandeau) return;
+      bandeau = {
+        nature: "info",
+        message: `Virgule ${maj.version} est disponible.`,
+        action: { libelle: "Installer et relancer", faire: installerMiseAJour },
+      };
+    } catch {
+      // Hors ligne, ou aucune version publiée : rien à signaler.
+    }
+  }
+  async function installerMiseAJour() {
+    bandeau = { nature: "info", message: "Téléchargement et vérification de la mise à jour…" };
+    try {
+      await invoke("maj_installer");
+    } catch (e) {
+      bandeau = { nature: "alerte", message: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   onMount(() => {
     const debranchements: (() => void)[] = [];
     const ecouter = async <T,>(nom: string, action: (charge: T) => void) => {
@@ -588,6 +617,7 @@
     (async () => {
       await configuration.charger();
       if (!configuration.reglages.assistant_vu) assistantOuvert = true;
+      if (dansTauri && configuration.reglages.verifier_mises_a_jour) setTimeout(verifierMiseAJour, 8000);
       if (dansTauri) {
         const i = await invoke<{ erreur_raccourci: string | null; version: string; en_pause: boolean }>("infos");
         version = i.version;
@@ -644,7 +674,7 @@
   <header>
     <div class="marque">
       <img class="logo" src="/logo.svg" alt="" />
-      <span class="nom">Virgule</span>
+      <h1 class="nom">Virgule</h1>
     </div>
     <nav aria-label="Modes">
       <button class="onglet" class:actif={mode === "correction"} aria-current={mode === "correction" ? "page" : undefined} onclick={() => (mode = "correction")}>Correction</button>
@@ -830,7 +860,7 @@
   {#if menuMot}
     <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
     <div class="voile-menu" onclick={() => (menuMot = null)} oncontextmenu={(e) => { e.preventDefault(); menuMot = null; }}></div>
-    <div class="menu-mot" role="menu" style="left: {menuMot.x}px; top: {menuMot.y}px">
+    <div class="menu-mot" role="menu" aria-label="Outils pour « {menuMot.mot} »" use:menuClavier style="left: {menuMot.x}px; top: {menuMot.y}px">
       <div class="menu-titre">{menuMot.mot}</div>
       <button role="menuitem" onclick={() => ouvrirOutil("synonymes")}>Synonymes</button>
       <button role="menuitem" onclick={() => ouvrirOutil("conjugaison")}>Conjuguer</button>
@@ -840,12 +870,13 @@
 
   <footer class="actions">
     <div class="groupe">
-      <button class="bouton secondaire" onclick={corrigerEvident} disabled={!nbEvidentes} title="Ctrl+E">Corriger l'évident</button>
+      <button class="bouton secondaire" onclick={corrigerEvident} disabled={!nbEvidentes} title="Ctrl+E" aria-keyshortcuts="Control+E">Corriger l'évident</button>
       <button
         class="bouton secondaire"
         onclick={() => lancerIA("relecture")}
         disabled={!texte.trim() || !!ia}
-        title="Relecture complète par l'IA, sans reformuler (Ctrl+Maj+E)">Tout corriger</button
+        title="Relecture complète par l'IA, sans reformuler (Ctrl+Maj+E)"
+        aria-keyshortcuts="Control+Shift+E">Tout corriger</button
       >
       <div class="menu-conteneur">
         <button
@@ -856,7 +887,7 @@
           aria-haspopup="menu">Reformuler ▾</button
         >
         {#if menuReformuler}
-          <div class="menu" role="menu">
+          <div class="menu" role="menu" aria-label="Reformuler" use:menuClavier>
             {#each TONS as t}
               <button role="menuitem" onclick={() => lancerIA(t.cle)}>{t.libelle}</button>
             {/each}
@@ -944,6 +975,7 @@
     font-size: 19px;
     font-weight: 700;
     letter-spacing: -0.02em;
+    margin: 0;
   }
   nav {
     display: flex;

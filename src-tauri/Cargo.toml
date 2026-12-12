@@ -1,6 +1,6 @@
 [package]
 name = "virgule"
-version = "0.6.3"
+version = "1.0.0"
 description = "Correcteur d'orthographe, de grammaire et de conjugaison français, local, avec IA"
 authors = ["Orlan"]
 license = "GPL-3.0-or-later"
@@ -18,6 +18,8 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-single-instance = "2"
+# Mises à jour signées (voir src/mises_a_jour.rs)
+tauri-plugin-updater = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 arboard = "3"

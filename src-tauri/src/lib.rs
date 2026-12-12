@@ -5,9 +5,11 @@
 //! l'icône de la zone de notification, l'instance unique et l'enregistrement des
 //! réglages. Toute la correction se fait dans l'interface (TypeScript et Grammalecte).
 
+mod demarrage;
 mod ia;
 mod languagetool;
 mod materiel;
+mod mises_a_jour;
 mod reglages;
 mod systeme;
 
@@ -179,9 +181,18 @@ fn enregistrer_reglages(
     etat: State<Etat>,
     app: AppHandle,
 ) -> Result<(), String> {
-    let raccourci_change = etat.reglages.lock().unwrap().raccourci != nouveaux.raccourci;
+    let (raccourci_change, demarrage_change) = {
+        let actuels = etat.reglages.lock().unwrap();
+        (
+            actuels.raccourci != nouveaux.raccourci,
+            actuels.demarrage_auto != nouveaux.demarrage_auto,
+        )
+    };
     if raccourci_change {
         enregistrer_raccourci(&app, &nouveaux.raccourci)?;
+    }
+    if demarrage_change {
+        demarrage::appliquer(nouveaux.demarrage_auto)?;
     }
     reglages::ecrire(&app, &nouveaux)?;
     *etat.reglages.lock().unwrap() = nouveaux;
@@ -315,11 +326,16 @@ pub fn run() {
                 })
                 .build(),
         )
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(ia::EnCours::default())
         .setup(|app| {
             let handle = app.handle().clone();
             let reglages = reglages::lire(&handle);
             let libelle = reglages.raccourci.clone();
+            // Réécrit la commande de démarrage : le chemin de l'exécutable a pu changer.
+            if reglages.demarrage_auto {
+                let _ = demarrage::appliquer(true);
+            }
             app.manage(Etat {
                 fenetre_source: Mutex::new(0),
                 raccourci: Mutex::new(None),
@@ -332,7 +348,10 @@ pub fn run() {
                 *handle.state::<Etat>().erreur_raccourci.lock().unwrap() = Some(e);
             }
             creer_icone_notification(&handle)?;
-            montrer_fenetre(&handle);
+            // Lancé avec Windows : seule l'icône de notification apparaît.
+            if !std::env::args().any(|a| a == demarrage::ARG_ARRIERE_PLAN) {
+                montrer_fenetre(&handle);
+            }
             Ok(())
         })
         .on_window_event(|fenetre, evenement| {
@@ -364,7 +383,9 @@ pub fn run() {
             languagetool::lt_verifier,
             languagetool::lt_tester,
             languagetool::ouvrir_page_languagetool,
-            materiel::detecter_materiel
+            materiel::detecter_materiel,
+            mises_a_jour::maj_verifier,
+            mises_a_jour::maj_installer
         ])
         .run(tauri::generate_context!())
         .expect("Virgule n'a pas pu démarrer");

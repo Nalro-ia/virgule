@@ -9,6 +9,31 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.0.0] — 2026-12-12
+
+Finition 1.0 (étape 6). Bilan : [docs/BILAN-ETAPE-6.md](docs/BILAN-ETAPE-6.md).
+
+### Ajouté
+
+- Démarrage avec Windows (fenêtre cachée, icône et raccourci prêts).
+- Couleur d'accent (cinq choix) et taille du texte réglables.
+- Mises à jour automatiques signées : vérification au démarrage (désactivable),
+  installation sur accord, signature vérifiée avant installation.
+- Publication automatique des versions par GitHub Actions, en brouillon.
+- Installeur Windows en français, sans droits d'administrateur (environ 7 Mo).
+
+### Modifié
+
+- Accessibilité : focus clavier gardé dans les dialogues et rendu à la fermeture, menus
+  au clavier (flèches, touche Menu), contrastes AA (gris pâle, texte des boutons en thème
+  sombre), titre principal pour les lecteurs d'écran.
+- Identifiant définitif `io.github.nalro-ia.virgule` ; les réglages de l'ancien dossier
+  sont repris au premier lancement.
+
+### Corrigé
+
+- Règle « à » devant une date ou une heure : « déplacé a jeudi », « rendez-vous a midi ».
+
 ## [0.6.3] — 2026-12-12
 
 ### Ajouté
@@ -168,13 +193,14 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.3...HEAD
-[0.6.3]: https://github.com/OWNER/virgule/compare/v0.6.2...v0.6.3
-[0.6.2]: https://github.com/OWNER/virgule/compare/v0.6.1...v0.6.2
-[0.6.1]: https://github.com/OWNER/virgule/compare/v0.6.0...v0.6.1
-[0.6.0]: https://github.com/OWNER/virgule/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/OWNER/virgule/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/OWNER/virgule/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/OWNER/virgule/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/OWNER/virgule/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/OWNER/virgule/releases/tag/v0.1.0
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Nalro-IA/virgule/compare/v0.6.3...v1.0.0
+[0.6.3]: https://github.com/Nalro-IA/virgule/compare/v0.6.2...v0.6.3
+[0.6.2]: https://github.com/Nalro-IA/virgule/compare/v0.6.1...v0.6.2
+[0.6.1]: https://github.com/Nalro-IA/virgule/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/Nalro-IA/virgule/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/Nalro-IA/virgule/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/Nalro-IA/virgule/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Nalro-IA/virgule/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Nalro-IA/virgule/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Nalro-IA/virgule/releases/tag/v0.1.0

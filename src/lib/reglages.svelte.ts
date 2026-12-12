@@ -9,6 +9,7 @@ import { REGLAGES_STYLE_PAR_DEFAUT, type ReglagesStyle } from "$lib/correction/s
 import { REGLAGES_LT_PAR_DEFAUT, type ReglagesLanguageTool } from "$lib/correction/languagetool.ts";
 
 export type Theme = "systeme" | "clair" | "sombre";
+export type Accent = "indigo" | "bleu" | "vert" | "rose" | "orange";
 
 /** Même structure que `Reglages` dans src-tauri/src/reglages.rs. */
 export interface Reglages {
@@ -21,6 +22,10 @@ export interface Reglages {
   assistant_vu: boolean;
   style: ReglagesStyle;
   languagetool: ReglagesLanguageTool;
+  accent: Accent;
+  taille_texte: number;
+  demarrage_auto: boolean;
+  verifier_mises_a_jour: boolean;
 }
 
 /** Même structure que `ReglagesIa` dans src-tauri/src/reglages.rs. */
@@ -54,6 +59,10 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   assistant_vu: false,
   style: REGLAGES_STYLE_PAR_DEFAUT,
   languagetool: REGLAGES_LT_PAR_DEFAUT,
+  accent: "indigo",
+  taille_texte: 16,
+  demarrage_auto: false,
+  verifier_mises_a_jour: true,
 };
 
 /** Complète des réglages lus (peut-être d'une version plus ancienne) avec les valeurs par défaut. */
