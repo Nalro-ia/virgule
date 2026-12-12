@@ -61,17 +61,19 @@ export function limiteJetons(texte: string): number {
 
 /** Consigne de « Pourquoi ? » : l'IA explique une faute dans le contexte de la phrase. */
 export const CONSIGNE_EXPLICATION = `Tu es un professeur de français bienveillant.
-On te donne une phrase, le passage signalé comme fautif et la correction proposée.
+On te donne une phrase, le passage signalé comme fautif et les corrections proposées.
 Explique en trois phrases au plus, simplement et sans jargon, pourquoi il faut corriger,
-en t'appuyant sur cette phrase précise. Si la correction proposée te semble fausse, dis-le
-et donne la bonne forme. Réponds en français, sans titre ni liste.`;
+en t'appuyant sur cette phrase précise, et dis quelle correction convient. Nomme les temps
+avec exactitude (passé simple, imparfait, passé composé…). Si aucune proposition ne
+convient, donne la bonne forme. Réponds en français, sans titre ni liste.`;
 
 /** Message envoyé avec CONSIGNE_EXPLICATION. */
-export function demandeExplication(phrase: string, extrait: string, correction: string | undefined, message: string): string {
+export function demandeExplication(phrase: string, extrait: string, corrections: string[], message: string): string {
+  const liste = corrections.slice(0, 3).map((c) => `« ${c} »`);
   return [
     `Phrase : ${phrase}`,
     `Passage signalé : « ${extrait} »`,
-    correction !== undefined ? `Correction proposée : « ${correction} »` : "Aucune correction proposée.",
+    liste.length ? `Corrections proposées : ${liste.join(", ")}` : "Aucune correction proposée.",
     `Message du correcteur : ${message}`,
   ].join("\n");
 }

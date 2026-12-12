@@ -103,6 +103,6 @@ test("phraseAutour isole la phrase de la faute", () => {
 });
 
 test("demandeExplication mentionne la correction", () => {
-  const d = demandeExplication("Il à faim.", "à", "a", "Confusion.");
-  assert.match(d, /Correction proposée : « a »/);
+  const d = demandeExplication("Il à faim.", "à", ["a", "as"], "Confusion.");
+  assert.match(d, /Corrections proposées : « a », « as »/);
 });

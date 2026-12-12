@@ -99,7 +99,10 @@ var VirguleGrammalecte = (function () {
       .getMorph(m)
       .filter((x) => x.includes(":V"))
       .map((x) => x.slice(1, x.indexOf("/")));
-    return [...new Set(lemmes)].filter((v) => conj.isVerb(v));
+    // Verbes très courants d'abord : « suis » → être (pas suivre), « allions » → aller.
+    const courants = ["être", "avoir", "aller", "faire", "dire", "pouvoir", "voir", "savoir", "venir", "devoir"];
+    const rang = (v) => (courants.includes(v) ? courants.indexOf(v) : courants.length);
+    return [...new Set(lemmes)].filter((v) => conj.isVerb(v)).sort((x, y) => rang(x) - rang(y));
   }
 
   /**

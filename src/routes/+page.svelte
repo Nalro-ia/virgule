@@ -13,6 +13,7 @@
   import Reglages from "$lib/composants/Reglages.svelte";
   import RevueIA from "$lib/composants/RevueIA.svelte";
   import Assistant from "$lib/composants/Assistant.svelte";
+  import Outils, { type Outil } from "$lib/composants/Outils.svelte";
   import { configuration, dansTauri } from "$lib/reglages.svelte.ts";
   import { SourceGrammalecte } from "$lib/correction/grammalecte.ts";
   import { FAMILLES, fusionner, type Famille, type Signalement } from "$lib/correction/signalement.ts";
@@ -328,6 +329,38 @@
     await changerTexte(apres);
   }
 
+  /** Onglet affiché à droite du texte. */
+  let mode = $state<"correction" | "outils">("correction");
+  let outil = $state<Outil>("conjugaison");
+  let motOutil = $state("");
+  /** Mot du texte examiné dans les outils : un synonyme peut le remplacer. */
+  let plageOutil = $state<{ debut: number; fin: number; mot: string } | null>(null);
+  let menuMot = $state<{ debut: number; fin: number; mot: string; x: number; y: number } | null>(null);
+
+  function ouvrirOutil(o: Outil) {
+    if (!menuMot) return;
+    const { debut, fin, mot } = menuMot;
+    plageOutil = { debut, fin, mot };
+    motOutil = mot;
+    outil = o;
+    mode = "outils";
+    menuMot = null;
+  }
+
+  async function remplacerMot(nouveau: string) {
+    const p = plageOutil;
+    if (!p || texte.slice(p.debut, p.fin) !== p.mot) {
+      plageOutil = null;
+      annoncer("Le texte a changé : refais un clic droit sur le mot.");
+      return;
+    }
+    // Majuscule initiale conservée.
+    const remplace = /^\p{Lu}/u.test(p.mot) ? nouveau.charAt(0).toUpperCase() + nouveau.slice(1) : nouveau;
+    await changerTexte(texte.slice(0, p.debut) + remplace + texte.slice(p.fin), p.debut + remplace.length);
+    plageOutil = { debut: p.debut, fin: p.debut + remplace.length, mot: remplace };
+    annoncer(`« ${p.mot} » remplacé par « ${remplace} ».`);
+  }
+
   /** « Pourquoi ? » : explication de l'IA pour une fiche (une seule à la fois). */
   let pourquoi = $state<{ cle: string; id: number; texte: string; enCours: boolean } | null>(null);
   const clePourquoi = (s: Signalement) => `${s.debut}:${s.fin}:${s.regle}`;
@@ -346,7 +379,7 @@
       return;
     }
     const cle = clePourquoi(s);
-    const envoi = envoyer(c, CONSIGNE_EXPLICATION, demandeExplication(phrase, extrait, s.suggestions[0], s.message), 0.2, (recu) => {
+    const envoi = envoyer(c, CONSIGNE_EXPLICATION, demandeExplication(phrase, extrait, s.suggestions, s.message), 0.2, (recu) => {
       if (pourquoi?.id === envoi.id) pourquoi.texte = recu;
     });
     pourquoi = { cle, id: envoi.id, texte: "", enCours: true };
@@ -459,6 +492,11 @@
 
   function clavier(e: KeyboardEvent) {
     if (reglagesOuverts || assistantOuvert) return;
+    if (e.key === "Escape" && menuMot) {
+      e.preventDefault();
+      menuMot = null;
+      return;
+    }
     if (e.key === "Escape" && (ia || menuReformuler)) {
       e.preventDefault();
       if (menuReformuler) menuReformuler = false;
@@ -558,8 +596,8 @@
       <span class="nom">Virgule</span>
     </div>
     <nav aria-label="Modes">
-      <button class="onglet actif" aria-current="page">Correction</button>
-      <button class="onglet" disabled title="Arrive à l'étape 4">Outils</button>
+      <button class="onglet" class:actif={mode === "correction"} aria-current={mode === "correction" ? "page" : undefined} onclick={() => (mode = "correction")}>Correction</button>
+      <button class="onglet" class:actif={mode === "outils"} aria-current={mode === "outils" ? "page" : undefined} onclick={() => (mode = "outils")} title="Conjugaison, synonymes, analyse, statistiques">Outils</button>
       <button class="onglet" disabled title="Discussion avec l'IA : arrive plus tard">IA</button>
     </nav>
     <div class="droite">
@@ -643,9 +681,22 @@
         placeholder="Sélectionne un texte dans une application et appuie sur {raccourci}, ou écris directement ici."
         onsaisie={surSaisie}
         oncurseur={suivreCurseur}
+        onmenu={(m) => (menuMot = m)}
       />
     </section>
 
+    {#if mode === "outils"}
+      <section class="volet fautes">
+        <div class="titre-volet"><h2>Outils</h2></div>
+        <Outils
+          {grammalecte}
+          {texte}
+          bind:outil
+          bind:mot={motOutil}
+          onremplacer={plageOutil && plageOutil.mot === motOutil ? remplacerMot : undefined}
+        />
+      </section>
+    {:else}
     <section class="volet fautes">
       <div class="titre-volet">
         <h2>À corriger</h2>
@@ -722,7 +773,19 @@
         {/if}
       </div>
     </section>
+    {/if}
   </main>
+
+  {#if menuMot}
+    <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+    <div class="voile-menu" onclick={() => (menuMot = null)} oncontextmenu={(e) => { e.preventDefault(); menuMot = null; }}></div>
+    <div class="menu-mot" role="menu" style="left: {menuMot.x}px; top: {menuMot.y}px">
+      <div class="menu-titre">{menuMot.mot}</div>
+      <button role="menuitem" onclick={() => ouvrirOutil("synonymes")}>Synonymes</button>
+      <button role="menuitem" onclick={() => ouvrirOutil("conjugaison")}>Conjuguer</button>
+      <button role="menuitem" onclick={() => ouvrirOutil("mot")}>Analyser le mot</button>
+    </div>
+  {/if}
 
   <footer class="actions">
     <div class="groupe">
@@ -847,6 +910,47 @@
     font-weight: 500;
   }
   .onglet.actif {
+    background: var(--accent-doux);
+    color: var(--accent);
+  }
+  .voile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+  }
+  .menu-mot {
+    position: fixed;
+    z-index: 41;
+    min-width: 170px;
+    background: var(--surface);
+    border: 1px solid var(--bord);
+    border-radius: 10px;
+    box-shadow: var(--ombre);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    animation: apparition 0.1s ease-out;
+  }
+  .menu-titre {
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--texte-pale);
+    border-bottom: 1px solid var(--bord);
+    margin-bottom: 3px;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .menu-mot button {
+    border: 0;
+    background: none;
+    text-align: left;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .menu-mot button:hover,
+  .menu-mot button:focus-visible {
     background: var(--accent-doux);
     color: var(--accent);
   }
