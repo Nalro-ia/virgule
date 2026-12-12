@@ -1,6 +1,8 @@
 // Mesure Virgule sur le corpus de référence (tests/corpus/reference.json).
 //
-// Usage : npm run corpus           → rapport lisible
+// Usage : npm run corpus           → rapport lisible (toutes les sources fusionnées)
+//         npm run corpus -- --grammalecte → Grammalecte seul
+//         npm run corpus -- --validation  → corpus de validation (phrases nouvelles)
 //         npm run corpus -- --json → résultat brut (utilisé par les tests)
 //
 // Pour chaque phrase fautive : la faute est-elle signalée (détection) et la correction
@@ -12,16 +14,28 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 import { versSignalement } from "../src/lib/correction/grammalecte.ts";
+import { analyserReglesVirgule } from "../src/lib/correction/regles-virgule.ts";
+import { REGLAGES_STYLE_PAR_DEFAUT, analyserStyle } from "../src/lib/correction/style.ts";
+import { fusionner } from "../src/lib/correction/signalement.ts";
 
 const require = createRequire(import.meta.url);
 const { charger } = require("./grammalecte-node.cjs");
 
-const CHEMIN = fileURLToPath(new URL("../tests/corpus/reference.json", import.meta.url));
+const CHEMIN_REFERENCE = fileURLToPath(new URL("../tests/corpus/reference.json", import.meta.url));
+const CHEMIN_VALIDATION = fileURLToPath(new URL("../tests/corpus/validation.json", import.meta.url));
 
-export function mesurer() {
-  const corpus = JSON.parse(readFileSync(CHEMIN, "utf8"));
+/**
+ * `sources` : « grammalecte » seul, ou « toutes » (Grammalecte, règles Virgule et style,
+ * fusionnés comme dans l'application).
+ */
+export function mesurer(sources = "toutes", fichier = "reference") {
+  const corpus = JSON.parse(readFileSync(fichier === "validation" ? CHEMIN_VALIDATION : CHEMIN_REFERENCE, "utf8"));
   const { moteur, version, duree } = charger();
-  const analyser = (phrase) => moteur.analyser(phrase).map((e) => versSignalement(e, phrase, 0));
+  const grammalecte = (phrase) => moteur.analyser(phrase).map((e) => versSignalement(e, phrase, 0));
+  const analyser =
+    sources === "grammalecte"
+      ? grammalecte
+      : (phrase) => fusionner([grammalecte(phrase), analyserReglesVirgule(phrase), analyserStyle(phrase, REGLAGES_STYLE_PAR_DEFAUT)], phrase);
 
   const parFamille = {};
   const manquees = [];
@@ -106,7 +120,10 @@ function afficher(r) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const r = mesurer();
+  const r = mesurer(
+    process.argv.includes("--grammalecte") ? "grammalecte" : "toutes",
+    process.argv.includes("--validation") ? "validation" : "reference",
+  );
   if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));
   else afficher(r);
 }

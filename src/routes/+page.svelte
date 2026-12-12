@@ -22,6 +22,7 @@
   import { appliquerModifications, modifications as listerModifications, plagesModifiees, type Modification } from "$lib/correction/differences.ts";
   import { Historique } from "$lib/correction/historique.ts";
   import { analyserStyle } from "$lib/correction/style.ts";
+  import { analyserReglesVirgule } from "$lib/correction/regles-virgule.ts";
   import {
     CONSIGNE_EXPLICATION,
     TONS,
@@ -142,7 +143,14 @@
       const r = await grammalecte.analyser(instantane);
       etatMoteur = "pret";
       if (instantane !== texte) return; // texte modifié entre-temps : une autre analyse suit
-      signalements = fusionner([r.signalements, analyserStyle(instantane, configuration.reglages.style)]);
+      signalements = fusionner(
+        [
+          r.signalements,
+          analyserReglesVirgule(instantane, configuration.reglesIgnorees),
+          analyserStyle(instantane, configuration.reglages.style),
+        ],
+        instantane,
+      );
       if (r.nouveaux) dureeAnalyse = r.duree;
       if (filtre && compte[filtre] === 0) filtre = null;
     } catch (e) {

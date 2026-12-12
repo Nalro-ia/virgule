@@ -60,7 +60,7 @@
     { "famille": "homophone", "phrase": "On est aller voir la mer.", "fragment": "aller" },
 
     { "famille": "typographie", "phrase": "Bonjour , comment vas-tu ?", "fragment": " ," },
-    { "famille": "typographie", "phrase": "Il est arrivé.Nous sommes partis.", "fragment": "." },
+    { "famille": "typographie", "phrase": "Il est arrivé.Nous sommes partis.", "fragment": ".Nous" },
     { "famille": "typographie", "phrase": "C'est  une erreur.", "fragment": "  " },
     { "famille": "typographie", "phrase": "Il a dit : « oui ».Puis il est parti.", "fragment": "." },
 

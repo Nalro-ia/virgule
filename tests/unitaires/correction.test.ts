@@ -47,6 +47,35 @@ test("la fusion réunit deux sources sur le même passage", () => {
   assert.equal(r[1].confiance, "moyenne");
 });
 
+test("la fusion réunit des passages qui se chevauchent et compare les résultats", () => {
+  const texte = "Il a vélo.";
+  // Grammalecte sur « a » (→ à), règle Virgule sur « a vélo » (→ à vélo) : même résultat.
+  const g = sig(3, 4, { regle: "conf_a", famille: "grammaire", suggestions: ["à", "as"] });
+  const v = sig(3, 9, { regle: "virgule_a", famille: "grammaire", sources: ["virgule"], suggestions: ["à vélo"], confiance: "haute" });
+  const [r, ...reste] = fusionner([[g], [v]], texte);
+  assert.equal(reste.length, 0);
+  assert.deepEqual([r.debut, r.fin], [3, 9]);
+  assert.deepEqual(r.sources, ["grammalecte", "virgule"]);
+  assert.equal(r.suggestions[0], "à vélo", "deux sources d'accord");
+  assert.equal(r.confiance, "haute");
+});
+
+test("la fusion préfère une règle précise à « mot inconnu »", () => {
+  const texte = "Elles se sont succédées.";
+  const g = sig(14, 23, { suggestions: ["succèdes", "succédez"] });
+  const v = sig(14, 23, { regle: "virgule_participe_pronominal", famille: "conjugaison", sources: ["virgule"], suggestions: ["succédé"], confiance: "haute" });
+  const [r] = fusionner([[g], [v]], texte);
+  assert.equal(r.regle, "virgule_participe_pronominal");
+  assert.equal(r.suggestions[0], "succédé");
+});
+
+test("la fusion garde séparées une faute et une remarque de style", () => {
+  const texte = "Le jardinn et le jardinn.";
+  const g = sig(17, 24, { suggestions: ["jardin"] });
+  const st = sig(17, 24, { regle: "virgule_repetition", famille: "style", sources: ["virgule"], confiance: "basse" });
+  assert.equal(fusionner([[g], [st]], texte).length, 2);
+});
+
 test("la distance favorise accents et lettres finales muettes", () => {
   assert.equal(distance("chat", "chat"), 0);
   assert.ok(distance("ecole", "école") < 1);
