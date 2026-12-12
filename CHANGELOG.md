@@ -18,6 +18,10 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 - Section « À propos » dans les réglages.
 - Lien de téléchargement et badges en haut du README.
 
+### Corrigé
+
+- L'annonce d'une mise à jour ne s'affichait pas : le message d'accueil restait en place.
+
 ## [1.0.0] — 2026-12-12
 
 Finition 1.0 (étape 6). Bilan : [docs/BILAN-ETAPE-6.md](docs/BILAN-ETAPE-6.md).
