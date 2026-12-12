@@ -585,6 +585,29 @@
     }
   }
 
+  // Mises à jour signées (src-tauri/src/mises_a_jour.rs) : rien ne s'installe sans accord.
+  async function verifierMiseAJour() {
+    try {
+      const maj = await invoke<{ version: string; notes: string | null } | null>("maj_verifier");
+      if (!maj || bandeau) return;
+      bandeau = {
+        nature: "info",
+        message: `Virgule ${maj.version} est disponible.`,
+        action: { libelle: "Installer et relancer", faire: installerMiseAJour },
+      };
+    } catch {
+      // Hors ligne, ou aucune version publiée : rien à signaler.
+    }
+  }
+  async function installerMiseAJour() {
+    bandeau = { nature: "info", message: "Téléchargement et vérification de la mise à jour…" };
+    try {
+      await invoke("maj_installer");
+    } catch (e) {
+      bandeau = { nature: "alerte", message: e instanceof Error ? e.message : String(e) };
+    }
+  }
+
   onMount(() => {
     const debranchements: (() => void)[] = [];
     const ecouter = async <T,>(nom: string, action: (charge: T) => void) => {
@@ -594,6 +617,7 @@
     (async () => {
       await configuration.charger();
       if (!configuration.reglages.assistant_vu) assistantOuvert = true;
+      if (dansTauri && configuration.reglages.verifier_mises_a_jour) setTimeout(verifierMiseAJour, 8000);
       if (dansTauri) {
         const i = await invoke<{ erreur_raccourci: string | null; version: string; en_pause: boolean }>("infos");
         version = i.version;

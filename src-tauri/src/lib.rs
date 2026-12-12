@@ -9,6 +9,7 @@ mod demarrage;
 mod ia;
 mod languagetool;
 mod materiel;
+mod mises_a_jour;
 mod reglages;
 mod systeme;
 
@@ -182,7 +183,10 @@ fn enregistrer_reglages(
 ) -> Result<(), String> {
     let (raccourci_change, demarrage_change) = {
         let actuels = etat.reglages.lock().unwrap();
-        (actuels.raccourci != nouveaux.raccourci, actuels.demarrage_auto != nouveaux.demarrage_auto)
+        (
+            actuels.raccourci != nouveaux.raccourci,
+            actuels.demarrage_auto != nouveaux.demarrage_auto,
+        )
     };
     if raccourci_change {
         enregistrer_raccourci(&app, &nouveaux.raccourci)?;
@@ -322,6 +326,7 @@ pub fn run() {
                 })
                 .build(),
         )
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(ia::EnCours::default())
         .setup(|app| {
             let handle = app.handle().clone();
@@ -378,7 +383,9 @@ pub fn run() {
             languagetool::lt_verifier,
             languagetool::lt_tester,
             languagetool::ouvrir_page_languagetool,
-            materiel::detecter_materiel
+            materiel::detecter_materiel,
+            mises_a_jour::maj_verifier,
+            mises_a_jour::maj_installer
         ])
         .run(tauri::generate_context!())
         .expect("Virgule n'a pas pu démarrer");

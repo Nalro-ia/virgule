@@ -28,7 +28,19 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis"],
+    "publisher": "Virgule",
+    "copyright": "Virgule — licence GPL v3",
+    "category": "Productivity",
+    "shortDescription": "Correcteur de français local, avec une IA en option",
+    "license": "GPL-3.0-or-later",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["French"],
+        "displayLanguageSelector": false
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -36,5 +48,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": ["https://github.com/Nalro-IA/virgule/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
   }
 }

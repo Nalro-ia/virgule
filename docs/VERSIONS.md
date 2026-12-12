@@ -70,6 +70,6 @@ Le dépôt reste **privé** tant que ces points ne sont pas réglés :
 - [x] icône propre au projet
 - [ ] identifiant d'application définitif (aujourd'hui `fr.virgule.app`, provisoire)
 - [ ] disponibilité du nom « Virgule » vérifiée (GitHub, marque)
-- [ ] adresse du dépôt dans `CHANGELOG.md` (remplacer `OWNER`)
+- [x] adresse du dépôt dans `CHANGELOG.md` (Nalro-IA/virgule)
 - [ ] captures d'écran dans le README
 - [ ] installeur testé sur une machine propre

@@ -1,0 +1,46 @@
+# Publication d'une version : à l'envoi d'une étiquette vX.Y.Z, construit l'installeur
+# Windows, le signe pour les mises à jour automatiques et prépare une version GitHub en
+# BROUILLON, avec le fichier latest.json lu par Virgule. Le brouillon n'est visible
+# qu'après validation à la main sur GitHub (bouton « Publish release »).
+#
+# Secrets à créer dans le dépôt (Settings → Secrets and variables → Actions) :
+#   TAURI_SIGNING_PRIVATE_KEY           contenu du fichier de clé privée
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  son mot de passe
+name: Publication
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Installeur Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm test
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "Virgule ${{ github.ref_name }}"
+          releaseBody: "Voir le journal des modifications : https://github.com/Nalro-IA/virgule/blob/main/CHANGELOG.md"
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: true
+          args: --config "{\"bundle\":{\"createUpdaterArtifacts\":true}}"

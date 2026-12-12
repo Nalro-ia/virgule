@@ -17,8 +17,8 @@ pub fn commande(exe: &str) -> String {
 mod windows {
     use windows_sys::Win32::Foundation::ERROR_FILE_NOT_FOUND;
     use windows_sys::Win32::System::Registry::{
-        RegCloseKey, RegDeleteValueW, RegOpenKeyExW, RegSetValueExW, HKEY, HKEY_CURRENT_USER,
-        KEY_SET_VALUE, REG_SZ,
+        HKEY, HKEY_CURRENT_USER, KEY_SET_VALUE, REG_SZ, RegCloseKey, RegDeleteValueW,
+        RegOpenKeyExW, RegSetValueExW,
     };
 
     fn large(s: &str) -> Vec<u16> {
@@ -33,7 +33,14 @@ mod windows {
         let chemin = large(CLE_RUN);
         // SAFETY : appels Win32 avec des chaînes terminées par zéro qui vivent pendant l'appel.
         unsafe {
-            if RegOpenKeyExW(HKEY_CURRENT_USER, chemin.as_ptr(), 0, KEY_SET_VALUE, &mut cle) != 0 {
+            if RegOpenKeyExW(
+                HKEY_CURRENT_USER,
+                chemin.as_ptr(),
+                0,
+                KEY_SET_VALUE,
+                &mut cle,
+            ) != 0
+            {
                 return Err("Impossible d'ouvrir la clé de démarrage de Windows.".into());
             }
             let nom = large(NOM);

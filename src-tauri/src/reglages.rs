@@ -59,7 +59,10 @@ pub struct ReglagesLanguageTool {
 
 impl Default for ReglagesLanguageTool {
     fn default() -> Self {
-        Self { actif: false, adresse: "http://127.0.0.1:8081".into() }
+        Self {
+            actif: false,
+            adresse: "http://127.0.0.1:8081".into(),
+        }
     }
 }
 
@@ -74,7 +77,10 @@ pub struct ReglagesStyle {
 
 impl Default for ReglagesStyle {
     fn default() -> Self {
-        Self { repetitions: true, phrase_longue: 0 }
+        Self {
+            repetitions: true,
+            phrase_longue: 0,
+        }
     }
 }
 

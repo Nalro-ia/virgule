@@ -168,13 +168,13 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.3...HEAD
-[0.6.3]: https://github.com/OWNER/virgule/compare/v0.6.2...v0.6.3
-[0.6.2]: https://github.com/OWNER/virgule/compare/v0.6.1...v0.6.2
-[0.6.1]: https://github.com/OWNER/virgule/compare/v0.6.0...v0.6.1
-[0.6.0]: https://github.com/OWNER/virgule/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/OWNER/virgule/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/OWNER/virgule/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/OWNER/virgule/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/OWNER/virgule/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/OWNER/virgule/releases/tag/v0.1.0
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v0.6.3...HEAD
+[0.6.3]: https://github.com/Nalro-IA/virgule/compare/v0.6.2...v0.6.3
+[0.6.2]: https://github.com/Nalro-IA/virgule/compare/v0.6.1...v0.6.2
+[0.6.1]: https://github.com/Nalro-IA/virgule/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/Nalro-IA/virgule/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/Nalro-IA/virgule/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/Nalro-IA/virgule/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Nalro-IA/virgule/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/Nalro-IA/virgule/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Nalro-IA/virgule/releases/tag/v0.1.0
