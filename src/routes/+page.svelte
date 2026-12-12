@@ -23,6 +23,7 @@
   import { Historique } from "$lib/correction/historique.ts";
   import { analyserStyle } from "$lib/correction/style.ts";
   import { analyserReglesVirgule } from "$lib/correction/regles-virgule.ts";
+  import { accorderSynonyme } from "$lib/correction/accord.ts";
   import { SourceLanguageTool } from "$lib/correction/languagetool.ts";
   import {
     CONSIGNE_EXPLICATION,
@@ -392,11 +393,18 @@
       annoncer("Le texte a changé : refais un clic droit sur le mot.");
       return;
     }
+    // Accord au pluriel si le mot remplacé l'était (« meubles » → « mobiliers »).
+    const natures = (await grammalecte.analyserMot(p.mot)).map((a) => a.description);
+    const { forme: choisi, avertissement } = await accorderSynonyme(
+      nouveau,
+      natures,
+      async (f) => (await grammalecte.analyserMot(f)).length > 0,
+    );
     // Majuscule initiale conservée.
-    const remplace = /^\p{Lu}/u.test(p.mot) ? nouveau.charAt(0).toUpperCase() + nouveau.slice(1) : nouveau;
+    const remplace = /^\p{Lu}/u.test(p.mot) ? choisi.charAt(0).toUpperCase() + choisi.slice(1) : choisi;
     await changerTexte(texte.slice(0, p.debut) + remplace + texte.slice(p.fin), p.debut + remplace.length);
     plageOutil = { debut: p.debut, fin: p.debut + remplace.length, mot: remplace };
-    annoncer(`« ${p.mot} » remplacé par « ${remplace} ».`);
+    annoncer(`« ${p.mot} » remplacé par « ${remplace} »${avertissement ? ` ; ${avertissement}` : "."}`);
   }
 
   /** « Pourquoi ? » : explication de l'IA pour une fiche (une seule à la fois). */

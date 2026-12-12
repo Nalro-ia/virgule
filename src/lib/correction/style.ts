@@ -12,7 +12,12 @@ const MOTS_OUTILS = new Set(
     "qui que qu quoi dont où ou et mais donc or ni car si ne n pas plus moins très bien aussi " +
     "à a dans par pour sur sous avec sans chez vers entre comme est sont été être avoir ai as avait ont " +
     "fait faire tout tous toute toutes même cela ça c ceci celui celle ceux celles quand alors puis " +
-    "peu trop encore déjà là ici oui non"
+    "peu trop encore déjà là ici oui non " +
+    // Formes des auxiliaires être et avoir : trop fréquentes pour être des répétitions.
+    "suis es sommes êtes étais était étions étiez étaient été étant serai seras sera serons serez seront " +
+    "serais serait serions seriez seraient sois soit soyons soyez soient fus fut furent " +
+    "avons avez avais avions aviez avaient eu eue eus eues ayant aurai auras aura aurons aurez auront " +
+    "aurais aurait aurions auriez auraient aie aies ait ayons ayez aient"
   ).split(" "),
 );
 
