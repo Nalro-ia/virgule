@@ -17,7 +17,6 @@ Corrections après les essais d'Orlan.
 
 - « Remplacer » est grisé quand le texte n'a pas été pris dans une autre application
   (texte collé ou écrit dans Virgule) ; une bulle explique quoi faire.
-- Les onglets « Outils » et « IA », encore vides, sont retirés en attendant leur contenu.
 - Corpus : « personne ne le cru » (faute) et « Personne ne le crut. » (phrase juste), après
   une erreur de l'IA observée sur un long texte (« ne le crut » devenu « ne lui crut »).
 
