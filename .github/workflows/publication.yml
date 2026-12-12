@@ -43,4 +43,5 @@ jobs:
           releaseDraft: true
           prerelease: false
           includeUpdaterJson: true
-          args: --config "{\"bundle\":{\"createUpdaterArtifacts\":true}}"
+          # Fichiers de mise à jour signés : réglage à part, la construction locale n'a pas la clé.
+          args: --config src-tauri/tauri.publication.conf.json
