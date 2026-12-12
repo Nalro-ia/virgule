@@ -2,13 +2,17 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { configuration, dansTauri, type Theme } from "$lib/reglages.svelte.ts";
-  import { clePresente, enregistrerCle, listerModeles } from "$lib/ia/client.ts";
+  import { chargerCatalogue, clePresente, detecterMateriel, enregistrerCle, listerModeles } from "$lib/ia/client.ts";
+  import { PALIERS, memoireGraphique, memoireVive, palier, type Catalogue, type Materiel } from "$lib/ia/materiel.ts";
+  import ChoixModele from "./ChoixModele.svelte";
   import { estConseille as conseille, meilleurInstalle } from "$lib/ia/modeles.ts";
 
   interface Props {
     onfermer: () => void;
+    /** Relance l'assistant de premier lancement. */
+    onassistant: () => void;
   }
-  let { onfermer }: Props = $props();
+  let { onfermer, onassistant }: Props = $props();
 
   type Section = "general" | "correction" | "ia" | "dictionnaire" | "apparence";
   const SECTIONS: { cle: Section; libelle: string }[] = [
@@ -36,6 +40,8 @@
   let erreurModeles = $state("");
   let nouvelleCle = $state("");
   let cleEnregistree = $state(false);
+  let materiel = $state<Materiel | null>(null);
+  let catalogue = $state<Catalogue | null>(null);
   let erreur = $state("");
   let enregistrement = $state("");
   let captureRaccourci = $state(false);
@@ -85,8 +91,18 @@
     if (cle) chercherModeles();
   }
 
+  async function redetecter() {
+    materiel = await detecterMateriel().catch(() => null);
+  }
+
   onMount(async () => {
     cleEnregistree = await clePresente("openai");
+    [materiel, catalogue] = await Promise.all([detecterMateriel().catch(() => null), chargerCatalogue().catch(() => null)]);
+  });
+
+  // Section IA ouverte : la liste des modèles installés est rafraîchie.
+  $effect(() => {
+    if (section === "ia" && etatModeles === "") chercherModeles();
   });
   const motsAffiches = $derived(
     configuration.dictionnaire.filter((m) => m.toLowerCase().includes(filtreMots.trim().toLowerCase())),
@@ -180,6 +196,11 @@
             </button>
           </div>
           <p class="aide">Ctrl+C et Ctrl+V restent ceux de Windows : Virgule les utilise seulement pour copier ta sélection et coller le résultat.</p>
+        </section>
+        <section>
+          <h3>Assistant de démarrage</h3>
+          <p class="aide">Présentation, raccourci, détection du matériel et choix de l'IA.</p>
+          <button class="bouton secondaire" onclick={onassistant}>Relancer l'assistant</button>
         </section>
         <section>
           <h3>Mémoire</h3>
@@ -308,13 +329,37 @@
           {:else if etatModeles === "erreur"}
             <p class="erreur">{erreurModeles}</p>
           {/if}
-          {#if ria.fournisseur === "ollama"}
-            <p class="aide">
-              Conseillés pour le français : <b>qwen2.5:7b</b> (meilleure relecture), <b>gemma3:4b</b> (plus rapide, plus léger). Pour en
-              installer un : <code>ollama pull qwen2.5:7b</code>.
-            </p>
-          {/if}
         </section>
+        {#if ria.fournisseur === "ollama"}
+          <section>
+            <h3>Ton ordinateur</h3>
+            {#if materiel}
+              {@const p = palier(materiel)}
+              <p class="aide">
+                {materiel.cartes.map((c) => c.nom).join(", ") || "Aucune carte graphique dédiée"}
+                {memoireGraphique(materiel) ? ` · ${memoireGraphique(materiel)} Go de mémoire graphique` : ""} · {memoireVive(materiel).toFixed(0)} Go de mémoire vive.
+                <b>{PALIERS[p].titre}</b> : {PALIERS[p].description.toLowerCase()}
+              </p>
+              <button class="lien" onclick={redetecter}>Détecter à nouveau</button>
+            {:else}
+              <p class="aide">La détection du matériel n'est disponible que dans l'application installée.</p>
+            {/if}
+          </section>
+          {#if catalogue && etatModeles === "ok"}
+            <section>
+              <h3>Modèles conseillés</h3>
+              <ChoixModele
+                {catalogue}
+                {materiel}
+                installes={modeles}
+                adresse={ria.adresse_ollama}
+                actuel={ria.modele_ollama}
+                onchoisir={choisirModele}
+                ontelecharge={chercherModeles}
+              />
+            </section>
+          {/if}
+        {/if}
       {:else if section === "dictionnaire"}
         <section>
           <h3>Dictionnaire personnel</h3>

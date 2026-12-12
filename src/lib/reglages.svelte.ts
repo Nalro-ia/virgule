@@ -16,6 +16,7 @@ export interface Reglages {
   typographie_stricte: boolean;
   liberation_memoire_minutes: number;
   ia: ReglagesIa;
+  assistant_vu: boolean;
 }
 
 /** Même structure que `ReglagesIa` dans src-tauri/src/reglages.rs. */
@@ -46,6 +47,7 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   typographie_stricte: false,
   liberation_memoire_minutes: 10,
   ia: REGLAGES_IA_PAR_DEFAUT,
+  assistant_vu: false,
 };
 
 /** Complète des réglages lus (peut-être d'une version plus ancienne) avec les valeurs par défaut. */

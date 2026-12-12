@@ -12,6 +12,7 @@
   import Fiche from "$lib/composants/Fiche.svelte";
   import Reglages from "$lib/composants/Reglages.svelte";
   import RevueIA from "$lib/composants/RevueIA.svelte";
+  import Assistant from "$lib/composants/Assistant.svelte";
   import { configuration, dansTauri } from "$lib/reglages.svelte.ts";
   import { SourceGrammalecte } from "$lib/correction/grammalecte.ts";
   import { FAMILLES, fusionner, type Famille, type Signalement } from "$lib/correction/signalement.ts";
@@ -22,7 +23,7 @@
   import { TONS, consigne, libelleAction, temperature, type Action } from "$lib/ia/consignes.ts";
   import { assembler, decouper, nettoyerReponse } from "$lib/ia/texte.ts";
   import { estAnglais, referencesPerdues, secretApparent } from "$lib/ia/garde-fous.ts";
-  import { annuler as annulerEnvoi, connexion, envoyer, listerModeles } from "$lib/ia/client.ts";
+  import { annuler as annulerEnvoi, connexion, envoyer, listerModeles, modeleCharge } from "$lib/ia/client.ts";
   import { meilleurInstalle } from "$lib/ia/modeles.ts";
 
   const MAX_FICHES = 80;
@@ -48,7 +49,8 @@
   let reglagesOuverts = $state(false);
   let bandeau = $state<{ nature: "info" | "alerte"; message: string; action?: { libelle: string; faire: () => void } } | null>(null);
   /** Demande d'IA en cours : action, bloc traité, aperçu de la réponse. */
-  let ia = $state<{ action: Action; id: number; bloc: number; blocs: number; recu: string } | null>(null);
+  let ia = $state<{ action: Action; id: number; bloc: number; blocs: number; recu: string; chargement: boolean } | null>(null);
+  let assistantOuvert = $state(false);
   let iaAnnulee = false;
   /** Revue des modifications de l'IA : texte d'avant, modifications, celles qui sont gardées. */
   let revue = $state<{ titre: string; avant: string; liste: Modification[]; retenues: Set<number>; perdues: string[] } | null>(null);
@@ -264,6 +266,8 @@
     const blocs = decouper(avant);
     const textes: string[] = [];
     iaAnnulee = false;
+    // Modèle pas encore en mémoire : Ollama doit d'abord le charger (plusieurs secondes).
+    const chargement = c.fournisseur === "ollama" && !(await modeleCharge(c.adresse, c.modele));
     try {
       // Un bloc après l'autre : un modèle local traite de toute façon une demande à la fois.
       for (let i = 0; i < blocs.length; i++) {
@@ -272,9 +276,9 @@
           continue;
         }
         const envoi = envoyer(c, consigne(action), blocs[i].texte, temperature(action), (recu) => {
-          if (ia) ia.recu = recu;
+          if (ia) Object.assign(ia, { recu, chargement: false });
         });
-        ia = { action, id: envoi.id, bloc: i + 1, blocs: blocs.length, recu: "" };
+        ia = { action, id: envoi.id, bloc: i + 1, blocs: blocs.length, recu: "", chargement: chargement && i === 0 };
         const reponse = await envoi.reponse;
         if (iaAnnulee) return;
         textes.push(nettoyerReponse(reponse, blocs[i].texte));
@@ -405,7 +409,7 @@
   }
 
   function clavier(e: KeyboardEvent) {
-    if (reglagesOuverts) return;
+    if (reglagesOuverts || assistantOuvert) return;
     if (e.key === "Escape" && (ia || menuReformuler)) {
       e.preventDefault();
       if (menuReformuler) menuReformuler = false;
@@ -445,6 +449,7 @@
 
     (async () => {
       await configuration.charger();
+      if (!configuration.reglages.assistant_vu) assistantOuvert = true;
       if (dansTauri) {
         const i = await invoke<{ erreur_raccourci: string | null; version: string; en_pause: boolean }>("infos");
         version = i.version;
@@ -606,7 +611,9 @@
             <span class="ia-detail">{connexionIa.modele}{ia.blocs > 1 ? ` · bloc ${ia.bloc}/${ia.blocs}` : ""}</span>
             <button class="lien" onclick={arreterIA}>Arrêter</button>
           </div>
-          <p class="ia-apercu">{ia.recu ? ia.recu.slice(-280) : "Le modèle réfléchit…"}</p>
+          <p class="ia-apercu">
+            {#if ia.recu}{ia.recu.slice(-280)}{:else if ia.chargement}Chargement de {connexionIa.modele} en mémoire : quelques secondes au premier usage…{:else}Le modèle réfléchit…{/if}
+          </p>
         </div>
       {:else if revue}
         <RevueIA
@@ -720,7 +727,17 @@
 </div>
 
 {#if reglagesOuverts}
-  <Reglages onfermer={() => (reglagesOuverts = false)} />
+  <Reglages
+    onfermer={() => (reglagesOuverts = false)}
+    onassistant={() => {
+      reglagesOuverts = false;
+      assistantOuvert = true;
+    }}
+  />
+{/if}
+
+{#if assistantOuvert}
+  <Assistant onterminer={() => (assistantOuvert = false)} />
 {/if}
 
 <style>

@@ -8,6 +8,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import type { ReglagesIa } from "$lib/reglages.svelte.ts";
 import { dansTauri } from "$lib/reglages.svelte.ts";
 import { limiteJetons } from "$lib/ia/consignes.ts";
+import type { Catalogue, Materiel } from "$lib/ia/materiel.ts";
 
 export type Fournisseur = "ollama" | "openai";
 
@@ -145,4 +146,101 @@ export async function enregistrerCle(fournisseur: Fournisseur, cle: string): Pro
 
 export async function clePresente(fournisseur: Fournisseur): Promise<boolean> {
   return dansTauri ? invoke<boolean>("ia_cle_presente", { fournisseur }) : false;
+}
+
+// ── Matériel, catalogue, téléchargement ────────────────────────────────────────
+
+
+export async function detecterMateriel(): Promise<Materiel | null> {
+  return dansTauri ? invoke<Materiel>("detecter_materiel") : null;
+}
+
+/** Catalogue des modèles, livré avec Virgule (static/catalogue-modeles.json). */
+export async function chargerCatalogue(): Promise<Catalogue> {
+  const r = await fetch("/catalogue-modeles.json");
+  return r.json();
+}
+
+export type Avancement = { type: "etape"; statut: string; fait: number; total: number } | { type: "fin" } | { type: "erreur"; message: string };
+
+/** Télécharge un modèle dans Ollama ; `annuler(id)` l'interrompt. */
+export function telechargerModele(adresse: string, modele: string, surAvancement: (a: Avancement & { type: "etape" }) => void): Envoi {
+  const id = prochainId++;
+  if (!dansTauri) return { id, reponse: telechargerDepuisNavigateur(id, adresse, modele, surAvancement) };
+  const reponse = new Promise<string>((resoudre, rejeter) => {
+    const canal = new Channel<Avancement>();
+    canal.onmessage = (a) => {
+      if (a.type === "etape") surAvancement(a);
+      else if (a.type === "fin") resoudre(modele);
+      else rejeter(new Error(a.message));
+    };
+    invoke("ia_telecharger", { id, adresse, modele, canal }).catch(rejeter);
+  });
+  return { id, reponse };
+}
+
+async function telechargerDepuisNavigateur(
+  id: number,
+  adresse: string,
+  modele: string,
+  surAvancement: (a: Avancement & { type: "etape" }) => void,
+): Promise<string> {
+  const controle = new AbortController();
+  annulations.set(id, controle);
+  try {
+    const r = await fetch(`${adresse.replace(/\/$/, "")}/api/pull`, {
+      method: "POST",
+      signal: controle.signal,
+      body: JSON.stringify({ model: modele, stream: true }),
+    });
+    if (!r.ok || !r.body) throw new Error(`Ollama a répondu ${r.status}`);
+    const lecteur = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let tampon = "";
+    for (;;) {
+      const { value, done } = await lecteur.read();
+      if (done) break;
+      tampon += value;
+      const lignes = tampon.split("\n");
+      tampon = lignes.pop() ?? "";
+      for (const ligne of lignes) {
+        if (!ligne.trim()) continue;
+        const v = JSON.parse(ligne);
+        if (v.error) throw new Error(`Téléchargement impossible : ${v.error}`);
+        surAvancement({ type: "etape", statut: v.status ?? "", fait: v.completed ?? 0, total: v.total ?? 0 });
+      }
+    }
+    return modele;
+  } catch (e) {
+    if (controle.signal.aborted) return modele;
+    throw e instanceof TypeError ? new Error(`Ollama ne répond pas à ${adresse}.`) : e;
+  } finally {
+    annulations.delete(id);
+  }
+}
+
+/** Vrai si Ollama a déjà ce modèle en mémoire (réponse immédiate). */
+export async function modeleCharge(adresse: string, modele: string): Promise<boolean> {
+  if (dansTauri) return invoke<boolean>("ia_modele_charge", { adresse, modele });
+  try {
+    const r = await fetch(`${adresse.replace(/\/$/, "")}/api/ps`);
+    const court = (m: string) => m.replace(/:latest$/, "");
+    return ((await r.json()).models ?? []).some((m: { name: string }) => court(m.name) === court(modele));
+  } catch {
+    return false;
+  }
+}
+
+export async function ouvrirPageOllama(page: "telechargement" | "modeles"): Promise<void> {
+  if (dansTauri) await invoke("ouvrir_page_ollama", { page });
+  else window.open(page === "telechargement" ? "https://ollama.com/download/windows" : "https://ollama.com/library", "_blank");
+}
+
+/** Vrai si Ollama répond à cette adresse. */
+export async function ollamaRepond(adresse: string): Promise<boolean> {
+  try {
+    await listerModeles("ollama", adresse);
+    return true;
+  } catch {
+    return false;
+  }
 }
