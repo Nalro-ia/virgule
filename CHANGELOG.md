@@ -9,6 +9,25 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [0.6.0] — 2026-12-12
+
+Détection renforcée (étape 5). Bilan : [docs/BILAN-ETAPE-5.md](docs/BILAN-ETAPE-5.md).
+
+### Ajouté
+
+- Règles Virgule : 15 règles écrites pour le projet (ce/se serait, où, à, participes des
+  verbes pronominaux, « permis de », « se rappeler de », « pallier à », pléonasmes,
+  conditionnel de politesse, « chez le », espace après une ponctuation…), chacune avec
+  sa fiche dans le guide.
+- Analyse renforcée facultative : un serveur LanguageTool installé sur l'ordinateur
+  (Réglages → Correction) ; adresses non locales refusées.
+- Corpus de validation (phrases nouvelles) ; `npm run corpus` mesure toutes les sources.
+
+### Modifié
+
+- Fusion multi-sources : passages qui se chevauchent réunis, corrections comparées sur
+  le texte produit, règle précise préférée à « mot inconnu », style tenu à part.
+
 ## [0.5.0] — 2026-12-12
 
 Explications et outils (étape 4). Bilan : [docs/BILAN-ETAPE-4.md](docs/BILAN-ETAPE-4.md).
@@ -121,7 +140,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/OWNER/virgule/compare/v0.5.0...HEAD
+[Non publié]: https://github.com/OWNER/virgule/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/OWNER/virgule/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/OWNER/virgule/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/OWNER/virgule/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/OWNER/virgule/compare/v0.2.0...v0.3.0

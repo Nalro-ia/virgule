@@ -117,6 +117,28 @@ après le délai choisi dans les réglages, le worker est arrêté
 (`SourceGrammalecte.liberer`) ; il redémarre de lui-même à la prochaine analyse, en
 une seconde environ. Le cache des résultats est conservé.
 
+## Sources d'analyse et fusion
+
+Trois sources tournent à chaque analyse, une quatrième si l'utilisateur l'active :
+
+| Source | Fichier | Rôle |
+|---|---|---|
+| Grammalecte | `correction/grammalecte.ts` + fil d'analyse | base de la correction |
+| Règles Virgule | `correction/regles-virgule.ts` | fautes courantes que Grammalecte laisse passer |
+| Style Virgule | `correction/style.ts` | répétitions, phrases longues |
+| LanguageTool (facultatif) | `correction/languagetool.ts` + `languagetool.rs` | serveur local ; résultats ajoutés à leur arrivée |
+
+Une **règle Virgule** est une expression régulière au contexte étroit, avec un groupe
+nommé `f` qui délimite la faute, des suggestions et des exemples fautifs et justes que
+les tests vérifient tous. Le corpus de référence et le corpus de validation (phrases
+nouvelles, écrites après les règles) mesurent la détection et les fausses alertes :
+`npm run corpus`, `-- --validation`, `-- --grammalecte`.
+
+La **fusion** (`fusionner` dans `signalement.ts`) réunit en une fiche les passages
+identiques, ou qui se chevauchent entre sources différentes ; elle compare les
+corrections par le texte qu'elles produisent (deux sources d'accord : confiance haute),
+préfère une règle précise à « mot inconnu », et laisse le style à part.
+
 ## Explications, style et outils
 
 - **Guide de grammaire** (`src/lib/explications/guide.ts`) : fiches rédigées pour le
@@ -159,6 +181,8 @@ l'enregistrer dans le fichier : en cas d'échec, rien ne change.
 | `ia_modele_charge` | le modèle est-il déjà en mémoire ? (pour annoncer un chargement) |
 | `ouvrir_page_ollama` | ouvre la page de téléchargement d'Ollama (seules ses pages officielles sont permises) |
 | `ia_enregistrer_cle`, `ia_cle_presente` | clé d'API dans le coffre de Windows (jamais relue par la fenêtre) |
+| `lt_verifier`, `lt_tester` | analyse par un serveur LanguageTool local (adresse non locale refusée), test de connexion |
+| `ouvrir_page_languagetool` | ouvre la page officielle du serveur LanguageTool |
 
 | Événement (Rust → interface) | Quand |
 |---|---|

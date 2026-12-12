@@ -42,6 +42,9 @@ Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
   phrase.
 - **Outils** : conjugueur, synonymes, analyse d'un mot, statistiques et lisibilité ;
   clic droit sur un mot du texte pour y accéder. Répétitions et phrases longues signalées.
+- **Détection renforcée** : des règles écrites pour Virgule complètent Grammalecte
+  (ce/se, où, à, participes des verbes pronominaux…), et un serveur LanguageTool local
+  peut s'ajouter en option. Les sources sont fusionnées en une seule liste.
 - **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause.
 - **Thème clair ou sombre**, utilisable entièrement au clavier.
 - **Confidentialité** : aucune télémétrie ; avec Ollama, rien ne quitte ta machine.
