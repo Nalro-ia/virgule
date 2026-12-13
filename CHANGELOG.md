@@ -9,6 +9,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.2.0] — 2026-12-13
+
 ### Ajouté
 
 - Dix nouvelles règles Virgule pour des pièges courants : « parti a la plage », « ni sel
@@ -299,7 +301,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.1.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Nalro-IA/virgule/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/Nalro-IA/virgule/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/Nalro-IA/virgule/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/Nalro-IA/virgule/compare/v1.0.0...v1.0.1

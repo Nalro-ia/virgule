@@ -24,8 +24,9 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.1.0**, publiée le 13 décembre 2026 : Virgule traduit maintenant
-> tes textes, toujours sur ton ordinateur. Voir le [journal des modifications](CHANGELOG.md) et la
+> **État : version 1.2.0**, publiée le 13 décembre 2026 : une correction bien plus
+> fine. Plus de 35 nouvelles règles (subjonctif, concordance des temps, participes,
+> homophones rares) et des dizaines de fausses alertes en moins. Voir le [journal des modifications](CHANGELOG.md) et la
 > [feuille de route](docs/FEUILLE-DE-ROUTE.md) pour la suite.
 >
 > **Bientôt : une extension pour ton navigateur, 100 % locale.** Elle corrigera ce que
