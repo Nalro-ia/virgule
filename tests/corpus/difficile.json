@@ -840,6 +840,162 @@
       "phrase": "Je suis arrivé.Le train était en retard.",
       "fragment": "arrivé.Le",
       "correction": "arrivé. Le"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je doute qu'il vient ce soir.",
+      "fragment": "vient",
+      "correction": "vienne"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il est temps que tu pars.",
+      "fragment": "pars",
+      "correction": "partes"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je voudrais que vous êtes à l'heure.",
+      "fragment": "êtes",
+      "correction": "soyez"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Avant qu'il part, dis-lui au revoir.",
+      "fragment": "part",
+      "correction": "parte"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Pour que tout le monde comprend, parle lentement.",
+      "fragment": "comprend",
+      "correction": "comprenne"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il reste quelque places dans la salle.",
+      "fragment": "quelque",
+      "correction": "quelques"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ils sont venus eux même pour nous aider.",
+      "fragment": "eux même",
+      "correction": "eux-mêmes"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Elle a vingt et un ans et ses deux sœurs ont vingts ans.",
+      "fragment": "vingts",
+      "correction": "vingt"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il a gagné mille euros, puis encore milles euros.",
+      "fragment": "milles",
+      "correction": "mille"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Nous avons attendu quelques temps avant de partir.",
+      "fragment": "quelques temps",
+      "correction": "quelque temps"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ces même personnes reviendront demain.",
+      "fragment": "même",
+      "correction": "mêmes"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les parents ont emmené leur enfants au parc.",
+      "fragment": "leur",
+      "correction": "leurs"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Je suis allé en angleterre l'été dernier.",
+      "fragment": "angleterre",
+      "correction": "Angleterre"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Nous avons rencontré des Français et des allemands à Paris, puis Paul et marie.",
+      "fragment": "marie",
+      "correction": "Marie"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Bonjour Paul , comment vas-tu ?",
+      "fragment": "Paul ,",
+      "correction": "Paul,"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Il est parti.. Je ne l'ai pas revu.",
+      "fragment": "parti..",
+      "correction": "parti."
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Je viens demain,et je repars lundi.",
+      "fragment": "demain,et",
+      "correction": "demain, et"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Tu viens ?Je t'attends.",
+      "fragment": "?Je",
+      "correction": "? Je"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Merci pour tout!",
+      "fragment": "tout!",
+      "correction": "tout !"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il fait beau, sa me donne envie de sortir.",
+      "fragment": "sa me",
+      "correction": "ça me"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je n'ai pas eu le temps, mais je le ferais demain sans faute.",
+      "fragment": "ferais",
+      "correction": "ferai"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il a été très claire dans ses explications.",
+      "fragment": "claire",
+      "correction": "clair"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Elle c'est trompée de numéro.",
+      "fragment": "c'est",
+      "correction": "s'est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je suis allé voire un film au cinéma.",
+      "fragment": "voire",
+      "correction": "voir"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Nous nous sommes quittés plutôt que prévu.",
+      "fragment": "plutôt",
+      "correction": "plus tôt"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Elle a acheté une voiture, quoique un peu chère, elle lui plaît ; mais quoi qu'elle dise, elle l'aime, et quelle que soit la couleur, c'est la sienne, donc quelques soient les avis, elle la garde.",
+      "fragment": "quelques soient",
+      "correction": "quels que soient"
     }
   ],
   "correctes": [
@@ -902,6 +1058,30 @@
     "Les vacances se sont bien passées malgré la pluie.",
     "Elle s'est blessée au genou en tombant.",
     "La plupart des gens sont repartis avant la fin.",
-    "Il commence à pleuvoir."
+    "Il commence à pleuvoir.",
+    "Je doute qu'il vienne ce soir.",
+    "Il sait bien que tu viens et que tu pars demain.",
+    "Sans doute que tu as raison.",
+    "En même temps que tu parles, tu écris.",
+    "Il reste quelques places dans la salle.",
+    "Ils sont venus eux-mêmes pour nous aider.",
+    "Elle a vingt et un ans et ses sœurs ont quatre-vingts ans.",
+    "Nous avons attendu quelque temps avant de partir.",
+    "Ces mêmes personnes reviendront demain.",
+    "Les parents ont emmené leurs enfants au parc.",
+    "Je suis allé en Angleterre et j'ai rencontré des Anglais.",
+    "Il parle anglais et français.",
+    "Bonjour Paul, comment vas-tu ?",
+    "Merci pour tout !",
+    "Je le ferai demain sans faute.",
+    "Je le ferais volontiers si j'avais le temps.",
+    "Il a été très clair dans ses explications.",
+    "Elle s'est trompée de numéro.",
+    "Il est fatigué, voire épuisé.",
+    "Nous sommes partis plus tôt que prévu.",
+    "Quels que soient les avis, elle garde sa voiture.",
+    "Je ne crois pas qu'il soit là.",
+    "Il faut que tu viennes et que tu dises bonjour.",
+    "Bien qu'il soit tard et qu'il pleuve, je sors."
   ]
 }

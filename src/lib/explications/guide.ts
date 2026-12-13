@@ -133,6 +133,14 @@ export const GUIDE: FicheGuide[] = [
     astuce: "Remplace par « était » : si la phrase garde son sens, écris « est ».",
   },
   {
+    id: "plutot",
+    titre: "plutôt ou plus tôt",
+    regle: "« plus tôt » est le contraire de « plus tard ». « plutôt » marque une préférence ou veut dire « assez ».",
+    correct: ["Nous sommes partis plus tôt que prévu.", "Je prendrai plutôt du thé.", "Il fait plutôt beau."],
+    fautif: ["Nous sommes partis plutôt que prévu."],
+    astuce: "Remplace par « plus tard » : si la phrase garde un sens, écris « plus tôt ».",
+  },
+  {
     id: "ni-ny",
     titre: "ni ou n'y",
     regle: "« ni » relie deux négations (ni sel ni poivre). « n'y » est la négation suivie de « y » (je n'y vais pas).",
@@ -280,6 +288,7 @@ const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
   { fiche: "a-a", regle: /^virgule_a_/ },
   { fiche: "ppas-pronominal", regle: /^virgule_(participe_pronominal|permis_de|pronominal_pluriel|pronominal_corps)$/ },
   { fiche: "et-est", regle: /^virgule_et_est$/ },
+  { fiche: "plutot", regle: /^virgule_plus_tot$/ },
   { fiche: "ni-ny", regle: /^virgule_ni_ny$/ },
   { fiche: "ppas-etre", regle: /^virgule_(prisent|et_moi_sommes)$/ },
   { fiche: "ppas-infinitif", regle: /^virgule_ete_infinitif$/ },

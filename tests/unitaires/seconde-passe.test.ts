@@ -33,3 +33,19 @@ test("une faute déjà signalée en première passe n'est pas doublée", () => {
   const prep = preparerSecondePasse(p, premieres)!;
   assert.deepEqual(erreursSecondePasse(prep, premieres, [err(9, 14, "conj", ["mangent"])]), []);
 });
+
+test("subjonctif : « il faut » est glissé devant un « que » coordonné ou après une opinion niée", () => {
+  assert.equal(preparerSecondePasse("Il faut que tu viennes et que tu dis oui.", [])?.texte, "Il faut que tu viennes et il faut que tu dis oui.");
+  assert.equal(preparerSecondePasse("Je ne crois pas qu'il peut venir.", [])?.texte, "Je ne crois pas il faut qu'il peut venir.");
+  assert.equal(preparerSecondePasse("Il sait bien que tu viens et que tu pars.", []), null);
+  assert.equal(preparerSecondePasse("Sans doute que tu viens et que tu pars.", []), null);
+  assert.equal(preparerSecondePasse("Il faut partir. Je sais qu'il vient et qu'il reste.", []), null);
+});
+
+test("subjonctif : la faute trouvée après l'ajout est replacée dans le texte d'origine", () => {
+  const p = "Il faut que tu viennes et que tu dis oui.";
+  const prep = preparerSecondePasse(p, [])!;
+  const dans = prep.texte.indexOf("dis");
+  const nouvelles = erreursSecondePasse(prep, [], [err(dans, dans + 3, "vmode", ["dises"])]);
+  assert.equal(p.slice(nouvelles[0].debut, nouvelles[0].fin), "dis");
+});
