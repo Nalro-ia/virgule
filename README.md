@@ -24,15 +24,18 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.2.0**, publiée le 13 décembre 2026 : une correction bien plus
-> fine. Plus de 35 nouvelles règles (subjonctif, concordance des temps, participes,
-> homophones rares) et des dizaines de fausses alertes en moins. Voir le [journal des modifications](CHANGELOG.md) et la
-> [feuille de route](docs/FEUILLE-DE-ROUTE.md) pour la suite.
+> **État : version 1.3.0**, publiée le 13 décembre 2026 : une correction solide même
+> sans LanguageTool (19 nouvelles règles pour les fautes courantes), et une **première
+> extension pour Chrome et Edge, 100 % locale**, en version d'essai. Voir le
+> [journal des modifications](CHANGELOG.md) et la [feuille de route](docs/FEUILLE-DE-ROUTE.md)
+> pour la suite.
 >
-> **Bientôt : une extension pour ton navigateur, 100 % locale.** Elle corrigera ce que
-> tu écris sur le web en passant par Virgule installé sur ton PC : ton texte ne partira
-> vers aucun serveur, contrairement à Grammarly. Elle sera facultative, son code sera
-> ouvert, et elle ne lira jamais les champs de mot de passe ni de carte bancaire.
+> **L'extension navigateur** corrige ce que tu écris sur le web (Gmail, Outlook,
+> LinkedIn, formulaires) en passant par Virgule installé sur ton PC : ton texte ne part
+> vers aucun serveur, et aucun port réseau n'est ouvert. Elle est facultative, son code
+> est ouvert, et elle ne lit jamais les mots de passe, cartes bancaires, codes ni les
+> sites de banque. Pour l'instant elle s'installe à la main : voir
+> [extension/LISEZMOI.md](extension/LISEZMOI.md).
 
 <p align="center">
 <img src="docs/images/capture-correction.jpg" width="720" alt="Fenêtre de Virgule : un courriel avec cinq fautes soulignées et, à droite, la fiche « Se → Ce » ouverte avec son explication">
