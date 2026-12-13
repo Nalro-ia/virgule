@@ -963,6 +963,32 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     },
   },
   {
+    id: "virgule_passe_simple_is",
+    famille: "conjugaison",
+    // « Julien se leva, pris son téléphone » : après un verbe au passé simple en -a (3e
+    // personne), le suivant est aussi à la 3e personne (prit, mit, sortit). Un complément
+    // doit suivre, pour laisser passer le participe (« il recula, pris de panique »).
+    motif: new RegExp(
+      `(?:${DEBUT_MOT}(?:(?:[Ii]l|[Ee]lle|[Oo]n|[Ss]e|[Ll]ui|[Ll]eur|[Yy]|[Ee]n) |[Ss]['’])|\\p{Lu}\\p{Ll}+ )(?!(?:déjà|voilà|cela|celà|holà)${FIN_MOT})\\p{L}{2,}a(?:,| et| puis|, puis|, et) (?<f>(?!(?:puis|depuis|mais|jamais|parfois|toutefois|autrefois|quelquefois|désormais|assis|gris|avis|souris|Paris)${FIN_MOT})\\p{Ll}+is) (?=(?:son|sa|ses|le|la|les|l['’]|un|une|des|du|leur|leurs|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|notre|votre|nos|vos)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Passé simple : à la 3e personne, ce verbe se termine par -t (il prit, il mit, il sortit). « Pris », « mis » sont la 1re ou la 2e personne (je pris, tu pris).",
+    suggerer: (f) => [f.replace(/s$/u, "t")],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Julien se leva, pris son téléphone et se dirigea vers le garage.", "Elle entra et mis son manteau.", "Il s'approcha, saisis la poignée et tira."],
+      justes: [
+        "Julien se leva, prit son téléphone et se dirigea vers le garage.",
+        "Il recula, pris de panique.",
+        "Je me levai, pris mon téléphone.",
+        "Il hésita, puis la porte s'ouvrit.",
+        "Elle sourit, mais la porte resta close.",
+        "Il a pris son téléphone.",
+        "Tu te levas, pris ton sac.",
+      ],
+    },
+  },
+  {
     id: "virgule_espace_apres_point",
     famille: "typographie",
     motif: /(?<=[»”")\]])(?<f>[.!?…])(?=\p{Lu}\p{Ll})/dgu,

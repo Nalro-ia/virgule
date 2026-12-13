@@ -311,6 +311,14 @@ export const GUIDE: FicheGuide[] = [
     fautif: ["Cueilles ces fleurs.", "Donne-en un.", "Va-y."],
   },
   {
+    id: "passe-simple",
+    titre: "Le passé simple : il prit, je pris",
+    regle:
+      "Au passé simple, les verbes en -ir, -re et -oir se terminent par -s aux deux premières personnes (je pris, tu pris) et par -t à la troisième (il prit, elle mit, il sortit). Dans un récit à la 3e personne, tous les verbes de la suite prennent -t.",
+    correct: ["Julien se leva, prit son téléphone et sortit.", "Je me levai et pris mon sac."],
+    fautif: ["Julien se leva, pris son téléphone.", "Elle entra et mis son manteau."],
+  },
+  {
     id: "mode-apres-que",
     titre: "Après que + indicatif",
     regle: "« Après que » est suivi de l'indicatif, car l'action a eu lieu. À l'inverse, « avant que » demande le subjonctif.",
@@ -370,6 +378,7 @@ const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
   { fiche: "concordance", regle: /^virgule_si_(?:conditionnel|futur)$/ },
   { fiche: "subjonctif", regle: /^virgule_bien_que_indicatif$/ },
   { fiche: "imperatif", regle: /^virgule_imperatif_s$/ },
+  { fiche: "passe-simple", regle: /^virgule_passe_simple_is$/ },
   { fiche: "mots-invariables", regle: /^virgule_demi(?:e|_trait)$/ },
   { fiche: "gn", regle: /^virgule_de_tel$/ },
   { fiche: "conj-sujet", regle: /^virgule_(?:la_plupart|inversion_pluriel)$/ },

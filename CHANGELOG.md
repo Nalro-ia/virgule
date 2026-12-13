@@ -9,6 +9,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+
+- Règle Virgule pour le passé simple à la 3e personne : « Julien se leva, pris son
+  téléphone » → « prit » ; avec une fiche « Le passé simple » dans le guide.
+
 ### Corrigé
 
 - Extension : la bulle de correction restait invisible ou se refermait aussitôt dans les
