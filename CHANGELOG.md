@@ -9,6 +9,17 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+
+- **Traduire** : le menu « Traduire ▾ » traduit tout le texte par l'IA, sur ton
+  ordinateur, en anglais, français, espagnol, allemand ou italien. « Texte d'origine »
+  ramène le texte d'avant ; une alerte signale un chiffre, une date ou un lien qui
+  aurait changé.
+- Avant de traduire, Virgule rappelle les fautes qui restent dans le texte français
+  (« Traduire quand même » pour passer outre).
+- Un texte en anglais, espagnol, allemand ou italien n'est plus analysé par la
+  correction française : plus de fausses fautes sur une traduction.
+
 ### Modifié
 
 - La barre du bas affiche l'état de LanguageTool dès l'ouverture (« en démarrage… »,

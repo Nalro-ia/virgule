@@ -4,7 +4,7 @@
 // paramètres) : courtes, en français, avec des interdits explicites, car ces modèles
 // ont tendance à reformuler ou à commenter au lieu de seulement corriger.
 
-export type Action = "relecture" | Ton;
+export type Action = "relecture" | Ton | Traduction;
 export type Ton = "professionnel" | "court" | "simple" | "diplomate" | "chaleureux" | "formel";
 
 export const TONS: { cle: Ton; libelle: string; description: string }[] = [
@@ -15,6 +15,46 @@ export const TONS: { cle: Ton; libelle: string; description: string }[] = [
   { cle: "chaleureux", libelle: "Plus chaleureux", description: "plus chaleureuse et plus amicale" },
   { cle: "formel", libelle: "Plus formel", description: "plus formelle, avec le vouvoiement" },
 ];
+
+/** Langues de traduction. `nom` complète « Traduis le texte en … ». */
+export type Langue = "fr" | "en" | "es" | "de" | "it";
+export type Traduction = `vers-${Langue}`;
+
+export const LANGUES: { cle: Langue; libelle: string; nom: string }[] = [
+  { cle: "en", libelle: "Anglais", nom: "anglais" },
+  { cle: "fr", libelle: "Français", nom: "français" },
+  { cle: "es", libelle: "Espagnol", nom: "espagnol" },
+  { cle: "de", libelle: "Allemand", nom: "allemand" },
+  { cle: "it", libelle: "Italien", nom: "italien" },
+];
+
+export function estTraduction(action: Action): action is Traduction {
+  return action.startsWith("vers-");
+}
+
+/** Langue visée par une traduction. */
+export function langueCible(action: Traduction): Langue {
+  return action.slice(5) as Langue;
+}
+
+export function nomLangue(langue: Langue): string {
+  return LANGUES.find((l) => l.cle === langue)?.nom ?? langue;
+}
+
+export function consigneTraduction(langue: Langue): string {
+  const nom = nomLangue(langue);
+  return `Tu es un traducteur professionnel.
+Traduis en ${nom} tout le texte fourni.
+
+Règles strictes :
+- Traduis fidèlement : garde le sens, le ton et le niveau de langue. Écris un ${nom} naturel et sans faute, pas du mot à mot.
+- Ne rends le texte ni plus formel ni plus familier : une salutation simple reste simple.
+- Ne traduis pas les noms propres, les marques, les liens, les adresses e-mail ni le code.
+- Recopie les nombres, les dates et les heures tels quels.
+- Conserve exactement les retours à la ligne, les listes et les puces.
+- Si une partie est déjà en ${nom}, laisse-la telle quelle.
+- Réponds uniquement avec la traduction : pas de guillemets, pas de titre, pas de note, pas d'explication.`;
+}
 
 export const CONSIGNE_RELECTURE = `Tu es un correcteur professionnel de la langue française.
 Corrige uniquement les fautes du texte fourni : orthographe, grammaire, conjugaison, accords, homophones (a/à, ou/où, ce/se, ces/ses…), ponctuation et espaces.
@@ -38,16 +78,20 @@ Règles strictes :
 }
 
 export function consigne(action: Action): string {
-  return action === "relecture" ? CONSIGNE_RELECTURE : consigneReformulation(action);
+  if (action === "relecture") return CONSIGNE_RELECTURE;
+  if (estTraduction(action)) return consigneTraduction(langueCible(action));
+  return consigneReformulation(action);
 }
 
-/** Relecture : réponse la plus prévisible possible. Reformulation : un peu de variété. */
+/** Relecture : réponse la plus prévisible possible. Traduction : peu de variété. Reformulation : un peu plus. */
 export function temperature(action: Action): number {
-  return action === "relecture" ? 0 : 0.5;
+  if (action === "relecture") return 0;
+  return estTraduction(action) ? 0.2 : 0.5;
 }
 
 export function libelleAction(action: Action): string {
   if (action === "relecture") return "Relecture";
+  if (estTraduction(action)) return `Traduction en ${nomLangue(langueCible(action))}`;
   return `Reformulation (${TONS.find((t) => t.cle === action)?.libelle.toLowerCase()})`;
 }
 

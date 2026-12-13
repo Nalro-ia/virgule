@@ -129,6 +129,8 @@ Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :
 5. Réglages : changer le raccourci, le thème ; relancer Virgule, ils sont conservés.
 6. Pause (bouton ou menu de l'icône) : le raccourci n'agit plus.
 7. IA : « Tout corriger » puis « Reformuler » ; annuler une modification, puis tout.
+   « Traduire ▾ → En anglais » avec une faute restante : rappel, puis « Traduire quand
+   même » ; aucune faute signalée sur l'anglais ; « Texte d'origine » ramène le français.
 8. IA : Ollama arrêté → message clair ; « Arrêter » pendant une réponse.
 9. Clé d'API : l'enregistrer, vérifier qu'elle apparaît dans le Gestionnaire
    d'identification de Windows (entrée « Virgule »), puis la supprimer.

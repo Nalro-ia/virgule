@@ -4,8 +4,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { assembler, decouper, nettoyerReponse } from "../../src/lib/ia/texte.ts";
-import { estAnglais, referencesPerdues, secretApparent } from "../../src/lib/ia/garde-fous.ts";
-import { consigne, temperature } from "../../src/lib/ia/consignes.ts";
+import { estAnglais, langueDuTexte, referencesPerdues, secretApparent } from "../../src/lib/ia/garde-fous.ts";
+import { consigne, estTraduction, langueCible, libelleAction, temperature } from "../../src/lib/ia/consignes.ts";
 import { appliquerModifications, modifications } from "../../src/lib/correction/differences.ts";
 
 test("le découpage reconstitue le texte à l'identique", () => {
@@ -105,4 +105,36 @@ test("phraseAutour isole la phrase de la faute", () => {
 test("demandeExplication mentionne la correction", () => {
   const d = demandeExplication("Il à faim.", "à", ["a", "as"], "Confusion.");
   assert.match(d, /Corrections proposées : « a », « as »/);
+});
+
+test("la langue du texte est reconnue, le français l'emporte en cas de doute", () => {
+  assert.equal(langueDuTexte("Merci pour ton message, je te réponds dès que possible avec le planning."), "fr");
+  assert.equal(langueDuTexte("Thank you for your message, we will get back to you as soon as possible."), "en");
+  assert.equal(langueDuTexte("Gracias por tu mensaje, te respondo muy pronto porque hay una reunión y está cerca."), "es");
+  assert.equal(langueDuTexte("Vielen Dank für die Nachricht, ich bin noch nicht da und wir haben auch keine Zeit."), "de");
+  assert.equal(langueDuTexte("Grazie per il messaggio, questo è molto importante e non ho ancora risposto alla domanda."), "it");
+  assert.equal(langueDuTexte("Les agradecemos por su hospitalidad. Estaremos encantados de volver a visitar ustedes el próximo año."), "es");
+  assert.equal(langueDuTexte("Le meeting est ok."), null, "trop court pour décider");
+  assert.equal(langueDuTexte("La réunion de demain est annulée, le planning et la salle sont à revoir avec Paola."), "fr");
+});
+
+test("les traductions ont leur consigne, leur libellé et leur température", () => {
+  assert.ok(estTraduction("vers-en"));
+  assert.ok(!estTraduction("relecture") && !estTraduction("court"));
+  assert.equal(langueCible("vers-de"), "de");
+  assert.match(consigne("vers-en"), /Traduis en anglais/);
+  assert.match(consigne("vers-fr"), /Recopie les nombres/);
+  assert.equal(libelleAction("vers-es"), "Traduction en espagnol");
+  assert.equal(temperature("vers-it"), 0.2);
+});
+
+test("traduction : les séparateurs des nombres ne comptent pas", () => {
+  assert.deepEqual(referencesPerdues("The budget is 12,500 euros, due 03/01/2027.", "Le budget est de 12 500 euros, à rendre le 03/01/2027.", true), []);
+  assert.deepEqual(referencesPerdues("Budget : 12 500 euros.", "Budget: 12,600 euros.", true), ["12 500"]);
+});
+
+test("les préambules de traduction sont retirés", () => {
+  assert.equal(nettoyerReponse("Voici la traduction en anglais :\n\nHello everyone.", "Bonjour à tous."), "Hello everyone.");
+  assert.equal(nettoyerReponse("Here is the English translation:\nHello everyone.", "Bonjour à tous."), "Hello everyone.");
+  assert.equal(nettoyerReponse("Hello everyone.", "Bonjour à tous."), "Hello everyone.");
 });

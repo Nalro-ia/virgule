@@ -70,7 +70,8 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
   retour à l'original.
 - **IA de ton choix** : Ollama sur ton PC, ou tout service compatible OpenAI (LM Studio,
   Mistral, OpenAI…). « Tout corriger » relit sans reformuler ; « Reformuler » propose
-  six tons. Chaque modification de l'IA peut être gardée ou annulée, et Virgule
+  six tons ; « Traduire » passe le texte en anglais, espagnol, allemand ou italien, et
+  inversement. Chaque modification de l'IA peut être gardée ou annulée, et Virgule
   t'alerte si un chiffre, une date ou un lien a disparu.
   [Modèles conseillés](docs/MODELES-IA.md) : qwen2.5, gemma3:4b.
 - **Adapté à ton ordinateur** : au premier lancement, Virgule détecte ta carte

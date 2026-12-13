@@ -52,6 +52,7 @@ difficulté (● facile, ●● moyenne, ●●● difficile).
 | Espagnol, allemand, italien, portugais | ★★ | ●● |
 | Variantes du français : Belgique, Suisse, Québec (vocabulaire, typographie) | ★★ | ● |
 | Détection automatique de la langue par paragraphe | ★★ | ● |
+| ~~Traduction des textes par l'IA locale~~ (fait : anglais, espagnol, allemand, italien) | ★★★ | ● |
 
 ### Voix et accessibilité
 

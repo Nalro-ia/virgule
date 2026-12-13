@@ -16,17 +16,19 @@ const MOTIFS_REFERENCES: RegExp[] = [
 ];
 
 /** Forme comparable d'une référence (espaces et séparateurs neutralisés). */
-function normaliser(reference: string): string {
-  return reference.toLowerCase().replace(/[\s  ]/g, "").replace(/(\d)h(\d)/, "$1:$2");
+function normaliser(reference: string, chiffresSeuls = false): string {
+  const r = reference.toLowerCase().replace(/[\s  ]/g, "").replace(/(\d)h(\d)/, "$1:$2");
+  // Traduction : « 12 500,50 » devient « 12,500.50 » en anglais ; seuls les chiffres comptent.
+  return chiffresSeuls && /^[\d.,:]+$/.test(r) ? r.replace(/[.,:]/g, "") : r;
 }
 
 /** Références d'un texte, avec leur nombre d'apparitions. */
-export function references(texte: string): Map<string, { exemple: string; nombre: number }> {
+export function references(texte: string, chiffresSeuls = false): Map<string, { exemple: string; nombre: number }> {
   const trouvees = new Map<string, { exemple: string; nombre: number }>();
   let reste = texte;
   for (const motif of MOTIFS_REFERENCES) {
     for (const m of reste.matchAll(motif)) {
-      const cle = normaliser(m[0]);
+      const cle = normaliser(m[0], chiffresSeuls);
       const deja = trouvees.get(cle);
       if (deja) deja.nombre++;
       else trouvees.set(cle, { exemple: m[0], nombre: 1 });
@@ -37,10 +39,13 @@ export function references(texte: string): Map<string, { exemple: string; nombre
   return trouvees;
 }
 
-/** Références présentes avant et absentes (ou moins nombreuses) après. */
-export function referencesPerdues(avant: string, apres: string): string[] {
-  const a = references(avant);
-  const b = references(apres);
+/**
+ * Références présentes avant et absentes (ou moins nombreuses) après. Pour une
+ * traduction, `chiffresSeuls` ignore les séparateurs des nombres, qui changent d'une langue à l'autre.
+ */
+export function referencesPerdues(avant: string, apres: string, chiffresSeuls = false): string[] {
+  const a = references(avant, chiffresSeuls);
+  const b = references(apres, chiffresSeuls);
   const perdues: string[] = [];
   for (const [cle, { exemple, nombre }] of a) {
     if ((b.get(cle)?.nombre ?? 0) < nombre) perdues.push(exemple);
@@ -77,6 +82,33 @@ const MOTIFS_SECRETS: { motif: RegExp; nature: string }[] = [
   { motif: /\b(?:mot de passe|mdp|password|passwd|pwd)\s*[:=]\s*\S+/i, nature: "un mot de passe" },
   { motif: /\b(?=[A-Za-z0-9+/_-]*\d)(?=[A-Za-z0-9+/_-]*[a-z])(?=[A-Za-z0-9+/_-]*[A-Z])[A-Za-z0-9+/_-]{32,}\b/, nature: "une suite qui ressemble à une clé" },
 ];
+
+// Mots très courants propres à chaque langue (les mots ambigus entre langues sont écartés).
+const MOTS_LANGUES: Record<"es" | "de" | "it", Set<string>> = {
+  es: new Set("el los las una unos del y es son por para pero muy está están este esta yo nosotros ellos hay fue ser tiene más como su sus usted ustedes nuestro nuestra gracias también porque cuando donde todo año".split(" ")),
+  de: new Set("der die das und ist sind nicht ein eine einen dem den des zu mit auf für von im ich du wir es auch wie aber oder wenn dass bei nach noch nur hat haben wird".split(" ")),
+  it: new Set("il lo gli della di e è sono che non per nel alla come più anche io noi loro questo questa ho ha hanno essere molto".split(" ")),
+};
+
+/**
+ * Langue du texte quand elle est nettement reconnue (`fr`, `en`, `es`, `de`, `it`),
+ * sinon `null` (texte trop court ou mélangé). Le français l'emporte en cas de doute :
+ * un texte français ne doit jamais perdre sa correction.
+ */
+export function langueDuTexte(texte: string): "fr" | "en" | "es" | "de" | "it" | null {
+  const mots = texte.toLowerCase().match(/[a-zàâçéèêëîïôûùüÿœäößñíóúì']+/g) ?? [];
+  if (mots.length < 6) return null;
+  const scores = { fr: 0, en: 0, es: 0, de: 0, it: 0 };
+  for (const m of mots) {
+    if (MOTS_FRANCAIS.has(m)) scores.fr++;
+    if (MOTS_ANGLAIS.has(m)) scores.en++;
+    for (const l of ["es", "de", "it"] as const) if (MOTS_LANGUES[l].has(m)) scores[l]++;
+  }
+  const [meilleure, score] = Object.entries(scores).sort((a, b) => b[1] - a[1])[0] as [keyof typeof scores, number];
+  if (score < 3) return null;
+  if (meilleure === "fr") return "fr";
+  return score > scores.fr * 1.5 ? meilleure : null;
+}
 
 /** Nature du premier secret apparent du texte, ou `null`. */
 export function secretApparent(texte: string): string | null {

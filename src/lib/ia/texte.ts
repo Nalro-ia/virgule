@@ -64,6 +64,10 @@ export function assembler(blocs: Bloc[], textes: string[]): string {
 const PREAMBULE =
   /^(?:voici|voilà|texte|version)\b[^\n]{0,60}?(?:corrigé|révisé|reformulé|réécrit|modifié|amélioré|final)[^\n]{0,40}?:\s*\n+/i;
 
+/** Préambules de traduction (« Voici la traduction en anglais : », « Here is the translation: »). */
+const PREAMBULE_TRADUCTION =
+  /^(?:(?:voici|voilà)\s+(?:la\s+)?traduction|here(?:'s| is) the (?:\w+ )?translation|translation)\b[^\n]{0,50}?:\s*\n+/i;
+
 /**
  * Nettoie une réponse de modèle : retire les blocs de code, un préambule, les
  * guillemets ajoutés autour du texte et les espaces en trop. Si le texte d'origine
@@ -73,7 +77,7 @@ export function nettoyerReponse(reponse: string, original: string): string {
   let r = reponse.replace(/\r\n/g, "\n").trim();
   const bloc = r.match(/^```[\w-]*\n([\s\S]*?)\n?```$/);
   if (bloc) r = bloc[1].trim();
-  r = r.replace(PREAMBULE, "").trim();
+  r = r.replace(PREAMBULE, "").replace(PREAMBULE_TRADUCTION, "").trim();
   const paires: [string, string][] = [
     ['"', '"'],
     ["« ", " »"],

@@ -61,8 +61,10 @@ et la clé d'API ne passe jamais par la fenêtre).
 
 ## Parcours d'une demande à l'IA
 
-1. **Garde-fous avant l'envoi** (`lib/ia/garde-fous.ts`) : un texte anglais n'est pas
-   relu en français ; vers un service en ligne, un texte qui ressemble à un mot de
+1. **Garde-fous avant l'envoi** (`lib/ia/garde-fous.ts`) : la langue du texte est
+   devinée (`langueDuTexte`) ; un texte étranger n'est ni relu ni analysé en français,
+   ni traduit vers sa propre langue ; avant une traduction, les fautes restantes sont
+   rappelées ; vers un service en ligne, un texte qui ressemble à un mot de
    passe ou à une clé demande confirmation.
 2. **Découpage** (`lib/ia/texte.ts`) : le texte est coupé en blocs d'environ
    1 500 caractères, entre deux paragraphes ou deux phrases. Les espaces et retours à
@@ -72,7 +74,10 @@ et la clé d'API ne passe jamais par la fenêtre).
    morceau par un canal Tauri et s'affiche au fil de l'eau. « Arrêter » annule.
 4. **Nettoyage** : préambules (« Voici le texte corrigé : »), guillemets et blocs de
    code ajoutés par le modèle sont retirés.
-5. **Revue** : les différences mot à mot (`differences.ts`) deviennent une liste de
+5. **Traduction** : pas de revue mot à mot ; le texte est remplacé, l'ancien reste à
+   portée (« Texte d'origine ») et les chiffres sont comparés sans leurs séparateurs
+   (« 12,500 » = « 12 500 »).
+6. **Revue** : les différences mot à mot (`differences.ts`) deviennent une liste de
    modifications, chacune annulable ; les références perdues (chiffres, dates, heures,
    liens, adresses e-mail, codes) déclenchent une alerte. Ctrl+Z annule tout.
 
