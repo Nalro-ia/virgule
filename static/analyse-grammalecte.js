@@ -73,6 +73,8 @@ var VirguleGrammalecte = (function () {
         suggestions.push(...lot);
         if (suggestions.length >= MAX_SUGGESTIONS) break;
       }
+      const passeSimple = passeSimpleInvente(e.sValue, suggestions, texte.slice(0, e.nStart));
+      if (passeSimple) suggestions.unshift(passeSimple);
       erreurs.push({
         debut: e.nStart,
         fin: e.nEnd,
@@ -80,10 +82,49 @@ var VirguleGrammalecte = (function () {
         regle: "ortho",
         message: `Mot inconnu du dictionnaire : « ${e.sValue} ».`,
         suggestions: suggestions.slice(0, MAX_SUGGESTIONS),
+        // Gardée en tête quand l'interface retrie les suggestions par ressemblance.
+        prioritaire: passeSimple || undefined,
         lien: "",
       });
     }
     return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+  }
+
+  // Terminaisons du passé simple des verbes en -er, avec la personne qu'elles désignent.
+  const FINALES_PASSE_SIMPLE = [
+    ["èrent", ":3p"],
+    ["âmes", ":1p"],
+    ["âtes", ":2p"],
+    ["ai", ":1s"],
+    ["as", ":2s"],
+    ["a", ":3s"],
+  ];
+
+  /**
+   * Passé simple d'un verbe qui n'est pas en -er, conjugué comme s'il l'était
+   * (« elle réponda » → « répondit », « je prena » → « pris »). Le verbe est cherché parmi
+   * les suggestions du correcteur (« répond », « réponde »… → répondre). `avant` : le texte
+   * qui précède, pour « je prena » (1re personne malgré la finale -a). `null` sinon.
+   */
+  function passeSimpleInvente(mot, suggestions, avant) {
+    const m = mot.toLowerCase();
+    const finale = FINALES_PASSE_SIMPLE.find(([f]) => m.endsWith(f) && m.length > f.length + 1);
+    if (!finale) return null;
+    const radical = m.slice(0, -finale[0].length);
+    const apresJe = /(?:^|[^\p{L}])j(?:e\s+|['’]\s*)(?:(?:ne|me|te|se|nous|vous|lui|leur|le|la|les|y|en)\s+|[nmtsl]['’]\s*)*$/iu.test(avant);
+    const personne = finale[1] === ":3s" && apresJe ? ":1s" : finale[1];
+    for (const s of suggestions) {
+      for (const verbe of infinitifs(s)) {
+        if (verbe.endsWith("er") || !verbe.startsWith(radical.slice(0, -1))) continue;
+        if (!conj.hasConj(verbe, ":Is", personne)) continue;
+        const forme = conj.getConj(verbe, ":Is", personne);
+        if (forme && forme !== m && !suggestions.includes(forme)) {
+          return mot[0] === mot[0].toUpperCase() ? forme[0].toUpperCase() + forme.slice(1) : forme;
+        }
+        return null;
+      }
+    }
+    return null;
   }
 
   function synonymes(mot) {

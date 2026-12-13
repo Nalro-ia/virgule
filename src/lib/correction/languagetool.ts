@@ -68,10 +68,30 @@ export const REGLES_LT_DESACTIVEES = [
  *   l'auxiliaire « être » est obligatoire.
  */
 export function ecarterFaussesAlertesLT(signalements: Signalement[], texte: string): Signalement[] {
-  return signalements.filter((s) => {
-    if (s.regle === "lt_WRONG_ETRE_VPPA") return !/(?:^|[\s'’])(?:se|s['’]|me|m['’]|te|t['’]|nous|vous)\s*$/iu.test(texte.slice(0, s.debut));
-    return true;
-  });
+  return signalements
+    .filter((s) => {
+      if (s.regle === "lt_WRONG_ETRE_VPPA") return !/(?:^|[\s'’])(?:se|s['’]|me|m['’]|te|t['’]|nous|vous)\s*$/iu.test(texte.slice(0, s.debut));
+      // « mes mails avaient disparu et même mon profil avait été supprimé » : après « et même »,
+      // « voire »… le verbe s'accorde avec le dernier sujet, au singulier.
+      if (s.regle === "lt_ACCORD_SUJET_VERBE" && s.suggestions.length && s.suggestions.every((x) => /nt$/.test(x))) {
+        return !SUJET_SINGULIER_GRADATION.test(texte.slice(0, s.debut));
+      }
+      return true;
+    })
+    .map((s) => (s.regle === "lt_ACCORD_SUJET_VERBE" ? { ...s, suggestions: passeSimpleDabord(texte.slice(s.debut, s.fin), s.suggestions) } : s));
+}
+
+const SUJET_SINGULIER_GRADATION =
+  /(?:\bet\s+(?:même|surtout|enfin)|\bvoire(?:\s+même)?|\bou\s+même)\s+(?:mon|ma|ton|ta|son|sa|notre|votre|leur|le|la|l['’]|un|une|ce|cet|cette)\s*[^,;.!?]*$/iu;
+
+/**
+ * « je alluma » : LanguageTool propose « allume, allumais, allumai ». Dans un récit au passé
+ * simple, la bonne forme est le mot plus une lettre (« allumai », « aperçus », « sortit ») :
+ * elle passe devant.
+ */
+export function passeSimpleDabord(mot: string, suggestions: string[]): string[] {
+  const passe = suggestions.filter((x) => x.length === mot.length + 1 && x.startsWith(mot) && /[ist]$/.test(x));
+  return passe.length ? [...passe, ...suggestions.filter((x) => !passe.includes(x))] : suggestions;
 }
 
 export function familleLT(c: CorrespondanceLT): Famille {

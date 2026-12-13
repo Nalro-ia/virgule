@@ -24,6 +24,11 @@ export interface Signalement {
   lien: string;
   sources: Source[];
   confiance: Confiance;
+  /**
+   * Suggestion sûre, reconstituée par Virgule (« réponda » → « répondit ») : elle reste en
+   * tête à la fusion, même si les autres sources votent pour une autre.
+   */
+  prioritaire?: string;
 }
 
 export const FAMILLES: { cle: Famille; libelle: string }[] = [
@@ -84,7 +89,8 @@ const generique = (s: Signalement) => s.regle === "ortho";
  *   chevauchent restent séparés : la source les a voulus distincts.)
  * - Les suggestions sont comparées par le texte qu'elles produisent sur l'union : deux
  *   sources qui mènent au même résultat votent pour la même correction. Celle qui a le
- *   plus de voix passe en tête ; à égalité, celles de la règle principale d'abord.
+ *   plus de voix passe en tête ; à égalité, celles de la règle principale d'abord. Une
+ *   suggestion `prioritaire` passe avant tout.
  * - Règle principale (message, famille) : une règle précise plutôt que « mot inconnu »,
  *   puis la plus confiante, puis la première source (Grammalecte).
  * - Confiance : haute si deux sources s'accordent sur la première correction, sinon la
@@ -141,7 +147,11 @@ export function fusionner(listes: Signalement[][], texte?: string): Signalement[
         else votes.set(resultat, { voix: 1, rang: rang++ });
       }
     }
-    const classees = [...votes.entries()].sort((a, b) => b[1].voix - a[1].voix || a[1].rang - b[1].rang);
+    const prioritaires = new Set(
+      ordonnes.flatMap((m) => (m.prioritaire && texte !== undefined ? [texte.slice(debut, m.debut) + m.prioritaire + texte.slice(m.fin, fin)] : [])),
+    );
+    const enTete = (x: string) => Number(prioritaires.has(x));
+    const classees = [...votes.entries()].sort((a, b) => enTete(b[0]) - enTete(a[0]) || b[1].voix - a[1].voix || a[1].rang - b[1].rang);
     const sources: Source[] = [];
     // Sources dans l'ordre habituel (Grammalecte d'abord).
     for (const m of [...g].sort((a, b) => a.rangSource - b.rangSource)) for (const x of m.s.sources) if (!sources.includes(x)) sources.push(x);

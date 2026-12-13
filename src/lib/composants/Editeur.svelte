@@ -1,10 +1,10 @@
 <!--
   Zone de texte surlignée.
 
-  Une zone de saisie transparente est posée sur deux « miroirs » qui reproduisent le
-  texte au caractère près : l'un surligne en vert les passages modifiés, l'autre
-  souligne les fautes. Les trois couches partagent la même police, les mêmes marges et
-  le même défilement.
+  Une zone de saisie transparente est posée sur trois « miroirs » qui reproduisent le
+  texte au caractère près : l'un surligne en vert les passages modifiés, les deux autres
+  soulignent les conseils de style et les fautes. Les quatre couches partagent la même
+  police, les mêmes marges et le même défilement.
 -->
 <script lang="ts">
   import type { Signalement } from "$lib/correction/signalement.ts";
@@ -29,14 +29,20 @@
   let zone: HTMLTextAreaElement;
   let miroirFautes: HTMLDivElement;
   let miroirModifs: HTMLDivElement;
+  let miroirStyle: HTMLDivElement;
 
   /** Espace invisible final : garde la dernière ligne vide à la même hauteur que dans la zone de saisie. */
   const FIN = "​";
 
-  const segmentsFautes = $derived.by(() => {
+  /**
+   * Morceaux de texte d'une couche de soulignement. Les conseils de style (souvent une phrase
+   * entière) ont leur propre couche : sinon ils masqueraient les fautes qu'ils contiennent.
+   */
+  function segments(style: boolean) {
     const morceaux: { texte: string; signalement?: Signalement; index?: number }[] = [];
     let pos = 0;
     signalements.forEach((s, i) => {
+      if ((s.famille === "style") !== style) return;
       if (s.debut < pos) return; // chevauchement : la première faute l'emporte à l'affichage
       if (s.debut > pos) morceaux.push({ texte: texte.slice(pos, s.debut) });
       morceaux.push({ texte: texte.slice(s.debut, s.fin), signalement: s, index: i });
@@ -44,7 +50,9 @@
     });
     morceaux.push({ texte: texte.slice(pos) + FIN });
     return morceaux;
-  });
+  }
+  const segmentsFautes = $derived(segments(false));
+  const segmentsStyle = $derived(segments(true));
 
   const segmentsModifs = $derived.by(() => {
     const morceaux: { texte: string; modifie: boolean }[] = [];
@@ -62,6 +70,7 @@
   function synchroniser() {
     miroirFautes.scrollTop = zone.scrollTop;
     miroirModifs.scrollTop = zone.scrollTop;
+    miroirStyle.scrollTop = zone.scrollTop;
   }
 
   export function focaliser() {
@@ -114,6 +123,10 @@
 <div class="editeur">
   <div class="surface miroir" bind:this={miroirModifs} aria-hidden="true">
     {#each segmentsModifs as s}{#if s.modifie}<span class="modifie">{s.texte}</span>{:else}{s.texte}{/if}{/each}
+  </div>
+  <div class="surface miroir" bind:this={miroirStyle} aria-hidden="true">
+    {#each segmentsStyle as s}{#if s.signalement}<mark class="f-style" class:actif={s.index === active}>{s.texte}</mark
+        >{:else}{s.texte}{/if}{/each}
   </div>
   <div class="surface miroir" bind:this={miroirFautes} aria-hidden="true">
     {#each segmentsFautes as s}{#if s.signalement}<mark class="f-{s.signalement.famille}" class:actif={s.index === active}

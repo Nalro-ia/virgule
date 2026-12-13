@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { assembler, decouper, nettoyerReponse } from "../../src/lib/ia/texte.ts";
-import { estAnglais, langueDuTexte, referencesPerdues, secretApparent } from "../../src/lib/ia/garde-fous.ts";
+import { estAnglais, langueDuTexte, referencesPerdues, ressembleAReformulation, secretApparent } from "../../src/lib/ia/garde-fous.ts";
 import { consigne, estTraduction, langueCible, libelleAction, temperature } from "../../src/lib/ia/consignes.ts";
 import { appliquerModifications, modifications } from "../../src/lib/correction/differences.ts";
 
@@ -137,4 +137,17 @@ test("les préambules de traduction sont retirés", () => {
   assert.equal(nettoyerReponse("Voici la traduction en anglais :\n\nHello everyone.", "Bonjour à tous."), "Hello everyone.");
   assert.equal(nettoyerReponse("Here is the English translation:\nHello everyone.", "Bonjour à tous."), "Hello everyone.");
   assert.equal(nettoyerReponse("Hello everyone.", "Bonjour à tous."), "Hello everyone.");
+});
+
+test("relecture : une modification qui reformule est repérée", () => {
+  assert.equal(ressembleAReformulation({ avant: "alluma ", apres: "allai allumer " }), true);
+  assert.equal(ressembleAReformulation({ avant: "je ", apres: "" }), true);
+  assert.equal(ressembleAReformulation({ avant: "se moment", apres: "cet instant" }), true);
+  assert.equal(ressembleAReformulation({ avant: "réponda", apres: "répondit" }), false);
+  assert.equal(ressembleAReformulation({ avant: "prena", apres: "prit" }), false);
+  assert.equal(ressembleAReformulation({ avant: "A se", apres: "À ce" }), false);
+  assert.equal(ressembleAReformulation({ avant: "somme resté", apres: "sommes restés" }), false);
+  assert.equal(ressembleAReformulation({ avant: "entrain", apres: "en train" }), false);
+  assert.equal(ressembleAReformulation({ avant: "", apres: "ne " }), false);
+  assert.equal(ressembleAReformulation({ avant: ",", apres: "" }), false);
 });
