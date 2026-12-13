@@ -24,9 +24,14 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.0.2**, publiée le 12 décembre 2026. Toutes les fonctions prévues
-> pour la version 1 sont là. Voir le [journal des modifications](CHANGELOG.md) et la
+> **État : version 1.1.0**, publiée le 13 décembre 2026 : Virgule traduit maintenant
+> tes textes, toujours sur ton ordinateur. Voir le [journal des modifications](CHANGELOG.md) et la
 > [feuille de route](docs/FEUILLE-DE-ROUTE.md) pour la suite.
+>
+> **Bientôt : une extension pour ton navigateur, 100 % locale.** Elle corrigera ce que
+> tu écris sur le web en passant par Virgule installé sur ton PC : ton texte ne partira
+> vers aucun serveur, contrairement à Grammarly. Elle sera facultative, son code sera
+> ouvert, et elle ne lira jamais les champs de mot de passe ni de carte bancaire.
 
 <p align="center">
 <img src="docs/images/capture-correction.jpg" width="720" alt="Fenêtre de Virgule : un courriel avec cinq fautes soulignées et, à droite, la fiche « Se → Ce » ouverte avec son explication">
