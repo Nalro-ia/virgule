@@ -44,6 +44,20 @@ Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 <img src="docs/images/capture-conjugaison.jpg" width="720" alt="Outil de conjugaison ouvert sur le verbe « envoyer » depuis un clic droit dans le texte">
 </p>
 
+## Pourquoi Virgule
+
+- **Gratuit, sans limite** : pas d'abonnement, pas de compte, pas de nombre de mots ou
+  de caractères imposé. Tu corriges un message de trois lignes ou un rapport entier.
+- **Local** : la correction tourne sur ton PC. Avec une IA locale (Ollama), rien ne
+  quitte ta machine ; sans IA, Virgule fonctionne aussi.
+- **Libre** : le code est public (GPL v3), sans télémétrie ni publicité.
+- **Partout** : dans n'importe quelle application Windows avec Ctrl+Alt+R, et sur le
+  web avec l'extension pour Chrome et Edge.
+
+Seules limites, liées aux outils et non au prix : l'extension analyse jusqu'à 50 000
+caractères par zone de texte, et si tu choisis une IA en ligne payante (OpenAI,
+Mistral…), ses propres tarifs et limites s'appliquent.
+
 ## Installation
 
 1. Ouvre la [dernière version](https://github.com/Nalro-IA/virgule/releases/latest) et
@@ -114,13 +128,26 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 
 ## Qualité mesurée
 
-Sur le [corpus de référence](tests/corpus/reference.json) (62 fautes courantes et
-32 phrases correctes, écrites pour le projet) : **98 %** des fautes détectées (79 % avec
-Grammalecte seul), **94 %** de bonnes suggestions, **aucune** fausse alerte. Sur un
-[second corpus](tests/corpus/validation.json) écrit après les règles : 100 % des fautes,
-aucune fausse alerte. Avec LanguageTool en plus : 96 % de bonnes suggestions sur le
-premier corpus, 100 % sur le second, toujours sans fausse alerte. `npm run corpus`
-refait la mesure (`-- --languagetool` avec un serveur local lancé).
+Mesures de la version 1.3.1 sur six corpus de phrases vérifiées une à une, avec les
+réglages par défaut, puis avec LanguageTool en option. « Bonne suggestion » : la
+correction attendue est parmi les trois premières proposées.
+
+| Corpus | Fautes / phrases justes | Fautes détectées | Avec LanguageTool | Grammalecte seul | Bonne suggestion | Fausses alertes |
+|---|---|---|---|---|---|---|
+| [Référence](tests/corpus/reference.json) | 64 / 32 | **98 %** | 98 % | 80 % | 94 % | **0** |
+| [Validation](tests/corpus/validation.json) | 20 / 30 | **100 %** | 100 % | 30 % | 100 % | **0** |
+| [Pièges courants](tests/corpus/difficile.json) | 166 / 84 | **92 %** | 99 % | 83 % | 99 % | **0** |
+| [Externe n° 1](tests/corpus/externe.json) | 51 / 122 | **71 %** | 90 % | 37 % | 100 % | 1 |
+| [Externe n° 2](tests/corpus/externe-2.json) (expert) | 120 / 110 | **89 %** | 91 % | 52 % | 96 % | 1 |
+| [Externe n° 3](tests/corpus/externe-3.json) (expert) | 122 / 109 | **90 %** | 91 % | 50 % | 94 % | 1 |
+
+Les trois premiers corpus sont écrits pour le projet ; les corpus externes viennent d'une
+autre IA (Gemini). LanguageTool n'ajoute aucune fausse alerte ; la seule restante est
+l'anglicisme « open space ». Les
+fautes manquées des corpus externes ont servi à écrire de nouvelles règles : ces chiffres
+ne sont donc plus une mesure à l'aveugle, et chaque nouveau corpus reste la meilleure
+façon de juger Virgule. `npm run corpus` refait la mesure (`-- --externe3`,
+`-- --grammalecte`, `-- --languagetool` avec un serveur local lancé).
 
 ## Documentation
 

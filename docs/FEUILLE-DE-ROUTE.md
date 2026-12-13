@@ -88,7 +88,7 @@ difficulté (● facile, ●● moyenne, ●●● difficile).
 | Idée | Intérêt | Difficulté |
 |---|---|---|
 | **Modèle de correction spécialisé en français**, entraîné par le projet sur un corpus libre, petit et rapide | ★★★ | ●●● |
-| Bibliothèque de règles Virgule ouverte aux contributions, avec un éditeur de règles graphique — *plus de 100 règles déjà, testées sur cinq corpus* | ★★ | ●● |
+| Bibliothèque de règles Virgule ouverte aux contributions, avec un éditeur de règles graphique — *plus de 100 règles déjà, testées sur six corpus* | ★★ | ●● |
 | Évaluation publique des modèles d'IA sur le corpus français de Virgule (classement mis à jour) | ★★ | ● |
 | Moteur d'IA intégré (llama.cpp embarqué) pour se passer d'Ollama | ★★ | ●● |
 | Correction sur processeur graphique AMD et Intel optimisée | ★ | ●● |
