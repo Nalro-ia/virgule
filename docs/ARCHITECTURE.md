@@ -68,7 +68,9 @@ et la clé d'API ne passe jamais par la fenêtre).
    passe ou à une clé demande confirmation.
 2. **Découpage** (`lib/ia/texte.ts`) : le texte est coupé en blocs d'environ
    1 500 caractères, entre deux paragraphes ou deux phrases. Les espaces et retours à
-   la ligne autour de chaque bloc sont mis de côté : le modèle les perdrait.
+   la ligne autour de chaque bloc sont mis de côté : le modèle les perdrait. La
+   relecture envoie un paragraphe à la fois : avec plusieurs, un petit modèle en saute
+   parfois un.
 3. **Envoi** (`lib/ia/client.ts` → commande `ia_envoyer` → `ia.rs`) : consigne
    (`lib/ia/consignes.ts`) et bloc partent au modèle ; la réponse revient morceau par
    morceau par un canal Tauri et s'affiche au fil de l'eau. « Arrêter » annule.
@@ -79,7 +81,10 @@ et la clé d'API ne passe jamais par la fenêtre).
    (« 12,500 » = « 12 500 »).
 6. **Revue** : les différences mot à mot (`differences.ts`) deviennent une liste de
    modifications, chacune annulable ; les références perdues (chiffres, dates, heures,
-   liens, adresses e-mail, codes) déclenchent une alerte. Ctrl+Z annule tout.
+   liens, adresses e-mail, codes) déclenchent une alerte. Ctrl+Z annule tout. En
+   relecture, une modification qui ressemble à une reformulation (mot supprimé, passage
+   trop différent) et ses voisines directes sont annulées d'office et marquées « à
+   vérifier » (`modificationsDouteuses`).
 
 ## Paliers et catalogue
 

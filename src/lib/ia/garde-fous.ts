@@ -133,3 +133,21 @@ export function ressembleAReformulation(m: { avant: string; apres: string }): bo
   if (!avant) return apres.split(/\s+/).length > 1;
   return distance(avant.toLowerCase(), apres.toLowerCase()) > Math.max(3, Math.max(avant.length, apres.length) / 2);
 }
+
+/**
+ * Indices des modifications de relecture à ne pas garder d'office : celles qui ressemblent
+ * à une reformulation, et leurs voisines proches dans la même phrase. Une reformulation
+ * arrive souvent en plusieurs morceaux (« ne réponda pas » → « ne m'a pas répondu ») :
+ * n'en garder qu'une partie casserait la phrase.
+ */
+export function modificationsDouteuses(texte: string, liste: { debutAvant: number; finAvant: number; avant: string; apres: string }[]): Set<number> {
+  const douteuses = new Set(liste.flatMap((m, i) => (ressembleAReformulation(m) ? [i] : [])));
+  const voisines = (a: number, b: number) => {
+    const entre = texte.slice(liste[a].finAvant, liste[b].debutAvant);
+    return entre.length <= 20 && !/[.!?…\n]/.test(entre);
+  };
+  // Voisines directes seulement : pas de réaction en chaîne sur toute la phrase.
+  const voisinesDouteuses = [...douteuses].flatMap((i) => [i - 1, i + 1].filter((j) => j >= 0 && j < liste.length && voisines(Math.min(i, j), Math.max(i, j))));
+  for (const j of voisinesDouteuses) douteuses.add(j);
+  return douteuses;
+}

@@ -17,8 +17,11 @@ export const TAILLE_BLOC = 1500;
  * (sauf s'il dépasse seul la taille, auquel cas il est coupé entre deux phrases).
  * Les espaces autour de chaque bloc sont mis de côté : le modèle les perdrait.
  * `assembler(blocs, textes)` reconstitue le texte.
+ *
+ * `parParagraphe` : un bloc par paragraphe, sans regroupement. Pour la relecture : un
+ * petit modèle à qui l'on confie plusieurs paragraphes en saute parfois un entier.
  */
-export function decouper(texte: string, taille = TAILLE_BLOC): Bloc[] {
+export function decouper(texte: string, taille = TAILLE_BLOC, parParagraphe = false): Bloc[] {
   // Paragraphes, chacun suivi de ses retours à la ligne.
   const morceaux: string[] = [];
   for (const paragraphe of texte.match(/[^\n]*\n*/g) ?? []) {
@@ -42,7 +45,7 @@ export function decouper(texte: string, taille = TAILLE_BLOC): Bloc[] {
   const groupes: string[] = [];
   let courant = "";
   for (const m of morceaux) {
-    if (courant && courant.length + m.length > taille) {
+    if (courant && (parParagraphe || courant.length + m.length > taille)) {
       groupes.push(courant);
       courant = "";
     }
