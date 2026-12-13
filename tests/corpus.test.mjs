@@ -21,3 +21,10 @@ test("corpus de référence", () => {
     `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`,
   );
 });
+
+test("corpus difficile (sans LanguageTool)", () => {
+  const r = mesurer("toutes", "difficile");
+  assert.ok(r.tauxDetection >= 0.9, `détection ${r.tauxDetection} < 0.9`);
+  assert.ok(r.tauxSuggestion >= 0.95, `suggestion ${r.tauxSuggestion} < 0.95`);
+  assert.ok(r.tauxFaussesAlertes <= 0.05, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
+});

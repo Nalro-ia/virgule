@@ -3,6 +3,7 @@
 // Usage : npm run corpus           → rapport lisible (toutes les sources fusionnées)
 //         npm run corpus -- --grammalecte → Grammalecte seul
 //         npm run corpus -- --validation  → corpus de validation (phrases nouvelles)
+//         npm run corpus -- --difficile   → corpus difficile (pièges courants, plus large)
 //         npm run corpus -- --json → résultat brut (utilisé par les tests)
 //         npm run corpus -- --languagetool → ajoute un serveur LanguageTool local
 //                                            (http://127.0.0.1:8081, à lancer avant)
@@ -27,13 +28,15 @@ const { charger } = require("./grammalecte-node.cjs");
 
 const CHEMIN_REFERENCE = fileURLToPath(new URL("../tests/corpus/reference.json", import.meta.url));
 const CHEMIN_VALIDATION = fileURLToPath(new URL("../tests/corpus/validation.json", import.meta.url));
+const CHEMIN_DIFFICILE = fileURLToPath(new URL("../tests/corpus/difficile.json", import.meta.url));
+const chemin = (fichier) => ({ validation: CHEMIN_VALIDATION, difficile: CHEMIN_DIFFICILE })[fichier] ?? CHEMIN_REFERENCE;
 
 /**
  * `sources` : « grammalecte » seul, ou « toutes » (Grammalecte, règles Virgule et style,
  * fusionnés comme dans l'application).
  */
 export function mesurer(sources = "toutes", fichier = "reference", lt = null) {
-  const corpus = JSON.parse(readFileSync(fichier === "validation" ? CHEMIN_VALIDATION : CHEMIN_REFERENCE, "utf8"));
+  const corpus = JSON.parse(readFileSync(chemin(fichier), "utf8"));
   const { moteur, version, duree } = charger();
   const grammalecte = (phrase) => moteur.analyser(phrase).map((e) => versSignalement(e, phrase, 0));
   // Comme dans l'application : Grammalecte avec sa seconde passe (seconde-passe.ts).
@@ -57,7 +60,11 @@ export function mesurer(sources = "toutes", fichier = "reference", lt = null) {
   const debut = performance.now();
 
   for (const cas of corpus.fautes) {
-    const position = cas.phrase.indexOf(cas.fragment);
+    // Le fragment comme mot entier (« a » ne doit pas être trouvé dans « parti »).
+    const echappe = cas.fragment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const avant = /^[\p{L}\p{N}]/u.test(cas.fragment) ? "(?<![\\p{L}\\p{N}-])" : "";
+    const apres = /[\p{L}\p{N}]$/u.test(cas.fragment) ? "(?![\\p{L}\\p{N}])" : "";
+    const position = cas.phrase.search(new RegExp(`${avant}${echappe}${apres}`, "u"));
     if (position < 0) throw new Error(`Fragment absent de la phrase : « ${cas.fragment} » dans « ${cas.phrase} »`);
     const fin = position + cas.fragment.length;
     const touches = analyser(cas.phrase).filter((s) => s.debut < fin && s.fin > position);
@@ -132,7 +139,7 @@ function afficher(r) {
 
 /** Interroge un serveur LanguageTool local pour chaque phrase du corpus (réglages de l'application). */
 async function analysesLanguageTool(fichier, adresse = "http://127.0.0.1:8081") {
-  const corpus = JSON.parse(readFileSync(fichier === "validation" ? CHEMIN_VALIDATION : CHEMIN_REFERENCE, "utf8"));
+  const corpus = JSON.parse(readFileSync(chemin(fichier), "utf8"));
   const resultats = new Map();
   for (const phrase of [...corpus.fautes.map((c) => c.phrase), ...corpus.correctes]) {
     const corps = new URLSearchParams({ text: phrase, language: "fr", disabledRules: REGLES_LT_DESACTIVEES.join(",") });
@@ -143,7 +150,7 @@ async function analysesLanguageTool(fichier, adresse = "http://127.0.0.1:8081") 
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const fichier = process.argv.includes("--validation") ? "validation" : "reference";
+  const fichier = process.argv.includes("--validation") ? "validation" : process.argv.includes("--difficile") ? "difficile" : "reference";
   const lt = process.argv.includes("--languagetool") ? await analysesLanguageTool(fichier) : null;
   const r = mesurer(process.argv.includes("--grammalecte") ? "grammalecte" : "toutes", fichier, lt);
   if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));

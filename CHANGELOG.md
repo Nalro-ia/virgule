@@ -9,8 +9,22 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+
+- Dix nouvelles règles Virgule pour des pièges courants : « parti a la plage », « ni sel
+  n'y poivre », « elle et repartie », « ils se sont battu », « elle s'est coupée le
+  doigt », « les décisions prisent », « a été envoyer », « mes amis et moi sommes allé »,
+  « elles sont tout contentes », et les formes fautives (« vous faisez », « envoyerons »,
+  « résoud », « croivent », « connection »…).
+- Corpus difficile de 140 pièges et 60 phrases justes (`npm run corpus -- --difficile`) :
+  98 % des fautes détectées avec LanguageTool, 91 % sans.
+
 ### Corrigé
 
+- LanguageTool : fausses alertes écartées sur « les heures que j'ai dormi » et « elles
+  sont tout étonnées ».
+- « Le train a traversé » n'est plus pris pour « à travers », « un mois ou je m'abonne »
+  n'est plus corrigé en « où », et « Demain, je souhaiterai » (futur) n'est plus signalé.
 - Une faute dans une phrase soulignée en gris (conseil de style) n'était pas soulignée
   dans le texte : les deux soulignements s'affichent maintenant ensemble.
 - Passé simple : « elle réponda » propose « répondit », « je prena » propose « pris »,
