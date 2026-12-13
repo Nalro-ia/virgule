@@ -28,16 +28,20 @@
   import { SourceLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
   import {
     CONSIGNE_EXPLICATION,
+    LANGUES,
     TONS,
     consigne,
     demandeExplication,
+    estTraduction,
+    langueCible,
     libelleAction,
+    nomLangue,
     phraseAutour,
     temperature,
     type Action,
   } from "$lib/ia/consignes.ts";
   import { assembler, decouper, nettoyerReponse } from "$lib/ia/texte.ts";
-  import { estAnglais, referencesPerdues, secretApparent } from "$lib/ia/garde-fous.ts";
+  import { langueDuTexte, referencesPerdues, secretApparent } from "$lib/ia/garde-fous.ts";
   import { annuler as annulerEnvoi, connexion, envoyer, listerModeles, modeleCharge } from "$lib/ia/client.ts";
   import { meilleurInstalle } from "$lib/ia/modeles.ts";
   import { menuClavier } from "$lib/accessibilite.ts";
@@ -77,6 +81,11 @@
   /** Revue des modifications de l'IA : texte d'avant, modifications, celles qui sont gardées. */
   let revue = $state<{ titre: string; avant: string; liste: Modification[]; retenues: Set<number>; perdues: string[] } | null>(null);
   let menuReformuler = $state(false);
+  let menuTraduire = $state(false);
+  /** Traduction affichée dans le volet de droite, avec le texte d'avant pour y revenir. */
+  let traduction = $state<{ titre: string; avant: string; perdues: string[] } | null>(null);
+  /** Langue du texte quand ce n'est pas le français : pas de correction française. */
+  let texteEtranger = $state<"en" | "es" | "de" | "it" | null>(null);
   let annonce = $state("");
   /** Incrémenté à chaque changement de l'historique, pour rafraîchir les boutons Annuler et Rétablir. */
   let versionHistorique = $state(0);
@@ -175,6 +184,15 @@
     const instantane = texte;
     if (!instantane.trim()) {
       signalements = [];
+      texteEtranger = null;
+      return;
+    }
+    // Texte dans une autre langue (traduction, texte collé) : les moteurs français
+    // ne signaleraient que de fausses fautes.
+    const langue = langueDuTexte(instantane);
+    texteEtranger = langue && langue !== "fr" ? langue : null;
+    if (texteEtranger) {
+      signalements = [];
       return;
     }
     if (!grammalecte.chargee) etatMoteur = "chargement";
@@ -256,6 +274,7 @@
     filtre = null;
     activeCle = null;
     signalements = [];
+    traduction = null;
     historique.vider();
     versionHistorique++;
     await tick();
@@ -314,9 +333,13 @@
 
   const connexionIa = $derived(connexion(configuration.reglages.ia));
 
-  /** Vérifie les garde-fous puis lance l'action ; `forcer` passe la confirmation d'envoi en ligne. */
-  async function lancerIA(action: Action, forcer = false) {
+  /**
+   * Vérifie les garde-fous puis lance l'action ; `forcer` passe la confirmation d'envoi en ligne,
+   * `malgreFautes` le rappel de corriger avant de traduire.
+   */
+  async function lancerIA(action: Action, forcer = false, malgreFautes = false) {
     menuReformuler = false;
+    menuTraduire = false;
     if (ia || !texte.trim()) return;
     let c = connexionIa;
     if (!c.modele && c.fournisseur === "ollama") {
@@ -332,8 +355,23 @@
       bandeau = { nature: "alerte", message: "Aucun modèle d'IA choisi.", action: { libelle: "Choisir un modèle", faire: () => (reglagesOuverts = true) } };
       return;
     }
-    if (action === "relecture" && estAnglais(texte)) {
-      bandeau = { nature: "info", message: "Ce texte semble être en anglais : pas de relecture française." };
+    const langue = langueDuTexte(texte);
+    if (action === "relecture" && langue && langue !== "fr") {
+      bandeau = { nature: "info", message: `Ce texte semble être en ${nomLangue(langue)} : pas de relecture française.` };
+      return;
+    }
+    if (estTraduction(action) && langue === langueCible(action)) {
+      bandeau = { nature: "info", message: `Ce texte semble déjà être en ${nomLangue(langue)}.` };
+      return;
+    }
+    const fautes = visibles.filter((s) => s.famille !== "style").length;
+    if (estTraduction(action) && !texteEtranger && fautes && !malgreFautes) {
+      // Une faute qui change le sens peut passer dans la traduction : mieux vaut corriger avant.
+      bandeau = {
+        nature: "alerte",
+        message: `Ton texte a encore ${fautes} faute${fautes > 1 ? "s" : ""} : corrige-${fautes > 1 ? "les" : "la"} d'abord pour une meilleure traduction.`,
+        action: { libelle: "Traduire quand même", faire: () => lancerIA(action, forcer, true) },
+      };
       return;
     }
     const secret = c.local ? null : secretApparent(texte);
@@ -341,12 +379,13 @@
       bandeau = {
         nature: "alerte",
         message: `Le texte semble contenir ${secret}. Il partirait vers ${c.nom}, un service en ligne.`,
-        action: { libelle: "Envoyer quand même", faire: () => lancerIA(action, true) },
+        action: { libelle: "Envoyer quand même", faire: () => lancerIA(action, true, malgreFautes) },
       };
       return;
     }
     bandeau = null;
     revue = null;
+    traduction = null;
     activeCle = null;
     fixerOrigine();
 
@@ -382,6 +421,17 @@
       return;
     }
     const apres = assembler(blocs, textes);
+    if (estTraduction(action)) {
+      // Une traduction change tout le texte : pas de revue mot à mot, le texte d'avant reste à portée.
+      if (apres.trim() === avant.trim()) {
+        annoncer("Le texte n'a pas été traduit.");
+        return;
+      }
+      traduction = { titre: libelleAction(action), avant, perdues: referencesPerdues(avant, apres, true) };
+      await changerTexte(apres);
+      annoncer(`${libelleAction(action)} terminée.`);
+      return;
+    }
     const liste = listerModifications(avant, apres);
     if (!liste.length) {
       annoncer(action === "relecture" ? "L'IA n'a trouvé aucune faute." : "L'IA n'a rien changé.");
@@ -493,6 +543,7 @@
 
   async function annuler() {
     revue = null;
+    traduction = null;
     if (frappeEnCours) {
       clearTimeout(minuterieAnalyse);
       frappeEnCours = false;
@@ -506,12 +557,22 @@
     if (etat) await changerTexte(etat.texte, etat.curseur, false);
   }
 
+  async function annulerTraduction() {
+    if (!traduction) return;
+    const avant = traduction.avant;
+    traduction = null;
+    await changerTexte(avant);
+    annoncer("Texte d'origine rétabli.");
+  }
+
   async function revenirOrigine() {
+    traduction = null;
     await changerTexte(origine);
     annoncer("Texte d'origine rétabli.");
   }
 
   async function effacer() {
+    traduction = null;
     await changerTexte("");
     origine = "";
     editeur.focaliser();
@@ -572,9 +633,9 @@
       menuMot = null;
       return;
     }
-    if (e.key === "Escape" && (ia || menuReformuler)) {
+    if (e.key === "Escape" && (ia || menuReformuler || menuTraduire)) {
       e.preventDefault();
-      if (menuReformuler) menuReformuler = false;
+      if (menuReformuler || menuTraduire) menuReformuler = menuTraduire = false;
       else arreterIA();
       return;
     }
@@ -812,6 +873,23 @@
           ontoutGarder={() => (revue = null)}
           ontoutAnnuler={annulerRevue}
         />
+      {:else if traduction}
+        <section class="traduction" aria-label="Traduction">
+          <div class="traduction-tete">
+            <h3>{traduction.titre}</h3>
+            <div class="traduction-boutons">
+              <button class="lien" onclick={annulerTraduction}>Texte d'origine</button>
+              <button class="bouton principal petit" onclick={() => (traduction = null)}>Terminer</button>
+            </div>
+          </div>
+          <p>Le texte est remplacé par sa traduction, faite sur ton ordinateur. Relis-la avant de l'envoyer.</p>
+          {#if traduction.perdues.length}
+            <p class="alerte" role="alert">
+              À vérifier : {traduction.perdues.length > 1 ? "ces éléments ont disparu ou changé" : "cet élément a disparu ou changé"} :
+              <b>{traduction.perdues.join(", ")}</b>.
+            </p>
+          {/if}
+        </section>
       {/if}
       <div class="pastilles">
         {#each FAMILLES as f}
@@ -831,6 +909,8 @@
       <div class="liste">
         {#if !texte.trim()}
           <p class="vide">Les fautes détectées s'afficheront ici.</p>
+        {:else if texteEtranger}
+          <p class="vide">Texte en {nomLangue(texteEtranger)} : la correction française ne s'applique pas.</p>
         {:else if etatMoteur === "pret" && visibles.length === 0}
           <div class="vide ok">
             <div class="coche">✓</div>
@@ -886,7 +966,10 @@
       <div class="menu-conteneur">
         <button
           class="bouton secondaire"
-          onclick={() => (menuReformuler = !menuReformuler)}
+          onclick={() => {
+            menuReformuler = !menuReformuler;
+            menuTraduire = false;
+          }}
           disabled={!texte.trim() || !!ia}
           aria-expanded={menuReformuler}
           aria-haspopup="menu">Reformuler ▾</button
@@ -895,6 +978,26 @@
           <div class="menu" role="menu" aria-label="Reformuler" use:menuClavier>
             {#each TONS as t}
               <button role="menuitem" onclick={() => lancerIA(t.cle)}>{t.libelle}</button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+      <div class="menu-conteneur">
+        <button
+          class="bouton secondaire"
+          onclick={() => {
+            menuTraduire = !menuTraduire;
+            menuReformuler = false;
+          }}
+          disabled={!texte.trim() || !!ia}
+          title="Traduction par l'IA, sur ton ordinateur"
+          aria-expanded={menuTraduire}
+          aria-haspopup="menu">Traduire ▾</button
+        >
+        {#if menuTraduire}
+          <div class="menu" role="menu" aria-label="Traduire" use:menuClavier>
+            {#each LANGUES as l}
+              <button role="menuitem" onclick={() => lancerIA(`vers-${l.cle}`)}>En {l.nom}</button>
             {/each}
           </div>
         {/if}
@@ -1301,6 +1404,48 @@
   }
   .menu-conteneur {
     position: relative;
+  }
+  .traduction {
+    margin: 0 8px 10px 14px;
+    padding: 12px;
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--bord));
+    border-radius: 12px;
+    background: var(--accent-doux);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: apparition 0.2s ease-out;
+  }
+  .traduction-tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .traduction h3 {
+    margin: 0;
+    font-size: 14px;
+  }
+  .traduction p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--texte-doux);
+  }
+  .traduction-boutons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .traduction .petit {
+    padding: 6px 14px;
+    font-size: 13px;
+  }
+  .traduction .alerte {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--f-typographie) 14%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--f-typographie) 35%, transparent);
   }
   .menu {
     position: absolute;
