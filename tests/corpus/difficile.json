@@ -1,0 +1,907 @@
+{
+  "description": "Corpus difficile : pièges courants du français (homophones, participes, conjugaison, accords, orthographe d'usage), phrases originales. Mesure ce que Virgule rate encore ; pas de seuil imposé.",
+  "fautes": [
+    {
+      "famille": "homophone",
+      "phrase": "Il est parti a la plage avec ses cousins.",
+      "fragment": "a",
+      "correction": "à"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Elle à toujours aimé la musique classique.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Mon frère et ma sœur son en vacances.",
+      "fragment": "son",
+      "correction": "sont"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ils ont rangé leur chambre et sont sac.",
+      "fragment": "sont",
+      "correction": "son"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je ne sais pas ou il a garé la voiture.",
+      "fragment": "ou",
+      "correction": "où"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "On à rendez-vous chez le dentiste demain.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Les enfants on fini leurs devoirs.",
+      "fragment": "on",
+      "correction": "ont"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il ses trompé de route en rentrant.",
+      "fragment": "ses",
+      "correction": "s'est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Elle a oublié ses clés et s'est lunettes.",
+      "fragment": "s'est",
+      "correction": "ses"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "C'est livres sont à moi.",
+      "fragment": "C'est",
+      "correction": "Ces"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ce sont des amis qui se connaissent depuis l'enfance, ce que tout le monde sait ; il se lève tôt et se couche tard, mais se matin il dort.",
+      "fragment": "se matin",
+      "correction": "ce matin"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Quand à moi, je préfère rester ici.",
+      "fragment": "Quand",
+      "correction": "Quant"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il peu venir quand il veut.",
+      "fragment": "peu",
+      "correction": "peut"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Tu peut compter sur moi.",
+      "fragment": "peut",
+      "correction": "peux"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je l'ai vu la-bas, près de la fontaine.",
+      "fragment": "la-bas",
+      "correction": "là-bas"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ce plat n'a ni sel n'y poivre, il n'y a rien.",
+      "fragment": "n'y",
+      "correction": "ni"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il est partit sans dire au revoir.",
+      "fragment": "partit",
+      "correction": "parti"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Cette homme travaille dans mon service.",
+      "fragment": "Cette",
+      "correction": "Cet"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Quel belle journée nous avons eue !",
+      "fragment": "Quel",
+      "correction": "Quelle"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je pense qu'elle idée est la meilleure.",
+      "fragment": "qu'elle",
+      "correction": "quelle"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ils sont près à partir à huit heures.",
+      "fragment": "près",
+      "correction": "prêts"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il a du partir plus tôt à cause de la grève.",
+      "fragment": "du",
+      "correction": "dû"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Es-tu sur de vouloir supprimer ce fichier ?",
+      "fragment": "sur",
+      "correction": "sûr"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il faut que tu soit à l'heure demain.",
+      "fragment": "soit",
+      "correction": "sois"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je me suis mis a courir sous la pluie.",
+      "fragment": "a",
+      "correction": "à"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La réunion à été reportée à lundi.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Elle est arrivée plus tôt que prévu, et elle et repartie aussitôt.",
+      "fragment": "et repartie",
+      "correction": "est repartie"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Leurs maison est située au bord du lac.",
+      "fragment": "Leurs",
+      "correction": "Leur"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je leurs ai envoyé un message hier soir.",
+      "fragment": "leurs",
+      "correction": "leur"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Tous les matins, il prend sont café en terrasse.",
+      "fragment": "sont",
+      "correction": "son"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Si tu veux, on peu se voir ce soir.",
+      "fragment": "peu",
+      "correction": "peut"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il ne cesse de ce plaindre de son travail.",
+      "fragment": "ce plaindre",
+      "correction": "se plaindre"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je ne sais pas si sa va marcher.",
+      "fragment": "sa va",
+      "correction": "ça va"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ça voiture est garée devant chez moi.",
+      "fragment": "Ça",
+      "correction": "Sa"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je n'ai pas vu quand il est parti, ni qu'en il est revenu.",
+      "fragment": "qu'en",
+      "correction": "quand"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Mets ton manteau, il fait froid dehors, sinon tu va attraper froid.",
+      "fragment": "tu va",
+      "correction": "tu vas"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Voilà les documents que tu m'avais demandé de t'envoyer, j'espère qu'il son complets.",
+      "fragment": "qu'il son",
+      "correction": "qu'ils sont"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les pommes que j'ai mangé étaient délicieuses.",
+      "fragment": "mangé",
+      "correction": "mangées"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La lettre que tu m'as envoyé est arrivée.",
+      "fragment": "envoyé",
+      "correction": "envoyée"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Il faut mangé avant de partir.",
+      "fragment": "mangé",
+      "correction": "manger"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Je vais acheté du pain en rentrant.",
+      "fragment": "acheté",
+      "correction": "acheter"
+    },
+    {
+      "famille": "participe",
+      "phrase": "J'ai manger trop de chocolat hier soir.",
+      "fragment": "manger",
+      "correction": "mangé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Elle a décider de changer de métier.",
+      "fragment": "décider",
+      "correction": "décidé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Nous avons commencer les travaux lundi.",
+      "fragment": "commencer",
+      "correction": "commencé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Elles sont arrivé en retard à la réunion.",
+      "fragment": "arrivé",
+      "correction": "arrivées"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Ma sœur est parti au Canada l'an dernier.",
+      "fragment": "parti",
+      "correction": "partie"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les fleurs que nous avons planté ont bien poussé.",
+      "fragment": "planté",
+      "correction": "plantées"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Ils se sont battu pour obtenir ce poste.",
+      "fragment": "battu",
+      "correction": "battus"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Elle s'est coupée le doigt en cuisinant.",
+      "fragment": "coupée",
+      "correction": "coupé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Je les ai vu hier au marché.",
+      "fragment": "vu",
+      "correction": "vus"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les décisions prisent hier seront appliquées demain.",
+      "fragment": "prisent",
+      "correction": "prises"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La porte est resté ouverte toute la nuit.",
+      "fragment": "resté",
+      "correction": "restée"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Il commence a pleuvoir.",
+      "fragment": "a",
+      "correction": "à"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Merci de bien vouloir me contacter pour fixé un rendez-vous.",
+      "fragment": "fixé",
+      "correction": "fixer"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Vous pouvez m'appeler pour en parlé.",
+      "fragment": "parlé",
+      "correction": "parler"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Ce travail doit être terminer avant vendredi.",
+      "fragment": "terminer",
+      "correction": "terminé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Le dossier a été envoyer au client ce matin.",
+      "fragment": "envoyer",
+      "correction": "envoyé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les résultats seront publier la semaine prochaine.",
+      "fragment": "publier",
+      "correction": "publiés"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Je suis aller au cinéma avec des amis.",
+      "fragment": "aller",
+      "correction": "allé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Elle s'est fait mal en tombant, et elle s'est blessé au genou.",
+      "fragment": "blessé",
+      "correction": "blessée"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les vacances se sont bien passé malgré la pluie.",
+      "fragment": "passé",
+      "correction": "passées"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il faut que je fais mes courses avant ce soir.",
+      "fragment": "fais",
+      "correction": "fasse"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Bien qu'il est fatigué, il continue à travailler.",
+      "fragment": "est",
+      "correction": "soit"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Si j'aurais su, je serais venu plus tôt.",
+      "fragment": "aurais",
+      "correction": "avais"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Demain, je serais au bureau à neuf heures.",
+      "fragment": "serais",
+      "correction": "serai"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Ils croivent que tout est réglé.",
+      "fragment": "croivent",
+      "correction": "croient"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Vous faisez beaucoup trop de bruit.",
+      "fragment": "faisez",
+      "correction": "faites"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Vous disez toujours la même chose.",
+      "fragment": "disez",
+      "correction": "dites"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je vas chez le médecin cet après-midi.",
+      "fragment": "vas",
+      "correction": "vais"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Nous envoyerons le colis demain.",
+      "fragment": "envoyerons",
+      "correction": "enverrons"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il faut que nous soyons prêts et que vous soyez à l'heure, mais il faut aussi qu'ils voyent le dossier.",
+      "fragment": "voyent",
+      "correction": "voient"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "J'espère que tu as réussis ton examen.",
+      "fragment": "réussis",
+      "correction": "réussi"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Tu parle trop vite, je ne comprends rien.",
+      "fragment": "parle",
+      "correction": "parles"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Les enfants joue dans le jardin.",
+      "fragment": "joue",
+      "correction": "jouent"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il résoud toujours les problèmes rapidement.",
+      "fragment": "résoud",
+      "correction": "résout"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je peus t'aider si tu veux.",
+      "fragment": "peus",
+      "correction": "peux"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il faut que tu ailles le voir et que tu lui dis la vérité.",
+      "fragment": "dis",
+      "correction": "dises"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Quand tu auras finis, préviens-moi.",
+      "fragment": "finis",
+      "correction": "fini"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je me rappelle de cette histoire.",
+      "fragment": "me rappelle de cette",
+      "correction": "me rappelle cette"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Hier, nous mangions au restaurant quand il a appelait.",
+      "fragment": "appelait",
+      "correction": "appelé"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je te promet de venir demain.",
+      "fragment": "promet",
+      "correction": "promets"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il acquiert de l'expérience, et nous acquérons aussi, mais ils acquièrent plus vite ; elle acquéra bientôt son diplôme.",
+      "fragment": "acquéra",
+      "correction": "acquerra"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je cours tous les matins et je courirai demain.",
+      "fragment": "courirai",
+      "correction": "courrai"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Elle conclue toujours ses courriels par une formule polie.",
+      "fragment": "conclue",
+      "correction": "conclut"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Mange-s'en un peu, c'est délicieux.",
+      "fragment": "Mange-s'en",
+      "correction": "Manges-en"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il faudrait que vous veniez et que vous prenez le temps.",
+      "fragment": "prenez",
+      "correction": "preniez"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je ne crois pas qu'il peut venir.",
+      "fragment": "peut",
+      "correction": "puisse"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Nous avons vu ce film et nous l'avons aimés.",
+      "fragment": "aimés",
+      "correction": "aimé"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les enfants sont très content de leurs cadeaux.",
+      "fragment": "content",
+      "correction": "contents"
+    },
+    {
+      "famille": "accord",
+      "phrase": "J'ai acheté des chaussures marrons.",
+      "fragment": "marrons",
+      "correction": "marron"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il est arrivé à midi et demi passé, après une demie-heure d'attente.",
+      "fragment": "demie-heure",
+      "correction": "demi-heure"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Quatre-vingt personnes ont assisté au concert.",
+      "fragment": "Quatre-vingt",
+      "correction": "Quatre-vingts"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ce billet coûte deux cent euros.",
+      "fragment": "cent",
+      "correction": "cents"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les filles sont tout contentes de partir.",
+      "fragment": "tout",
+      "correction": "toutes"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ces personnes sont très gentil avec moi.",
+      "fragment": "gentil",
+      "correction": "gentilles"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Nous avons reçu de nombreux lettres de remerciement.",
+      "fragment": "nombreux",
+      "correction": "nombreuses"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Mes amis et moi sommes allé au concert.",
+      "fragment": "allé",
+      "correction": "allés"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les informations que vous m'avez données sont exactes et très utile.",
+      "fragment": "utile",
+      "correction": "utiles"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il y a beaucoup de monde, et tout les invités sont arrivés.",
+      "fragment": "tout",
+      "correction": "tous"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Je vous adresse mes sincère salutations.",
+      "fragment": "sincère",
+      "correction": "sincères"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les deux équipes se sont affrontées dans un match serrées.",
+      "fragment": "serrées",
+      "correction": "serré"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ses parents sont venus avec leur nouvelles voiture.",
+      "fragment": "nouvelles",
+      "correction": "nouvelle"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Voici les document que vous attendiez.",
+      "fragment": "document",
+      "correction": "documents"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Toute les réponses se trouvent dans ce livre.",
+      "fragment": "Toute",
+      "correction": "Toutes"
+    },
+    {
+      "famille": "accord",
+      "phrase": "C'est une des plus belle villes de France.",
+      "fragment": "belle",
+      "correction": "belles"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il a les cheveux châtains clairs.",
+      "fragment": "châtains clairs",
+      "correction": "châtain clair"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Elle a les yeux bleu.",
+      "fragment": "bleu",
+      "correction": "bleus"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ils se sont dit des choses gentils.",
+      "fragment": "gentils",
+      "correction": "gentilles"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Parmis les invités, il y avait mon ancien professeur.",
+      "fragment": "Parmis",
+      "correction": "Parmi"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Malgrés la pluie, nous sommes sortis.",
+      "fragment": "Malgrés",
+      "correction": "Malgré"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il faut aggrandir la cuisine.",
+      "fragment": "aggrandir",
+      "correction": "agrandir"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Je dois apeller le plombier.",
+      "fragment": "apeller",
+      "correction": "appeler"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "C'est un dilemne difficile à résoudre.",
+      "fragment": "dilemne",
+      "correction": "dilemme"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Ce language est difficile à apprendre.",
+      "fragment": "language",
+      "correction": "langage"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "J'ai reçu ton message en temps et en heure, merci pour ta réponse rapide, je te recontacte dés que possible.",
+      "fragment": "dés",
+      "correction": "dès"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il y a une erreur dans la connection au serveur.",
+      "fragment": "connection",
+      "correction": "connexion"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Nous avons pris un rendez-vous avec le docteur, il est très occuppé.",
+      "fragment": "occuppé",
+      "correction": "occupé"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "C'est une occurence rare.",
+      "fragment": "occurence",
+      "correction": "occurrence"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Je suis vraiment désolé pour se retard, j'ai eu un imprévu.",
+      "fragment": "se retard",
+      "correction": "ce retard"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il a fait une remarque pertinante.",
+      "fragment": "pertinante",
+      "correction": "pertinente"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Je te remercie pour ton acceuil chaleureux.",
+      "fragment": "acceuil",
+      "correction": "accueil"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il est vraiment plus fort que moi au tenis.",
+      "fragment": "tenis",
+      "correction": "tennis"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Nous devons respecter le réglement intérieur.",
+      "fragment": "réglement",
+      "correction": "règlement"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Elle a été très courtoise et agréable tout au long de la réunion, malgrè les tensions.",
+      "fragment": "malgrè",
+      "correction": "malgré"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Je vous envoie ci-joint le comte rendu de la réunion.",
+      "fragment": "comte rendu",
+      "correction": "compte rendu"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Le batiment sera rénové l'an prochain.",
+      "fragment": "batiment",
+      "correction": "bâtiment"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Nous avons eu un différent avec le fournisseur.",
+      "fragment": "différent",
+      "correction": "différend"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il faut prendre en compte tout les paramètres.",
+      "fragment": "tout",
+      "correction": "tous"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il a obtenu son diplome avec mention.",
+      "fragment": "diplome",
+      "correction": "diplôme"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Cette solution est plus économique et plus éfficace.",
+      "fragment": "éfficace",
+      "correction": "efficace"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Je suis sincèrement désolé pour la gène occasionnée.",
+      "fragment": "gène",
+      "correction": "gêne"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Merci de me tenir au courrant de l'avancement.",
+      "fragment": "courrant",
+      "correction": "courant"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Nous partons en vacance la semaine prochaine.",
+      "fragment": "vacance",
+      "correction": "vacances"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il a une bonne réputation dans le millieu.",
+      "fragment": "millieu",
+      "correction": "milieu"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "C'est une personne très sympatique.",
+      "fragment": "sympatique",
+      "correction": "sympathique"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Le rendez-vous est confirmé pour Mercredi prochain.",
+      "fragment": "Mercredi",
+      "correction": "mercredi"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Je vous prie d'agréer mes salutations distinguées, en espérant une réponse favorable de votre par.",
+      "fragment": "par",
+      "correction": "part"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Je viendrai demain , si tout va bien.",
+      "fragment": "demain ,",
+      "correction": "demain,"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "il pleut depuis ce matin.",
+      "fragment": "il",
+      "correction": "Il"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Je suis arrivé.Le train était en retard.",
+      "fragment": "arrivé.Le",
+      "correction": "arrivé. Le"
+    }
+  ],
+  "correctes": [
+    "Les pommes que j'ai mangées étaient délicieuses.",
+    "Elle s'est lavé les mains avant de passer à table.",
+    "Ils se sont parlé pendant des heures.",
+    "Elle s'est rendu compte de son erreur.",
+    "Les heures que j'ai dormi m'ont fait du bien.",
+    "Les efforts qu'il a fallu ont été considérables.",
+    "Je les ai vus partir à l'aube.",
+    "Quatre-vingts personnes et quatre-vingt-deux chaises.",
+    "Deux cents euros, mais deux cent trois euros pour lui.",
+    "Une demi-heure plus tard, il était deux heures et demie.",
+    "Elle porte des chaussures marron et des gants roses.",
+    "Elles sont toutes contentes, et elles sont tout étonnées.",
+    "Tout le monde est venu à la fête.",
+    "Quoi qu'il arrive, je serai là.",
+    "Ce sont eux qui ont gagné.",
+    "Il est censé arriver à midi.",
+    "Il a dû partir plus tôt.",
+    "Je suis sûr qu'il viendra.",
+    "Bien qu'il soit tard, il continue à travailler.",
+    "Il faut que tu viennes demain.",
+    "Si j'avais su, je serais venu.",
+    "Je serais ravi de venir si tu m'invitais.",
+    "Va voir ta mère, puis vas-y avec elle.",
+    "Manges-en un peu, c'est délicieux.",
+    "Je me rappelle cette histoire.",
+    "Quant à moi, je reste ici.",
+    "Je ne sais pas où il est, ni quand il reviendra.",
+    "Il n'y a ni sel ni poivre sur la table.",
+    "Ils sont prêts à partir, la gare est près d'ici.",
+    "Leur maison est grande et leurs enfants sont gentils.",
+    "Je leur ai dit de venir.",
+    "Cet homme et cette femme travaillent ensemble.",
+    "Quelle belle journée !",
+    "Je pense qu'elle a raison.",
+    "Il ne cesse de se plaindre.",
+    "Ça va, merci, et sa sœur aussi.",
+    "On a vu des chevaux dans le pré.",
+    "Les enfants ont fini leurs devoirs.",
+    "Nous enverrons le colis demain.",
+    "Il résout toujours les problèmes rapidement.",
+    "Elle conclut toujours ses courriels par une formule polie.",
+    "Il acquerra de l'expérience avec le temps.",
+    "Je courrai demain matin.",
+    "Ils croient que tout est réglé.",
+    "Vous faites beaucoup de bruit et vous dites des bêtises.",
+    "Nous avons eu un différend avec le fournisseur.",
+    "Il a les cheveux châtain clair et les yeux bleus.",
+    "C'est une des plus belles villes de France.",
+    "La porte s'est ouverte toute seule.",
+    "Nous nous sommes souvenus de cette journée.",
+    "Mes amis et moi sommes allés au concert.",
+    "Il a obtenu son diplôme avec mention.",
+    "Je vous prie d'agréer mes salutations distinguées.",
+    "Le rendez-vous est confirmé pour mercredi prochain.",
+    "Merci de me tenir au courant de l'avancement.",
+    "Je vous envoie ci-joint le compte rendu de la réunion.",
+    "Les vacances se sont bien passées malgré la pluie.",
+    "Elle s'est blessée au genou en tombant.",
+    "La plupart des gens sont repartis avant la fin.",
+    "Il commence à pleuvoir."
+  ]
+}

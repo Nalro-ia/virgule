@@ -54,3 +54,13 @@ test("passé simple : « alluma » propose d'abord « allumai »", () => {
   assert.deepEqual(passeSimpleDabord("aperçu", ["aperçois", "apercevais", "aperçus"]), ["aperçus", "aperçois", "apercevais"]);
   assert.deepEqual(passeSimpleDabord("mange", ["manges", "mangeait"]), ["manges", "mangeait"]);
 });
+
+test("« les heures que j'ai dormi », « elles sont tout étonnées » : alertes écartées", () => {
+  const t1 = "Les heures que j'ai dormi. Les pommes que j'ai mangé.";
+  const a1 = (mot: string) => versSignalements([c({ offset: t1.indexOf(mot), length: mot.length, rule: { id: "QUE_AVOIR" } })])[0];
+  assert.deepEqual(ecarterFaussesAlertesLT([a1("dormi"), a1("mangé")], t1).map((s) => t1.slice(s.debut, s.fin)), ["mangé"]);
+  const t2 = "Elles sont tout étonnées. Elles sont tout contentes.";
+  const a2 = (debut: number, mot: string) => versSignalements([c({ offset: debut, length: mot.length, rule: { id: "TOUT_CHAUD" } })])[0];
+  const garde = ecarterFaussesAlertesLT([a2(t2.indexOf("étonnées"), "étonnées"), a2(t2.indexOf("contentes"), "contentes")], t2);
+  assert.deepEqual(garde.map((s) => t2.slice(s.debut, s.fin)), ["contentes"]);
+});

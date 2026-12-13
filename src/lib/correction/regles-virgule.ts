@@ -53,7 +53,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_ou_relatif",
     famille: "grammaire",
     motif: new RegExp(
-      `(?:${DEBUT_MOT}(?:sais|sait|savons|savez|savent|savoir|su|savais|savait|demande|demandes|demandait|demandent|ignore|ignores|ignorait|dis-moi|dites-moi|montre-moi|devine|regarde|voir|voilà|c'est là|là|partout|par|endroit|moment|instant|époque|pays|ville|maison|quartier|jour|soir|matin|nuit|semaine|mois|heure|minute|seconde|fois|an|année|période)(?: (?:pas|plus|bien|trop|vraiment|même|jamais))? (?<f>ou)(?= (?:je|j'|tu|il|elle|on|nous|vous|ils|elles|se|s'|ça|cela|tout|aller|trouver|est|sont|était|va|vont|vas|allez|habite|habites|habitent|vit|vivent|mettre|ranger|chercher)${FIN_MOT})(?! [^\\s]+ (?:ne|n'|pas)${FIN_MOT})|(?<=[dD]['’])(?<g>ou)(?= ))`,
+      `(?:${DEBUT_MOT}(?:sais|sait|savons|savez|savent|savoir|su|savais|savait|demande|demandes|demandait|demandent|ignore|ignores|ignorait|dis-moi|dites-moi|montre-moi|devine|regarde|voir|voilà|c'est là|là|partout|par|(?:le|la|l'|l’|du|au|ce|cet|cette|chaque|même) (?:endroit|moment|instant|époque|pays|ville|maison|quartier|jour|soir|matin|nuit|semaine|mois|heure|minute|seconde|fois|an|année|période))(?: (?:pas|plus|bien|trop|vraiment|même|jamais))? (?<f>ou)(?= (?:je|j'|tu|il|elle|on|nous|vous|ils|elles|se|s'|ça|cela|tout|aller|trouver|est|sont|était|va|vont|vas|allez|habite|habites|habitent|vit|vivent|mettre|ranger|chercher)${FIN_MOT})(?! [^\\s]+ (?:ne|n'|pas)${FIN_MOT})|(?<=[dD]['’])(?<g>ou)(?= ))`,
       "dgiu",
     ),
     message: "Confusion : pour indiquer le lieu ou le moment, écris « où » avec un accent. « Ou » sans accent marque un choix (ou bien).",
@@ -61,7 +61,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     confiance: "haute",
     exemples: {
       fautes: ["Dis-moi ou tu vas.", "Je ne sais pas ou il est.", "Le pays ou ils vivent.", "D'ou viens-tu ?", "La nuit ou tout a basculé.", "La fois ou il est venu."],
-      justes: ["Dis-moi où tu vas.", "Du thé ou du café ?", "Je viens de Paris ou de Lyon.", "Tu sais ou tu ne sais pas ?", "D'où viens-tu ?", "Une fois ou deux.", "La nuit ou le jour."],
+      justes: ["Dis-moi où tu vas.", "Du thé ou du café ?", "Je viens de Paris ou de Lyon.", "Tu sais ou tu ne sais pas ?", "D'où viens-tu ?", "Une fois ou deux.", "La nuit ou le jour.", "Je paie pour un mois ou je m'abonne.", "Commande de dernière minute ou vous pouvez réserver."],
     },
   },
   {
@@ -76,13 +76,13 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   {
     id: "virgule_a_locution",
     famille: "grammaire",
-    motif: new RegExp(`${DEBUT_MOT}(?<f>a) (?:cause d|partir d|travers|propos d|peu près|condition qu|condition d|l'heure actuelle|plusieurs reprises)|(?<=(?:va|vais|vas|allons|allez|vont|aller|venu|venue|venus|venues|venir|viens|vient|parti|partie|partis|parties|rentré|rentrée|rentrer|revenu|revenue|y) )(?<g>a) (?:vélo|cheval|pied|genoux)`, "dgu"),
+    motif: new RegExp(`${DEBUT_MOT}(?<f>a) (?:cause d|partir d|travers${FIN_MOT}|propos d|peu près|condition qu|condition d|l'heure actuelle|plusieurs reprises)|(?<=(?:va|vais|vas|allons|allez|vont|aller|venu|venue|venus|venues|venir|viens|vient|parti|partie|partis|parties|rentré|rentrée|rentrer|revenu|revenue|y) )(?<g>a) (?:vélo|cheval|pied|genoux)`, "dgu"),
     message: "Confusion : dans cette locution, « à » est une préposition et prend un accent.",
     suggerer: () => ["à"],
     confiance: "haute",
     exemples: {
       fautes: ["Il est venu a cause de toi.", "Il y va a vélo."],
-      justes: ["Il est venu à cause de toi.", "Il a pied dans la piscine.", "Il a tout de suite compris.", "Il a moins que toi.", "Il a vélo et voiture."],
+      justes: ["Il est venu à cause de toi.", "Le train a traversé la ville.", "Il a pied dans la piscine.", "Il a tout de suite compris.", "Il a moins que toi.", "Il a vélo et voiture."],
     },
   },
   {
@@ -169,11 +169,11 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   {
     id: "virgule_conditionnel_politesse",
     famille: "conjugaison",
-    motif: new RegExp(`${DEBUT_MOT}(?:[Jj]e |[Jj]['’])(?<f>voudrai|aimerai|souhaiterai) (?:un|une|des|du|de la|le|la|les|bien|beaucoup|vous|te|savoir|connaître|que|qu')${FIN_MOT}`, "dgu"),
+    motif: new RegExp(`(?<!(?:[Dd]emain|bientôt|prochain|prochaine|plus tard|ce soir|cet été|cet hiver|à l'avenir)[^.!?\\n]*)${DEBUT_MOT}(?:[Jj]e |[Jj]['’])(?<f>voudrai|aimerai|souhaiterai) (?:un|une|des|du|de la|le|la|les|bien|beaucoup|vous|te|savoir|connaître|que|qu')${FIN_MOT}`, "dgu"),
     message: "Pour une demande polie, on emploie le conditionnel (je voudrais, j'aimerais), qui se termine par -ais. « Je voudrai » est un futur.",
     suggerer: (f) => [`${f}s`],
     confiance: "moyenne",
-    exemples: { fautes: ["Je voudrai un café, s'il vous plaît.", "J'aimerai un renseignement."], justes: ["Je voudrais un café.", "Demain, je voudrai partir tôt."] },
+    exemples: { fautes: ["Je voudrai un café, s'il vous plaît.", "J'aimerai un renseignement."], justes: ["Je voudrais un café.", "Demain, je voudrai partir tôt.", "Demain, je souhaiterai un joyeux anniversaire à Paul."] },
   },
   {
     id: "virgule_chez_le",
@@ -213,6 +213,178 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     suggerer: (f) => [f.toLowerCase() === "bau" ? "beau" : memeCasse(f, "encore")],
     confiance: "moyenne",
     exemples: { fautes: ["Je n'ai pas encor reçu le colis.", "Il fait très bau aujourd'hui."], justes: ["Je n'ai pas encore reçu le colis."] },
+  },
+  {
+    id: "virgule_a_mouvement",
+    famille: "grammaire",
+    // « parti a la plage » : après un verbe de mouvement, « a » ne peut pas être le verbe avoir.
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:parti|allé|arrivé|venu|revenu|retourné|rentré|monté|descendu|aller|partir|venir|revenir|retourner|rentrer|arriver)(?:e|s|es)? (?<f>a) (?=(?:(?:la|l'|l’) ?(?:plage|maison|gare|mer|montagne|campagne|piscine|banque|poste|mairie|école|fac|boulangerie|pharmacie|bibliothèque|réunion|fête|messe|soirée|aéroport|hôpital|église|cantine|salle|station|frontière|caisse|crèche|clinique|préfecture|boutique|librairie|patinoire|plage|ferme|forêt|rivière)|\\p{Lu}\\p{Ll}+)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Confusion : après un verbe de mouvement, « à » est une préposition et prend un accent (« parti à la plage »).",
+    suggerer: () => ["à"],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Il est parti a la plage.", "Elle est allée a Paris.", "Il faut rentrer a la maison."],
+      justes: ["Il est parti à la plage.", "Le train arrivé a du retard.", "Celui qui est venu a sa place.", "Celui qui est arrivé a la clé."],
+    },
+  },
+  {
+    id: "virgule_ni_ny",
+    famille: "grammaire",
+    // « n'y » suivi d'un nom (pas d'un verbe) après une négation en « ni » : c'est le second « ni ».
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:n['’]\\p{L}+|ne \\p{L}+)(?: \\p{L}+)? ni [^,.;!?\\n]{1,40}? (?<f>n['’]y)(?= \\p{L}+(?:\\s*[,.;!?]|\\s*$| (?:dans|sur|ni|au|aux|à|pour|en|ou)${FIN_MOT}))`,
+      "dgiu",
+    ),
+    message: "Confusion : dans « ni… ni… », le second « ni » s'écrit sans apostrophe (il n'y a ni sel ni poivre).",
+    suggerer: () => ["ni"],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Il n'y a ni sel n'y poivre.", "Ce plat n'a ni sel n'y poivre, rien."],
+      justes: ["Il n'y a ni sel ni poivre.", "Il n'y va pas et n'y pense plus.", "Il ne mange ni ne boit et n'y pense plus."],
+    },
+  },
+  {
+    id: "virgule_et_est",
+    famille: "grammaire",
+    // « elle et repartie » : entre un pronom sujet et un participe passé, il faut le verbe être.
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:[Ii]l|[Ee]lle|[Oo]n|[Cc]e|[Cc]'|qui) (?<f>et) (?=(?:[a-zàâçéèêëîïôûù]+(?:ée|ées|és|ie|ies|ue|ues|ite|ites|ise|ises)|parti|sorti|venu|revenu|devenu|allé|arrivé|tombé|resté|né|mort|fini|perdu)${FIN_MOT})(?!(?:amie|amies|vie|pluie|sortie|partie|année|journée|soirée|idée|équipe|entrée|personne|famille)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Confusion : ici, c'est le verbe être (« elle est repartie »), et non « et » qui relie deux mots.",
+    suggerer: () => ["est"],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Elle et repartie aussitôt.", "Il et arrivé en retard."],
+      justes: ["Elle est repartie.", "Elle et sa sœur sont venues.", "Elle et son amie sont là.", "Lui et elle et Marie."],
+    },
+  },
+  {
+    id: "virgule_pronominal_pluriel",
+    famille: "conjugaison",
+    // « ils se sont battu pour… » : sujet pluriel, pronom complément direct, pas de COD
+    // après le participe : il s'accorde.
+    motif: new RegExp(
+      `${DEBUT_MOT}(?<s>\\p{L}+) (?:se|nous|vous) (?:sont|sommes|êtes|étaient|étions|étiez|seront|seraient|soient)(?: (?:bien|mal|très bien|déjà|vite|enfin|toujours|beaucoup))? (?<f>(?!(?:${INVARIABLES})${FIN_MOT})[a-zàâçéèêëîïôûù]+(?:é|i|u))${FIN_MOT}(?=\\s*(?:[.,;:!?]|$|\\n|pour|à|au|aux|de|du|des|avec|contre|dans|en|sur|depuis|hier|aujourd'hui|ensemble|malgré|sans|chez|après|avant|ici|là|lors|quand|parce|car|mais|et|ou))`,
+      "dgu",
+    ),
+    message: "Accord : avec un verbe pronominal dont le pronom est complément direct (se battre, se passer…), le participe passé s'accorde avec le sujet, ici au pluriel.",
+    suggerer: (f, g) => (/^elles$/iu.test(g.s ?? "") ? [`${f}es`, `${f}s`] : [`${f}s`, `${f}es`]),
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Ils se sont battu pour ce poste.", "Les vacances se sont bien passé malgré la pluie.", "Elles se sont rencontré à Paris."],
+      justes: ["Ils se sont battus pour ce poste.", "Les vacances se sont bien passées.", "Ils se sont parlé hier.", "Ils se sont lavé les mains.", "Ils se sont dit des choses gentilles.", "Ils se sont succédé."],
+    },
+  },
+  {
+    id: "virgule_pronominal_corps",
+    famille: "conjugaison",
+    // « elle s'est coupée le doigt » : le complément direct (le doigt) vient après :
+    // le participe ne s'accorde pas avec le sujet.
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:se |s'|s’|me |m'|m’|te |t'|t’|nous |vous )${ETRE} (?<f>[a-zàâçéèêëîïôûù]+(?:ée|ées|és|ue|ues|us|ie|ies|ise|ises|ite|ites)) (?=(?:le|la|les|l'|l’) (?:doigt|doigts|main|mains|bras|jambe|jambes|pied|pieds|cheville|poignet|genou|genoux|cou|tête|visage|yeux|ongles|cheveux|dents|dos|lèvre|lèvres|épaule|figure)${FIN_MOT})`,
+      "dgiu",
+    ),
+    message: "Accord : le complément direct (le doigt, les mains…) est placé après le participe passé ; celui-ci ne s'accorde donc pas avec le sujet.",
+    suggerer: (f) => [f.replace(/ées?$|és$/u, "é").replace(/ues?$|us$/u, "u").replace(/ies?$/u, "i").replace(/ises?$/u, "is").replace(/ites?$/u, "it")],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Elle s'est coupée le doigt.", "Elles se sont lavées les mains.", "Elle s'est faite les ongles."],
+      justes: ["Elle s'est coupé le doigt.", "Elle s'est coupée en cuisinant.", "Elles se sont lavées."],
+    },
+  },
+  {
+    id: "virgule_prisent",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:[Ll]es|[Dd]es|[Cc]es|[Mm]es|[Tt]es|[Ss]es|[Nn]os|[Vv]os|[Ll]eurs) \\p{L}+s (?<f>(?:com|per|sou|re|pro|ad|é)?(?:pri|mi)sent)(?=\\s*(?:[.,;:!?]|$|hier|aujourd'hui|lors|par|en|depuis|récemment|ce matin|cette semaine|dans|pour|sont|seront|ont|étaient|avaient)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Confusion : ici, c'est le participe passé (des décisions prises), et non le verbe « priser » ou « miser » au présent.",
+    suggerer: (f) => [f.replace(/sent$/u, "ses")],
+    confiance: "moyenne",
+    exemples: { fautes: ["Les décisions prisent hier.", "Les mesures misent en place."], justes: ["Les décisions prises hier.", "Les amateurs prisent ce vin."] },
+  },
+  {
+    id: "virgule_ete_infinitif",
+    famille: "conjugaison",
+    // « le dossier a été envoyer » : après « été » (voix passive), un participe passé.
+    // « J'ai été chercher le pain » (familier pour « je suis allé chercher ») n'est pas visé.
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:a|ont|avait|avaient|aura|auront|aurait|auraient) été (?<f>(?!(?:chercher|manger|acheter|récupérer|trouver|visiter|déjeuner|dîner|nager|jouer|danser|promener|travailler|voter|marcher|skier|camper|chasser|pêcher|premier|dernier|entier|léger|cher|fier|amer|hier|régulier|singulier|particulier|familier|étranger|ouvrier|policier|banquier|boulanger|pompier|conseiller|officier|chevalier|berger|danger|boucher|super|hiver)${FIN_MOT})[a-zàâçéèêëîïôûù]+er)${FIN_MOT}`,
+      "dgu",
+    ),
+    message: "Après « été », il faut le participe passé (en -é), pas l'infinitif (en -er) : « le dossier a été envoyé ».",
+    suggerer: (f) => [f.replace(/er$/u, "é"), f.replace(/er$/u, "ée"), f.replace(/er$/u, "és")],
+    confiance: "haute",
+    exemples: { fautes: ["Le dossier a été envoyer au client.", "Les colis ont été livrer hier."], justes: ["Le dossier a été envoyé.", "Il a été chercher le pain.", "Il a été premier."] },
+  },
+  {
+    id: "virgule_et_moi_sommes",
+    famille: "conjugaison",
+    motif: new RegExp(`${DEBUT_MOT}et (?:moi|nous) sommes (?:(?:bien|déjà|enfin|tous|toutes) )?(?<f>[a-zàâçéèêëîïôûù]+(?:é|i|u))${FIN_MOT}`, "dgu"),
+    message: "Accord : « … et moi » forment un sujet pluriel (nous) ; avec « être », le participe passé se met au pluriel.",
+    suggerer: (f) => [`${f}s`, `${f}es`],
+    confiance: "haute",
+    exemples: { fautes: ["Mes amis et moi sommes allé au concert.", "Toi et moi sommes parti tôt."], justes: ["Mes amis et moi sommes allés au concert.", "Toi et moi sommes amis."] },
+  },
+  {
+    id: "virgule_toutes_feminin",
+    famille: "grammaire",
+    // « elles sont tout contentes » : devant un adjectif féminin qui commence par une
+    // consonne, « tout » s'accorde (toutes contentes) ; devant une voyelle il reste « tout ».
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:sont|étaient|seront|seraient|restent|restaient|semblent|semblaient|paraissent|deviennent|sortent|arrivent|rentrent) (?<f>tout) (?=[bcdfgjklmnpqrstvwxz][a-zàâçéèêëîïôûù]*(?:ées|ies|ues|ives|euses|ères|ennes|elles|ettes|antes|entes|andes|ondes|ites|ouces)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Accord : devant un adjectif féminin qui commence par une consonne, « tout » s'accorde : « elles sont toutes contentes ».",
+    suggerer: () => ["toutes"],
+    confiance: "haute",
+    exemples: { fautes: ["Les filles sont tout contentes.", "Elles sont tout petites."], justes: ["Elles sont toutes contentes.", "Elles sont tout étonnées.", "Ils sont tout tristes.", "Ils sont tout contents."] },
+  },
+  {
+    id: "virgule_barbarismes",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?<f>faisez|disez|contredites|envoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|renvoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|résoud|absoud|dissoud|croivent|croyent|voyent|courirai|courirais|mourirai|mourirait|acquéra|acquérai|acquérait|\\p{L}+e-s['’]en|connection|connections)${FIN_MOT}`,
+      "dgiu",
+    ),
+    message: "Forme fautive : ce verbe ou ce mot ne s'écrit pas ainsi.",
+    suggerer: (f) => {
+      const m = f.toLowerCase();
+      const table: Record<string, string> = {
+        faisez: "faites",
+        disez: "dites",
+        contredites: "contredisez",
+        résoud: "résout",
+        absoud: "absout",
+        dissoud: "dissout",
+        croivent: "croient",
+        croyent: "croient",
+        voyent: "voient",
+        courirai: "courrai",
+        courirais: "courrais",
+        mourirai: "mourrai",
+        mourirait: "mourrait",
+        acquéra: "acquerra",
+        acquérai: "acquerrai",
+        acquérait: "acquerrait",
+        connection: "connexion",
+        connections: "connexions",
+      };
+      let r = table[m];
+      if (!r && /^(re)?envoyer/u.test(m)) r = m.replace(/envoyer/u, "enverr");
+      if (!r && /e-s['’]en$/u.test(m)) r = m.replace(/e-s['’]en$/u, "es-en");
+      return r ? [memeCasse(f, r)] : [];
+    },
+    confiance: "haute",
+    exemples: {
+      fautes: ["Vous faisez trop de bruit.", "Nous envoyerons le colis.", "Il résoud le problème.", "Mange-s'en un peu.", "La connection est lente."],
+      justes: ["Vous faites trop de bruit.", "Nous enverrons le colis.", "Il résout le problème.", "Manges-en un peu.", "Je vais envoyer le colis."],
+    },
   },
   {
     id: "virgule_espace_apres_point",

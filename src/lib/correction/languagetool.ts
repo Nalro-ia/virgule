@@ -73,6 +73,10 @@ export function ecarterFaussesAlertesLT(signalements: Signalement[], texte: stri
       if (s.regle === "lt_WRONG_ETRE_VPPA") return !/(?:^|[\s'’])(?:se|s['’]|me|m['’]|te|t['’]|nous|vous)\s*$/iu.test(texte.slice(0, s.debut));
       // « mes mails avaient disparu et même mon profil avait été supprimé » : après « et même »,
       // « voire »… le verbe s'accorde avec le dernier sujet, au singulier.
+      // « les heures que j'ai dormi » : un verbe sans complément direct ne s'accorde jamais.
+      if (s.regle === "lt_QUE_AVOIR") return !INTRANSITIFS.test(texte.slice(s.debut, s.fin));
+      // « elles sont tout étonnées » : devant une voyelle, « tout » reste invariable et l'adjectif est juste.
+      if (s.regle === "lt_TOUT_CHAUD") return !/(?:^|\s)tout\s+$/iu.test(texte.slice(0, s.debut)) || !/^[aeiouyàâéèêëîïôûùh]/iu.test(texte.slice(s.debut, s.fin));
       if (s.regle === "lt_ACCORD_SUJET_VERBE" && s.suggestions.length && s.suggestions.every((x) => /nt$/.test(x))) {
         return !SUJET_SINGULIER_GRADATION.test(texte.slice(0, s.debut));
       }
@@ -80,6 +84,8 @@ export function ecarterFaussesAlertesLT(signalements: Signalement[], texte: stri
     })
     .map((s) => (s.regle === "lt_ACCORD_SUJET_VERBE" ? { ...s, suggestions: passeSimpleDabord(texte.slice(s.debut, s.fin), s.suggestions) } : s));
 }
+
+const INTRANSITIFS = /^(?:dormi|duré|régné|existé|ri|souri|nui|plu|menti|suffi|toussé|éternué|vécu|marché|couru|pesé|coûté|valu)$/iu;
 
 const SUJET_SINGULIER_GRADATION =
   /(?:\bet\s+(?:même|surtout|enfin)|\bvoire(?:\s+même)?|\bou\s+même)\s+(?:mon|ma|ton|ta|son|sa|notre|votre|leur|le|la|l['’]|un|une|ce|cet|cette)\s*[^,;.!?]*$/iu;
