@@ -1,0 +1,15 @@
+:root { color-scheme: light dark; --accent: #5b5bd6; --texte: #1c1c22; --doux: #6b6b78; --fond: #fff; --bord: #e2e2ea; }
+@media (prefers-color-scheme: dark) { :root { --texte: #ececf1; --doux: #a0a0ad; --fond: #1b1b22; --bord: #33333d; } }
+body { margin: 0; padding: 14px 16px; width: 290px; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; color: var(--texte); background: var(--fond); }
+header { display: flex; align-items: center; gap: 8px; }
+h1 { margin: 0; font-size: 17px; }
+.etat { margin: 10px 0; padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.etat.erreur { background: color-mix(in srgb, #e5484d 14%, transparent); }
+.nom-site { margin: 4px 0 8px; font-weight: 600; word-break: break-all; }
+button { display: block; width: 100%; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.principal { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ok { margin: 4px 0; color: #2f9e5b; }
+.aide { color: var(--doux); font-size: 12.5px; }
+footer { margin-top: 12px; }

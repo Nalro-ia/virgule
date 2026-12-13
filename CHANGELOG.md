@@ -23,8 +23,9 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 - Un troisième corpus de test externe (Gemini, 122 fautes, 109 phrases justes).
 - Préparation de l'extension navigateur : réglage « Extension navigateur » (décoché par
   défaut) qui inscrit Virgule auprès de Chrome et d'Edge par la messagerie native, sans
-  port réseau ouvert ; la désinstallation retire cette inscription. L'extension elle-même
-  arrive ensuite.
+  port réseau ouvert ; la désinstallation retire cette inscription.
+- Première version de l'extension (dossier `extension/`, à installer à la main) : activée
+  site par site, elle souligne les fautes des zones de texte.
 
 ## [1.2.0] — 2026-12-13
 

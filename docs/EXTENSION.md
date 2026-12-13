@@ -1,7 +1,8 @@
 # Extension navigateur — conception
 
 État : **conception validée le 13 décembre 2026** (messagerie native, Chrome et Edge
-d'abord, boutiques plus tard). Étape 1 faite : la liaison avec Virgule.
+d'abord, boutiques plus tard). Étapes 1 et 2 faites : la liaison avec Virgule et
+une première extension à installer à la main.
 
 L'extension corrige ce que tu écris sur le web (courriels, formulaires, réseaux sociaux)
 en s'appuyant sur Virgule installé sur ton PC. Elle doit inspirer confiance, y compris à
@@ -116,7 +117,8 @@ Erreurs : `{"erreur":"…"}` avec `virgule-ferme`, `desactivee`, `trop-long` (pl
 ## Étapes
 
 1. ✅ Pont dans `virgule.exe`, canal nommé dans Virgule, réglage « Extension navigateur ».
-2. Extension minimale : activer un site, souligner les fautes d'un `textarea`.
+2. ✅ Extension minimale (`extension/`, version 0.1) : activer un site, souligner les fautes
+   d'un `textarea`. Mode d'emploi : [extension/LISEZMOI.md](../extension/LISEZMOI.md).
 3. Bulle de correction, champs `contenteditable` (Gmail, Outlook web, LinkedIn).
 4. Exclusions (mots de passe, cartes, banques) et tests sur une page d'essai.
 5. Page « Confidentialité » claire, publication sur les boutiques.

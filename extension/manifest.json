@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Virgule",
+  "version": "0.1.0",
+  "description": "Corrige ton français dans le navigateur avec Virgule, installé sur ton ordinateur. Ton texte ne quitte jamais ton PC.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkV817pBv9AK5xpdIEg+XMwvJeiN1hhY5Y+WjANa5O/JgL3ku2O5s7JrbKIUqk8DyH7xOOhPD69WwGIafU7lxHtkp1WehJa1IBoU6hp1TL9Wu9KtprwoCIBAbhhqvcX8f7GJl3l9xpsL5zHID5UnIBa+MKZPnhOUwq79yCvma7zOIaG9SpOB1DW+COucwiWzOoov099epLJkUQVGPANu0N7PWsbppVvoMf6ojAG8Saq+IdsGppWEaIm6+bGP+bk1wPNhMrLiG5dbLVO3wx9xlg1mYshtVuQ2Ll3bxFTvZr/2ih8WqljzTkie8VEj0E05cNihAxT5/ELWpH0IBgPPiCQIDAQAB",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "32": "icones/32.png",
+    "128": "icones/128.png"
+  },
+  "action": {
+    "default_title": "Virgule",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "32": "icones/32.png"
+    }
+  },
+  "background": {
+    "service_worker": "fond.js",
+    "type": "module"
+  },
+  "permissions": [
+    "nativeMessaging",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ]
+}
