@@ -21,6 +21,13 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   conventions que j'ai relu ».
 - Deux fiches du guide : le subjonctif après « bien que, pour que… » et l'impératif.
 - Un troisième corpus de test externe (Gemini, 122 fautes, 109 phrases justes).
+- Préparation de l'extension navigateur : réglage « Extension navigateur » (décoché par
+  défaut) qui inscrit Virgule auprès de Chrome et d'Edge par la messagerie native, sans
+  port réseau ouvert ; la désinstallation retire cette inscription.
+- Première version de l'extension (dossier `extension/`, à installer à la main) : activée
+  site par site, elle souligne les fautes des zones de texte et des éditeurs riches (Gmail,
+  Outlook, LinkedIn) ; un clic sur une faute ouvre une bulle avec les corrections. Elle ne
+  lit jamais les mots de passe, cartes, codes et IBAN, ni les sites de banque et de paiement.
 
 ## [1.2.0] — 2026-12-13
 
