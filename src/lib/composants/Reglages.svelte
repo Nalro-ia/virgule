@@ -250,6 +250,22 @@
           <p class="aide">Virgule démarre caché : seule son icône apparaît près de l'horloge, et le raccourci est prêt.</p>
         </section>
         <section>
+          <h3>Extension navigateur</h3>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={r.extension_navigateur}
+              disabled={!dansTauri}
+              onchange={(e) => modifier(() => configuration.modifier({ extension_navigateur: e.currentTarget.checked }))}
+            />
+            Corriger aussi dans Chrome et Edge, avec l'extension Virgule
+          </label>
+          <p class="aide">
+            L'extension passe le texte à Virgule, sur ton ordinateur, et à rien d'autre : aucun serveur, aucun port
+            réseau ouvert. Décocher retire Virgule des navigateurs.
+          </p>
+        </section>
+        <section>
           <h3>Mises à jour</h3>
           <label class="case">
             <input

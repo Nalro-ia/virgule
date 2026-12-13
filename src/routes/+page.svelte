@@ -105,6 +105,8 @@
   /** Texte au début de la frappe en cours, mémorisé dans l'historique à la première touche. */
   let texteAvantFrappe = "";
   let frappeEnCours = false;
+  /** Vrai quand la fenêtre est cachée (Virgule reste dans la zone de notification). */
+  let fenetreCachee = false;
 
   const raccourci = $derived(configuration.reglages.raccourci);
   const cleFiche = (s: Signalement) => `${s.debut}:${s.fin}:${s.regle}`;
@@ -619,6 +621,31 @@
     document.getElementById(`fiche-${i}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
+  /**
+   * Analyse demandée par l'extension navigateur : mêmes moteurs et mêmes filtres que la
+   * fenêtre (dictionnaire personnel, règles désactivées), sans les conseils de style.
+   * LanguageTool est attendu quelques secondes au plus.
+   */
+  async function analyserPourExtension(texteRecu: string): Promise<{ signalements: Signalement[] } | { erreur: string }> {
+    const langue = langueDuTexte(texteRecu);
+    if (langue && langue !== "fr") return { signalements: [] };
+    const r = await grammalecte.analyser(texteRecu);
+    const regles = analyserReglesVirgule(texteRecu, configuration.reglesIgnorees);
+    const listes = [r.signalements, regles];
+    const lt = configuration.reglages.languagetool;
+    if (lt.actif) {
+      const delai = new Promise<Signalement[]>((ok) => setTimeout(() => ok([]), 8000));
+      listes.push(await Promise.race([languagetool.analyser(texteRecu, lt, configuration.reglages.typographie_stricte).catch(() => []), delai]));
+    }
+    const signalements = filtrer(fusionner(listes, texteRecu), texteRecu, {
+      dictionnaire: configuration.motsConnus,
+      reglesIgnorees: configuration.reglesIgnorees,
+      occurrencesIgnorees: new Set(),
+    }).filter((s) => s.famille !== "style");
+    if (fenetreCachee) planifierLiberation(); // moteur relancé pour l'extension : il se rendormira
+    return { signalements };
+  }
+
   /** Fenêtre fermée depuis un moment : le moteur est arrêté pour rendre sa mémoire. */
   function planifierLiberation() {
     clearTimeout(minuterieLiberation);
@@ -714,13 +741,26 @@
           };
         }
       });
-      await ecouter("fenetre-masquee", planifierLiberation);
+      await ecouter("fenetre-masquee", () => {
+        fenetreCachee = true;
+        planifierLiberation();
+      });
       await ecouter("fenetre-montree", () => {
+        fenetreCachee = false;
         clearTimeout(minuterieLiberation);
         if (!grammalecte.chargee) grammalecte.demarrer().then(() => (etatMoteur = "pret"));
       });
       await ecouter("ouvrir-reglages", () => (reglagesOuverts = true));
       await ecouter<boolean>("pause", (p) => (enPause = p));
+      await ecouter<{ id: number; texte: string }>("extension-analyse", async ({ id, texte: recu }) => {
+        let resultat: unknown;
+        try {
+          resultat = await analyserPourExtension(recu);
+        } catch (e) {
+          resultat = { erreur: "analyse-impossible", detail: String(e) };
+        }
+        await invoke("extension_repondre", { id, resultat });
+      });
     })();
 
     grammalecte

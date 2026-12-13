@@ -26,6 +26,8 @@ export interface Reglages {
   taille_texte: number;
   demarrage_auto: boolean;
   verifier_mises_a_jour: boolean;
+  /** Accepte les demandes de l'extension navigateur (messagerie native, sans port réseau). */
+  extension_navigateur: boolean;
 }
 
 /** Même structure que `ReglagesIa` dans src-tauri/src/reglages.rs. */
@@ -63,6 +65,7 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   taille_texte: 16,
   demarrage_auto: false,
   verifier_mises_a_jour: true,
+  extension_navigateur: false,
 };
 
 /** Complète des réglages lus (peut-être d'une version plus ancienne) avec les valeurs par défaut. */

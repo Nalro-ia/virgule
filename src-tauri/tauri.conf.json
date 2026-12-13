@@ -38,7 +38,8 @@
       "nsis": {
         "installMode": "currentUser",
         "languages": ["French"],
-        "displayLanguageSelector": false
+        "displayLanguageSelector": false,
+        "installerHooks": "./installeur.nsh"
       }
     },
     "icon": [

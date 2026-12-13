@@ -47,6 +47,9 @@ pub struct Reglages {
     pub demarrage_auto: bool,
     /// Vérifie au démarrage si une nouvelle version existe (désactivable : aucune télémétrie).
     pub verifier_mises_a_jour: bool,
+    /// Accepte les demandes de l'extension navigateur (Chrome, Edge), par la messagerie
+    /// native : aucun port réseau ouvert.
+    pub extension_navigateur: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -136,6 +139,7 @@ impl Default for Reglages {
             taille_texte: 16,
             demarrage_auto: false,
             verifier_mises_a_jour: true,
+            extension_navigateur: false,
         }
     }
 }

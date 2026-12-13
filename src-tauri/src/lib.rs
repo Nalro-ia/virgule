@@ -6,6 +6,7 @@
 //! réglages. Toute la correction se fait dans l'interface (TypeScript et Grammalecte).
 
 mod demarrage;
+pub mod extension;
 mod ia;
 mod languagetool;
 mod materiel;
@@ -181,12 +182,13 @@ fn enregistrer_reglages(
     etat: State<Etat>,
     app: AppHandle,
 ) -> Result<(), String> {
-    let (raccourci_change, demarrage_change, lt_change) = {
+    let (raccourci_change, demarrage_change, lt_change, extension_change) = {
         let actuels = etat.reglages.lock().unwrap();
         (
             actuels.raccourci != nouveaux.raccourci,
             actuels.demarrage_auto != nouveaux.demarrage_auto,
             actuels.languagetool != nouveaux.languagetool,
+            actuels.extension_navigateur != nouveaux.extension_navigateur,
         )
     };
     if raccourci_change {
@@ -194,6 +196,13 @@ fn enregistrer_reglages(
     }
     if demarrage_change {
         demarrage::appliquer(nouveaux.demarrage_auto)?;
+    }
+    if extension_change {
+        extension::appliquer(&app, nouveaux.extension_navigateur)?;
+        #[cfg(windows)]
+        if nouveaux.extension_navigateur {
+            extension::serveur::demarrer(&app);
+        }
     }
     reglages::ecrire(&app, &nouveaux)?;
     let lt = nouveaux.languagetool.clone();
@@ -341,6 +350,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(ia::EnCours::default())
+        .manage(extension::serveur::Attentes::default())
         .setup(|app| {
             let handle = app.handle().clone();
             let reglages = reglages::lire(&handle);
@@ -363,6 +373,19 @@ pub fn run() {
                 *handle.state::<Etat>().erreur_raccourci.lock().unwrap() = Some(e);
             }
             creer_icone_notification(&handle)?;
+            // Extension navigateur : réécrit l'enregistrement (le chemin a pu changer) et
+            // ouvre le canal nommé.
+            if handle
+                .state::<Etat>()
+                .reglages
+                .lock()
+                .unwrap()
+                .extension_navigateur
+            {
+                let _ = extension::appliquer(&handle, true);
+                #[cfg(windows)]
+                extension::serveur::demarrer(&handle);
+            }
             // Lancé avec Windows : seule l'icône de notification apparaît.
             if !std::env::args().any(|a| a == demarrage::ARG_ARRIERE_PLAN) {
                 montrer_fenetre(&handle);
@@ -399,6 +422,7 @@ pub fn run() {
             languagetool::lt_tester,
             languagetool::ouvrir_page_languagetool,
             languagetool::lt_detecter,
+            extension::serveur::extension_repondre,
             materiel::detecter_materiel,
             mises_a_jour::maj_verifier,
             mises_a_jour::maj_installer

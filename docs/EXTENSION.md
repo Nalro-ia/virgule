@@ -1,6 +1,7 @@
 # Extension navigateur — conception
 
-État : **proposition, à valider**. Rien n'est encore développé.
+État : **conception validée le 13 décembre 2026** (messagerie native, Chrome et Edge
+d'abord, boutiques plus tard). Étape 1 faite : la liaison avec Virgule.
 
 L'extension corrige ce que tu écris sur le web (courriels, formulaires, réseaux sociaux)
 en s'appuyant sur Virgule installé sur ton PC. Elle doit inspirer confiance, y compris à
@@ -33,22 +34,26 @@ La messagerie native est le choix des gestionnaires de mots de passe, justement 
 qu'elle n'ouvre aucune porte. Fonctionnement :
 
 ```
-Page web ──(texte du champ)──▶ Extension ──messagerie native──▶ virgule-pont.exe
+Page web ──(texte du champ)──▶ Extension ──messagerie native──▶ virgule.exe (pont)
                                                                     │ canal nommé Windows
                                                                     ▼ (local, sans réseau)
                                                                Virgule (en cours)
                                                     Grammalecte · règles · LanguageTool
 ```
 
-- `virgule-pont.exe` : minuscule relais livré avec Virgule. Le navigateur le lance quand
-  l'extension en a besoin ; il transmet au Virgule déjà ouvert par un **canal nommé**
-  Windows réservé à l'utilisateur, puis renvoie les fautes.
+- Le pont, c'est `virgule.exe` lui-même : lancé par le navigateur (premier argument
+  `chrome-extension://…/`), il ne démarre ni fenêtre ni moteur et sert seulement de relais.
+  Il transmet au Virgule déjà ouvert par un **canal nommé** Windows réservé à
+  l'utilisateur (`\\.\pipe\virgule-extension-<nom>`, accès limité au propriétaire, clients
+  distants refusés), puis renvoie les fautes. Un seul exécutable à installer et à signer.
+- Nom d'enregistrement : `io.github.nalro_ia.virgule`. Identifiant de l'extension :
+  `ppdgmincolhjajpnpmhiniokidkapbho`, fixé par la clé publique de son `manifest.json`.
 - Le navigateur n'autorise le relais qu'à l'identifiant de **notre** extension (liste
   `allowed_origins` du fichier d'enregistrement). Une autre extension ou une page web ne
   peut pas s'en servir.
 - L'enregistrement (une clé dans `HKEY_CURRENT_USER`, sans droits administrateur) se fait
   quand l'utilisateur coche « Extension navigateur » dans les réglages de Virgule, et
-  s'efface quand il la décoche ou désinstalle Virgule.
+  s'efface quand il la décoche ou désinstalle Virgule (crochet `src-tauri/installeur.nsh`).
 - Virgule fermé : l'extension affiche « Ouvre Virgule pour corriger » et ne fait rien
   d'autre.
 
@@ -95,9 +100,22 @@ active par erreur.
    boutiques d'Edge et de Firefox sont gratuites.
 3. Code dans `extension/` du dépôt Virgule.
 
+## Messages échangés
+
+Longueur sur 4 octets (petit-boutiste), puis JSON, sur les deux liaisons.
+
+| Demande | Réponse |
+|---|---|
+| `{"type":"ping"}` | `{"ok":true,"version":"1.2.0"}` |
+| `{"type":"analyse","texte":"…"}` | `{"signalements":[…]}` (positions en UTF-16, sans les conseils de style) |
+
+Erreurs : `{"erreur":"…"}` avec `virgule-ferme`, `desactivee`, `trop-long` (plus de
+50 000 caractères), `delai-depasse` (20 s), `origine-refusee`, `message-illisible`,
+`message-inconnu`, `analyse-impossible`.
+
 ## Étapes
 
-1. Relais `virgule-pont.exe` et canal nommé dans Virgule, réglage « Extension navigateur ».
+1. ✅ Pont dans `virgule.exe`, canal nommé dans Virgule, réglage « Extension navigateur ».
 2. Extension minimale : activer un site, souligner les fautes d'un `textarea`.
 3. Bulle de correction, champs `contenteditable` (Gmail, Outlook web, LinkedIn).
 4. Exclusions (mots de passe, cartes, banques) et tests sur une page d'essai.
