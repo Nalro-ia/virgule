@@ -41,7 +41,7 @@
     type Action,
   } from "$lib/ia/consignes.ts";
   import { assembler, decouper, nettoyerReponse } from "$lib/ia/texte.ts";
-  import { langueDuTexte, referencesPerdues, secretApparent } from "$lib/ia/garde-fous.ts";
+  import { langueDuTexte, referencesPerdues, ressembleAReformulation, secretApparent } from "$lib/ia/garde-fous.ts";
   import { annuler as annulerEnvoi, connexion, envoyer, listerModeles, modeleCharge } from "$lib/ia/client.ts";
   import { meilleurInstalle } from "$lib/ia/modeles.ts";
   import { menuClavier } from "$lib/accessibilite.ts";
@@ -79,7 +79,15 @@
   let sourceConnue = $state(false);
   let iaAnnulee = false;
   /** Revue des modifications de l'IA : texte d'avant, modifications, celles qui sont gardées. */
-  let revue = $state<{ titre: string; avant: string; liste: Modification[]; retenues: Set<number>; perdues: string[] } | null>(null);
+  let revue = $state<{
+    titre: string;
+    avant: string;
+    liste: Modification[];
+    retenues: Set<number>;
+    /** Relecture : modifications qui ressemblent à une reformulation, annulées d'office. */
+    douteuses: Set<number>;
+    perdues: string[];
+  } | null>(null);
   let menuReformuler = $state(false);
   let menuTraduire = $state(false);
   /** Traduction affichée dans le volet de droite, avec le texte d'avant pour y revenir. */
@@ -437,14 +445,10 @@
       annoncer(action === "relecture" ? "L'IA n'a trouvé aucune faute." : "L'IA n'a rien changé.");
       return;
     }
-    revue = {
-      titre: libelleAction(action),
-      avant,
-      liste,
-      retenues: new Set(liste.map((_, i) => i)),
-      perdues: referencesPerdues(avant, apres),
-    };
-    await changerTexte(apres);
+    const douteuses = new Set(action === "relecture" ? liste.flatMap((m, i) => (ressembleAReformulation(m) ? [i] : [])) : []);
+    const retenues = new Set(liste.flatMap((_, i) => (douteuses.has(i) ? [] : [i])));
+    revue = { titre: libelleAction(action), avant, liste, retenues, douteuses, perdues: referencesPerdues(avant, apres) };
+    await changerTexte(douteuses.size ? appliquerModifications(avant, liste, retenues) : apres);
   }
 
   /** Onglet affiché à droite du texte. */
@@ -868,6 +872,7 @@
           titre={revue.titre}
           liste={revue.liste}
           retenues={revue.retenues}
+          douteuses={revue.douteuses}
           perdues={revue.perdues}
           onbasculer={basculerModification}
           ontoutGarder={() => (revue = null)}

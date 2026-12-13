@@ -9,12 +9,14 @@
     titre: string;
     liste: Modification[];
     retenues: ReadonlySet<number>;
+    /** Modifications qui ressemblent à une reformulation (annulées d'office). */
+    douteuses?: ReadonlySet<number>;
     perdues: string[];
     onbasculer: (index: number) => void;
     ontoutGarder: () => void;
     ontoutAnnuler: () => void;
   }
-  let { titre, liste, retenues, perdues, onbasculer, ontoutGarder, ontoutAnnuler }: Props = $props();
+  let { titre, liste, retenues, douteuses = new Set(), perdues, onbasculer, ontoutGarder, ontoutAnnuler }: Props = $props();
 
   const nbGardees = $derived(liste.filter((_, i) => retenues.has(i)).length);
 
@@ -44,6 +46,13 @@
     </p>
   {/if}
 
+  {#if douteuses.size}
+    <p class="note">
+      {douteuses.size > 1 ? `${douteuses.size} modifications changent` : "Une modification change"} plus qu'une faute
+      (mot supprimé ou remplacé) : {douteuses.size > 1 ? "elles sont annulées" : "elle est annulée"}. Clique pour garder.
+    </p>
+  {/if}
+
   <ul>
     {#each liste as m, i}
       <li class:annulee={!retenues.has(i)}>
@@ -53,7 +62,7 @@
             <span class="fleche" aria-hidden="true">→</span>
             <span class="apres">{visible(m.apres)}</span>
           </span>
-          <span class="etat">{retenues.has(i) ? "gardée" : "annulée"}</span>
+          <span class="etat" class:douteuse={douteuses.has(i)}>{retenues.has(i) ? "gardée" : douteuses.has(i) ? "à vérifier" : "annulée"}</span>
         </button>
       </li>
     {/each}
@@ -165,6 +174,16 @@
     font-size: 11px;
     color: var(--texte-pale);
     flex: none;
+  }
+  .etat.douteuse {
+    color: var(--f-typographie);
+    font-weight: 600;
+  }
+  .note {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--texte-doux);
   }
   .annulee button {
     opacity: 0.55;

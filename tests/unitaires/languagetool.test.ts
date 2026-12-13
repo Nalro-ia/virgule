@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { ecarterFaussesAlertesLT, familleLT, versSignalements, type CorrespondanceLT } from "../../src/lib/correction/languagetool.ts";
+import { ecarterFaussesAlertesLT, familleLT, passeSimpleDabord, versSignalements, type CorrespondanceLT } from "../../src/lib/correction/languagetool.ts";
 
 const c = (autres: Partial<CorrespondanceLT>): CorrespondanceLT => ({
   message: "Message.",
@@ -39,4 +39,18 @@ test("« se sont souri » : l'alerte d'auxiliaire de LanguageTool est écartée"
   const alerte = (debut: number) => versSignalements([c({ offset: debut, length: 4, rule: { id: "WRONG_ETRE_VPPA" } })])[0];
   const garde = ecarterFaussesAlertesLT([alerte(texte.indexOf("sont")), alerte(texte.indexOf("est"))], texte);
   assert.deepEqual(garde.map((s) => texte.slice(s.debut, s.debut + 3)), ["est"]);
+});
+
+test("« et même mon profil avait » : pas d'accord au pluriel imposé", () => {
+  const texte = "Mes mails avaient disparu et même mon profil avait été supprimé. Mes mails et mon profil avait disparu.";
+  const alerte = (debut: number) =>
+    versSignalements([c({ offset: debut, length: 5, replacements: [{ value: "avaient" }], rule: { id: "ACCORD_SUJET_VERBE" } })])[0];
+  const garde = ecarterFaussesAlertesLT([alerte(texte.indexOf("avait été")), alerte(texte.lastIndexOf("avait"))], texte);
+  assert.deepEqual(garde.map((s) => s.debut), [texte.lastIndexOf("avait")]);
+});
+
+test("passé simple : « alluma » propose d'abord « allumai »", () => {
+  assert.deepEqual(passeSimpleDabord("alluma", ["allume", "allumais", "allumai"]), ["allumai", "allume", "allumais"]);
+  assert.deepEqual(passeSimpleDabord("aperçu", ["aperçois", "apercevais", "aperçus"]), ["aperçus", "aperçois", "apercevais"]);
+  assert.deepEqual(passeSimpleDabord("mange", ["manges", "mangeait"]), ["manges", "mangeait"]);
 });

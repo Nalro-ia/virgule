@@ -9,6 +9,21 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Corrigé
+
+- Une faute dans une phrase soulignée en gris (conseil de style) n'était pas soulignée
+  dans le texte : les deux soulignements s'affichent maintenant ensemble.
+- Passé simple : « elle réponda » propose « répondit », « je prena » propose « pris »,
+  « je alluma » propose d'abord « allumai » et « aperçu » d'abord « aperçus ».
+- LanguageTool : fausse alerte écartée sur « mes mails avaient disparu et même mon profil
+  avait été supprimé » (le verbe s'accorde avec « mon profil »).
+
+### Modifié
+
+- « Tout corriger » : une modification de l'IA qui change plus qu'une faute (mot supprimé,
+  « alluma » → « allai allumer ») n'est plus gardée d'office ; elle est marquée « à
+  vérifier » dans la revue.
+
 ## [1.1.0] — 2026-12-13
 
 ### Ajouté

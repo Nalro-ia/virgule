@@ -4,6 +4,8 @@
     { "famille": "accord", "phrase": "Les enfant dorme déjà.", "fragment": "dorme", "correction": "dorment" },
     { "famille": "accord", "phrase": "Mes ami vient ce soir.", "fragment": "vient", "correction": "viennent" },
     { "famille": "conjugaison", "phrase": "Le lendemain, personne ne le cru.", "fragment": "cru", "correction": "crut" },
+    { "famille": "conjugaison", "phrase": "Je l'appelai, mais elle ne réponda pas.", "fragment": "réponda", "correction": "répondit" },
+    { "famille": "conjugaison", "phrase": "Ce matin-là, je prena le premier train.", "fragment": "prena", "correction": "pris" },
     { "famille": "orthographe", "phrase": "Il faut que tu vien demain matin.", "fragment": "vien", "correction": "viennes" },
     { "famille": "orthographe", "phrase": "C'est une erreure de calcul.", "fragment": "erreure", "correction": "erreur" },
     { "famille": "orthographe", "phrase": "Nous irons à la bibliotèque samedi.", "fragment": "bibliotèque", "correction": "bibliothèque" },

@@ -5,6 +5,10 @@
 // - Langue : un texte anglais ne reçoit pas de correction française.
 // - Secrets : avant un envoi en ligne, un texte qui ressemble à un mot de passe ou à
 //   une clé demande confirmation.
+// - Reformulation : en relecture, une modification qui change plus qu'une faute n'est
+//   pas gardée d'office.
+
+import { distance } from "../correction/suggestions.ts";
 
 const MOTIFS_REFERENCES: RegExp[] = [
   /\bhttps?:\/\/[^\s<>"]+[^\s<>".,;:!?)]/gi, // liens
@@ -113,4 +117,19 @@ export function langueDuTexte(texte: string): "fr" | "en" | "es" | "de" | "it" |
 /** Nature du premier secret apparent du texte, ou `null`. */
 export function secretApparent(texte: string): string | null {
   return MOTIFS_SECRETS.find((s) => s.motif.test(texte))?.nature ?? null;
+}
+
+/**
+ * Une modification de relecture qui ressemble à une reformulation : un mot supprimé
+ * (« je descendis » → « descendis »), plusieurs mots ajoutés, ou un passage trop
+ * différent (« alluma » → « allai allumer », « ce moment » → « cet instant »). La
+ * relecture ne devrait que corriger : ces modifications sont proposées, pas imposées.
+ */
+export function ressembleAReformulation(m: { avant: string; apres: string }): boolean {
+  const lettres = /\p{L}/u;
+  const avant = m.avant.trim();
+  const apres = m.apres.trim();
+  if (!apres) return lettres.test(avant);
+  if (!avant) return apres.split(/\s+/).length > 1;
+  return distance(avant.toLowerCase(), apres.toLowerCase()) > Math.max(3, Math.max(avant.length, apres.length) / 2);
 }

@@ -154,3 +154,16 @@ test("l'historique annule et rétablit", () => {
   h.memoriser({ texte: "ab", curseur: 2 });
   assert.ok(!h.peutRetablir, "une nouvelle modification efface le rétablir");
 });
+
+test("la fusion garde en tête une suggestion prioritaire", () => {
+  const texte = "Elle ne réponda pas.";
+  const base = { debut: 8, fin: 15, famille: "orthographe" as const, message: "", lien: "", confiance: "moyenne" as const };
+  const [s] = fusionner(
+    [
+      [{ ...base, regle: "ortho", suggestions: ["répondit", "répond"], sources: ["grammalecte"], prioritaire: "répondit" }],
+      [{ ...base, regle: "lt_IL_VERBE", suggestions: ["répond", "répondra"], sources: ["languagetool"] }],
+    ],
+    texte,
+  );
+  assert.equal(s.suggestions[0], "répondit");
+});
