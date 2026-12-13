@@ -4,8 +4,9 @@ L'extension corrige ce que tu écris dans les zones de texte des sites web, en p
 Virgule installé sur ton ordinateur. Ton texte ne quitte jamais ton PC. La conception
 complète est dans [docs/EXTENSION.md](../docs/EXTENSION.md).
 
-État : **version d'essai** (0.1). Elle souligne les fautes des grandes zones de texte
-(`textarea`). La bulle de correction, Gmail et les autres éditeurs riches arrivent ensuite.
+État : **version d'essai** (0.2). Elle corrige les grandes zones de texte (`textarea`)
+et les éditeurs riches (Gmail, Outlook, LinkedIn…). Les exclusions renforcées (cartes,
+codes, sites de banque) arrivent ensuite.
 
 ## L'installer à la main (pour l'essayer)
 
@@ -26,7 +27,10 @@ Sur un site, clique sur l'icône Virgule :
   seulement ; tu peux le retirer à tout moment avec « Ne plus corriger sur ce site ».
 
 Les fautes sont soulignées dans la couleur de leur famille (orthographe en rouge,
-grammaire en bleu, conjugaison en violet). Une pastille en bas à droite de la zone donne
+grammaire en bleu, conjugaison en violet). **Clique sur un mot souligné** : une bulle
+explique la faute et propose les corrections ; un clic sur l'une d'elles remplace le mot
+(Ctrl+Z l'annule), « Ignorer » la masque jusqu'au rechargement de la page. Échap ferme
+la bulle. Une pastille en bas à droite de la zone donne
 le nombre de fautes, ou explique ce qui manque (« Ouvre Virgule pour corriger »).
 
 ## Fichiers
@@ -36,5 +40,5 @@ le nombre de fautes, ou explique ce qui manque (« Ouvre Virgule pour corriger �
 | `manifest.json` | description de l'extension ; la clé publique fixe son identifiant |
 | `fond.js` | service de fond, seul à parler à Virgule (messagerie native) |
 | `popup.html`, `popup.js`, `popup.css` | fenêtre de l'icône : état de Virgule, choix des sites |
-| `contenu.js` | injecté dans les pages activées : souligne les fautes de la zone où l'on écrit |
+| `contenu.js` | injecté dans les pages activées : souligne les fautes de la zone où l'on écrit, bulle de correction |
 | `commun.js` | constantes et messages partagés |

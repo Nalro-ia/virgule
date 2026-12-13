@@ -25,7 +25,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   défaut) qui inscrit Virgule auprès de Chrome et d'Edge par la messagerie native, sans
   port réseau ouvert ; la désinstallation retire cette inscription.
 - Première version de l'extension (dossier `extension/`, à installer à la main) : activée
-  site par site, elle souligne les fautes des zones de texte.
+  site par site, elle souligne les fautes des zones de texte et des éditeurs riches (Gmail,
+  Outlook, LinkedIn) ; un clic sur une faute ouvre une bulle avec les corrections.
 
 ## [1.2.0] — 2026-12-13
 

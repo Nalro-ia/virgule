@@ -1,9 +1,17 @@
 // Script de correction, injecté dans les pages où l'utilisateur a activé Virgule.
 //
-// Il ne lit que la zone de texte où l'on écrit (champ `textarea`), au moment où l'on y
-// écrit, et ne l'envoie qu'au service de fond de l'extension, qui la passe à Virgule.
-// Les fautes sont soulignées par un calque transparent posé sur la zone : la page et son
-// texte ne sont jamais modifiés.
+// Il ne lit que la zone où l'on écrit, au moment où l'on y écrit, et ne l'envoie qu'au
+// service de fond de l'extension, qui la passe à Virgule. Deux sortes de zones :
+//
+// - les champs `textarea` : les fautes sont soulignées par un calque transparent posé
+//   dessus (la page n'est pas modifiée) ;
+// - les éditeurs riches (`contenteditable` : Gmail, Outlook, LinkedIn…) : les fautes sont
+//   surlignées par l'API de surlignage du navigateur (CSS Custom Highlight), qui ne touche
+//   pas non plus au contenu de la page.
+//
+// Un clic sur une faute ouvre une bulle : explication, corrections en un clic, « Ignorer ».
+// Une correction passe par `insertText`, comme une frappe : la page la voit et Ctrl+Z
+// l'annule.
 
 (() => {
   if (window.__virgule) return; // déjà injecté (« cette fois » puis « toujours »)
@@ -25,130 +33,327 @@
   };
   /** Propriétés recopiées sur le calque pour que le texte tombe exactement au même endroit. */
   const STYLES = [
-    "boxSizing", "width", "height", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
+    "boxSizing", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft",
     "borderTopWidth", "borderRightWidth", "borderBottomWidth", "borderLeftWidth", "borderTopStyle",
     "borderRightStyle", "borderBottomStyle", "borderLeftStyle", "fontFamily", "fontSize", "fontWeight",
     "fontStyle", "fontVariant", "fontStretch", "lineHeight", "letterSpacing", "wordSpacing", "textIndent",
-    "textTransform", "textAlign", "direction", "tabSize", "whiteSpace", "overflowWrap", "wordBreak",
+    "textTransform", "textAlign", "direction", "tabSize", "overflowWrap", "wordBreak",
   ];
+  /** Éléments qui commencent une nouvelle ligne dans un éditeur riche. */
+  const BLOCS = new Set([
+    "ADDRESS", "ARTICLE", "ASIDE", "BLOCKQUOTE", "DD", "DIV", "DL", "DT", "FIGCAPTION", "FIGURE", "FOOTER",
+    "H1", "H2", "H3", "H4", "H5", "H6", "HEADER", "HR", "LI", "MAIN", "NAV", "OL", "P", "PRE", "SECTION",
+    "TABLE", "TD", "TH", "TR", "UL",
+  ]);
 
-  // Tout ce que Virgule affiche vit dans une racine fermée : la page ne peut ni le lire
-  // ni le déformer avec ses propres styles.
+  // ── Ce que Virgule affiche : dans une racine fermée, hors d'atteinte de la page ──────
+
   const hote = document.createElement("virgule-calque");
   hote.style.cssText = "position:absolute;top:0;left:0;width:0;height:0;z-index:2147483646;pointer-events:none;";
   const racine = hote.attachShadow({ mode: "closed" });
   const style = document.createElement("style");
   style.textContent = `
     .miroir { position: absolute; overflow: hidden; color: transparent; pointer-events: none;
-      border-color: transparent !important; background: transparent !important; margin: 0; }
+      white-space: pre-wrap; border-color: transparent !important; background: transparent !important; margin: 0; }
     .miroir mark { background: transparent; color: transparent; text-decoration: underline wavy;
       text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-skip-ink: none; }
     .pastille { position: absolute; font: 600 11px/1 "Segoe UI", system-ui, sans-serif; padding: 3px 7px;
-      border-radius: 10px; background: #5b5bd6; color: #fff; box-shadow: 0 1px 3px #0003; white-space: nowrap; }
+      border-radius: 10px; background: #5b5bd6; color: #fff; box-shadow: 0 1px 3px #0003; white-space: nowrap;
+      transform: translate(-100%, -100%); }
     .pastille.ok { background: #2f9e5b; }
     .pastille.erreur { background: #6b6b78; }
+    .bulle { position: absolute; pointer-events: auto; max-width: 320px; min-width: 200px; box-sizing: border-box;
+      padding: 10px 12px; border-radius: 10px; background: #fff; color: #1c1c22; border: 1px solid #e2e2ea;
+      box-shadow: 0 6px 24px #0002; font: 13.5px/1.45 "Segoe UI", system-ui, sans-serif; text-align: left; }
+    .bulle .famille { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .bulle .message { margin: 4px 0 8px; }
+    .bulle .choix { display: flex; flex-wrap: wrap; gap: 6px; }
+    .bulle button { font: inherit; cursor: pointer; border-radius: 7px; }
+    .bulle .suggestion { padding: 4px 10px; border: 0; background: #5b5bd6; color: #fff; font-weight: 600; }
+    .bulle .suggestion:hover { background: #4747c2; }
+    .bulle .bas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .bulle .lien { padding: 2px 0; border: 0; background: none; color: #6b6b78; text-decoration: underline; }
+    .bulle .marque { color: #a0a0ad; font-size: 11.5px; }
+    .bulle button:focus-visible { outline: 2px solid #5b5bd6; outline-offset: 2px; }
+    @media (prefers-color-scheme: dark) {
+      .bulle { background: #1b1b22; color: #ececf1; border-color: #33333d; }
+    }
   `;
   racine.append(style);
   document.documentElement.append(hote);
 
-  /** Zones suivies : élément → { miroir, pastille, texte, numero }. */
+  // Surlignage des éditeurs riches : une feuille de style adoptée (aucun élément ajouté
+  // à la page) et un surlignage par famille de fautes.
+  const surlignages = {};
+  if (globalThis.CSS?.highlights && globalThis.Highlight) {
+    const feuille = new CSSStyleSheet();
+    feuille.replaceSync(
+      Object.entries(COULEURS)
+        .map(([f, c]) => `::highlight(virgule-${f}) { text-decoration: underline wavy ${c}; text-decoration-thickness: 1.5px; text-decoration-skip-ink: none; }`)
+        .join("\n"),
+    );
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, feuille];
+    for (const f of Object.keys(COULEURS)) {
+      surlignages[f] = new Highlight();
+      CSS.highlights.set(`virgule-${f}`, surlignages[f]);
+    }
+  }
+
+  /** Fautes ignorées pendant la visite de la page : « règle|mot ». */
+  const ignorees = new Set();
+  const cle = (s, texte) => `${s.regle}|${texte.slice(s.debut, s.fin)}`;
+
+  /** Signalements à montrer : non ignorés, sans chevauchement (le premier l'emporte). */
+  function aMontrer(signalements, texte) {
+    const retenus = [];
+    let pos = 0;
+    for (const s of [...signalements].sort((a, b) => a.debut - b.debut)) {
+      if (s.debut < pos || s.fin > texte.length || ignorees.has(cle(s, texte))) continue;
+      retenus.push(s);
+      pos = s.fin;
+    }
+    return retenus;
+  }
+
+  // ── Les deux sortes de zones ───────────────────────────────────────────────────
+
+  /** Champ `textarea`, souligné par un calque miroir. */
+  class ZoneTexte {
+    constructor(el) {
+      this.el = el;
+      this.miroir = document.createElement("div");
+      this.miroir.className = "miroir";
+      racine.append(this.miroir);
+      this.marques = []; // { s, el }
+      el.addEventListener("scroll", () => this.placer());
+    }
+    texte() {
+      return this.el.value;
+    }
+    curseur() {
+      return this.el.selectionStart === this.el.selectionEnd ? this.el.selectionStart : null;
+    }
+    dessiner(signalements) {
+      const texte = this.texte();
+      const morceaux = [];
+      this.marques = [];
+      let pos = 0;
+      for (const s of signalements) {
+        morceaux.push(document.createTextNode(texte.slice(pos, s.debut)));
+        const marque = document.createElement("mark");
+        marque.textContent = texte.slice(s.debut, s.fin);
+        marque.style.textDecorationColor = COULEURS[s.famille] ?? COULEURS.orthographe;
+        morceaux.push(marque);
+        this.marques.push({ s, el: marque });
+        pos = s.fin;
+      }
+      // Espace final : une dernière ligne vide garde sa hauteur, comme dans la zone.
+      morceaux.push(document.createTextNode(texte.slice(pos) + "​"));
+      this.miroir.replaceChildren(...morceaux);
+      this.placer();
+    }
+    rectangle(s) {
+      return this.marques.find((m) => m.s === s)?.el.getClientRects()[0] ?? null;
+    }
+    remplacer(s, attendu, nouveau) {
+      if (this.el.value.slice(s.debut, s.fin) !== attendu) return false;
+      this.el.focus();
+      this.el.setSelectionRange(s.debut, s.fin);
+      if (!document.execCommand("insertText", false, nouveau)) {
+        this.el.setRangeText(nouveau, s.debut, s.fin, "end");
+        this.el.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: nouveau }));
+      }
+      return true;
+    }
+    placer() {
+      const calcule = getComputedStyle(this.el);
+      const r = this.el.getBoundingClientRect();
+      const m = this.miroir.style;
+      for (const p of STYLES) m[p] = calcule[p];
+      m.left = `${r.left + scrollX}px`;
+      m.top = `${r.top + scrollY}px`;
+      m.width = `${r.width}px`;
+      m.height = `${r.height}px`;
+      m.boxSizing = "border-box";
+      m.display = r.width && r.height ? "block" : "none";
+      // La barre de défilement de la zone réduit la largeur du texte : le calque, qui n'en a
+      // pas, garde la même largeur utile.
+      const barre = this.el.offsetWidth - this.el.clientWidth - parseFloat(calcule.borderLeftWidth) - parseFloat(calcule.borderRightWidth);
+      if (barre > 0) m.paddingRight = `${parseFloat(calcule.paddingRight) + barre}px`;
+      this.miroir.scrollTop = this.el.scrollTop;
+      this.miroir.scrollLeft = this.el.scrollLeft;
+    }
+    oublier() {
+      this.miroir.remove();
+    }
+  }
+
+  /** Éditeur riche (`contenteditable`), surligné sans modifier la page. */
+  class ZoneRiche {
+    constructor(el) {
+      this.el = el;
+      this.plages = []; // { s, plage }
+      this.lecture = { texte: "", noeuds: [] };
+    }
+    /** Texte de l'éditeur et position de chaque nœud de texte dans ce texte. */
+    lire() {
+      let texte = "";
+      const noeuds = [];
+      const ligne = () => {
+        if (texte && !texte.endsWith("\n")) texte += "\n";
+      };
+      const parcourir = (el) => {
+        for (const n of el.childNodes) {
+          if (n.nodeType === Node.TEXT_NODE) {
+            noeuds.push({ noeud: n, debut: texte.length });
+            texte += n.data;
+          } else if (n.nodeType === Node.ELEMENT_NODE) {
+            if (n.nodeName === "BR") texte += "\n";
+            else if (n.nodeName === "SCRIPT" || n.nodeName === "STYLE" || n.getAttribute("contenteditable") === "false") continue;
+            else if (BLOCS.has(n.nodeName)) {
+              ligne();
+              parcourir(n);
+              ligne();
+            } else parcourir(n);
+          }
+        }
+      };
+      parcourir(this.el);
+      this.lecture = { texte, noeuds };
+      return this.lecture;
+    }
+    texte() {
+      return this.lire().texte;
+    }
+    /** Position (nœud, décalage) d'un caractère du texte. */
+    point(position, fin) {
+      for (const { noeud, debut } of this.lecture.noeuds) {
+        const finNoeud = debut + noeud.data.length;
+        if (position >= debut && (fin ? position <= finNoeud : position < finNoeud)) return [noeud, position - debut];
+      }
+      return null;
+    }
+    plage(s) {
+      const a = this.point(s.debut, false);
+      const b = this.point(s.fin, true);
+      if (!a || !b) return null;
+      const plage = new Range();
+      plage.setStart(...a);
+      plage.setEnd(...b);
+      return plage;
+    }
+    curseur() {
+      const sel = getSelection();
+      if (!sel?.isCollapsed || sel.anchorNode?.nodeType !== Node.TEXT_NODE) return null;
+      const n = this.lecture.noeuds.find((x) => x.noeud === sel.anchorNode);
+      return n ? n.debut + sel.anchorOffset : null;
+    }
+    dessiner(signalements) {
+      this.effacer();
+      for (const s of signalements) {
+        const plage = this.plage(s);
+        if (!plage) continue;
+        this.plages.push({ s, plage });
+        surlignages[s.famille in surlignages ? s.famille : "orthographe"]?.add(plage);
+      }
+    }
+    effacer() {
+      for (const { s, plage } of this.plages) surlignages[s.famille in surlignages ? s.famille : "orthographe"]?.delete(plage);
+      this.plages = [];
+    }
+    rectangle(s) {
+      return this.plages.find((p) => p.s === s)?.plage.getClientRects()[0] ?? null;
+    }
+    remplacer(s, attendu, nouveau) {
+      // Le texte a pu bouger depuis l'analyse : on relit et on vérifie avant de toucher.
+      const { texte } = this.lire();
+      if (texte.slice(s.debut, s.fin) !== attendu) return false;
+      const plage = this.plage(s);
+      if (!plage) return false;
+      this.el.focus();
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(plage);
+      return document.execCommand("insertText", false, nouveau);
+    }
+    placer() {}
+    oublier() {
+      this.effacer();
+    }
+  }
+
+  // ── Suivi des zones ───────────────────────────────────────────────────────────
+
+  /** Zones suivies : élément → état. */
   const zones = new Map();
 
-  function suivre(zone) {
-    if (zones.has(zone)) return zones.get(zone);
-    const miroir = document.createElement("div");
-    miroir.className = "miroir";
+  function suivre(el) {
+    if (zones.has(el)) return zones.get(el);
+    const zone = el instanceof HTMLTextAreaElement ? new ZoneTexte(el) : new ZoneRiche(el);
     const pastille = document.createElement("div");
     pastille.className = "pastille";
     pastille.hidden = true;
-    racine.append(miroir, pastille);
-    const etat = { miroir, pastille, texte: null, numero: 0, minuterie: 0, signalements: [] };
-    zones.set(zone, etat);
-    zone.addEventListener("input", () => planifier(zone));
-    zone.addEventListener("scroll", () => placer(zone));
-    new ResizeObserver(() => placer(zone)).observe(zone);
+    racine.append(pastille);
+    const etat = { zone, pastille, texte: null, numero: 0, minuterie: 0, signalements: [], montres: [] };
+    zones.set(el, etat);
+    el.addEventListener("input", () => planifier(el));
+    el.addEventListener("click", () => ouvrirBulleAuCurseur(el));
+    new ResizeObserver(() => placer(el)).observe(el);
     return etat;
   }
 
-  function placer(zone) {
-    const etat = zones.get(zone);
+  function placer(el) {
+    const etat = zones.get(el);
     if (!etat) return;
-    if (!zone.isConnected) {
-      etat.miroir.remove();
+    if (!el.isConnected) {
+      etat.zone.oublier();
       etat.pastille.remove();
-      zones.delete(zone);
+      zones.delete(el);
       return;
     }
-    const calcule = getComputedStyle(zone);
-    const r = zone.getBoundingClientRect();
-    const m = etat.miroir.style;
-    for (const p of STYLES) m[p] = calcule[p];
-    m.whiteSpace = "pre-wrap";
-    m.left = `${r.left + scrollX}px`;
-    m.top = `${r.top + scrollY}px`;
-    m.width = `${r.width}px`;
-    m.height = `${r.height}px`;
-    m.boxSizing = "border-box";
-    // La barre de défilement de la zone réduit la largeur du texte : le calque, qui n'en a
-    // pas, garde la même largeur utile.
-    const barre = zone.offsetWidth - zone.clientWidth - parseFloat(calcule.borderLeftWidth) - parseFloat(calcule.borderRightWidth);
-    if (barre > 0) m.paddingRight = `${parseFloat(calcule.paddingRight) + barre}px`;
-    m.display = r.width && r.height ? "block" : "none";
-    etat.miroir.scrollTop = zone.scrollTop;
-    etat.miroir.scrollLeft = zone.scrollLeft;
-    const p = etat.pastille.style;
-    p.left = `${r.right + scrollX - 8}px`;
-    p.top = `${r.bottom + scrollY - 8}px`;
-    p.transform = "translate(-100%, -100%)";
+    etat.zone.placer();
+    const r = el.getBoundingClientRect();
+    etat.pastille.style.left = `${r.right + scrollX - 8}px`;
+    etat.pastille.style.top = `${r.bottom + scrollY - 8}px`;
   }
 
-  /** Dessine les soulignements ; renvoie le nombre de fautes soulignées. */
-  function dessiner(zone) {
-    const etat = zones.get(zone);
-    const texte = zone.value;
-    const morceaux = [];
-    let pos = 0;
-    // Signalements triés, sans chevauchement (le premier l'emporte).
-    for (const s of [...etat.signalements].sort((a, b) => a.debut - b.debut)) {
-      if (s.debut < pos || s.fin > texte.length) continue;
-      morceaux.push(document.createTextNode(texte.slice(pos, s.debut)));
-      const marque = document.createElement("mark");
-      marque.textContent = texte.slice(s.debut, s.fin);
-      marque.style.textDecorationColor = COULEURS[s.famille] ?? COULEURS.orthographe;
-      morceaux.push(marque);
-      pos = s.fin;
-    }
-    // Espace final : une dernière ligne vide garde sa hauteur, comme dans la zone.
-    morceaux.push(document.createTextNode(texte.slice(pos) + "​"));
-    etat.miroir.replaceChildren(...morceaux);
-    placer(zone);
-    return morceaux.filter((m) => m.nodeName === "MARK").length;
+  function montrer(el) {
+    const etat = zones.get(el);
+    const texte = etat.zone.texte();
+    etat.montres = aMontrer(etat.signalements, texte);
+    etat.zone.dessiner(etat.montres);
+    placer(el);
+    if (etat.texte === null) return;
+    const n = etat.montres.length;
+    pastille(el, n ? `${n} faute${n > 1 ? "s" : ""}` : "✓", n ? "" : "ok");
   }
 
-  function pastille(zone, texte, nature) {
-    const p = zones.get(zone).pastille;
+  function pastille(el, texte, nature) {
+    const p = zones.get(el).pastille;
     p.textContent = texte;
     p.className = `pastille ${nature}`;
     p.hidden = !texte;
   }
 
-  function planifier(zone) {
-    const etat = zones.get(zone);
+  function planifier(el) {
+    const etat = zones.get(el);
     clearTimeout(etat.minuterie);
+    fermerBulle();
     // Le texte vient de changer : les anciens soulignements ne tombent plus juste.
     etat.signalements = [];
-    dessiner(zone);
-    etat.minuterie = setTimeout(() => analyser(zone), DELAI_MS);
+    etat.montres = [];
+    etat.zone.dessiner([]);
+    etat.minuterie = setTimeout(() => analyser(el), DELAI_MS);
   }
 
-  async function analyser(zone) {
-    const etat = zones.get(zone);
+  async function analyser(el) {
+    const etat = zones.get(el);
     if (!etat) return;
-    const texte = zone.value;
+    const texte = etat.zone.texte();
     if (texte === etat.texte) return;
     etat.texte = texte;
     if (!texte.trim()) {
-      pastille(zone, "", "");
+      pastille(el, "", "");
       return;
     }
     const numero = ++etat.numero;
@@ -158,40 +363,163 @@
     } catch {
       return; // extension rechargée ou désactivée : la page garde son texte tel quel
     }
-    if (numero !== etat.numero || zone.value !== texte) return; // texte modifié entre-temps
+    if (numero !== etat.numero || etat.zone.texte() !== texte) return; // texte modifié entre-temps
     if (reponse?.erreur) {
       etat.texte = null; // on réessaiera à la prochaine frappe
-      pastille(zone, `Virgule : ${MESSAGES[reponse.erreur] ?? "indisponible"}`, "erreur");
+      pastille(el, `Virgule : ${MESSAGES[reponse.erreur] ?? "indisponible"}`, "erreur");
       return;
     }
     etat.signalements = reponse?.signalements ?? [];
-    const n = dessiner(zone);
-    pastille(zone, n ? `${n} faute${n > 1 ? "s" : ""}` : "✓", n ? "" : "ok");
+    montrer(el);
   }
 
-  function convient(el) {
-    return el instanceof HTMLTextAreaElement && !el.readOnly && !el.disabled;
+  // ── La bulle de correction ─────────────────────────────────────────────────────
+
+  let bulle = null;
+
+  function fermerBulle() {
+    bulle?.remove();
+    bulle = null;
+  }
+
+  function ouvrirBulleAuCurseur(el) {
+    const etat = zones.get(el);
+    if (!etat) return;
+    const position = etat.zone.curseur();
+    const s = position === null ? null : etat.montres.find((x) => position >= x.debut && position <= x.fin);
+    if (s) ouvrirBulle(el, s);
+    else fermerBulle();
+  }
+
+  function bouton(classe, texte, action) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = classe;
+    b.textContent = texte;
+    b.addEventListener("click", action);
+    return b;
+  }
+
+  function ouvrirBulle(el, s) {
+    fermerBulle();
+    const etat = zones.get(el);
+    const texte = etat.texte ?? "";
+    const fautif = texte.slice(s.debut, s.fin);
+    const r = etat.zone.rectangle(s);
+    if (!r) return;
+
+    bulle = document.createElement("div");
+    bulle.className = "bulle";
+    bulle.setAttribute("role", "dialog");
+    bulle.setAttribute("aria-label", `Correction Virgule : ${fautif}`);
+    // Cliquer dans la bulle ne doit pas retirer le curseur de la zone de texte.
+    bulle.addEventListener("mousedown", (e) => e.preventDefault());
+
+    const famille = document.createElement("div");
+    famille.className = "famille";
+    famille.textContent = s.famille;
+    famille.style.color = COULEURS[s.famille] ?? COULEURS.orthographe;
+    const message = document.createElement("div");
+    message.className = "message";
+    message.textContent = s.message;
+    bulle.append(famille, message);
+
+    const suggestions = (s.suggestions ?? []).filter((x) => x && x !== fautif).slice(0, 4);
+    if (suggestions.length) {
+      const choix = document.createElement("div");
+      choix.className = "choix";
+      for (const sug of suggestions) {
+        choix.append(
+          bouton("suggestion", sug, () => {
+            fermerBulle();
+            if (!etat.zone.remplacer(s, fautif, sug)) analyser(el);
+          }),
+        );
+      }
+      bulle.append(choix);
+    }
+
+    const bas = document.createElement("div");
+    bas.className = "bas";
+    const marque = document.createElement("span");
+    marque.className = "marque";
+    marque.textContent = "Virgule";
+    bas.append(
+      bouton("lien", "Ignorer", () => {
+        ignorees.add(cle(s, texte));
+        fermerBulle();
+        montrer(el);
+      }),
+      marque,
+    );
+    bulle.append(bas);
+    racine.append(bulle);
+
+    // Sous la faute, sans sortir de l'écran.
+    const largeur = bulle.offsetWidth;
+    const gauche = Math.max(8, Math.min(r.left, innerWidth - largeur - 8));
+    let haut = r.bottom + 6;
+    if (haut + bulle.offsetHeight > innerHeight - 8) haut = r.top - bulle.offsetHeight - 6;
+    bulle.style.left = `${gauche + scrollX}px`;
+    bulle.style.top = `${haut + scrollY}px`;
+  }
+
+  // ── Écoute de la page ──────────────────────────────────────────────────────────
+
+  /** Élément où l'on peut écrire et que Virgule corrige, ou `null`. */
+  function zoneDe(el) {
+    if (el instanceof HTMLTextAreaElement) return el.readOnly || el.disabled ? null : el;
+    if (el instanceof HTMLElement && el.isContentEditable) {
+      // Racine de l'éditeur : le plus haut parent encore modifiable.
+      let racineEditeur = el;
+      while (racineEditeur.parentElement?.isContentEditable) racineEditeur = racineEditeur.parentElement;
+      return racineEditeur;
+    }
+    return null;
   }
 
   document.addEventListener(
     "focusin",
     (e) => {
-      const el = e.target;
-      if (!convient(el)) return;
+      const el = zoneDe(e.target);
+      if (!el) return;
       suivre(el);
       placer(el);
-      if (el.value.trim()) analyser(el);
+      if (zones.get(el).zone.texte().trim()) analyser(el);
+    },
+    true,
+  );
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && bulle) {
+        e.stopPropagation();
+        fermerBulle();
+      }
+    },
+    true,
+  );
+  document.addEventListener(
+    "mousedown",
+    (e) => {
+      // La racine est fermée : vu de la page, un clic dans la bulle vient de l'hôte (seule
+      // la bulle y reçoit les clics).
+      if (bulle && !e.composedPath().includes(hote)) fermerBulle();
     },
     true,
   );
   // La page défile ou change de taille : les calques suivent leur zone.
-  const replacer = () => zones.forEach((_, z) => placer(z));
+  const replacer = () => {
+    fermerBulle();
+    zones.forEach((_, el) => placer(el));
+  };
   addEventListener("scroll", replacer, { capture: true, passive: true });
   addEventListener("resize", replacer, { passive: true });
 
   // Injecté alors qu'on écrit déjà dans une zone : on la prend tout de suite.
-  if (convient(document.activeElement)) {
-    suivre(document.activeElement);
-    analyser(document.activeElement);
+  const active = zoneDe(document.activeElement);
+  if (active) {
+    suivre(active);
+    analyser(active);
   }
 })();
