@@ -1,6 +1,6 @@
 # Virgule — feuille de route
 
-Version 0.1 du document, 11 décembre 2026. Le détail de chaque fonction est dans le
+Version 0.2 du document, 13 décembre 2026. Le détail de chaque fonction est dans le
 [cahier des charges](CAHIER-DES-CHARGES.md).
 
 Cette feuille de route est indicative : l'ordre peut changer selon les retours des
@@ -16,7 +16,7 @@ utilisateurs et les contributions.
 
 ## Jusqu'à la version 1.0
 
-Toutes ces étapes sont faites. Version actuelle : **1.2.0** (13 décembre 2026).
+Toutes ces étapes sont faites. Version actuelle : **1.3.0** (13 décembre 2026).
 
 | Version | Thème | Contenu principal |
 |---|---|---|
@@ -37,7 +37,7 @@ difficulté (● facile, ●● moyenne, ●●● difficile).
 
 | Idée | Intérêt | Difficulté |
 |---|---|---|
-| **Extension navigateur** (Chrome, Firefox, Edge) qui souligne les fautes pendant la frappe, branchée sur Virgule installé localement | ★★★ | ●● |
+| **Extension navigateur** (Chrome, Firefox, Edge) qui souligne les fautes pendant la frappe, branchée sur Virgule installé localement — *en cours : version d'essai pour Chrome et Edge dans la 1.3.0 ; restent les boutiques et Firefox* | ★★★ | ●● |
 | **Module LibreOffice** et **complément Word** | ★★ | ●● |
 | **Soulignement en temps réel dans toutes les applications** Windows (via l'accessibilité du système) | ★★★ | ●●● |
 | **Bulle flottante** près de la sélection, à la manière d'un menu contextuel, sans ouvrir la fenêtre | ★★ | ●● |
@@ -88,7 +88,7 @@ difficulté (● facile, ●● moyenne, ●●● difficile).
 | Idée | Intérêt | Difficulté |
 |---|---|---|
 | **Modèle de correction spécialisé en français**, entraîné par le projet sur un corpus libre, petit et rapide | ★★★ | ●●● |
-| Bibliothèque de règles Virgule ouverte aux contributions, avec un éditeur de règles graphique | ★★ | ●● |
+| Bibliothèque de règles Virgule ouverte aux contributions, avec un éditeur de règles graphique — *plus de 100 règles déjà, testées sur cinq corpus* | ★★ | ●● |
 | Évaluation publique des modèles d'IA sur le corpus français de Virgule (classement mis à jour) | ★★ | ● |
 | Moteur d'IA intégré (llama.cpp embarqué) pour se passer d'Ollama | ★★ | ●● |
 | Correction sur processeur graphique AMD et Intel optimisée | ★ | ●● |
@@ -114,6 +114,6 @@ difficulté (● facile, ●● moyenne, ●●● difficile).
 
 ## Comment proposer une idée
 
-Une fois le dépôt publié : ouvrir une « issue » GitHub avec l'étiquette `idée`, en
+Ouvrir une « issue » GitHub avec l'étiquette `idée`, en
 décrivant le besoin plutôt que la solution (« je voudrais corriger mes textes dans
 Gmail sans copier-coller » plutôt que « faire une extension »).
