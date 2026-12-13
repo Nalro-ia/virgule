@@ -9,6 +9,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Corrigé
+
+- Extension : la bulle de correction restait invisible ou se refermait aussitôt dans les
+  fenêtres modales qui défilent au clic (la fenêtre de publication de LinkedIn, par exemple).
+
 ## [1.3.0] — 2026-12-13
 
 ### Ajouté

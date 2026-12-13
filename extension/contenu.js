@@ -85,6 +85,30 @@
   racine.append(style);
   document.documentElement.append(hote);
 
+  /** Coin haut-gauche du calque à l'écran : les positions se calculent depuis lui. */
+  function origine() {
+    const o = hote.getBoundingClientRect();
+    return { x: o.left, y: o.top };
+  }
+
+  /**
+   * Une fenêtre modale (`<dialog>` ouvert en modal, `popover`) passe au premier plan, au-dessus
+   * de toute la page, et rend le reste inerte : le calque doit vivre dedans pour rester
+   * visible et cliquable. Hors de ces fenêtres, il revient sur la page.
+   */
+  function rattacher(el) {
+    let haut = null;
+    try {
+      haut = el.closest("dialog:modal, :popover-open");
+    } catch {
+      // navigateur sans ces sélecteurs : on garde la page
+    }
+    const parent = haut ?? document.documentElement;
+    if (hote.parentNode === parent) return;
+    parent.append(hote);
+    zones.forEach((_, z) => placer(z)); // l'origine a changé
+  }
+
   // Surlignage des éditeurs riches : une feuille de style adoptée (aucun élément ajouté
   // à la page) et un surlignage par famille de fautes.
   const surlignages = {};
@@ -173,8 +197,9 @@
       const r = this.el.getBoundingClientRect();
       const m = this.miroir.style;
       for (const p of STYLES) m[p] = calcule[p];
-      m.left = `${r.left + scrollX}px`;
-      m.top = `${r.top + scrollY}px`;
+      const o = origine();
+      m.left = `${r.left - o.x}px`;
+      m.top = `${r.top - o.y}px`;
       m.width = `${r.width}px`;
       m.height = `${r.height}px`;
       m.boxSizing = "border-box";
@@ -316,8 +341,9 @@
     }
     etat.zone.placer();
     const r = el.getBoundingClientRect();
-    etat.pastille.style.left = `${r.right + scrollX - 8}px`;
-    etat.pastille.style.top = `${r.bottom + scrollY - 8}px`;
+    const o = origine();
+    etat.pastille.style.left = `${r.right - o.x - 8}px`;
+    etat.pastille.style.top = `${r.bottom - o.y - 8}px`;
   }
 
   function montrer(el) {
@@ -383,6 +409,7 @@
   function fermerBulle() {
     bulle?.remove();
     bulle = null;
+    bulleDe = null;
   }
 
   function ouvrirBulleAuCurseur(el) {
@@ -408,8 +435,8 @@
     const etat = zones.get(el);
     const texte = etat.texte ?? "";
     const fautif = texte.slice(s.debut, s.fin);
-    const r = etat.zone.rectangle(s);
-    if (!r) return;
+    if (!etat.zone.rectangle(s)) return;
+    rattacher(el);
 
     bulle = document.createElement("div");
     bulle.className = "bulle";
@@ -457,14 +484,28 @@
     );
     bulle.append(bas);
     racine.append(bulle);
+    bulleDe = { el, s };
+    placerBulle();
+  }
 
-    // Sous la faute, sans sortir de l'écran.
+  /** Faute de la bulle ouverte, pour la replacer quand la page défile. */
+  let bulleDe = null;
+
+  /** Place la bulle sous sa faute, sans sortir de l'écran ; la ferme si la faute a disparu. */
+  function placerBulle() {
+    if (!bulle || !bulleDe) return;
+    const r = zones.get(bulleDe.el)?.zone.rectangle(bulleDe.s);
+    if (!r || r.bottom < 0 || r.top > innerHeight) {
+      fermerBulle();
+      return;
+    }
     const largeur = bulle.offsetWidth;
     const gauche = Math.max(8, Math.min(r.left, innerWidth - largeur - 8));
     let haut = r.bottom + 6;
     if (haut + bulle.offsetHeight > innerHeight - 8) haut = r.top - bulle.offsetHeight - 6;
-    bulle.style.left = `${gauche + scrollX}px`;
-    bulle.style.top = `${haut + scrollY}px`;
+    const o = origine();
+    bulle.style.left = `${gauche - o.x}px`;
+    bulle.style.top = `${haut - o.y}px`;
   }
 
   // ── Écoute de la page ──────────────────────────────────────────────────────────
@@ -502,6 +543,7 @@
     (e) => {
       const el = zoneDe(e.target);
       if (!el) return;
+      rattacher(el);
       suivre(el);
       placer(el);
       if (zones.get(el).zone.texte().trim()) analyser(el);
@@ -527,10 +569,12 @@
     },
     true,
   );
-  // La page défile ou change de taille : les calques suivent leur zone.
+  // La page défile ou change de taille : les calques et la bulle suivent leur zone. Certains
+  // éditeurs (LinkedIn…) font défiler leur cadre au moindre clic : la bulle ne se ferme que
+  // si sa faute sort de l'écran.
   const replacer = () => {
-    fermerBulle();
     zones.forEach((_, el) => placer(el));
+    placerBulle();
   };
   addEventListener("scroll", replacer, { capture: true, passive: true });
   addEventListener("resize", replacer, { passive: true });
@@ -538,6 +582,7 @@
   // Injecté alors qu'on écrit déjà dans une zone : on la prend tout de suite.
   const active = zoneDe(document.activeElement);
   if (active) {
+    rattacher(active);
     suivre(active);
     analyser(active);
   }
