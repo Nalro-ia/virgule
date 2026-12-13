@@ -26,6 +26,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   concordance des temps (« je pensais qu'il viendra », « tu m'avais dit que tu as
   réglé »), le « ne » oublié (« on a plus le temps »), « quatre-vingts mille », « le
   Ministère de », « vigilent ».
+- Seize règles de plus, venues d'un second corpus Gemini de niveau expert : mur/mûr,
+  plus cour → court, résonner/raisonner, prémices/prémisses, filtre/philtre, quoique/quoi
+  que, sitôt/si tôt, couleurs composées (bleu-marine → bleu marine), pieds-nus, tête-nue,
+  « le plus de… possibles », « Ci-joints les pièces », « les heures qu'il a dormies »,
+  « il en a commises », « beaucoup de temps ont », « appèle », « jète ».
 - Corpus externe (`npm run corpus -- --externe`) : phrases écrites par Gemini,
   vérifiées une à une, jamais vues en écrivant les règles.
 - Corpus difficile de 166 pièges et 84 phrases justes (`npm run corpus -- --difficile`),
@@ -38,6 +43,9 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   souvenirs », « elles se sont parlé », « dès qu'elle le pourrait » dans un récit au
   passé, « deux cent un visiteurs », et répétitions de nombres ou d'unités (« vingt-quatre
   heures sur vingt-quatre »).
+- LanguageTool : plus d'alerte sur « le tribunal a statué », « leurs efforts mêmes »,
+  « ce sont de véritables chefs-d'œuvre ». Les noms propres après « place, rue, chez… »
+  (« place Bellecour ») ne sont plus signalés comme fautes d'orthographe.
 - LanguageTool : fausses alertes écartées sur « les heures que j'ai dormi » et « elles
   sont tout étonnées ».
 - « Le train a traversé » n'est plus pris pour « à travers », « un mois ou je m'abonne »

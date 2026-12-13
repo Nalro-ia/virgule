@@ -70,7 +70,18 @@ export const REGLES_LT_DESACTIVEES = [
 export function ecarterFaussesAlertesLT(signalements: Signalement[], texte: string): Signalement[] {
   return signalements
     .filter((s) => {
-      if (s.regle === "lt_WRONG_ETRE_VPPA") return !/(?:^|[\s'’])(?:se|s['’]|me|m['’]|te|t['’]|nous|vous)\s*$/iu.test(texte.slice(0, s.debut));
+      if (s.regle === "lt_WRONG_ETRE_VPPA") {
+        if (/(?:^|[\s'’])(?:se|s['’]|me|m['’]|te|t['’]|nous|vous)\s*$/iu.test(texte.slice(0, s.debut))) return false;
+        // « le tribunal a statué » : avoir est juste, sauf avec un verbe qui se conjugue avec être.
+        const [aux, participe = ""] = texte.slice(s.debut, s.fin).replace(/[.,;!?]+$/u, "").split(/\s+/u);
+        if (/^(?:a|ai|as|avons|avez|ont|avait|avaient)$/iu.test(aux) && !VERBES_ETRE.test(participe)) return false;
+      }
+      // « leurs efforts mêmes » : après le nom, « même » est adjectif et s'accorde.
+      if (s.regle === "lt_CONFUSION_MEMES_MEME") return !/(?:^|\s)(?:les|des|ces|leurs|mes|tes|ses|nos|vos)\s+\p{L}+[sx]\s+$/iu.test(texte.slice(0, s.debut));
+      // « ce sont de véritables chefs-d'œuvre » : « ce sont » devant un pluriel est juste.
+      if (s.regle === "lt_CEST_CE_SONT") return !/^\s+(?:des|les|ces|mes|tes|ses|nos|vos|leurs|de|d['’]|deux|trois|quatre|plusieurs|eux|elles)\s/iu.test(texte.slice(s.fin));
+      // « place Bellecour » : nom propre après un nom de lieu.
+      if (s.regle === "lt_FR_SPELLING_RULE" && /^\p{Lu}/u.test(texte.slice(s.debut, s.fin))) return !LIEU_AVANT.test(texte.slice(0, s.debut));
       // « mes mails avaient disparu et même mon profil avait été supprimé » : après « et même »,
       // « voire »… le verbe s'accorde avec le dernier sujet, au singulier.
       // « les heures que j'ai dormi » : un verbe sans complément direct ne s'accorde jamais.
@@ -110,6 +121,11 @@ const INTRANSITIFS = /^(?:dormi|duré|régné|existé|ri|souri|nui|plu|menti|suf
 
 const INFINITIFS_SANS_COD =
   /^(?:tomber|éclore|pousser|naître|mourir|venir|partir|arriver|entrer|courir|pleurer|rire|sourire|dormir|danser|grandir|fleurir|briller|disparaître|vieillir|marcher|nager|rouler|couler|trembler|sauter|crier|revenir|s['’]\p{L}+)$/iu;
+const VERBES_ETRE =
+  /^(?:allée?s?|venue?s?|partie?s?|arrivée?s?|née?s?|morte?s?|restée?s?|devenue?s?|entrée?s?|sortie?s?|montée?s?|descendue?s?|tombée?s?|retournée?s?|revenue?s?|rentrée?s?|parvenue?s?|intervenue?s?|survenue?s?|décédée?s?|demeurée?s?)$/iu;
+/** Mot qui annonce un nom propre de lieu ou de personne. */
+export const LIEU_AVANT =
+  /(?:^|\s)(?:place|rue|avenue|boulevard|quai|cours|impasse|allée|chemin|gare|pont|parc|square|lycée|collège|hôpital|musée|château|église|chez|M\.|Mme|monsieur|madame|famille)\s+$/iu;
 const PRONOMINAUX_INVARIABLES = /^(?:parlé|téléphoné|souri|ri|nui|plu|déplu|menti|ressemblé|succédé|suffi|survécu|écrit|dit|demandé|répondu|succombé)$/iu;
 
 const SUJET_SINGULIER_GRADATION =

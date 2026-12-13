@@ -68,6 +68,8 @@ var VirguleGrammalecte = (function () {
       });
     }
     for (const e of correcteur.parseParagraph(texte)) {
+      // « place Bellecour », « chez Dupont » : nom propre inconnu du dictionnaire.
+      if (/^\p{Lu}/u.test(e.sValue) && /(?:^|\s)(?:place|rue|avenue|boulevard|quai|cours|impasse|allée|chemin|gare|pont|parc|square|lycée|collège|hôpital|musée|château|église|chez|M\.|Mme|monsieur|madame|famille)\s+$/iu.test(texte.slice(0, e.nStart))) continue;
       // Un mot déjà signalé par la grammaire n'est pas signalé une seconde fois.
       if (erreurs.some((g) => g.debut < e.nEnd && g.fin > e.nStart)) continue;
       const suggestions = [];
