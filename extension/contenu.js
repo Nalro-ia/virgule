@@ -16,6 +16,9 @@
 (() => {
   if (window.__virgule) return; // déjà injecté (« cette fois » puis « toujours »)
   window.__virgule = true;
+  const { siteExclu, champSensible } = globalThis.virguleExclusions ?? {};
+  // Sans les règles d'exclusion, ou sur un site de banque ou de paiement : on ne lit rien.
+  if (!champSensible || siteExclu(location.hostname)) return;
 
   const DELAI_MS = 700;
   const COULEURS = {
@@ -466,16 +469,32 @@
 
   // ── Écoute de la page ──────────────────────────────────────────────────────────
 
-  /** Élément où l'on peut écrire et que Virgule corrige, ou `null`. */
+  /** Description d'un champ pour `champSensible` (exclusions.js). */
+  function decrire(el) {
+    const etiquettes = [...(el.labels ?? [])].map((l) => l.textContent);
+    const liee = el.getAttribute("aria-labelledby");
+    if (liee) for (const id of liee.split(/\s+/)) etiquettes.push(document.getElementById(id)?.textContent ?? "");
+    return {
+      type: el.getAttribute("type"),
+      autocomplete: el.getAttribute("autocomplete"),
+      nom: el.getAttribute("name"),
+      id: el.id,
+      aide: [el.getAttribute("placeholder"), el.getAttribute("aria-label"), el.getAttribute("title")].filter(Boolean).join(" "),
+      etiquette: etiquettes.join(" "),
+      formulaireAvecMotDePasse: !!el.closest("form")?.querySelector('input[type="password"]'),
+    };
+  }
+
+  /** Élément où l'on peut écrire et que Virgule corrige, ou `null` (champ sensible compris). */
   function zoneDe(el) {
-    if (el instanceof HTMLTextAreaElement) return el.readOnly || el.disabled ? null : el;
-    if (el instanceof HTMLElement && el.isContentEditable) {
+    let zone = null;
+    if (el instanceof HTMLTextAreaElement) zone = el.readOnly || el.disabled ? null : el;
+    else if (el instanceof HTMLElement && el.isContentEditable) {
       // Racine de l'éditeur : le plus haut parent encore modifiable.
-      let racineEditeur = el;
-      while (racineEditeur.parentElement?.isContentEditable) racineEditeur = racineEditeur.parentElement;
-      return racineEditeur;
+      zone = el;
+      while (zone.parentElement?.isContentEditable) zone = zone.parentElement;
     }
-    return null;
+    return zone && !champSensible(decrire(zone)) ? zone : null;
   }
 
   document.addEventListener(

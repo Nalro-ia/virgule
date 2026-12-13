@@ -4,9 +4,24 @@ L'extension corrige ce que tu écris dans les zones de texte des sites web, en p
 Virgule installé sur ton ordinateur. Ton texte ne quitte jamais ton PC. La conception
 complète est dans [docs/EXTENSION.md](../docs/EXTENSION.md).
 
-État : **version d'essai** (0.2). Elle corrige les grandes zones de texte (`textarea`)
-et les éditeurs riches (Gmail, Outlook, LinkedIn…). Les exclusions renforcées (cartes,
-codes, sites de banque) arrivent ensuite.
+État : **version d'essai** (0.3). Elle corrige les grandes zones de texte (`textarea`)
+et les éditeurs riches (Gmail, Outlook, LinkedIn…).
+
+## Ce qu'elle ne lit jamais
+
+Même sur un site activé, l'extension ignore :
+
+- les champs de mot de passe, et tout champ d'un formulaire qui contient un mot de passe
+  (connexion, inscription) ;
+- les champs de carte bancaire, cryptogramme, date d'expiration, IBAN, RIB, code PIN,
+  code de vérification ou à usage unique, numéro de sécurité sociale (repérés par leur
+  nom, leur étiquette, leur aide ou leur valeur `autocomplete`) ;
+- les sites de banque, de paiement, de cryptomonnaie et d'administration sensible
+  (impôts, Ameli, CAF…), et tout site dont le nom contient « banque » ou « bank » : elle
+  n'y lit rien et refuse de s'y activer.
+
+La liste et les règles sont dans `exclusions.js`, testées par
+`tests/unitaires/extension.test.mjs`.
 
 ## L'installer à la main (pour l'essayer)
 
@@ -41,4 +56,5 @@ le nombre de fautes, ou explique ce qui manque (« Ouvre Virgule pour corriger �
 | `fond.js` | service de fond, seul à parler à Virgule (messagerie native) |
 | `popup.html`, `popup.js`, `popup.css` | fenêtre de l'icône : état de Virgule, choix des sites |
 | `contenu.js` | injecté dans les pages activées : souligne les fautes de la zone où l'on écrit, bulle de correction |
+| `exclusions.js` | sites et champs jamais lus |
 | `commun.js` | constantes et messages partagés |

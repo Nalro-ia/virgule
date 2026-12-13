@@ -1,7 +1,12 @@
 // Service de fond : seul à parler à Virgule (messagerie native), et gardien de la liste des
 // sites où l'extension corrige d'elle-même.
 
+import "./exclusions.js";
 import { NOM_HOTE, motifDuSite } from "./commun.js";
+
+const { siteExclu } = globalThis.virguleExclusions;
+/** Fichiers injectés dans une page : les règles d'exclusion d'abord. */
+const SCRIPTS = ["exclusions.js", "contenu.js"];
 
 const ID_SCRIPT = "virgule";
 
@@ -20,7 +25,7 @@ function versVirgule(message) {
 async function sitesActifs() {
   const { sites = [] } = await chrome.storage.local.get("sites");
   const { origins = [] } = await chrome.permissions.getAll();
-  return sites.filter((s) => origins.includes(s));
+  return sites.filter((s) => origins.includes(s) && !siteExclu(new URL(s.replace("/*", "/")).hostname));
 }
 
 /** Script de correction injecté d'office sur les sites choisis « toujours ». */
@@ -29,7 +34,7 @@ async function majScripts() {
   await chrome.scripting.unregisterContentScripts({ ids: [ID_SCRIPT] }).catch(() => {});
   if (actifs.length) {
     await chrome.scripting.registerContentScripts([
-      { id: ID_SCRIPT, matches: actifs, js: ["contenu.js"], runAt: "document_idle", persistAcrossSessions: true },
+      { id: ID_SCRIPT, matches: actifs, js: SCRIPTS, runAt: "document_idle", persistAcrossSessions: true },
     ]);
   }
 }
@@ -56,6 +61,7 @@ chrome.runtime.onMessage.addListener((demande, expediteur, repondre) => {
         if (typeof demande.texte !== "string") return { erreur: "message-illisible" };
         return versVirgule({ type: "analyse", texte: demande.texte });
       case "site-ajoute": {
+        if (siteExclu(new URL(demande.motif.replace("/*", "/")).hostname)) return { erreur: "site-exclu" };
         const { sites = [] } = await chrome.storage.local.get("sites");
         if (!sites.includes(demande.motif)) await chrome.storage.local.set({ sites: [...sites, demande.motif] });
         await majScripts();

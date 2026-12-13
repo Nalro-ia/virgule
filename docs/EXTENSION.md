@@ -1,8 +1,8 @@
 # Extension navigateur — conception
 
 État : **conception validée le 13 décembre 2026** (messagerie native, Chrome et Edge
-d'abord, boutiques plus tard). Étapes 1 à 3 faites : la liaison avec Virgule, et
-une extension à installer à la main (soulignement, bulle, éditeurs riches).
+d'abord, boutiques plus tard). Étapes 1 à 4 faites : la liaison avec Virgule, et
+une extension à installer à la main (soulignement, bulle, éditeurs riches, exclusions).
 
 L'extension corrige ce que tu écris sur le web (courriels, formulaires, réseaux sociaux)
 en s'appuyant sur Virgule installé sur ton PC. Elle doit inspirer confiance, y compris à
@@ -121,5 +121,6 @@ Erreurs : `{"erreur":"…"}` avec `virgule-ferme`, `desactivee`, `trop-long` (pl
    d'un `textarea`. Mode d'emploi : [extension/LISEZMOI.md](../extension/LISEZMOI.md).
 3. ✅ Bulle de correction, champs `contenteditable` (Gmail, Outlook web, LinkedIn), surlignés
    par l'API CSS Custom Highlight sans modifier la page.
-4. Exclusions (mots de passe, cartes, banques) et tests sur une page d'essai.
+4. ✅ Exclusions (mots de passe, cartes, codes, banques), dans `extension/exclusions.js`,
+   testées en automatique et sur une page piège dans Chrome.
 5. Page « Confidentialité » claire, publication sur les boutiques.

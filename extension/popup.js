@@ -1,12 +1,15 @@
 // Fenêtre de l'icône : état de la liaison avec Virgule, et choix des sites où corriger.
 
+import "./exclusions.js";
 import { message, motifDuSite } from "./commun.js";
+
+const { siteExclu } = globalThis.virguleExclusions;
 
 const $ = (id) => document.getElementById(id);
 const envoyer = (demande) => chrome.runtime.sendMessage(demande);
 
 async function injecter(onglet) {
-  await chrome.scripting.executeScript({ target: { tabId: onglet.id }, files: ["contenu.js"] });
+  await chrome.scripting.executeScript({ target: { tabId: onglet.id }, files: ["exclusions.js", "contenu.js"] });
 }
 
 async function afficher() {
@@ -27,8 +30,13 @@ async function afficher() {
     $("special").hidden = false;
     return;
   }
+  const nomDuSite = new URL(onglet.url).hostname;
+  if (siteExclu(nomDuSite)) {
+    $("exclu").hidden = false;
+    return;
+  }
   $("site").hidden = false;
-  $("nom-site").textContent = new URL(onglet.url).hostname;
+  $("nom-site").textContent = nomDuSite;
   const { actif } = await envoyer({ type: "site-actif", adresse: onglet.url });
   $("inactif").hidden = actif;
   $("actif").hidden = !actif;

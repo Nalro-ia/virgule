@@ -26,7 +26,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   port réseau ouvert ; la désinstallation retire cette inscription.
 - Première version de l'extension (dossier `extension/`, à installer à la main) : activée
   site par site, elle souligne les fautes des zones de texte et des éditeurs riches (Gmail,
-  Outlook, LinkedIn) ; un clic sur une faute ouvre une bulle avec les corrections.
+  Outlook, LinkedIn) ; un clic sur une faute ouvre une bulle avec les corrections. Elle ne
+  lit jamais les mots de passe, cartes, codes et IBAN, ni les sites de banque et de paiement.
 
 ## [1.2.0] — 2026-12-13
 

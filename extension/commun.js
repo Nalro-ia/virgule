@@ -10,6 +10,7 @@ export const MESSAGES = {
   "non-installe": "Virgule n'est pas installé, ou l'option « Corriger aussi dans Chrome et Edge » n'est pas cochée dans ses réglages.",
   "trop-long": "Texte trop long pour être corrigé ici : ouvre-le dans Virgule.",
   "delai-depasse": "Virgule a mis trop de temps à répondre.",
+  "site-exclu": "Pour ta sécurité, Virgule ne corrige pas sur ce site.",
 };
 
 export function message(code) {
