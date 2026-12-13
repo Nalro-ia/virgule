@@ -251,7 +251,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     famille: "grammaire",
     // « elle et repartie » : entre un pronom sujet et un participe passé, il faut le verbe être.
     motif: new RegExp(
-      `${DEBUT_MOT}(?:[Ii]l|[Ee]lle|[Oo]n|[Cc]e|[Cc]'|qui) (?<f>et) (?=(?:[a-zàâçéèêëîïôûù]+(?:ée|ées|és|ie|ies|ue|ues|ite|ites|ise|ises)|parti|sorti|venu|revenu|devenu|allé|arrivé|tombé|resté|né|mort|fini|perdu)${FIN_MOT})(?!(?:amie|amies|vie|pluie|sortie|partie|année|journée|soirée|idée|équipe|entrée|personne|famille)${FIN_MOT})`,
+      `${DEBUT_MOT}(?:[Ii]l|[Ee]lle|[Oo]n|[Cc]e|[Cc]'|qui) (?<f>et) (?=(?:[a-zàâçéèêëîïôûù]+(?:ée|ées|és|ie|ies|ue|ues|ite|ites|ise|ises)|parti|sorti|venu|revenu|devenu|allé|arrivé|tombé|resté|né|mort|fini|perdu)${FIN_MOT})(?!(?:amie|amies|vie|pluie|sortie|partie|année|journée|soirée|idée|équipe|entrée|personne|famille|que|quelque|quelques|chaque|presque|lorsque|puisque)${FIN_MOT})`,
       "dgu",
     ),
     message: "Confusion : ici, c'est le verbe être (« elle est repartie »), et non « et » qui relie deux mots.",
@@ -259,7 +259,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     confiance: "moyenne",
     exemples: {
       fautes: ["Elle et repartie aussitôt.", "Il et arrivé en retard."],
-      justes: ["Elle est repartie.", "Elle et sa sœur sont venues.", "Elle et son amie sont là.", "Lui et elle et Marie."],
+      justes: ["Elle est repartie.", "Elle et sa sœur sont venues.", "Elle et son amie sont là.", "Lui et elle et Marie.", "Tu t'apitoies sur elle et que tu pries."],
     },
   },
   {
@@ -314,13 +314,13 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     // « le dossier a été envoyer » : après « été » (voix passive), un participe passé.
     // « J'ai été chercher le pain » (familier pour « je suis allé chercher ») n'est pas visé.
     motif: new RegExp(
-      `${DEBUT_MOT}(?:a|ont|avait|avaient|aura|auront|aurait|auraient) été (?<f>(?!(?:chercher|manger|acheter|récupérer|trouver|visiter|déjeuner|dîner|nager|jouer|danser|promener|travailler|voter|marcher|skier|camper|chasser|pêcher|premier|dernier|entier|léger|cher|fier|amer|hier|régulier|singulier|particulier|familier|étranger|ouvrier|policier|banquier|boulanger|pompier|conseiller|officier|chevalier|berger|danger|boucher|super|hiver)${FIN_MOT})[a-zàâçéèêëîïôûù]+er)${FIN_MOT}`,
+      `${DEBUT_MOT}(?<!(?:[Cc]e qui|[Cc]ela|[Çç]a) )(?<![Çç]['’])(?:a|ont|avait|avaient|aura|auront|aurait|auraient|eût) été (?<f>(?!(?:chercher|manger|acheter|récupérer|trouver|visiter|déjeuner|dîner|nager|jouer|danser|promener|travailler|voter|marcher|skier|camper|chasser|pêcher|premier|dernier|entier|léger|cher|fier|amer|hier|régulier|singulier|particulier|familier|étranger|ouvrier|policier|banquier|boulanger|pompier|conseiller|officier|chevalier|berger|danger|boucher|super|hiver)${FIN_MOT})[a-zàâçéèêëîïôûù]+er)${FIN_MOT}`,
       "dgu",
     ),
     message: "Après « été », il faut le participe passé (en -é), pas l'infinitif (en -er) : « le dossier a été envoyé ».",
     suggerer: (f) => [f.replace(/er$/u, "é"), f.replace(/er$/u, "ée"), f.replace(/er$/u, "és")],
     confiance: "haute",
-    exemples: { fautes: ["Le dossier a été envoyer au client.", "Les colis ont été livrer hier."], justes: ["Le dossier a été envoyé.", "Il a été chercher le pain.", "Il a été premier."] },
+    exemples: { fautes: ["Le dossier a été envoyer au client.", "Les colis ont été livrer hier."], justes: ["Le dossier a été envoyé.", "Il a été chercher le pain.", "Il a été premier.", "Ce qui aurait été accuser les échevins."] },
   },
   {
     id: "virgule_et_moi_sommes",
@@ -349,7 +349,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_barbarismes",
     famille: "conjugaison",
     motif: new RegExp(
-      `${DEBUT_MOT}(?<f>faisez|disez|contredites|envoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|renvoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|résoud|absoud|dissoud|croivent|croyent|voyent|courirai|courirais|mourirai|mourirait|acquéra|acquérai|acquérait|\\p{L}+e-s['’]en|connection|connections|vigilents?|vigilentes?|appèle|appèles|appèlent|jète|jètes|jètent)${FIN_MOT}`,
+      `${DEBUT_MOT}(?<f>faisez|disez|(?<=vous )contredites|envoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|renvoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|résoud|absoud|dissoud|croivent|croyent|voyent|courirai|courirais|mourirai|mourirait|acquéra|acquérai|acquérait|\\p{L}+e-s['’]en|connection|connections|vigilents?|vigilentes?|appèle|appèles|appèlent|jète|jètes|jètent)${FIN_MOT}`,
       "dgiu",
     ),
     message: "Forme fautive : ce verbe ou ce mot ne s'écrit pas ainsi.",
@@ -737,7 +737,13 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
         irait: "allait", viendrais: "venais", viendrait: "venait", devrais: "devais", devrait: "devait",
       };
       if (table[m]) return [memeCasse(f, table[m])];
-      if (/er(?:ais|ait|ions|iez|aient)$/u.test(m)) return [f.replace(/r(ais|ait|ions|iez|aient)$/u, "$1")];
+      const premier = f.match(/^(.*?)er(ais|ait|ions|iez|aient)$/u);
+      if (premier) {
+        const [, radical, fin] = premier;
+        if (/g$/u.test(radical) && /^a/u.test(fin)) return [`${radical}e${fin}`];
+        if (/c$/u.test(radical) && /^a/u.test(fin)) return [`${radical.slice(0, -1)}ç${fin}`];
+        return [radical + fin];
+      }
       return [];
     },
     confiance: "haute",
@@ -939,13 +945,13 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_inversion_pluriel",
     famille: "conjugaison",
     motif: new RegExp(
-      `(?<!(?:[Ii]l|[Oo]n|[Jj]e|[Tt]u|[Ee]lle|[Çç]a|[Cc]ela|[Cc]eci|qui|que|le|la|du|au|ce|ne|se|me|te|lui|en|y|[Ii]l n['’]|qu['’]il|qu['’]il n['’]|[Ii]l ne|[Ii]l y) )(?<!['’])(?<![\\p{L}\\p{N}'’-])(?<f>subsiste|reste|existe|demeure|manque|figure|apparaît|règne|vit|habite)(?: encore| toujours| aussi| là| ici)? (?=(?:quelques|plusieurs|de nombreux|de nombreuses|certains|certaines|nombre de|beaucoup de)${FIN_MOT})`,
+      `(?<!(?:[Ii]l|[Oo]n|[Jj]e|[Tt]u|[Ee]lle|[Çç]a|[Cc]ela|[Cc]eci|qui|que|le|la|du|au|ce|ne|se|me|te|lui|en|y|[Ii]l n['’]|qu['’]il|qu['’]il n['’]|[Ii]l ne|[Ii]l y) )(?<!['’])(?<!\\p{L} \\p{Lu}\\p{Ll}+ )(?<![\\p{L}\\p{N}'’-])(?<f>subsiste|reste|existe|demeure|figure|apparaît|règne|vit|habite)(?: encore| toujours| aussi| là| ici)? (?=(?:quelques|plusieurs|de nombreux|de nombreuses|certains|certaines|nombre de|beaucoup de)${FIN_MOT})(?!\\p{L}+(?: \\p{L}+)? (?:fois|jours|nuits|semaines|mois|ans|années|heures|minutes|siècles|décennies)${FIN_MOT})`,
       "dgu",
     ),
     message: "Accord : quand le sujet est placé après le verbe, le verbe s'accorde quand même avec lui (là subsistent quelques ateliers).",
     suggerer: (f) => [f.replace(/aît$/u, "aissent").replace(/e$/u, "ent").replace(/it$/u, "ivent")],
     confiance: "moyenne",
-    exemples: { fautes: ["Dans ce village subsiste encore quelques ateliers.", "Ici vit plusieurs familles."], justes: ["Dans ce village subsistent quelques ateliers.", "Il reste quelques places.", "Il ne reste que deux places.", "Ce qui reste de nombreux efforts.", "On manque quelques fautes.", "Elle habite plusieurs mois ici."] },
+    exemples: { fautes: ["Dans ce village subsiste encore quelques ateliers.", "Ici vit plusieurs familles."], justes: ["Dans ce village subsistent quelques ateliers.", "Il reste quelques places.", "Il ne reste que deux places.", "Ce qui reste de nombreux efforts.", "On manque quelques fautes.", "Elle habite plusieurs mois ici.", "Pendant la rencontre, Bart Starr manque plusieurs occasions.", "Le terme, qui signifie « diviser », apparaît plusieurs fois dans la Bible."] },
   },
   {
     id: "virgule_cod_avant_pluriel",

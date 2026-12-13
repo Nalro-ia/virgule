@@ -46,3 +46,15 @@ test("corpus externe n° 3 (sans LanguageTool)", () => {
   assert.ok(r.tauxDetection >= 0.85, `détection ${r.tauxDetection} < 0.85`);
   assert.ok(r.tauxFaussesAlertes <= 0.02, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
 });
+
+test("typographie courante : ni exposants ni espaces insécables exigés", async () => {
+  const { createRequire } = await import("node:module");
+  const { charger } = createRequire(import.meta.url)("../outils/grammalecte-node.cjs");
+  const signale = (moteur, t) => JSON.parse(JSON.stringify(moteur.analyser(t).map((e) => [t.slice(e.debut, e.fin), e.suggestions])));
+  const courant = charger().moteur;
+  assert.deepEqual(signale(courant, "Au XIXe siècle, le 1er mai, il gagna 50 000 euros."), []);
+  assert.deepEqual(signale(courant, "Le 2ème jour."), [["2ème", ["2e", "2ᵉ"]]]);
+  assert.deepEqual(signale(courant, "C'est  une erreur.").length, 1);
+  // En typographie stricte, les exposants restent demandés.
+  assert.ok(signale(charger({ typographieStricte: true }).moteur, "Au XIXe siècle.").length > 0);
+});

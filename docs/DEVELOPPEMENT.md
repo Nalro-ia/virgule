@@ -35,6 +35,7 @@ raccourci Ctrl+Alt+R devient actif.
 | `npm run dev` | lance seulement l'interface dans un navigateur (http://localhost:1420) ; pratique pour travailler l'interface, sans raccourci ni remplacement |
 | `npm test` | tests de la logique et corpus de référence |
 | `npm run corpus` | rapport détaillé sur le corpus (fautes manquées, fausses alertes) |
+| `node outils/chasse.mjs textes.json` | chasse aux fausses alertes sur de gros textes justes (voir « Corpus ») |
 | `npm run check` | vérification des types TypeScript et du code Svelte |
 | `npm run evaluer-ia -- qwen2.5` | note un ou plusieurs modèles Ollama sur le corpus (voir [MODELES-IA.md](MODELES-IA.md)) |
 | `npm run tauri build` | construit l'installeur (dans `src-tauri/target/release/bundle`) |
@@ -125,6 +126,14 @@ autre IA (Gemini) : ils mesurent ce que
 Virgule rate sur des phrases que personne n'a vues en écrivant les règles. Chaque cas y
 a été vérifié, car l'IA s'y trompait souvent. Ajouter
 `--languagetool` mesure avec un serveur LanguageTool local.
+
+**Chasse aux fausses alertes.** `outils/chasse.mjs` analyse de gros textes déjà relus
+(par exemple des articles de qualité de Wikipédia, au format `[{ "titre", "texte" }]`,
+gardés hors du dépôt) et classe tout ce qui y est signalé, règle par règle, avec des
+exemples. Sur un texte relu, presque chaque signalement est une fausse alerte : c'est la
+mesure la plus directe du « bruit ». Première passe (120 articles, 6,4 millions de
+caractères) : elle a fait taire les exposants typographiques (« XIXe », « 1er »), les
+espaces insécables invisibles (« 50 000 ») et les noms propres répétés.
 
 Avant de garder une nouvelle règle Virgule, la passer aussi sur les milliers de phrases
 d'exemple **correctes** du fichier `org/languagetool/rules/fr/grammar.xml` de LanguageTool :

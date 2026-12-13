@@ -13,10 +13,11 @@ var VirguleGrammalecte = (function () {
 
   const MAX_SUGGESTIONS = 8;
   let correcteur = null;
+  let stricte = false;
 
   /** Options Grammalecte selon les réglages de Virgule. */
   function options(reglages) {
-    const stricte = Boolean(reglages && reglages.typographieStricte);
+    stricte = Boolean(reglages && reglages.typographieStricte);
     return new Map([
       // L'apostrophe droite et l'espace insécable multiplient les remarques sans
       // intérêt dans un message courant : signalées seulement en typographie stricte.
@@ -57,13 +58,28 @@ var VirguleGrammalecte = (function () {
     for (const e of gc_engine.parse(texte, "FR", false, null, false)) {
       // « deux cent un visiteurs » : « un » fait partie d'un nombre, le nom reste au pluriel.
       if (/^g3__gn_un_/.test(e.sRuleId) && /(?:vingt|trente|quarante|cinquante|soixante|cent|mille)(?:-| et | )un[e]?\s+$/i.test(texte.slice(0, e.nStart))) continue;
+      let suggestions = e.aSuggestions || [];
+      if (!stricte) {
+        // « 1er », « XIXe », « 3e » sont justes ; seule la typographie soignée les veut
+        // en exposant (1ᵉʳ, XIXᵉ). Signalés seulement en typographie stricte.
+        if (/_exposants__/.test(e.sRuleId)) continue;
+        // « 50 000 » → « 50 000 » : seule l'espace change (insécable), rien de visible.
+        const sansEspaces = (x) => x.replace(/[\u00a0\u202f]/g, " ");
+        const original = sansEspaces(texte.slice(e.nStart, e.nEnd));
+        if (suggestions.length && suggestions.every((x) => sansEspaces(x) === original)) continue;
+        // « 2ème » → « 2e » d'abord (au clavier), puis la forme en exposant « 2ᵉ ».
+        suggestions = suggestions.flatMap((x) => {
+          const simple = x.replace(/[ᵉʳᵈˢ]/g, (c) => ({ ᵉ: "e", ʳ: "r", ᵈ: "d", ˢ: "s" })[c]);
+          return simple !== x ? [simple, x] : [x];
+        });
+      }
       erreurs.push({
         debut: e.nStart,
         fin: e.nEnd,
         type: e.sType,
         regle: e.sRuleId,
         message: e.sMessage,
-        suggestions: e.aSuggestions || [],
+        suggestions,
         lien: e.URL || "",
       });
     }
