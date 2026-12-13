@@ -13,6 +13,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 - Extension : la bulle de correction restait invisible ou se refermait aussitôt dans les
   fenêtres modales qui défilent au clic (la fenêtre de publication de LinkedIn, par exemple).
+- Extension : les boutons disent « Souligner les fautes » au lieu de « Corriger », et une
+  ligne rappelle de cliquer sur un mot souligné pour le corriger.
 
 ## [1.3.0] — 2026-12-13
 

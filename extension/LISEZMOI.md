@@ -37,9 +37,9 @@ La liste et les règles sont dans `exclusions.js`, testées par
 
 Sur un site, clique sur l'icône Virgule :
 
-- **Corriger sur cette page** : seulement pour cet onglet, jusqu'à ce que tu le recharges ;
-- **Toujours corriger sur ce site** : le navigateur te demande l'accord pour ce site
-  seulement ; tu peux le retirer à tout moment avec « Ne plus corriger sur ce site ».
+- **Souligner les fautes sur cette page** : seulement pour cet onglet, jusqu'à ce que tu le recharges ;
+- **Toujours souligner sur ce site** : le navigateur te demande l'accord pour ce site
+  seulement ; tu peux le retirer à tout moment avec « Ne plus souligner sur ce site ».
 
 Les fautes sont soulignées dans la couleur de leur famille (orthographe en rouge,
 grammaire en bleu, conjugaison en violet). **Clique sur un mot souligné** : une bulle
