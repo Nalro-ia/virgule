@@ -15,6 +15,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   fenêtres modales qui défilent au clic (la fenêtre de publication de LinkedIn, par exemple).
   Le calque de l'extension s'affiche désormais au premier plan du navigateur, au-dessus de
   toutes les fenêtres des sites.
+- Extension : après une correction ou pendant la frappe, les autres fautes restent
+  soulignées à leur place au lieu de disparaître quelques secondes.
 - Extension : les boutons disent « Souligner les fautes » au lieu de « Corriger », et une
   ligne rappelle de cliquer sur un mot souligné pour le corriger.
 

@@ -159,6 +159,25 @@
     return retenus;
   }
 
+  /**
+   * Le texte vient de changer (frappe, correction) : on garde les fautes que la modification
+   * n'a pas touchées, décalées à leur nouvelle place, au lieu de tout effacer en attendant la
+   * prochaine analyse. Une faute qui touche la partie modifiée disparaît.
+   */
+  function decaler(signalements, avant, apres) {
+    if (avant == null) return [];
+    const max = Math.min(avant.length, apres.length);
+    let debut = 0;
+    while (debut < max && avant[debut] === apres[debut]) debut++;
+    let fin = 0;
+    while (fin < max - debut && avant[avant.length - 1 - fin] === apres[apres.length - 1 - fin]) fin++;
+    const finAvant = avant.length - fin;
+    const ecart = apres.length - avant.length;
+    return signalements
+      .filter((x) => x.fin < debut || x.debut > finAvant)
+      .map((x) => (x.debut > finAvant ? { ...x, debut: x.debut + ecart, fin: x.fin + ecart } : x));
+  }
+
   // ── Les deux sortes de zones ───────────────────────────────────────────────────
 
   /** Champ `textarea`, souligné par un calque miroir. */
@@ -339,7 +358,7 @@
     pastille.className = "pastille";
     pastille.hidden = true;
     racine.append(pastille);
-    const etat = { zone, pastille, texte: null, numero: 0, minuterie: 0, signalements: [], montres: [] };
+    const etat = { zone, pastille, texte: null, base: null, numero: 0, minuterie: 0, signalements: [], montres: [] };
     zones.set(el, etat);
     el.addEventListener("input", () => planifier(el));
     el.addEventListener("click", () => ouvrirBulleAuCurseur(el));
@@ -385,10 +404,12 @@
     const etat = zones.get(el);
     clearTimeout(etat.minuterie);
     fermerBulle();
-    // Le texte vient de changer : les anciens soulignements ne tombent plus juste.
-    etat.signalements = [];
-    etat.montres = [];
-    etat.zone.dessiner([]);
+    // Les autres fautes restent soulignées, à leur nouvelle place, jusqu'à la prochaine analyse.
+    const texte = etat.zone.texte();
+    etat.signalements = decaler(etat.signalements, etat.base, texte);
+    etat.base = texte;
+    etat.decale = true; // à revérifier, même si le texte redevient celui déjà analysé (Ctrl+Z)
+    montrer(el);
     etat.minuterie = setTimeout(() => analyser(el), DELAI_MS);
   }
 
@@ -396,7 +417,8 @@
     const etat = zones.get(el);
     if (!etat) return;
     const texte = etat.zone.texte();
-    if (texte === etat.texte) return;
+    if (texte === etat.texte && !etat.decale) return;
+    etat.decale = false;
     etat.texte = texte;
     if (!texte.trim()) {
       pastille(el, "", "");
@@ -416,6 +438,7 @@
       return;
     }
     etat.signalements = reponse?.signalements ?? [];
+    etat.base = texte;
     montrer(el);
   }
 
@@ -450,7 +473,7 @@
   function ouvrirBulle(el, s) {
     fermerBulle();
     const etat = zones.get(el);
-    const texte = etat.texte ?? "";
+    const texte = etat.base ?? "";
     const fautif = texte.slice(s.debut, s.fin);
     if (!etat.zone.rectangle(s)) return;
     rattacher(el);
