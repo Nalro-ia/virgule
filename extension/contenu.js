@@ -52,7 +52,12 @@
   // ── Ce que Virgule affiche : dans une racine fermée, hors d'atteinte de la page ──────
 
   const hote = document.createElement("virgule-calque");
-  hote.style.cssText = "position:absolute;top:0;left:0;width:0;height:0;z-index:2147483646;pointer-events:none;";
+  // Le calque est un « popover » : le navigateur l'affiche au premier plan, au-dessus de tout
+  // ce que la page empile (fenêtres de publication, voiles), quel que soit leur z-index.
+  hote.popover = "manual";
+  hote.style.cssText =
+    "position:fixed;inset:auto;top:0;left:0;width:0;height:0;margin:0;padding:0;border:0;" +
+    "overflow:visible;background:transparent;color:inherit;z-index:2147483646;pointer-events:none;";
   const racine = hote.attachShadow({ mode: "closed" });
   const style = document.createElement("style");
   style.textContent = `
@@ -84,6 +89,17 @@
   `;
   racine.append(style);
   document.documentElement.append(hote);
+  auPremierPlan();
+
+  /** Remet le calque au-dessus de tout, y compris ce que la page a ouvert depuis. */
+  function auPremierPlan() {
+    try {
+      if (hote.matches(":popover-open")) hote.hidePopover();
+      hote.showPopover();
+    } catch {
+      // navigateur sans popover : le z-index fait ce qu'il peut
+    }
+  }
 
   /** Coin haut-gauche du calque à l'écran : les positions se calculent depuis lui. */
   function origine() {
@@ -105,7 +121,8 @@
     }
     const parent = haut ?? document.documentElement;
     if (hote.parentNode === parent) return;
-    parent.append(hote);
+    parent.append(hote); // déplacé, le popover se referme : on le rouvre
+    auPremierPlan();
     zones.forEach((_, z) => placer(z)); // l'origine a changé
   }
 
@@ -437,6 +454,7 @@
     const fautif = texte.slice(s.debut, s.fin);
     if (!etat.zone.rectangle(s)) return;
     rattacher(el);
+    auPremierPlan();
 
     bulle = document.createElement("div");
     bulle.className = "bulle";
