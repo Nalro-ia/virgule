@@ -9,6 +9,21 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Corrigé
+
+- Beaucoup moins de fausses alertes, d'après un test sur 120 articles de qualité de
+  Wikipédia (6,4 millions de caractères) :
+  - « XIXe », « 1er », « 3e » ne sont plus signalés (l'exposant XIXᵉ n'est demandé
+    qu'en typographie stricte) ; « 2ème » propose d'abord « 2e » ;
+  - « 50 000 » n'est plus signalé pour une espace insécable invisible ;
+  - les répétitions ignorent les noms propres (Paris, Oxford) et les mots de liaison
+    (après, selon, lors) ;
+  - « Bart Starr manque plusieurs occasions », « apparaît plusieurs fois », « et que tu
+    pries », « des thèses contredites », « ce qui aurait été accuser » ne sont plus
+    signalés.
+- « Même s'il semblerait » proposait « sembleait » : la suggestion est maintenant
+  « semblait » (et « lançait », « mangeait »).
+
 ## [1.3.1] — 2026-12-13
 
 ### Ajouté

@@ -13,6 +13,9 @@ const MOTS_OUTILS = new Set(
     "à a dans par pour sur sous avec sans chez vers entre comme est sont été être avoir ai as avait ont " +
     "fait faire tout tous toute toutes même cela ça c ceci celui celle ceux celles quand alors puis " +
     "peu trop encore déjà là ici oui non " +
+    // Mots de liaison et prépositions longues : leur reprise est normale.
+    "après avant depuis selon lors pendant durant parmi contre ainsi également cependant toutefois afin " +
+    "plusieurs autre autres chaque tel tels telle telles fois part peut peuvent " +
     // Formes des auxiliaires être et avoir : trop fréquentes pour être des répétitions.
     "suis es sommes êtes étais était étions étiez étaient été étant serai seras sera serons serez seront " +
     "serais serait serions seriez seraient sois soit soyons soyez soient fus fut furent " +
@@ -23,7 +26,14 @@ const MOTS_OUTILS = new Set(
 
 /** Nombres en lettres et unités : « vingt-quatre heures sur vingt-quatre », « deux cents euros ». */
 const NOMBRE_OU_UNITE =
-  /^(?:(?:deux|trois|quatre|cinq|six|sept|huit|neuf|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|millions?|milliards?|et|un|une|dix)(?:-|$))+$|^(?:euros?|centimes?|dollars?|heures?|minutes?|secondes?|jours?|semaines?|mois|années?|mètres?|kilomètres?|kilos?|grammes?|litres?|pour-cent)$/u;
+  /^(?:(?:deux|trois|quatre|cinq|six|sept|huit|neuf|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|millions?|milliards?|et|un|une|dix)(?:-|$))+$|^(?:euros?|centimes?|dollars?|heures?|minutes?|secondes?|jours?|semaines?|mois|années?|siècles?|mètres?|kilomètres?|kilos?|grammes?|litres?|pour-cent)$/u;
+
+/** Nom propre : majuscule ailleurs qu'en début de phrase (« Paris », « Oxford »). */
+function nomPropre(texte: string, m: Mot): boolean {
+  if (!/^\p{Lu}/u.test(m.texte)) return false;
+  const avant = texte.slice(Math.max(0, m.debut - 20), m.debut).replace(/[\s«"“(—–-]+$/u, "");
+  return !(m.debut < 20 && !avant) && !/[.!?…:]$/u.test(avant);
+}
 
 /** Lettres d'un mot français (avec apostrophes et traits d'union internes). */
 const MOT = /[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;
@@ -70,9 +80,16 @@ export function repetitions(texte: string, distance = 15): Signalement[] {
   const res: Signalement[] = [];
   const liste = mots(texte);
   const vu = new Map<string, number>(); // forme → rang de la dernière occurrence
+  const propres = new Set<string>(); // formes déjà vues comme noms propres
   liste.forEach((m, rang) => {
     const f = forme(m.texte);
     if (f.length < 4 || MOTS_OUTILS.has(f) || /^\d+$/.test(f) || NOMBRE_OU_UNITE.test(f)) return;
+    // Les noms propres se répètent forcément : pas de synonyme pour « Paris ».
+    if (propres.has(f)) return;
+    if (nomPropre(texte, m)) {
+      propres.add(f);
+      return;
+    }
     const avant = vu.get(f);
     if (avant !== undefined && rang - avant <= distance) {
       // Un saut de paragraphe entre les deux occurrences : on ne signale pas.

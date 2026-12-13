@@ -51,3 +51,12 @@ test("statistiques", () => {
 test("les formes d'être et d'avoir ne sont pas des répétitions", () => {
   assert.deepEqual(repetitions("Il était tard et il était fatigué ; elle avait faim et avait froid."), []);
 });
+
+test("les noms propres et les mots de liaison ne sont pas des répétitions", () => {
+  assert.deepEqual(repetitions("Il a étudié à Oxford, puis il a enseigné à Oxford et à Cambridge."), []);
+  assert.deepEqual(repetitions("Paris est grande. Il aime Paris."), []);
+  assert.deepEqual(repetitions("Selon lui, la date est fausse ; selon elle, elle est juste."), []);
+  assert.deepEqual(repetitions("Au XVIIe siècle et au XVIIIe siècle, la ville grandit."), []);
+  // Un nom commun en début de phrase reste comparé.
+  assert.equal(repetitions("Le jardin est beau. Jardin et maison sont à vendre.").length, 1);
+});
