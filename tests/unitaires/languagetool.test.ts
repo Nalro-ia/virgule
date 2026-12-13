@@ -78,3 +78,14 @@ test("participe + infinitif, « lui a rappelé de », « se sont parlé », conc
   assert.equal(garde("Elle m'avait promis qu'elle viendrait dès qu'elle le pourrait.", "pourrait", "CONFUSION_FUTUR_CON"), false);
   assert.equal(garde("Je viendrai dès que je pourrais.", "pourrais", "CONFUSION_FUTUR_CON"), true);
 });
+
+test("« a statué », « leurs efforts mêmes », « ce sont de… », « place Bellecour » : alertes écartées", () => {
+  const garde = (t: string, mot: string, regle: string) =>
+    ecarterFaussesAlertesLT(versSignalements([c({ offset: t.indexOf(mot), length: mot.length, rule: { id: regle } })]), t).length === 1;
+  assert.equal(garde("Le tribunal a statué.", "a statué", "WRONG_ETRE_VPPA"), false);
+  assert.equal(garde("Il a tombé hier.", "a tombé", "WRONG_ETRE_VPPA"), true);
+  assert.equal(garde("Leurs efforts mêmes en témoignent.", "mêmes", "CONFUSION_MEMES_MEME"), false);
+  assert.equal(garde("Ce sont de véritables chefs-d'œuvre.", "Ce sont", "CEST_CE_SONT"), false);
+  assert.equal(garde("Nous avons déjeuné place Bellecour.", "Bellecour", "FR_SPELLING_RULE"), false);
+  assert.equal(garde("Il habite à Pariss.", "Pariss", "FR_SPELLING_RULE"), true);
+});

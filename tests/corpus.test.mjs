@@ -34,3 +34,9 @@ test("corpus externe écrit par Gemini (sans LanguageTool)", () => {
   assert.ok(r.tauxDetection >= 0.6, `détection ${r.tauxDetection} < 0.6`);
   assert.ok(r.tauxFaussesAlertes <= 0.02, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
 });
+
+test("corpus externe n° 2, niveau expert (sans LanguageTool)", () => {
+  const r = mesurer("toutes", "externe2");
+  assert.ok(r.tauxDetection >= 0.7, `détection ${r.tauxDetection} < 0.7`);
+  assert.ok(r.tauxFaussesAlertes <= 0.02, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
+});

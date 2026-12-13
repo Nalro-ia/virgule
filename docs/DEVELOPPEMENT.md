@@ -118,8 +118,9 @@ recule sous son seuil : **on relève les seuils à chaque progrès**, jamais l'i
 
 Deux autres corpus, au même format : `validation.json` (phrases écrites après les règles,
 pour mesurer leur généralisation, `-- --validation`) et `difficile.json` (166 pièges
-courants : homophones, participes, conjugaison, accords, `-- --difficile`). Le
-corpus `externe.json` (`-- --externe`) vient d'une autre IA (Gemini) : il mesure ce que
+courants : homophones, participes, conjugaison, accords, `-- --difficile`). Les
+corpus `externe.json` (`-- --externe`) et `externe-2.json` (`-- --externe2`, niveau
+expert) viennent d'une autre IA (Gemini) : il mesure ce que
 Virgule rate sur des phrases que personne n'a vues en écrivant les règles. Chaque cas y
 a été vérifié, car l'IA s'y trompait souvent. Ajouter
 `--languagetool` mesure avec un serveur LanguageTool local.

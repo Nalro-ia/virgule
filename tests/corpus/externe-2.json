@@ -1,0 +1,837 @@
+{
+  "description": "Corpus externe n° 2, niveau expert : phrases générées par Gemini (décembre 2026), vérifiées une à une. Retirés : 12 « fautes » justes ou admises (rectifications de 1990, ne explétif facultatif, accords libres comme « une foule de… s'étaient »), 4 « phrases justes » fautives.",
+  "fautes": [
+    {
+      "famille": "homophone",
+      "phrase": "La mairie se situe tout prêt de la gare routière centrale.",
+      "fragment": "prêt",
+      "correction": "près"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je suis près à signer la convention dès que le directeur aura validé l'annexe.",
+      "fragment": "près",
+      "correction": "prêt"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le montant du à l'entreprise sera versé avant la fin du mois.",
+      "fragment": "du",
+      "correction": "dû"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Es-tu bien sur d'avoir verrouillé la porte de l'entrepôt avant de partir ?",
+      "fragment": "sur",
+      "correction": "sûr"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ce fruit n'est pas encore assez mur pour être cueilli aujourd'hui.",
+      "fragment": "mur",
+      "correction": "mûr"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le vieux mûr de pierre sèche menace de s'effondrer après les fortes pluies.",
+      "fragment": "mûr",
+      "correction": "mur"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Les enfants jouaient dans la cours de récréation malgré le froid vif.",
+      "fragment": "cours",
+      "correction": "cour"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "J'ai assisté à un cour passionnant sur l'histoire de l'architecture médiévale.",
+      "fragment": "cour",
+      "correction": "cours"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le chemin le plus cour passe par le sentier côtier.",
+      "fragment": "cour",
+      "correction": "court"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Nul n'est sensé ignorer la loi lorsqu'il signe un acte notarié.",
+      "fragment": "sensé",
+      "correction": "censé"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Votre proposition est tout à fait censée compte tenu de nos contraintes actuelles.",
+      "fragment": "censée",
+      "correction": "sensée"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Les cloches de la cathédrale ont raisonné pendant près d'un quart d'heure.",
+      "fragment": "raisonné",
+      "correction": "résonné"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il faut savoir résonner calmement avant de prendre une décision financière.",
+      "fragment": "résonner",
+      "correction": "raisonner"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Nous observons déjà les prémisses d'une reprise économique dans ce secteur.",
+      "fragment": "prémisses",
+      "correction": "prémices"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Les prémices de votre syllogisme sont erronées, la conclusion l'est donc aussi.",
+      "fragment": "prémices",
+      "correction": "prémisses"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Les oiseaux chantaient à l'envie dans les branches des marronniers en fleurs.",
+      "fragment": "envie",
+      "correction": "envi"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il a laissé une grosse tâche de café sur le rapport annuel imprimé.",
+      "fragment": "tâche",
+      "correction": "tache"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Cette tache administrative demande une rigueur absolue et beaucoup de patience.",
+      "fragment": "tache",
+      "correction": "tâche"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La sorcière lui a fait boire un filtre d'amour aux herbes sauvages.",
+      "fragment": "filtre",
+      "correction": "philtre"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Pense à nettoyer le philtre de la machine à expresso ce soir.",
+      "fragment": "philtre",
+      "correction": "filtre"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Quoique tu décides pour les vacances, préviens-moi avant vendredi midi.",
+      "fragment": "Quoique",
+      "correction": "Quoi que"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Quoi qu'il soit très fatigué, il a tenu à terminer sa présentation.",
+      "fragment": "Quoi qu'",
+      "correction": "Quoiqu'"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Quelque soient les difficultés rencontrées, l'équipe gardera le cap fixé.",
+      "fragment": "Quelque",
+      "correction": "Quelles que"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Quel que talentueux qu'il soit, ce candidat manque encore d'expérience terrain.",
+      "fragment": "Quel que",
+      "correction": "Quelque"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Si tôt arrivé à l'hôtel, il a ouvert son ordinateur pour traiter ses courriels.",
+      "fragment": "Si tôt",
+      "correction": "Sitôt"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je ne pensais pas te croiser sitôt le matin devant la boulangerie.",
+      "fragment": "sitôt",
+      "correction": "si tôt"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ce nouveau forfait mobile offre d'avantage de données à l'étranger.",
+      "fragment": "d'avantage",
+      "correction": "davantage"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les factures que j'ai vérifié ce matin comportent plusieurs anomalies de TVA.",
+      "fragment": "vérifié",
+      "correction": "vérifiées"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La lettre que nous avons reçu hier confirme l'acceptation de notre dossier.",
+      "fragment": "reçu",
+      "correction": "reçue"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Ces archives, je les ai consulté hier dans la salle de lecture.",
+      "fragment": "consulté",
+      "correction": "consultées"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Sa candidature, le jury l'a retenu à l'unanimité dès le premier tour.",
+      "fragment": "retenu",
+      "correction": "retenue"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Elles se sont téléphonées pendant plus d'une heure pour organiser le séminaire.",
+      "fragment": "téléphonées",
+      "correction": "téléphoné"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les arbres que le bûcheron a vus abattre étaient atteints par un champignon.",
+      "fragment": "vus",
+      "correction": "vu"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Des romans policiers, elle en a lus une trentaine durant son congé d'été.",
+      "fragment": "lus",
+      "correction": "lu"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les vingt minutes qu'a durées cette réunion m'ont paru interminables.",
+      "fragment": "durées",
+      "correction": "duré"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les quatre-vingts kilos que cette malle a pesés ont ralenti le déménagement.",
+      "fragment": "pesés",
+      "correction": "pesé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les trois mille euros que ces réparations ont coûtés ont grevé notre budget.",
+      "fragment": "coûtés",
+      "correction": "coûté"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Vue la complexité du dossier, nous reporterons l'audience à la semaine prochaine.",
+      "fragment": "Vue",
+      "correction": "Vu"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Ci-joints les pièces justificatives demandées par le service comptable.",
+      "fragment": "Ci-joints",
+      "correction": "Ci-joint"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les violonistes que j'ai entendu jouer hier soir étaient d'une virtuosité rare.",
+      "fragment": "entendu",
+      "correction": "entendus"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Elles se sont souri puis elles se sont serrées la main chaleureusement.",
+      "fragment": "serrées",
+      "correction": "serré"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Des erreurs de saisie, il en a commises plusieurs dans ce tableau financier.",
+      "fragment": "commises",
+      "correction": "commis"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les trois heures qu'il a dormies dans le train lui ont suffi pour récupérer.",
+      "fragment": "dormies",
+      "correction": "dormi"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Dans cette vallée reculée subsiste encore quelques fermes traditionnelles en pierre.",
+      "fragment": "subsiste",
+      "correction": "subsistent"
+    },
+    {
+      "famille": "accord",
+      "phrase": "La plupart des invités est arrivé avec un quart d'heure d'avance.",
+      "fragment": "est",
+      "correction": "sont"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Beaucoup de temps ont été perdus à chercher une solution provisoire.",
+      "fragment": "ont",
+      "correction": "a"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Elle portait une veste bleu-marine et un pantalon en lin beige.",
+      "fragment": "bleu-marine",
+      "correction": "bleu marine"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ses yeux noisettes brillaient d'excitation à l'annonce de la bonne nouvelle.",
+      "fragment": "noisettes",
+      "correction": "noisette"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Nous avons commandé des rideaux oranges pour égayer le salon.",
+      "fragment": "oranges",
+      "correction": "orange"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il a travaillé pendant deux heures et demi sur cette seule diapositive.",
+      "fragment": "demi",
+      "correction": "demie"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Cette demie-heure supplémentaire m'a permis de relire tout le contrat.",
+      "fragment": "demie-heure",
+      "correction": "demi-heure"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les enfants couraient pied nu dans l'herbe fraîche du matin.",
+      "fragment": "pied nu",
+      "correction": "pieds nus"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Elle s'est présentée tête-nue devant l'assemblée malgré le vent glacial.",
+      "fragment": "tête-nue",
+      "correction": "tête nue"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il a rassemblé le plus d'informations possibles avant la conférence de presse.",
+      "fragment": "possibles",
+      "correction": "possible"
+    },
+    {
+      "famille": "accord",
+      "phrase": "De tel comportements sont inacceptables au sein de notre établissement.",
+      "fragment": "tel",
+      "correction": "tels"
+    },
+    {
+      "famille": "accord",
+      "phrase": "La situation est tel que nous devons suspendre immédiatement les livraisons.",
+      "fragment": "tel",
+      "correction": "telle"
+    },
+    {
+      "famille": "accord",
+      "phrase": "La plupart des collaborateurs a validé le nouveau planning des congés.",
+      "fragment": "a",
+      "correction": "ont"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Elle portait une écharpe vert-pomme qui contrastait avec son manteau sombre.",
+      "fragment": "vert-pomme",
+      "correction": "vert pomme"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il a acheté deux paires de chaussures marron-foncé pour l'hiver.",
+      "fragment": "marron-foncé",
+      "correction": "marron foncé"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Nous avons marché pendant trois heures et demi sur les sentiers escarpés.",
+      "fragment": "demi",
+      "correction": "demie"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ils se sont promenés pied-nu sur la plage déserte au coucher du soleil.",
+      "fragment": "pied-nu",
+      "correction": "pieds nus"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Elle a acheté une robe bleu-ciel pour le mariage de sa cousine.",
+      "fragment": "bleu-ciel",
+      "correction": "bleu ciel"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les documents ci-joint doivent être paraphés à chaque page avant renvoi.",
+      "fragment": "ci-joint",
+      "correction": "ci-joints"
+    },
+    {
+      "famille": "accord",
+      "phrase": "La foule des manifestants s'avançaient lentement vers la place de la République.",
+      "fragment": "avançaient",
+      "correction": "avançait"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il faut que tu fini ce bilan avant que le directeur ne revienne.",
+      "fragment": "fini",
+      "correction": "finisses"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Bien qu'il fait très froid dehors, nous avons décidé d'aérer les bureaux.",
+      "fragment": "fait",
+      "correction": "fasse"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Je te laisse les clés pour que tu puisse entrer sans m'attendre.",
+      "fragment": "puisse",
+      "correction": "puisses"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Si tu as besoin de monnaie pour le parcmètre, donne-en à ton frère.",
+      "fragment": "donne-en",
+      "correction": "donnes-en"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Pense-y sérieusement avant de refuser cette mutation professionnelle.",
+      "fragment": "Pense-y",
+      "correction": "Penses-y"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Va-y tout de suite si tu veux attraper le dernier train de banlieue.",
+      "fragment": "Va-y",
+      "correction": "Vas-y"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Ce dossier est urgent, occupe-t-en dès ton arrivée au bureau demain.",
+      "fragment": "occupe-t-en",
+      "correction": "occupe-t'en"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il ordonna que l'on ouvrit immédiatement les portes de la citadelle.",
+      "fragment": "ouvrit",
+      "correction": "ouvrît"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Vous mangez tranquillement lorsque l'alarme incendie s'est déclenchée.",
+      "fragment": "mangez",
+      "correction": "mangiez"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il paya la totalité de la facture dès réception du bon de livraison demain.",
+      "fragment": "paya",
+      "correction": "paiera"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Elle appèle régulièrement ses parents pour prendre de leurs nouvelles.",
+      "fragment": "appèle",
+      "correction": "appelle"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Ce nouveau dispositif permettera de réduire considérablement notre consommation.",
+      "fragment": "permettera",
+      "correction": "permettra"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Vous acquéreriez une solide expérience en acceptant ce poste à l'étranger.",
+      "fragment": "acquéreriez",
+      "correction": "acquerriez"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Demain matin, nous enverons les invitations officielles par courrier recommandé.",
+      "fragment": "enverons",
+      "correction": "enverrons"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Bien qu'il est en retard, il a pris le temps de m'envoyer un message.",
+      "fragment": "est",
+      "correction": "soit"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Cueilles quelques brins de lavande dans le jardin avant de rentrer.",
+      "fragment": "Cueilles",
+      "correction": "Cueille"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Achète-en deux boîtes si tu passes devant la pharmacie ce soir.",
+      "fragment": "Achète-en",
+      "correction": "Achètes-en"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Nous négligons souvent les détails techniques lors des premières réunions.",
+      "fragment": "négligons",
+      "correction": "négligeons"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Vous essuyerez la vaisselle pendant que je rangerai les provisions.",
+      "fragment": "essuyerez",
+      "correction": "essuierez"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Ce médicament soulagea efficacement les douleurs articulaires chroniques chaque jour.",
+      "fragment": "soulagea",
+      "correction": "soulage"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Si j'aurais su que la réunion était annulée, je serais resté chez moi.",
+      "fragment": "aurais",
+      "correction": "avais"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Si tu m'avais prévenu plus tôt, je t'aurai accompagné à l'aéroport.",
+      "fragment": "aurai",
+      "correction": "aurais"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Après qu'il soit parti, nous avons découvert le dossier oublié sur la table.",
+      "fragment": "soit",
+      "correction": "est"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Si j'aurais le temps, je passerais volontiers vous saluer en fin de journée.",
+      "fragment": "aurais",
+      "correction": "avais"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Après que nous ayons signé le contrat, nous avons partagé un café.",
+      "fragment": "ayons",
+      "correction": "avons"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Il m'avait assuré qu'il terminera la traduction avant vendredi soir.",
+      "fragment": "terminera",
+      "correction": "terminerait"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "L'apprentissage d'un nouveau language informatique demande beaucoup de pratique.",
+      "fragment": "language",
+      "correction": "langage"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Nous sommes confrontés à un véritable dilemne éthique dans cette affaire.",
+      "fragment": "dilemne",
+      "correction": "dilemme"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Les deux avenues sont parfaitement paralèlles sur plus de trois kilomètres.",
+      "fragment": "paralèlles",
+      "correction": "parallèles"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Les plantes risquent de mourrir si personne ne les arrose pendant l'été.",
+      "fragment": "mourrir",
+      "correction": "mourir"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il va falloir courrir vite pour ne pas manquer la correspondance.",
+      "fragment": "courrir",
+      "correction": "courir"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Tout le monde était présent à la cérémonie, hormi le président du conseil.",
+      "fragment": "hormi",
+      "correction": "hormis"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "La chûte des températures a surpris les automobilistes dès le lever du jour.",
+      "fragment": "chûte",
+      "correction": "chute"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "L'accompte de trente pour cent doit être réglé à la signature du devis.",
+      "fragment": "accompte",
+      "correction": "acompte"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Cet artisan fabrique des meubles sur mesure dans son attelier familial.",
+      "fragment": "attelier",
+      "correction": "atelier"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il a développé une alérgie sévère aux acariens depuis son déménagement.",
+      "fragment": "alérgie",
+      "correction": "allergie"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Le dévelopement durable est au cœur de notre nouvelle stratégie industrielle.",
+      "fragment": "dévelopement",
+      "correction": "développement"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Nous devons prendre une décision rapidement car l'échéence approche à grands pas.",
+      "fragment": "échéence",
+      "correction": "échéance"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Son abscence prolongée a perturbé l'organisation de tout le service.",
+      "fragment": "abscence",
+      "correction": "absence"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Cet ouvrage de référence est indisponnible en librairie depuis plusieurs mois.",
+      "fragment": "indisponnible",
+      "correction": "indisponible"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "La symmétrie parfaite de cette façade renaissance attire de nombreux photographes.",
+      "fragment": "symmétrie",
+      "correction": "symétrie"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il a commis un impaire en évoquant ce sujet délicat devant les clients.",
+      "fragment": "impaire",
+      "correction": "impair"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Au jour d'aujourd'hui, aucune solution définitive n'a encore été trouvée.",
+      "fragment": "Au jour d'aujourd'hui",
+      "correction": "Aujourd'hui"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Malgré qu'il pleuve à verse, le match de tennis a été maintenu.",
+      "fragment": "Malgré qu'",
+      "correction": "Bien qu'"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Je me rappelle très bien de notre première rencontre à la faculté.",
+      "fragment": "rappelle très bien de",
+      "correction": "rappelle très bien"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Des mesures urgentes ont été prises pour pallier à ce manque d'effectifs.",
+      "fragment": "pallier à",
+      "correction": "pallier"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Il faut absolument éviter de répéter à nouveau les mêmes erreurs comptables.",
+      "fragment": "répéter à nouveau",
+      "correction": "répéter"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Nous avons dû monter en haut du clocher pour vérifier l'état de la charpente.",
+      "fragment": "monter en haut",
+      "correction": "monter"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Cette entreprise dispose d'un monopole exclusif sur la distribution de ce gaz.",
+      "fragment": "monopole exclusif",
+      "correction": "monopole"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Je vous serais gré de bien vouloir me transmettre votre relevé d'identité bancaire.",
+      "fragment": "serais",
+      "correction": "saurais"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Il s'est avéré vrai que les chiffres communiqués avaient été sous-estimés.",
+      "fragment": "avéré vrai",
+      "correction": "avéré"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Nous devons pallier aux carences de ce système informatique vieillissant.",
+      "fragment": "pallier aux",
+      "correction": "pallier"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Malgré qu'elle ait révisé toute la nuit, elle appréhendait l'épreuve orale.",
+      "fragment": "Malgré qu'",
+      "correction": "Bien qu'"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Au jour d'aujourd'hui, les tarifs de l'énergie restent extrêmement volatils.",
+      "fragment": "Au jour d'aujourd'hui",
+      "correction": "Aujourd'hui"
+    },
+    {
+      "famille": "pleonasme",
+      "phrase": "Il s'est avéré exact que les témoins avaient confondu les deux véhicules.",
+      "fragment": "avéré exact",
+      "correction": "avéré"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Nous avançions lentement sur la route verglacée en direction du col.",
+      "fragment": "avançions",
+      "correction": "avancions"
+    }
+  ],
+  "correctes": [
+    "Il a dû annuler son déplacement à Bruxelles en raison d'une grève imprévue.",
+    "Les notes qu'elle s'est attribuées lors de l'autoévaluation étaient très sévères.",
+    "Les randonneurs se sont aperçus que le sentier était bloqué par un éboulement.",
+    "Les chanteuses que j'ai entendu applaudir par le public étaient émues aux larmes.",
+    "La cantatrice que nous avons écoutée chanter ce concerto avait une voix sublime.",
+    "C'est nous qui avons rédigé l'intégralité du cahier des charges.",
+    "Nous partirons dès l'aube à moins qu'un orage éclate durant la nuit.",
+    "Je ne pensais pas que tu étais déjà rentré de ton voyage d'affaires.",
+    "Elle a ressenti une douleur aigüe au niveau de l'épaule droite.",
+    "Les pommes que j'ai vues tomber de l'arbre étaient déjà très abîmées.",
+    "Il faut que vous fassiez preuve de discernement avant que la situation empire.",
+    "Il craignait que son associé ne découvre la vérité avant la signature.",
+    "Le charriot élévateur est tombé en panne au milieu de l'allée principale.",
+    "Je préfère plutôt attendre la confirmation écrite avant de réserver les billets.",
+    "Les musiciens que j'ai entendus jouer ce soir-là avaient un talent fou.",
+    "Elles se sont plu dès le premier échange lors de cette conférence.",
+    "Ils se sont succédé à la tête de l'entreprise durant trois décennies.",
+    "Elles se sont rendu compte de leur méprise avant d'envoyer le courriel.",
+    "Les lettres qu'elles se sont écrites pendant la guerre ont été publiées.",
+    "Les décisions qu'ils se sont laissé imposer ont fragilisé le service.",
+    "Des erreurs d'inattention, j'en ai relevé plusieurs dans ce manuscrit.",
+    "Les trois cents euros que ce tableau m'a coûté restent une excellente affaire.",
+    "Les dix kilomètres que nous avons couru ce matin nous ont mis en appétit.",
+    "Ci-joint la copie certifiée conforme de mon passeport en cours de validité.",
+    "Vous trouverez ci-jointes les pièces annexes relatives au dossier de subvention.",
+    "Vu les circonstances exceptionnelles, l'assemblée générale est reportée.",
+    "Étant donné les contraintes budgétaires, nous limiterons les recrutements.",
+    "Excepté les membres du bureau, personne n'avait accès aux archives confidentielles.",
+    "Tous les membres du comité étaient présents, hormis la trésorière adjointe.",
+    "Elle est restée tout étonnée devant l'ampleur des travaux réalisés.",
+    "Ces étoffes sont tout aussi résistantes que celles importées d'Italie.",
+    "Toute honte bue, il a présenté ses excuses publiques devant l'assemblée.",
+    "Elles sont toutes disposées à collaborer sur ce projet interdisciplinaire.",
+    "Les chemises bleu pastel s'accordent parfaitement avec un costume gris anthracite.",
+    "Elle a choisi des chaussures marron glacé et des gants vert bouteille.",
+    "Ses yeux noisette observaient attentivement chaque mouvement dans la salle.",
+    "Les fleurs rose pâle apportent une touche de douceur à la décoration.",
+    "Nous avons commandé des fauteuils orange vif pour la salle d'attente.",
+    "Il a acheté des couvertures écarlates et des coussins pourpres.",
+    "Le sol de l'atelier était jonché de copeaux de bois et de vis.",
+    "Ils ont marché pieds nus sur la pelouse encore humide de rosée.",
+    "Elle est sortie tête nue malgré les avertissements de son médecin.",
+    "Nous avons patienté pendant une demi-heure dans le hall de la préfecture.",
+    "La réunion a duré exactement deux heures et demie sans interruption.",
+    "Trois demi-journées de formation sont prévues pour maîtriser ce logiciel.",
+    "Quels que soient vos objectifs, une préparation méthodique demeure indispensable.",
+    "Quelques précautions que vous preniez, le risque zéro n'existe pas.",
+    "Quelque brillants que soient ces résultats, ils doivent être confirmés.",
+    "Même les observateurs les plus aguerris ont été surpris par cette annonce.",
+    "Ils ont travaillé d'arrache-pied, leurs efforts mêmes en témoignent.",
+    "C'est nous qui porterons la responsabilité finale de cette opération.",
+    "Ce sont eux qui ont conçu l'architecture technique de la plateforme.",
+    "Ce sont de véritables chefs-d'œuvre que conserve ce musée départemental.",
+    "L'un et l'autre ont accepté de témoigner devant la commission d'enquête.",
+    "Ni l'un ni l'autre n'a souhaité commenter la décision de justice.",
+    "La plupart du temps, les livraisons s'effectuent avant midi.",
+    "La plupart des participants ont salué la qualité des interventions.",
+    "Une foule de détails techniques restait à régler avant le lancement.",
+    "Une multitude d'étoiles brillaient dans le ciel limpide du désert.",
+    "Beaucoup de monde attendait l'ouverture des portes sous le chapiteau.",
+    "Peu de gens savent que ce bâtiment abritait autrefois une filature.",
+    "Moins de deux ans ont suffi pour achever la rénovation du pont.",
+    "Plus d'un artisan a contribué à la restauration de cette charpente.",
+    "À peine eut-il franchi le seuil que le téléphone se mit à sonner.",
+    "Dès qu'il fut arrivé à destination, il nous adressa un bref message.",
+    "Après qu'il eut terminé son exposé, le débat s'engagea vivement.",
+    "Après que les experts ont rendu leur rapport, le tribunal a statué.",
+    "Je doute qu'il vienne à bout de cette tâche avant la fermeture des bureaux.",
+    "Il est peu probable qu'elle ait reçu notre courrier recommandé dès hier.",
+    "Bien qu'il fasse un temps exécrable, les randonneurs ont maintenu leur sortie.",
+    "Avant que la nuit ne tombe, nous devons regagner le refuge de montagne.",
+    "Pourvu que nous ayons suffisamment de provisions pour tenir jusqu'à lundi.",
+    "Sachez que votre candidature a retenu toute l'attention de notre jury.",
+    "Va lui porter ce pli urgent avant qu'il ne quitte son bureau.",
+    "Vas-y sans crainte, toute l'équipe te soutient dans cette démarche.",
+    "Donnes-en un exemplaire à chacun des intervenants présents dans la salle.",
+    "Cueille ces roses avant que la chaleur de l'après-midi ne les fane.",
+    "Nous apprécions grandement le soin que vous apportez à la rédaction des actes.",
+    "Vous essuierez les vitres avec un chiffon doux pour éviter toute trace.",
+    "Il paiera son loyer par virement automatique le cinq de chaque mois.",
+    "Cet événement majeur marquera un tournant dans l'histoire de notre institution.",
+    "Les règlementations européennes exigent une traçabilité complète des produits.",
+    "Le professeur a souligné la justesse de ce raisonnement mathématique.",
+    "Le son grave du violoncelle a résonné longuement sous les voûtes de l'église.",
+    "Nul n'est censé ignorer les clauses figurant au verso du contrat.",
+    "Cette remarque pleine de bon sens est tout à fait sensée.",
+    "Les prémices du printemps se font sentir dès les premiers rayons de soleil.",
+    "Les prémisses de ce raisonnement logique conduisent à une conclusion irréfutable.",
+    "Les convives rivalisaient d'esprit à l'envi tout au long du dîner.",
+    "Elle a accompli sa tâche avec une efficacité remarquable.",
+    "Cette tache d'encre indélébile a malheureusement abîmé la couverture du livre.",
+    "Il a bu d'un trait ce philtre mystérieux préparé par l'apothicaire.",
+    "Le filtre à charbon actif doit être remplacé tous les six mois.",
+    "Je serais plutôt favorable à un report de la séance à la semaine prochaine.",
+    "Il est arrivé beaucoup plus tôt que prévu à la gare Saint-Lazare.",
+    "Quoique le délai soit court, nous relèverons ce défi collectif.",
+    "Quoi que vous fassiez, veillez à conserver une copie de chaque justificatif.",
+    "Pourquoi faut-il que tu te lèves si tôt le dimanche matin ?",
+    "Cet investissement offre davantage de garanties sur le long terme.",
+    "Je ne vois pas d'avantage décisif à modifier notre protocole actuel.",
+    "Le statu quo semble l'option la plus prudente dans le contexte actuel.",
+    "Il a obtenu un satisfecit unanime pour la gestion de cette crise.",
+    "Nous avons déjeuné dans un restaurant gastronomique près de la place Bellecour.",
+    "Le briefing matinal se tiendra dans l'open space du deuxième étage.",
+    "Le management participatif favorise l'engagement durable des collaborateurs.",
+    "Un audit approfondi des comptes a été mené par un cabinet indépendant.",
+    "Les ayants droit ont été convoqués chez le notaire pour la lecture du testament.",
+    "Des porte-monnaie en cuir véritable étaient exposés dans la vitrine.",
+    "Les garde-malades se relayaient nuit et jour au chevet du patient.",
+    "Des chefs-lieux de canton ont été regroupés lors de la dernière réforme territoriale."
+  ]
+}
