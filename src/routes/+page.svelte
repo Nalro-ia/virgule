@@ -40,8 +40,8 @@
     temperature,
     type Action,
   } from "$lib/ia/consignes.ts";
-  import { assembler, decouper, nettoyerReponse } from "$lib/ia/texte.ts";
-  import { langueDuTexte, referencesPerdues, ressembleAReformulation, secretApparent } from "$lib/ia/garde-fous.ts";
+  import { TAILLE_BLOC, assembler, decouper, nettoyerReponse } from "$lib/ia/texte.ts";
+  import { langueDuTexte, referencesPerdues, modificationsDouteuses, secretApparent } from "$lib/ia/garde-fous.ts";
   import { annuler as annulerEnvoi, connexion, envoyer, listerModeles, modeleCharge } from "$lib/ia/client.ts";
   import { meilleurInstalle } from "$lib/ia/modeles.ts";
   import { menuClavier } from "$lib/accessibilite.ts";
@@ -398,7 +398,7 @@
     fixerOrigine();
 
     const avant = texte;
-    const blocs = decouper(avant);
+    const blocs = decouper(avant, TAILLE_BLOC, action === "relecture");
     const textes: string[] = [];
     iaAnnulee = false;
     // Modèle pas encore en mémoire : Ollama doit d'abord le charger (plusieurs secondes).
@@ -445,7 +445,7 @@
       annoncer(action === "relecture" ? "L'IA n'a trouvé aucune faute." : "L'IA n'a rien changé.");
       return;
     }
-    const douteuses = new Set(action === "relecture" ? liste.flatMap((m, i) => (ressembleAReformulation(m) ? [i] : [])) : []);
+    const douteuses = action === "relecture" ? modificationsDouteuses(avant, liste) : new Set<number>();
     const retenues = new Set(liste.flatMap((_, i) => (douteuses.has(i) ? [] : [i])));
     revue = { titre: libelleAction(action), avant, liste, retenues, douteuses, perdues: referencesPerdues(avant, apres) };
     await changerTexte(douteuses.size ? appliquerModifications(avant, liste, retenues) : apres);

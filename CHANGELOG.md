@@ -22,7 +22,10 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 - « Tout corriger » : une modification de l'IA qui change plus qu'une faute (mot supprimé,
   « alluma » → « allai allumer ») n'est plus gardée d'office ; elle est marquée « à
-  vérifier » dans la revue.
+  vérifier » dans la revue, avec ses morceaux voisins dans la même phrase (pour ne
+  jamais garder une reformulation à moitié).
+- « Tout corriger » envoie le texte à l'IA paragraphe par paragraphe : sur un long texte,
+  le modèle sautait parfois un paragraphe entier.
 
 ## [1.1.0] — 2026-12-13
 

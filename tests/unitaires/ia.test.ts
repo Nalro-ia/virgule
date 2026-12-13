@@ -3,8 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { assembler, decouper, nettoyerReponse } from "../../src/lib/ia/texte.ts";
-import { estAnglais, langueDuTexte, referencesPerdues, ressembleAReformulation, secretApparent } from "../../src/lib/ia/garde-fous.ts";
+import { TAILLE_BLOC, assembler, decouper, nettoyerReponse } from "../../src/lib/ia/texte.ts";
+import { estAnglais, langueDuTexte, modificationsDouteuses, referencesPerdues, ressembleAReformulation, secretApparent } from "../../src/lib/ia/garde-fous.ts";
 import { consigne, estTraduction, langueCible, libelleAction, temperature } from "../../src/lib/ia/consignes.ts";
 import { appliquerModifications, modifications } from "../../src/lib/correction/differences.ts";
 
@@ -150,4 +150,21 @@ test("relecture : une modification qui reformule est repérée", () => {
   assert.equal(ressembleAReformulation({ avant: "entrain", apres: "en train" }), false);
   assert.equal(ressembleAReformulation({ avant: "", apres: "ne " }), false);
   assert.equal(ressembleAReformulation({ avant: ",", apres: "" }), false);
+});
+
+test("relecture : un bloc par paragraphe", () => {
+  const texte = "Premier paragraphe.\n\nDeuxième paragraphe.\nTroisième.\n";
+  const blocs = decouper(texte, TAILLE_BLOC, true);
+  assert.deepEqual(blocs.map((b) => b.texte), ["Premier paragraphe.", "Deuxième paragraphe.", "Troisième."]);
+  assert.equal(assembler(blocs, blocs.map((b) => b.texte)), texte);
+  assert.equal(decouper(texte).length, 1);
+});
+
+test("relecture : les morceaux voisins d'une reformulation sont à vérifier aussi", () => {
+  const avant = "Elle ne réponda pas. Il a fini sont repas.";
+  const apres = "Elle ne m'a pas répondu. Il a fini son repas.";
+  const liste = modifications(avant, apres);
+  const douteuses = modificationsDouteuses(avant, liste);
+  const gardees = liste.filter((_, i) => !douteuses.has(i)).map((m) => `${m.avant.trim()}→${m.apres.trim()}`);
+  assert.deepEqual(gardees, ["sont→son"]);
 });
