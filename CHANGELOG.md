@@ -16,8 +16,13 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   doigt », « les décisions prisent », « a été envoyer », « mes amis et moi sommes allé »,
   « elles sont tout contentes », et les formes fautives (« vous faisez », « envoyerons »,
   « résoud », « croivent », « connection »…).
-- Corpus difficile de 140 pièges et 60 phrases justes (`npm run corpus -- --difficile`) :
-  98 % des fautes détectées avec LanguageTool, 91 % sans.
+- Subjonctif rattrapé là où Grammalecte le laissait passer : après un « que » coordonné
+  (« il faut que tu ailles le voir et que tu lui **dis** ») et après une opinion niée ou
+  un doute (« je ne crois pas qu'il **peut** venir »). Le futur reste admis (« je ne
+  pense pas qu'il gagnera »).
+- Règle « plutôt que prévu » → « plus tôt que prévu ».
+- Corpus difficile de 166 pièges et 84 phrases justes (`npm run corpus -- --difficile`),
+  avec ponctuation, majuscules, nombres et « quelque / même / leur ».
 
 ### Corrigé
 

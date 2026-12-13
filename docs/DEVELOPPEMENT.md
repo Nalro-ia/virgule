@@ -117,7 +117,7 @@ dans les trois premières) et fausses alertes. `tests/corpus.test.mjs` échoue s
 recule sous son seuil : **on relève les seuils à chaque progrès**, jamais l'inverse.
 
 Deux autres corpus, au même format : `validation.json` (phrases écrites après les règles,
-pour mesurer leur généralisation, `-- --validation`) et `difficile.json` (140 pièges
+pour mesurer leur généralisation, `-- --validation`) et `difficile.json` (166 pièges
 courants : homophones, participes, conjugaison, accords, `-- --difficile`). Ajouter
 `--languagetool` mesure avec un serveur LanguageTool local.
 

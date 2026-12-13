@@ -387,6 +387,18 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     },
   },
   {
+    id: "virgule_plus_tot",
+    famille: "grammaire",
+    motif: new RegExp(`${DEBUT_MOT}(?<f>plutôt) que (?=(?:prévu|d'habitude|d’habitude|d'ordinaire|d’ordinaire|d'habitude|la dernière fois|l'an dernier|l’an dernier|l'année dernière|la veille)${FIN_MOT})`, "dgiu"),
+    message: "Confusion : « plus tôt » (contraire de « plus tard ») s'écrit en deux mots. « Plutôt » marque une préférence (plutôt du thé que du café).",
+    suggerer: (f) => [memeCasse(f, "plus tôt")],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Nous sommes partis plutôt que prévu.", "Il est arrivé plutôt que d'habitude."],
+      justes: ["Nous sommes partis plus tôt que prévu.", "Je prendrai plutôt du thé.", "Plutôt que de partir, il est resté.", "Rome plutôt que vous."],
+    },
+  },
+  {
     id: "virgule_espace_apres_point",
     famille: "typographie",
     motif: /(?<=[»”")\]])(?<f>[.!?…])(?=\p{Lu}\p{Ll})/dgu,
