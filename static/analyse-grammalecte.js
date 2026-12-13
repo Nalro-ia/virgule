@@ -55,6 +55,8 @@ var VirguleGrammalecte = (function () {
   function analyser(texte) {
     const erreurs = [];
     for (const e of gc_engine.parse(texte, "FR", false, null, false)) {
+      // « deux cent un visiteurs » : « un » fait partie d'un nombre, le nom reste au pluriel.
+      if (/^g3__gn_un_/.test(e.sRuleId) && /(?:vingt|trente|quarante|cinquante|soixante|cent|mille)(?:-| et | )un[e]?\s+$/i.test(texte.slice(0, e.nStart))) continue;
       erreurs.push({
         debut: e.nStart,
         fin: e.nEnd,

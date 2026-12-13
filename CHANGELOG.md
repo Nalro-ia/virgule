@@ -21,11 +21,23 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   un doute (« je ne crois pas qu'il **peut** venir »). Le futur reste admis (« je ne
   pense pas qu'il gagnera »).
 - Règle « plutôt que prévu » → « plus tôt que prévu ».
+- Nouvelles règles, trouvées grâce à un corpus écrit par Gemini : « perdu sa voie » /
+  « voix d'accès », « qu'en à » → « quant à », « combien de pages as-tu lu », la
+  concordance des temps (« je pensais qu'il viendra », « tu m'avais dit que tu as
+  réglé »), le « ne » oublié (« on a plus le temps »), « quatre-vingts mille », « le
+  Ministère de », « vigilent ».
+- Corpus externe (`npm run corpus -- --externe`) : phrases écrites par Gemini,
+  vérifiées une à une, jamais vues en écrivant les règles.
 - Corpus difficile de 166 pièges et 84 phrases justes (`npm run corpus -- --difficile`),
   avec ponctuation, majuscules, nombres et « quelque / même / leur ».
 
 ### Corrigé
 
+- Fausses alertes écartées : participe suivi d'un infinitif (« la pièce que nous avons
+  vu jouer », « les maisons qu'ils ont fait construire »), « elle lui a rappelé de beaux
+  souvenirs », « elles se sont parlé », « dès qu'elle le pourrait » dans un récit au
+  passé, « deux cent un visiteurs », et répétitions de nombres ou d'unités (« vingt-quatre
+  heures sur vingt-quatre »).
 - LanguageTool : fausses alertes écartées sur « les heures que j'ai dormi » et « elles
   sont tout étonnées ».
 - « Le train a traversé » n'est plus pris pour « à travers », « un mois ou je m'abonne »

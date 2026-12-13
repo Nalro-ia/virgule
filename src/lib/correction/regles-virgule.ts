@@ -349,7 +349,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_barbarismes",
     famille: "conjugaison",
     motif: new RegExp(
-      `${DEBUT_MOT}(?<f>faisez|disez|contredites|envoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|renvoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|résoud|absoud|dissoud|croivent|croyent|voyent|courirai|courirais|mourirai|mourirait|acquéra|acquérai|acquérait|\\p{L}+e-s['’]en|connection|connections)${FIN_MOT}`,
+      `${DEBUT_MOT}(?<f>faisez|disez|contredites|envoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|renvoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|résoud|absoud|dissoud|croivent|croyent|voyent|courirai|courirais|mourirai|mourirait|acquéra|acquérai|acquérait|\\p{L}+e-s['’]en|connection|connections|vigilents?|vigilentes?)${FIN_MOT}`,
       "dgiu",
     ),
     message: "Forme fautive : ce verbe ou ce mot ne s'écrit pas ainsi.",
@@ -374,6 +374,10 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
         acquérait: "acquerrait",
         connection: "connexion",
         connections: "connexions",
+        vigilent: "vigilant",
+        vigilents: "vigilants",
+        vigilente: "vigilante",
+        vigilentes: "vigilantes",
       };
       let r = table[m];
       if (!r && /^(re)?envoyer/u.test(m)) r = m.replace(/envoyer/u, "enverr");
@@ -399,6 +403,124 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     },
   },
   {
+    id: "virgule_voix",
+    famille: "orthographe",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:(?:perdu|perd|perdre|baissé|baisse|baisser|élevé|élève|élever|haussé|hausse|hausser|éclairci|éclaircir|mué) (?:sa|la|ma|ta|leur|votre|notre) (?<f>voie)|à (?<f2>voie) (?:basse|haute|grave)|(?<f3>voie) off)${FIN_MOT}`,
+      "dgiu",
+    ),
+    message: "Confusion : la « voix » est le son qu'on émet ; la « voie » est une route, un chemin.",
+    suggerer: (f) => [memeCasse(f, "voix")],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Il a perdu sa voie après le concert.", "Parle à voie basse.", "Le commentaire en voie off."],
+      justes: ["Il a perdu sa voix.", "Ils ont pris la voie rapide.", "Il a retrouvé la voie du succès."],
+    },
+  },
+  {
+    id: "virgule_voie",
+    famille: "orthographe",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?<f>voix) (?=(?:d['’]accès|de sortie|de garage|ferrée|ferrées|navigable|sans issue|lactée|publique|cyclable|de circulation|d['’]eau)${FIN_MOT})`,
+      "dgiu",
+    ),
+    message: "Confusion : la « voie » est une route, un chemin ; la « voix » est le son qu'on émet.",
+    suggerer: (f) => [memeCasse(f, "voie")],
+    confiance: "haute",
+    exemples: {
+      fautes: ["C'est la seule voix d'accès au refuge.", "La voix ferrée longe la rivière."],
+      justes: ["C'est la seule voie d'accès.", "Sa voix rapide trahissait son stress."],
+    },
+  },
+  {
+    id: "virgule_quen_a",
+    famille: "orthographe",
+    motif: new RegExp(`${DEBUT_MOT}(?<f>qu['’]en) (?=à ${L})`, "dgiu"),
+    message: "Confusion : « quant à » (en ce qui concerne) s'écrit avec un t.",
+    suggerer: (f) => [memeCasse(f, "quant")],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Qu'en à nos prévisions, elles restent prudentes.", "Et qu'en à toi, tu restes ici."],
+      justes: ["Quant à nos prévisions, elles restent prudentes.", "Qu'en penses-tu ?", "Qu'en a-t-il dit ?"],
+    },
+  },
+  {
+    id: "virgule_combien_ppas",
+    famille: "grammaire",
+    motif: new RegExp(
+      `(?<![àÀ] |[Pp]our |[Aa]vec |[Cc]hez |[Dd]e |[Ss]ur )${DEBUT_MOT}combien (?:de |d['’])(?!(?:fois|temps|heures|minutes|secondes|jours|ans|années|mois|semaines|euros|kilos|kilomètres|mètres|litres|degrés)${FIN_MOT})\\p{L}+s (?:as-tu|a-t-il|a-t-elle|a-t-on|avez-vous|avons-nous|ont-ils|ont-elles) (?<f>(?!(?:dormi|couru|marché|vécu|pesé|coûté|valu|duré|nagé|roulé|attendu|voyagé)${FIN_MOT})[a-zàâçéèêëîïôûù]+(?:é|i|u|t))${FIN_MOT}(?!\\s+(?!hier${FIN_MOT})\\p{L}+(?:er|ir|re)${FIN_MOT})`,
+      "dgiu",
+    ),
+    message: "Accord : avec « combien de » placé avant le verbe avoir, le participe passé s'accorde avec ce nom (combien de pages as-tu lues).",
+    suggerer: (f) => [f + "s", f + "es"],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Combien de pages as-tu lu hier ?", "Combien de livres avez-vous acheté ?"],
+      justes: ["Combien de pages as-tu lues ?", "Combien de fois as-tu vu ce film ?", "Combien d'heures as-tu dormi ?", "Combien de gâteaux as-tu fait cuire ?", "À combien de femmes as-tu parlé ?"],
+    },
+  },
+  {
+    id: "virgule_concordance",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:(?:[mtl]['’]|lui |leur |nous |vous ))?(?:pensais|pensait|pensions|pensiez|pensaient|croyais|croyait|croyions|croyiez|croyaient|espérais|espérait|espérions|espériez|espéraient|imaginais|imaginait|supposais|supposait|demandais|demandait|demandions|demandiez|demandaient|(?:avais|avait|avions|aviez|avaient) (?:dit|promis|assuré|annoncé|affirmé|expliqué|écrit|juré)|s['’]est demandé|se sont demandé)(?: \\p{L}+ment)? (?:que |qu['’]|si |s['’])(?:je |j['’]|tu |il |ils |elle |elles |on |nous |vous |(?:le|la|les|ce|cet|cette|ces|mon|ma|mes|son|sa|ses|leur|leurs) \\p{L}+ |l['’]\\p{L}+ )(?:(?<f>\\p{L}{2,}(?:rai|ras|ra|rons|rez|ront))|(?<f2>ai|as|a|avons|avez|ont)(?= (?:déjà |bien |vraiment |tout )?\\p{L}+(?:é|i|u|is|it|ert|int)${FIN_MOT}))${FIN_MOT}`,
+      "dgiu",
+    ),
+    message: "Concordance des temps : après un verbe au passé, le futur devient conditionnel (il viendrait) et le passé composé devient plus-que-parfait (tu avais compris).",
+    suggerer: (f) => {
+      const aux: Record<string, string> = { ai: "avais", as: "avais", a: "avait", avons: "avions", avez: "aviez", ont: "avaient" };
+      if (aux[f.toLowerCase()]) return [aux[f.toLowerCase()]];
+      return [f.replace(/rai$/u, "rais").replace(/ras$/u, "rais").replace(/ra$/u, "rait").replace(/rons$/u, "rions").replace(/rez$/u, "riez").replace(/ront$/u, "raient")];
+    },
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Nous nous demandions s'il viendra.", "Je pensais que tu as compris.", "Tu m'avais dit que tu as déjà réglé la facture.", "Nous espérions qu'ils réussiront.", "Il s'est demandé si le train partira."],
+      justes: ["Nous nous demandions s'il viendrait.", "Je pensais que tu avais compris.", "Je pense qu'il viendra.", "Il a dit qu'il viendra demain.", "Je pensais que tu étais là."],
+    },
+  },
+  {
+    id: "virgule_ne_oublie",
+    famille: "grammaire",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?<f>on (?:a|avait|aura)(?= plus (?:le temps|envie|besoin|le droit|le choix|rien|personne|jamais|aucun|aucune)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}que${FIN_MOT}))|on \\p{L}+(?:e|t)(?= plus (?:ce|cet|cette|ces|rien|personne|jamais|aucun|aucune|du tout)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}que${FIN_MOT})))`,
+      "dgiu",
+    ),
+    message: "Négation : à l'écrit, « ne » est obligatoire avec « plus », « rien », « jamais » (on n'a plus le temps).",
+    suggerer: (f) => {
+      const [on, verbe] = f.trim().split(" ");
+      return [`${on} ${/^[aeiouyéèêh]/iu.test(verbe) ? "n'" : "ne "}${verbe}`];
+    },
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Depuis, on a plus le temps de déjeuner.", "À la longue, on supporte plus ce bruit."],
+      justes: ["On n'a plus le temps.", "On a plus de temps qu'avant.", "On voit plus clair.", "On a plus envie de jouer que de dormir.", "On mange plus le soir."],
+    },
+  },
+  {
+    id: "virgule_vingt_mille",
+    famille: "grammaire",
+    motif: new RegExp(`${DEBUT_MOT}(?<f>(?:\\p{L}+-)*(?:vingts|cents)) (?=mille${FIN_MOT})`, "dgiu"),
+    message: "Nombres : « vingt » et « cent » ne prennent pas de s devant « mille » (quatre-vingt mille).",
+    suggerer: (f) => [f.slice(0, -1)],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Plus de quatre-vingts mille ouvrages.", "Deux cents mille euros."],
+      justes: ["Quatre-vingt mille ouvrages.", "Quatre-vingts livres.", "Deux cents millions d'euros."],
+    },
+  },
+  {
+    id: "virgule_ministere",
+    famille: "typographie",
+    motif: new RegExp(`(?<=(?:^|[\\s(])(?:[Ll]e|du|au|[Uu]n|ce) )(?<f>Ministère)(?= (?:de|des|du)${FIN_MOT})`, "dgu"),
+    message: "Majuscules : « ministère » prend une minuscule ; c'est le domaine qui prend la majuscule (le ministère de la Justice).",
+    suggerer: () => ["ministère"],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Le Ministère de la Justice a publié un texte.", "Il travaille au Ministère des Armées."],
+      justes: ["Le ministère de la Justice a publié un texte.", "Ministère de la Culture (titre)"],
+    },
+  },
+  {
     id: "virgule_espace_apres_point",
     famille: "typographie",
     motif: /(?<=[»”")\]])(?<f>[.!?…])(?=\p{Lu}\p{Ll})/dgu,
@@ -416,7 +538,7 @@ export function analyserReglesVirgule(texte: string, ignorees: Set<string> = new
     if (ignorees.has(r.id)) continue;
     r.motif.lastIndex = 0;
     for (const m of texte.matchAll(r.motif)) {
-      const idx = m.indices?.groups?.f ?? m.indices?.groups?.g ?? m.indices?.[0];
+      const idx = m.indices?.groups?.f ?? m.indices?.groups?.f2 ?? m.indices?.groups?.f3 ?? m.indices?.groups?.g ?? m.indices?.[0];
       if (!idx) continue;
       const [debut, fin] = idx;
       const faute = texte.slice(debut, fin);
