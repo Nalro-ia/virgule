@@ -6,6 +6,7 @@
 //         npm run corpus -- --difficile   → corpus difficile (pièges courants, plus large)
 //         npm run corpus -- --externe     → corpus externe (écrit par Gemini, jamais vu des règles)
 //         npm run corpus -- --externe2    → corpus externe n° 2 (Gemini, niveau expert)
+//         npm run corpus -- --externe3    → corpus externe n° 3 (Gemini, niveau expert)
 //         npm run corpus -- --json → résultat brut (utilisé par les tests)
 //         npm run corpus -- --languagetool → ajoute un serveur LanguageTool local
 //                                            (http://127.0.0.1:8081, à lancer avant)
@@ -33,8 +34,9 @@ const CHEMIN_VALIDATION = fileURLToPath(new URL("../tests/corpus/validation.json
 const CHEMIN_DIFFICILE = fileURLToPath(new URL("../tests/corpus/difficile.json", import.meta.url));
 const CHEMIN_EXTERNE = fileURLToPath(new URL("../tests/corpus/externe.json", import.meta.url));
 const CHEMIN_EXTERNE_2 = fileURLToPath(new URL("../tests/corpus/externe-2.json", import.meta.url));
+const CHEMIN_EXTERNE_3 = fileURLToPath(new URL("../tests/corpus/externe-3.json", import.meta.url));
 const chemin = (fichier) =>
-  ({ validation: CHEMIN_VALIDATION, difficile: CHEMIN_DIFFICILE, externe: CHEMIN_EXTERNE, externe2: CHEMIN_EXTERNE_2 })[fichier] ?? CHEMIN_REFERENCE;
+  ({ validation: CHEMIN_VALIDATION, difficile: CHEMIN_DIFFICILE, externe: CHEMIN_EXTERNE, externe2: CHEMIN_EXTERNE_2, externe3: CHEMIN_EXTERNE_3 })[fichier] ?? CHEMIN_REFERENCE;
 
 /**
  * `sources` : « grammalecte » seul, ou « toutes » (Grammalecte, règles Virgule et style,
@@ -155,7 +157,7 @@ async function analysesLanguageTool(fichier, adresse = "http://127.0.0.1:8081") 
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const fichier = process.argv.includes("--validation") ? "validation" : process.argv.includes("--difficile") ? "difficile" : process.argv.includes("--externe") ? "externe" : process.argv.includes("--externe2") ? "externe2" : "reference";
+  const fichier = process.argv.includes("--validation") ? "validation" : process.argv.includes("--difficile") ? "difficile" : process.argv.includes("--externe") ? "externe" : process.argv.includes("--externe2") ? "externe2" : process.argv.includes("--externe3") ? "externe3" : "reference";
   const lt = process.argv.includes("--languagetool") ? await analysesLanguageTool(fichier) : null;
   const r = mesurer(process.argv.includes("--grammalecte") ? "grammalecte" : "toutes", fichier, lt);
   if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));

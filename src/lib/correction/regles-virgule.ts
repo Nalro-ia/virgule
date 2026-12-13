@@ -469,7 +469,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_concordance",
     famille: "conjugaison",
     motif: new RegExp(
-      `${DEBUT_MOT}(?:(?:[mtl]['’]|lui |leur |nous |vous ))?(?:pensais|pensait|pensions|pensiez|pensaient|croyais|croyait|croyions|croyiez|croyaient|espérais|espérait|espérions|espériez|espéraient|imaginais|imaginait|supposais|supposait|demandais|demandait|demandions|demandiez|demandaient|(?:avais|avait|avions|aviez|avaient) (?:dit|promis|assuré|annoncé|affirmé|expliqué|écrit|juré)|s['’]est demandé|se sont demandé)(?: \\p{L}+ment)? (?:que |qu['’]|si |s['’])(?:je |j['’]|tu |il |ils |elle |elles |on |nous |vous |(?:le|la|les|ce|cet|cette|ces|mon|ma|mes|son|sa|ses|leur|leurs) \\p{L}+ |l['’]\\p{L}+ )(?:(?<f>\\p{L}{2,}(?:rai|ras|ra|rons|rez|ront))|(?<f2>ai|as|a|avons|avez|ont)(?= (?:déjà |bien |vraiment |tout )?\\p{L}+(?:é|i|u|is|it|ert|int)${FIN_MOT}))${FIN_MOT}`,
+      `${DEBUT_MOT}(?:(?:[mtl]['’]|lui |leur |nous |vous ))?(?:pensais|pensait|pensions|pensiez|pensaient|croyais|croyait|croyions|croyiez|croyaient|espérais|espérait|espérions|espériez|espéraient|imaginais|imaginait|supposais|supposait|demandais|demandait|demandions|demandiez|demandaient|(?:avais|avait|avions|aviez|avaient) (?:dit|promis|assuré|annoncé|affirmé|expliqué|écrit|juré|certifié|garanti|confirmé|répété|indiqué|signalé|prévenu|laissé entendre)|s['’]est demandé|se sont demandé)(?: \\p{L}+ment)? (?:que |qu['’]|si |s['’])(?:je |j['’]|tu |il |ils |elle |elles |on |nous |vous |(?:le|la|les|ce|cet|cette|ces|mon|ma|mes|son|sa|ses|leur|leurs) \\p{L}+ |l['’]\\p{L}+ )(?:(?<f>\\p{L}{2,}(?:rai|ras|ra|rons|rez|ront))|(?<f2>ai|as|a|avons|avez|ont)(?= (?:déjà |bien |vraiment |tout )?\\p{L}+(?:é|i|u|is|it|ert|int)${FIN_MOT}))${FIN_MOT}`,
       "dgiu",
     ),
     message: "Concordance des temps : après un verbe au passé, le futur devient conditionnel (il viendrait) et le passé composé devient plus-que-parfait (tu avais compris).",
@@ -600,7 +600,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_mur",
     famille: "orthographe",
     motif: new RegExp(
-      `(?<=(?:^|[\\s(])(?:[Ll]e|[Uu]n|du|au|ce|[Vv]ieux|grand|haut|petit|gros|long|les|des|ces) )(?<f>mûrs?)(?= (?:de|d['’]|en|mitoyens?|porteurs?|du|antibruit)${FIN_MOT})`,
+      `(?<=(?:^|[\\s(])(?:[Ll]e|[Uu]n|du|au|ce|[Vv]ieux|grand|haut|petit|gros|long|les|des|ces) )(?<f>mûrs?)(?= (?:d['’]|(?:de|en|mitoyens?|porteurs?|du|antibruit)${FIN_MOT}))`,
       "dgu",
     ),
     message: "Confusion : le « mur » (la paroi) n'a pas d'accent ; « mûr » se dit d'un fruit à point.",
@@ -633,7 +633,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_raisonner",
     famille: "orthographe",
     motif: new RegExp(
-      `${DEBUT_MOT}(?<f>résonn\\p{L}*) (?=(?:calmement|logiquement|juste|correctement|froidement|sainement|faux|clairement|par l['’]absurde)${FIN_MOT})`,
+      `${DEBUT_MOT}(?<f>résonn\\p{L}*) (?=(?:calmement|logiquement|juste|correctement|froidement|sainement|faux|clairement|par l['’]absurde|avec (?:méthode|logique|rigueur|bon sens|lucidité)|ainsi|de la sorte)${FIN_MOT})`,
       "dgiu",
     ),
     message: "Confusion : on « raisonne » quand on réfléchit ; un son « résonne ».",
@@ -645,7 +645,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_premices",
     famille: "orthographe",
     motif: new RegExp(
-      `${DEBUT_MOT}(?<f>prémisses) (?=(?:d['’]une?|de la|du|de l['’]) ?(?:reprise|crise|révolution|printemps|amour|relation|changement|guerre|conflit|projet|réforme|croissance|renouveau|catastrophe|aventure|automne|hiver|été)${FIN_MOT})`,
+      `${DEBUT_MOT}(?<f>prémisses) (?=(?:d['’]une?|de la|du|de l['’]|des) ?(?!(?:raisonnement|syllogisme|argument|argumentation|démonstration|théorème|hypothèse|déduction|logique|thèse|preuve)${FIN_MOT})\\p{L})`,
       "dgiu",
     ),
     message: "Confusion : les « prémices » sont les débuts, les premiers signes ; les « prémisses » sont les points de départ d'un raisonnement.",
@@ -690,7 +690,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     id: "virgule_quoique",
     famille: "orthographe",
     motif: new RegExp(
-      `${DEBUT_MOT}(?<f>quoi qu['’])(?=(?:il|elle|on|ils|elles) (?:soit|soient|fût|fussent) (?:très|trop|si|bien|assez|plutôt|un peu|fort|encore|fatigué|fatiguée|fatigués|malade|malades|riche|riches|pauvre|jeune|jeunes|vieux|vieille|âgé|âgée|petit|petite|grand|grande)${FIN_MOT})`,
+      `${DEBUT_MOT}(?<f>quoi qu['’])(?=(?:il|elle|on|ils|elles) (?:soit|soient|fût|fussent) (?:très|trop|si|bien|assez|plutôt|un peu|fort|encore|malade|malades|riche|riches|pauvre|jeune|jeunes|vieux|vieille|petit|petite|grand|grande|(?!(?:arrivée?s?|advenue?s?|survenue?s?|devenue?s?|venue?s?|passée?s?)${FIN_MOT})\\p{L}+(?:é|ée|és|ées|ant|ante|ants|antes|if|ive|ifs|ives|eux|euse|euses|able|ables|ible|ibles))${FIN_MOT})`,
       "dgiu",
     ),
     message: "Confusion : « quoique » en un mot veut dire « bien que » ; « quoi que » en deux mots veut dire « quelle que soit la chose que ».",
@@ -718,6 +718,249 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     suggerer: (f) => [f.toLowerCase() === "ont" ? "a" : "est"],
     confiance: "haute",
     exemples: { fautes: ["Beaucoup de temps ont été perdus."], justes: ["Beaucoup de temps a été perdu.", "Beaucoup de gens ont été déçus."] },
+  },
+  {
+    id: "virgule_si_conditionnel",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `(?:^|[.!?;:]\\s*|,\\s*|(?:^|\\s)(?:et|mais|ou|même|sauf|comme) )(?:[Ss]i |[Ss]['’])(?:je |j['’]|tu |il |elle |on |nous |vous |ils |elles )(?:(?:ne |n['’])?(?:me |m['’]|te |t['’]|se |s['’]|le |la |les |l['’]|lui |leur |y |en )*)?(?<f>(?:aur|saur|ir|\\p{L}*(?:e|[cm]our|pour|ver|quer|[^a]d|tt|ît|viv|suiv|cev|(?:fin|part|sort|dorm|serv|sent|ment|ouvr|offr|souffr|chois|réuss|ag|grand|réfléch|obé|sub|bât|nourr|réag|suff|d|l|écr|r|fu|cu|du|tru|nu|jou|o)i)r)(?:ais|ait|ions|iez|aient))${FIN_MOT}`,
+      "dgu",
+    ),
+    message: "Après « si » qui pose une condition, pas de conditionnel : on écrit l'imparfait (si j'avais su, si tu pouvais).",
+    suggerer: (f) => {
+      const m = f.toLowerCase();
+      const table: Record<string, string> = {
+        aurais: "avais", aurait: "avait", aurions: "avions", auriez: "aviez", auraient: "avaient",
+        serais: "étais", serait: "était", serions: "étions", seriez: "étiez", seraient: "étaient",
+        ferais: "faisais", ferait: "faisait", pourrais: "pouvais", pourrait: "pouvait", pourriez: "pouviez",
+        voudrais: "voulais", voudrait: "voulait", saurais: "savais", saurait: "savait", irais: "allais",
+        irait: "allait", viendrais: "venais", viendrait: "venait", devrais: "devais", devrait: "devait",
+      };
+      if (table[m]) return [memeCasse(f, table[m])];
+      if (/er(?:ais|ait|ions|iez|aient)$/u.test(m)) return [f.replace(/r(ais|ait|ions|iez|aient)$/u, "$1")];
+      return [];
+    },
+    confiance: "haute",
+    exemples: {
+      fautes: ["Si j'aurais su, je serais venu.", "Si tu pourrais venir, ce serait bien.", "Je viendrai, et si on mangerait ensemble ?", "Si tu prendrais le train, tu arriverais."],
+      justes: ["Si j'avais su, je serais venu.", "Je me demande si j'aurais le temps.", "Il ignore s'il pourrait venir.", "Dis-moi si tu viendrais.", "Si tu mourais demain.", "Si tu entrais, tu verrais.", "Si tu tirais plus fort.", "Si tu préparais le repas."],
+    },
+  },
+  {
+    id: "virgule_si_futur",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `(?:^|[.!?]\\s+)[Ss]i [^.!?,\\n]{2,60}?\\p{L}+(?:ais|ait|ions|iez|aient)${FIN_MOT}[^.!?,\\n]{0,40}, (?:je |j['’])(?:(?:ne |n['’])?(?:me |m['’]|te |t['’]|le |la |les |l['’]|lui |leur |vous |nous |y |en )*)?(?<f>\\p{L}+rai)${FIN_MOT}`,
+      "dgu",
+    ),
+    message: "Après « si » + imparfait ou plus-que-parfait, la suite est au conditionnel : je t'aurais accompagné (avec un s).",
+    suggerer: (f) => [f + "s"],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Si tu m'avais prévenu, je t'aurai accompagné.", "Si j'avais le temps, je viendrai."],
+      justes: ["Si tu m'avais prévenu, je t'aurais accompagné.", "Si tu viens, je viendrai.", "Si j'avais su, je serais venu."],
+    },
+  },
+  {
+    id: "virgule_bien_que_indicatif",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `(?<!(?:si|tant|aussi) )(?<![\\p{L}\\p{N}'’-])(?:bien|quoi|pour|afin|sans|avant|à moins|en attendant|pourvu) qu['’](?:il|elle|on|ils|elles) (?:ne |n['’])?(?<f>fait|font|est|sont|a|ont|peut|peuvent|va|vont|veut|veulent|sait|savent|vient|prend)${FIN_MOT}`,
+      "dgiu",
+    ),
+    message: "Après « bien que, pour que, avant que, sans que, à moins que », le verbe se met au subjonctif (bien qu'il fasse).",
+    suggerer: (f) => {
+      const table: Record<string, string> = {
+        fait: "fasse", font: "fassent", est: "soit", sont: "soient", a: "ait", ont: "aient", peut: "puisse", peuvent: "puissent",
+        va: "aille", vont: "aillent", veut: "veuille", veulent: "veuillent", sait: "sache", savent: "sachent", vient: "vienne", prend: "prenne",
+      };
+      return table[f.toLowerCase()] ? [table[f.toLowerCase()]] : [];
+    },
+    confiance: "haute",
+    exemples: {
+      fautes: ["Bien qu'il fait nuit, ils cherchent.", "Avant qu'il vient, dis-lui.", "Pour qu'elle peut venir, aide-la."],
+      justes: ["Bien qu'il fasse nuit, ils cherchent.", "Si bien qu'il fait nuit maintenant.", "Il a tant crié qu'il a mal."],
+    },
+  },
+  {
+    id: "virgule_demie",
+    famille: "grammaire",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:heures?|journées?|semaines?|minutes?|secondes?|douzaines?|bouteilles?|tasses?|pages?|années?|livres?|nuits?) et (?<f>demi)${FIN_MOT}`,
+      "dgiu",
+    ),
+    message: "Après le nom, « et demie » s'accorde avec un nom féminin : une heure et demie (mais un jour et demi).",
+    suggerer: () => ["demie"],
+    confiance: "haute",
+    exemples: { fautes: ["Il a attendu une heure et demi.", "Trois semaines et demi."], justes: ["Une heure et demie.", "Un jour et demi.", "Deux ans et demi."] },
+  },
+  {
+    id: "virgule_demi_trait",
+    famille: "grammaire",
+    motif: new RegExp(`${DEBUT_MOT}(?<f>demie)-(?=\\p{L})`, "dgiu"),
+    message: "Devant le nom, avec un trait d'union, « demi » ne s'accorde jamais : une demi-heure.",
+    suggerer: (f) => [memeCasse(f, "demi")],
+    confiance: "haute",
+    exemples: { fautes: ["Une demie-heure de pause.", "Cette demie-journée."], justes: ["Une demi-heure de pause.", "Une heure et demie."] },
+  },
+  {
+    id: "virgule_de_tel",
+    famille: "grammaire",
+    motif: new RegExp(`${DEBUT_MOT}(?:de|De) (?<f>tel|telle)(?= \\p{L}+[sx]${FIN_MOT})`, "dgu"),
+    message: "Accord : « tel » s'accorde avec le nom qui suit (de tels agissements, de telles erreurs).",
+    suggerer: (f) => (f === "tel" ? ["tels", "telles"] : ["telles"]),
+    confiance: "haute",
+    exemples: { fautes: ["De tel agissements nuisent.", "Je n'ai jamais vu de telle erreurs."], justes: ["De tels agissements nuisent.", "Un tel homme.", "De tel ou tel endroit."] },
+  },
+  {
+    id: "virgule_la_plupart",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `${DEBUT_MOT}[Ll]a plupart (?:des|de ses|de leurs|de nos|de vos|de ces|d['’]entre (?:eux|elles|nous|vous)) (?:\\p{L}+ ){0,2}?(?<f>est|a|était|avait|sera|aura|fut|reste|semble|pense|veut|peut|doit)${FIN_MOT}`,
+      "dgu",
+    ),
+    message: "Accord : après « la plupart des… », le verbe se met au pluriel (la plupart des invités sont arrivés).",
+    suggerer: (f) => {
+      const table: Record<string, string> = { est: "sont", a: "ont", était: "étaient", avait: "avaient", sera: "seront", aura: "auront", fut: "furent", reste: "restent", semble: "semblent", pense: "pensent", veut: "veulent", peut: "peuvent", doit: "doivent" };
+      return [table[f]];
+    },
+    confiance: "haute",
+    exemples: { fautes: ["La plupart des invités est arrivé.", "La plupart des techniciens a approuvé."], justes: ["La plupart des invités sont arrivés.", "La plupart du temps, il est là.", "La plupart des invités dont le train a du retard sont là."] },
+  },
+  {
+    id: "virgule_pret_pres",
+    famille: "orthographe",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:tout|très|si|plus|assez|trop|situé|située|situés|situées|situe|trouve|trouvent|habite|habitent|vit|vivent) (?<f>prêts?|prêtes?)(?= de (?:la|l['’]|le|les|chez|mon|ma|mes|son|sa|ses|notre|votre|leur|ce|cette|cet)${FIN_MOT})`,
+      "dgiu",
+    ),
+    message: "Confusion : « près de » (à côté de) ; « prêt » veut dire « préparé » (prêt à partir).",
+    suggerer: () => ["près"],
+    confiance: "haute",
+    exemples: { fautes: ["La pharmacie est tout prêt de la gare.", "Il habite prêt de chez moi."], justes: ["La pharmacie est tout près de la gare.", "Il est prêt à partir.", "Il est prêt de tout son cœur."] },
+  },
+  {
+    id: "virgule_cour_cours",
+    famille: "orthographe",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:(?:la|une|cette|ma|ta|sa|notre|votre|leur) (?<f>cours)|(?:un|le|ce|du|au|mon|ton|son|des|les|ces|mes|tes|ses|aux) (?<f2>cour))${FIN_MOT}`,
+      "dgiu",
+    ),
+    message: "Confusion : la « cour » (espace, tribunal) ; le « cours » (leçon, rivière, prix).",
+    suggerer: (f) => [f === "cours" ? "cour" : "cours"],
+    confiance: "haute",
+    exemples: { fautes: ["Ils jouent dans la cours.", "J'ai suivi un cour de droit."], justes: ["Ils jouent dans la cour.", "J'ai suivi un cours de droit.", "Au cours de la séance."] },
+  },
+  {
+    id: "virgule_sense",
+    famille: "orthographe",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:tout à fait|très|plutôt|parfaitement|fort|assez|peu|bien|si|pas) (?<f>censée?s?)${FIN_MOT}(?!\\s+(?:(?:ne |n['’])?(?:me |te |se |le |la |les |l['’]|y |en )?\\p{L}+(?:er|ir|re|oir)|être|avoir)${FIN_MOT})`,
+      "dgiu",
+    ),
+    message: "Confusion : « sensé » veut dire « raisonnable » ; « censé » veut dire « supposé » et se construit avec un infinitif (censé venir).",
+    suggerer: (f) => [f.replace("censé", "sensé")],
+    confiance: "haute",
+    exemples: { fautes: ["Votre analyse est tout à fait censée.", "C'est très censé."], justes: ["Votre analyse est tout à fait sensée.", "Il est tout à fait censé venir.", "Nul n'est censé ignorer la loi."] },
+  },
+  {
+    id: "virgule_quoi_que",
+    famille: "orthographe",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?<f>quoique?|quoiqu['’]) ?(?=(?:je |j['’]|tu |il |elle |on |nous |vous |ils |elles )(?:(?:me|te|nous|vous|lui|leur|se) )?(?:dises|disiez|dise|disions|disent|fasses|fassiez|fasse|fassions|fassent|décidiez|décides|décide|décidions|décident|pensiez|penses|pense|pensent|choisissiez|choisisses|choisisse|choisissent|veuilles|vouliez|arrive|advienne|fasse)(?=\\s*[,.;]|\\s+(?:en|à|demain|aujourd['’]hui|maintenant|là|ici|ensuite|plus tard)${FIN_MOT}))`,
+      "dgiu",
+    ),
+    message: "Confusion : « quoi que » en deux mots veut dire « quelle que soit la chose que » (quoi que tu dises) ; « quoique » veut dire « bien que ».",
+    suggerer: (f) => [memeCasse(f, /qu['’]$/u.test(f) ? "quoi qu'" : "quoi que")],
+    confiance: "haute",
+    exemples: { fautes: ["Quoique vous décidiez en réunion, prévenez-moi.", "Quoique tu dises, je viens."], justes: ["Quoiqu'il le dise, rien ne change.", "Quoi que vous décidiez, prévenez-moi.", "Quoique tu sois fatigué, tu viens.", "Quoiqu'il pleuve, je sors."] },
+  },
+  {
+    id: "virgule_quelque_adj",
+    famille: "orthographe",
+    motif: new RegExp(`${DEBUT_MOT}(?<f>quel(?:le)?s? que) (?=\\p{L}+ qu['’])`, "dgiu"),
+    message: "Devant un adjectif suivi de « que », on écrit « quelque » en un mot, invariable : quelque habile qu'il soit.",
+    suggerer: (f) => [memeCasse(f, "quelque")],
+    confiance: "haute",
+    exemples: { fautes: ["Quel que habile qu'il soit, il échoue."], justes: ["Quelque habile qu'il soit, il échoue.", "Quel que soit ton choix.", "Quelle que soit l'heure qu'il est."] },
+  },
+  {
+    id: "virgule_sitot",
+    famille: "orthographe",
+    motif: new RegExp(
+      `(?<![Dd]e )(?<=\\p{L}(?:er|ir|re|é|i|u) )(?<f>sitôt)(?!\\s+(?:que|après|arrivée?s?|partie?s?|sortie?s?|rentrée?s?|dit|fait|levée?s?)${FIN_MOT})${FIN_MOT}`,
+      "dgu",
+    ),
+    message: "Confusion : après un verbe, « si tôt » (de si bonne heure) s'écrit en deux mots ; « sitôt » veut dire « aussitôt » (sitôt arrivé).",
+    suggerer: () => ["si tôt"],
+    confiance: "moyenne",
+    exemples: { fautes: ["Je ne pensais pas te voir arriver sitôt à la gare."], justes: ["Je ne pensais pas te voir arriver si tôt.", "Il ne reviendra pas de sitôt.", "Sitôt arrivé, il a appelé."] },
+  },
+  {
+    id: "virgule_imperatif_s",
+    famille: "conjugaison",
+    motif: new RegExp(`${DEBUT_MOT}(?<f>(?:\\p{L}+e|[Vv]a)-(?:en|y))${FIN_MOT}(?!-)`, "dgu"),
+    message: "Impératif : devant « en » et « y », on ajoute un s pour la liaison (donnes-en, penses-y, vas-y).",
+    suggerer: (f) => [f.replace(/-(en|y)$/u, "s-$1")],
+    confiance: "haute",
+    exemples: { fautes: ["Achète-en trois.", "Pense-y bien.", "Va-y maintenant."], justes: ["Achètes-en trois.", "Penses-y bien.", "Vas-y.", "Va-t'en.", "Donne-m'en un peu."] },
+  },
+  {
+    id: "virgule_avere",
+    famille: "grammaire",
+    motif: new RegExp(`${DEBUT_MOT}(?<f>avérée?s? (?:faux|fausses?|vraie?s?|exacte?s?))${FIN_MOT}`, "dgiu"),
+    message: "« s'avérer » veut déjà dire « se révéler vrai » : « s'avérer vrai » est un pléonasme, « s'avérer faux » une contradiction. Écris « s'est avéré » ou « s'est révélé faux ».",
+    suggerer: (f) => (/faux|fausse/iu.test(f) ? [f.replace(/^avér/iu, "révél"), f.split(" ")[0]] : [f.split(" ")[0]]),
+    confiance: "moyenne",
+    exemples: { fautes: ["Il s'est avéré faux que les colis étaient partis.", "Elle s'est avérée exacte."], justes: ["Il s'est révélé faux.", "La rumeur s'est avérée."] },
+  },
+  {
+    id: "virgule_rappeler_de",
+    famille: "grammaire",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?<f>(?:me|te|se|nous|vous) rappel\\p{L}* (?:(?:très |bien |très bien |encore |toujours |parfaitement |mal |vaguement )*)(?:de la|de l['’]|du|des|de (?=(?:notre|votre|mon|ma|mes|ton|ta|tes|son|sa|ses|leur|leurs|ce|cette|cet|ces)${FIN_MOT})))`,
+      "dgiu",
+    ),
+    message: "On se rappelle quelque chose, sans « de » : je me rappelle ce jour (mais je me souviens de ce jour).",
+    suggerer: (f) => [f.replace(/ de la$/u, " la").replace(/ de l['’]$/u, " l'").replace(/ du$/u, " le").replace(/ des$/u, " les").replace(/ de $/u, " ")],
+    confiance: "haute",
+    exemples: { fautes: ["Je me rappelle très bien de la signature.", "Tu te rappelles du film ?", "Je me rappelle de notre rencontre."], justes: ["Je me rappelle très bien la signature.", "Je me souviens de la signature.", "Rappelle-toi de fermer la porte.", "Je me rappelle de fermer à clé."] },
+  },
+  {
+    id: "virgule_saurais_gre",
+    famille: "orthographe",
+    motif: new RegExp(`${DEBUT_MOT}(?<f>serai|serais|serait|serions|seriez|seraient) (?=(?:très |infiniment |vivement |bien )?gré${FIN_MOT})`, "dgiu"),
+    message: "L'expression est « savoir gré » : je vous saurais gré de… (verbe savoir).",
+    suggerer: (f) => [f.replace(/^ser/iu, "saur")],
+    confiance: "haute",
+    exemples: { fautes: ["Je vous serais gré de répondre."], justes: ["Je vous saurais gré de répondre.", "Je serais ravi de répondre."] },
+  },
+  {
+    id: "virgule_inversion_pluriel",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `(?<!(?:[Ii]l|[Oo]n|[Jj]e|[Tt]u|[Ee]lle|[Çç]a|[Cc]ela|[Cc]eci|qui|que|le|la|du|au|ce|ne|se|me|te|lui|en|y|[Ii]l n['’]|qu['’]il|qu['’]il n['’]|[Ii]l ne|[Ii]l y) )(?<!['’])(?<![\\p{L}\\p{N}'’-])(?<f>subsiste|reste|existe|demeure|manque|figure|apparaît|règne|vit|habite)(?: encore| toujours| aussi| là| ici)? (?=(?:quelques|plusieurs|de nombreux|de nombreuses|certains|certaines|nombre de|beaucoup de)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Accord : quand le sujet est placé après le verbe, le verbe s'accorde quand même avec lui (là subsistent quelques ateliers).",
+    suggerer: (f) => [f.replace(/aît$/u, "aissent").replace(/e$/u, "ent").replace(/it$/u, "ivent")],
+    confiance: "moyenne",
+    exemples: { fautes: ["Dans ce village subsiste encore quelques ateliers.", "Ici vit plusieurs familles."], justes: ["Dans ce village subsistent quelques ateliers.", "Il reste quelques places.", "Il ne reste que deux places.", "Ce qui reste de nombreux efforts.", "On manque quelques fautes.", "Elle habite plusieurs mois ici."] },
+  },
+  {
+    id: "virgule_cod_avant_pluriel",
+    famille: "grammaire",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:[Ll]es|[Dd]es|[Cc]es|[Mm]es|[Tt]es|[Ss]es|[Nn]os|[Vv]os|[Ll]eurs) (?!(?:fois|jours|heures|minutes|secondes|semaines|mois|ans|années|nuits|soirs|matins|kilomètres|mètres|kilos|euros|dollars|siècles|décennies)${FIN_MOT})\\p{L}+[sx] (?:qu['’]|que )(?:j['’]|tu |il |elle |on |nous |vous |ils |elles )(?:ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient) (?<f>(?!(?:dormi|couru|marché|vécu|pesé|coûté|valu|duré|régné|attendu|voyagé|travaillé|nagé|roulé|existé|souri|ri|pleuré|vu|entendu|laissé|fait|senti|regardé|écouté|voulu|pu|dû|su|fallu|osé|cru|pensé|souhaité|espéré|dit|commencé|essayé|tenté|eu|été|prévu|décidé|choisi|préféré|aimé|cherché)${FIN_MOT})\\p{Ll}+(?:é|i|u))${FIN_MOT}(?!\\s+(?:(?:me |te |se |le |la |les |nous |vous |lui |leur |[mtsl]['’]|y |en )?(?!(?:hier|premier|dernier|soir|entier)${FIN_MOT})\\p{L}+(?:er|ir|re|oir))${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Accord : avec « avoir », le participe s'accorde avec le complément placé avant (les dossiers que j'ai relus).",
+    suggerer: (f) => [f + "s", f + "es"],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Les conventions que j'ai relu ce matin.", "Les dossiers que nous avons classé hier."],
+      justes: ["Les conventions que j'ai relues.", "Les heures que j'ai dormi.", "Les fois que j'ai essayé.", "Les pommes que j'ai vu tomber.", "Les livres que j'ai dû lire.", "Les lettres que j'ai voulu t'envoyer."],
+    },
   },
   {
     id: "virgule_espace_apres_point",

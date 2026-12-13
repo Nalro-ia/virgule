@@ -9,6 +9,19 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+
+- Dix-neuf règles Virgule pour des fautes courantes que seul LanguageTool repérait
+  jusqu'ici, afin que la correction reste solide sans Java : « si j'aurais su », « je
+  t'aurai accompagné » après « si », « bien qu'il fait », « une heure et demi »,
+  « demie-journée », « de tel agissements », « la plupart des invités est arrivé »,
+  « tout prêt de », « la cours », « une analyse censée », « quoique vous décidiez »,
+  « quel que habile », « arriver sitôt », « achète-en », « s'avérer faux », « se
+  rappeler de », « je vous serais gré », « subsiste quelques ateliers », « les
+  conventions que j'ai relu ».
+- Deux fiches du guide : le subjonctif après « bien que, pour que… » et l'impératif.
+- Un troisième corpus de test externe (Gemini, 122 fautes, 109 phrases justes).
+
 ## [1.2.0] — 2026-12-13
 
 ### Ajouté
