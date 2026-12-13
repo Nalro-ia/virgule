@@ -17,6 +17,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   toutes les fenêtres des sites.
 - Extension : après une correction ou pendant la frappe, les autres fautes restent
   soulignées à leur place au lieu de disparaître quelques secondes.
+- Extension : après un rechargement ou une mise à jour de l'extension, l'ancienne copie
+  s'efface de la page ; deux pastilles ne se superposent plus.
 - Extension : les boutons disent « Souligner les fautes » au lieu de « Corriger », et une
   ligne rappelle de cliquer sur un mot souligné pour le corriger.
 

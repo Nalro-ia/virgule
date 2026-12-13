@@ -51,6 +51,12 @@
 
   // ── Ce que Virgule affiche : dans une racine fermée, hors d'atteinte de la page ──────
 
+  // Une version précédente de l'extension peut encore tourner dans la page (extension
+  // rechargée ou mise à jour sans recharger la page) : on lui demande de s'arrêter et on
+  // retire ses calques, sinon deux pastilles se superposent.
+  document.dispatchEvent(new CustomEvent("virgule-arret"));
+  for (const ancien of document.querySelectorAll("virgule-calque")) ancien.remove();
+
   const hote = document.createElement("virgule-calque");
   // Le calque est un « popover » : le navigateur l'affiche au premier plan, au-dessus de tout
   // ce que la page empile (fenêtres de publication, voiles), quel que soit leur z-index.
@@ -113,6 +119,7 @@
    * visible et cliquable. Hors de ces fenêtres, il revient sur la page.
    */
   function rattacher(el) {
+    if (arrete) return;
     let haut = null;
     try {
       haut = el.closest("dialog:modal, :popover-open");
@@ -177,6 +184,28 @@
       .filter((x) => x.fin < debut || x.debut > finAvant)
       .map((x) => (x.debut > finAvant ? { ...x, debut: x.debut + ecart, fin: x.fin + ecart } : x));
   }
+
+  // ── Arrêt ─────────────────────────────────────────────────────────────────────
+
+  let arrete = false;
+  /** Retire tout ce que cette copie du script affiche ; elle ne réagit plus à rien. */
+  function arreter() {
+    if (arrete) return;
+    arrete = true;
+    for (const etat of zones.values()) {
+      clearTimeout(etat.minuterie);
+      etat.zone.oublier();
+    }
+    zones.clear();
+    bulle = null;
+    hote.remove();
+  }
+  /** Vrai si cette copie doit se taire : arrêtée, ou coupée de l'extension (rechargée). */
+  function enSommeil() {
+    if (!arrete && !chrome.runtime?.id) arreter();
+    return arrete;
+  }
+  document.addEventListener("virgule-arret", arreter, { once: true });
 
   // ── Les deux sortes de zones ───────────────────────────────────────────────────
 
@@ -401,6 +430,7 @@
   }
 
   function planifier(el) {
+    if (enSommeil()) return;
     const etat = zones.get(el);
     clearTimeout(etat.minuterie);
     fermerBulle();
@@ -453,6 +483,7 @@
   }
 
   function ouvrirBulleAuCurseur(el) {
+    if (enSommeil()) return;
     const etat = zones.get(el);
     if (!etat) return;
     const position = etat.zone.curseur();
@@ -582,6 +613,7 @@
   document.addEventListener(
     "focusin",
     (e) => {
+      if (enSommeil()) return;
       const el = zoneDe(e.target);
       if (!el) return;
       rattacher(el);
