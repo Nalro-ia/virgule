@@ -1,0 +1,435 @@
+{
+  "description": "Corpus externe : phrases générées par Gemini à la demande d'Orlan (décembre 2026), jamais vues en écrivant les règles. Vérifiées une à une : les « fautes » proposées qui étaient justes ou douteuses ont été retirées ou rangées parmi les correctes.",
+  "fautes": [
+    {
+      "famille": "homophone",
+      "phrase": "Ce projet est sensé être livré avant la fin du mois prochain.",
+      "fragment": "sensé",
+      "correction": "censé"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ton raisonnement me paraît tout à fait censé dans ce contexte.",
+      "fragment": "censé",
+      "correction": "sensé"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Nous devons réfléchir d'avantage avant de signer ce contrat.",
+      "fragment": "d'avantage",
+      "correction": "davantage"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Quand à la décision finale, elle appartient au directeur général.",
+      "fragment": "Quand",
+      "correction": "Quant"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Quant on travaille dans l'urgence, les erreurs s'accumulent vite.",
+      "fragment": "Quant",
+      "correction": "Quand"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Le train est presque prèt à quitter le quai numéro trois.",
+      "fragment": "prèt",
+      "correction": "prêt"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le conférencier a perdu sa voie après deux heures d'intervention.",
+      "fragment": "voie",
+      "correction": "voix"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La route forestière est la seule voix d'accès au refuge.",
+      "fragment": "voix",
+      "correction": "voie"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Qu'en à nos prévisions budgétaires, elles restent prudentes.",
+      "fragment": "Qu'en",
+      "correction": "Quant"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ce modèle offre d'avantage de mémoire vive que la version précédente.",
+      "fragment": "d'avantage",
+      "correction": "davantage"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les dossiers que j'ai classé ce matin sont prêts pour l'audit.",
+      "fragment": "classé",
+      "correction": "classés"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les chanteuses que j'ai entendu chanter venaient de Lyon.",
+      "fragment": "entendu",
+      "correction": "entendues"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Elles se sont souries dès qu'elles se sont croisées dans le couloir.",
+      "fragment": "souries",
+      "correction": "souri"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Combien de pages as-tu lu avant de t'endormir hier soir ?",
+      "fragment": "lu",
+      "correction": "lues"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les enfants se sont lavés les mains avant de passer à table.",
+      "fragment": "lavés",
+      "correction": "lavé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les décisions que le comité a prise ont surpris tout le monde.",
+      "fragment": "prise",
+      "correction": "prises"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La chanson qu'elle a chanté résonnait encore dans nos têtes.",
+      "fragment": "chanté",
+      "correction": "chantée"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Tout les participants ont reçu le programme par courriel.",
+      "fragment": "Tout",
+      "correction": "Tous"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Quelques soient les obstacles, nous irons jusqu'au bout du projet.",
+      "fragment": "Quelques",
+      "correction": "Quels que"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Cette imprimante a coûté quatre-vingt euros en promotion.",
+      "fragment": "quatre-vingt",
+      "correction": "quatre-vingts"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les porte-fenêtres ont été repeints en gris anthracite.",
+      "fragment": "repeints",
+      "correction": "repeintes"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Ses yeux noisettes pétillaient dès qu'on parlait de voyage.",
+      "fragment": "noisettes",
+      "correction": "noisette"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il faudrait que nous ayions terminé la maquette avant vendredi.",
+      "fragment": "ayions",
+      "correction": "ayons"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Ne vas pas croire que tout est réglé après ce simple appel.",
+      "fragment": "vas",
+      "correction": "va"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Il a dit qu'il viendrait dès que le technicien sera reparti.",
+      "fragment": "sera",
+      "correction": "serait"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Je pensais que tu as compris la consigne du premier coup.",
+      "fragment": "as",
+      "correction": "avais"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Il s'est demandé si le train partira à l'heure prévue.",
+      "fragment": "partira",
+      "correction": "partirait"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Nous espérions qu'ils réussiront leur examen malgré la fatigue.",
+      "fragment": "réussiront",
+      "correction": "réussiraient"
+    },
+    {
+      "famille": "negation",
+      "phrase": "On a beau chercher dans le tiroir, on trouve pas la clé.",
+      "fragment": "on trouve",
+      "correction": "on ne trouve"
+    },
+    {
+      "famille": "negation",
+      "phrase": "Depuis ce changement d'horaire, on a plus le temps de déjeuner.",
+      "fragment": "on a",
+      "correction": "on n'a"
+    },
+    {
+      "famille": "negation",
+      "phrase": "À force de reporter la décision, on sait plus quoi répondre.",
+      "fragment": "on sait",
+      "correction": "on ne sait"
+    },
+    {
+      "famille": "negation",
+      "phrase": "Tant qu'on a pas vérifié les sources, on ne publie rien.",
+      "fragment": "on a",
+      "correction": "on n'a"
+    },
+    {
+      "famille": "negation",
+      "phrase": "Franchement, on comprend plus où va cette discussion.",
+      "fragment": "on comprend",
+      "correction": "on ne comprend"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Les français ont voté massivement lors de ce dernier scrutin.",
+      "fragment": "français",
+      "correction": "Français"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Tu viens avec nous au cinéma ou tu préfères rester te reposer.",
+      "fragment": "reposer.",
+      "correction": "reposer ?"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il faut être vigilent quand on circule à vélo sous la pluie.",
+      "fragment": "vigilent",
+      "correction": "vigilant"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les fleurs que j'ai vu éclore ce matin sentaient divinement bon.",
+      "fragment": "vu",
+      "correction": "vues"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Combien de kilomètres as-tu parcouru à pied cet après-midi ?",
+      "fragment": "parcouru",
+      "correction": "parcourus"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Tout les matins, je bois un grand verre d'eau avant mon café.",
+      "fragment": "Tout",
+      "correction": "Tous"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Quelques soient tes arguments, je ne changerai pas d'avis.",
+      "fragment": "Quelques",
+      "correction": "Quels que"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il a dormi une heure et demi après son retour du travail.",
+      "fragment": "demi",
+      "correction": "demie"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Cette bibliothèque compte plus de quatre-vingts mille ouvrages.",
+      "fragment": "quatre-vingts",
+      "correction": "quatre-vingt"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Nous nous demandions s'il viendra finalement à la soirée.",
+      "fragment": "viendra",
+      "correction": "viendrait"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Il a affirmé que le colis arrivera avant jeudi matin.",
+      "fragment": "arrivera",
+      "correction": "arriverait"
+    },
+    {
+      "famille": "concordance",
+      "phrase": "Tu m'avais dit que tu as déjà réglé cette facture.",
+      "fragment": "as",
+      "correction": "avais"
+    },
+    {
+      "famille": "negation",
+      "phrase": "Quand on a pas sommeil, mieux vaut lire quelques pages.",
+      "fragment": "on a",
+      "correction": "on n'a"
+    },
+    {
+      "famille": "negation",
+      "phrase": "À la longue, on supporte plus ce bruit constant de chantier.",
+      "fragment": "on supporte",
+      "correction": "on ne supporte"
+    },
+    {
+      "famille": "negation",
+      "phrase": "Si on a pas le code d'accès, on ne peut pas entrer dans le bâtiment.",
+      "fragment": "on a",
+      "correction": "on n'a"
+    },
+    {
+      "famille": "negation",
+      "phrase": "On a beau relire le texte, on trouve pas la faute.",
+      "fragment": "on trouve",
+      "correction": "on ne trouve"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Le Ministère de la Justice a publié de nouvelles directives.",
+      "fragment": "Ministère",
+      "correction": "ministère"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Tu as pensé à réserver la table pour ce soir ou tu as oublié.",
+      "fragment": "oublié.",
+      "correction": "oublié ?"
+    }
+  ],
+  "correctes": [
+    "Tu n'auras pas davantage d'excuses si tu arrives encore en retard.",
+    "Il y a tant de bruit dans l'open space qu'on ne s'entend plus.",
+    "Avec le temps qui passe, ces souvenirs deviennent plus flous.",
+    "Elle a pris la voie de la médiation pour régler ce litige.",
+    "Sa voix portait jusqu'au fond de la salle sans micro.",
+    "Les lettres qu'elle s'est écrites pendant l'hiver l'ont émue.",
+    "Des pommes mûres, il en a cueilli tout un panier ce matin.",
+    "La pièce que nous avons vu jouer était d'une grande finesse.",
+    "Les promesses qu'ils se sont faites n'ont jamais été tenues.",
+    "Elles se sont téléphoné chaque dimanche pendant cinq ans.",
+    "Les arbres que j'ai vu abattre avaient plus d'un siècle.",
+    "Des erreurs de calcul, il en a commis plusieurs sur cette facture.",
+    "Les livres que Sophie s'est achetés sont posés sur son bureau.",
+    "Nous avons attendu pendant une heure et demie sous la pluie.",
+    "Elle marchait pieds nus sur le sable encore chaud.",
+    "Elle a acheté deux robes bleu marine pour la cérémonie.",
+    "Tout fatigués qu'ils étaient, ils ont fini la montée ensemble.",
+    "Je vous rappelle la même chose chaque semaine sans succès.",
+    "Quelque part dans ces archives se cache la preuve manquante.",
+    "Il a commandé une demi-baguette avec du fromage de chèvre.",
+    "Il sortait tête nue malgré le vent glacial de janvier.",
+    "Deux cent cinquante personnes se sont inscrites à l'atelier.",
+    "Des garde-robes en chêne massif meublaient la chambre d'amis.",
+    "Il faut que tu viennes à la réunion avant quinze heures.",
+    "Hier, nous allâmes nous promener le long du canal.",
+    "Si tu avais prévenu plus tôt, nous serions venus t'aider.",
+    "Aie de la patience lorsque tu expliques cette procédure aux nouveaux.",
+    "Je doute qu'il sache résoudre cette équation sans calculatrice.",
+    "Demain, nous enverrons les convocations à tous les membres.",
+    "Va te coucher immédiatement si tu veux être en forme demain.",
+    "Soudain, la porte s'ouvrit et le silence s'abattit sur la pièce.",
+    "Si je pouvais, je prendrais un billet pour Lisbonne dès ce soir.",
+    "Il est indispensable qu'elle prenne son traitement à heure fixe.",
+    "Elle m'avait assuré qu'elle avait déjà envoyé le fichier.",
+    "Le ministre de l'Éducation nationale a visité ce lycée ce matin.",
+    "Mon grand-père a beaucoup aimé les romans d'Émile Zola.",
+    "Le lac Léman s'étend entre la Suisse et la France.",
+    "Le lundi matin, la circulation est toujours très dense ici.",
+    "L'Union européenne a publié un nouveau rapport sur l'énergie.",
+    "Le fleuve Rhône traverse Lyon avant de rejoindre la Méditerranée.",
+    "Paul, qui habite juste en face, viendra dîner avec nous ce soir.",
+    "Il a rangé ses affaires : son passeport, son billet et son chargeur.",
+    "« Tu as vu l'heure qu'il est ? » a demandé Julien en soupirant.",
+    "Ce logiciel est rapide, fiable et très facile à prendre en main.",
+    "Le train est parti à huit heures quinze ; nous l'avons raté.",
+    "L'évènement a rassemblé plus de trois cents professionnels du secteur.",
+    "Ce péage automatique facilite grandement la traversée du pont.",
+    "Il a glissé sur le verglas et s'est fait mal à l'épaule.",
+    "Cet hôtel propose un service de conciergerie vingt-quatre heures sur vingt-quatre.",
+    "Elles se sont rendu compte trop tard de l'erreur dans le tableau.",
+    "Les chansons que l'on a entendu fredonner étaient très anciennes.",
+    "Des biscuits maison, elle en a préparé deux boîtes pour le voyage.",
+    "Ils se sont écrit des messages d'encouragement avant l'épreuve.",
+    "Les films que j'ai vu tourner dans ce quartier étaient policiers.",
+    "Il porte toujours des chemises vert olive au bureau.",
+    "Les abat-jours en tissu diffusent une lumière très douce.",
+    "Tout étonnée qu'elle fût, elle a répondu calmement à la question.",
+    "Deux cent un visiteurs ont franchi les portes de l'exposition.",
+    "Les essuie-glaces fonctionnent parfaitement malgré l'averse.",
+    "Lorsqu'il entra dans la pièce, tout le monde se leva.",
+    "Je ne crois pas qu'il puisse terminer ce rapport d'ici midi.",
+    "Sachez que cette décision a été prise à l'unanimité.",
+    "Il aimerait que tu l'accompagnes à son rendez-vous médical.",
+    "Il croyait que la réunion avait déjà commencé à neuf heures.",
+    "Franchement, on voit plus clair avec ce nouvel éclairage.",
+    "Le mont Blanc culmine à plus de quatre mille huit cents mètres.",
+    "Mon frère, qui vit à Bordeaux, viendra nous voir en août.",
+    "« Où as-tu posé les clés de la voiture ? » a demandé Léa.",
+    "Il a eu une légère entorse à la cheville pendant l'entraînement.",
+    "Elles se sont plu dès leur première rencontre.",
+    "Ils se sont succédé à la tribune pendant toute la matinée.",
+    "Elle est restée tout émue en lisant votre message.",
+    "Deux cents personnes ont assisté à la conférence hier soir.",
+    "Deux cent trois candidats se sont présentés au concours.",
+    "Nous avons acheté quatre-vingts litres de peinture pour l'atelier.",
+    "Quatre-vingt-deux dossiers ont déjà été traités ce matin.",
+    "Elles se sont souri avant de quitter la salle de réunion.",
+    "Ils se sont nui par manque de communication.",
+    "Toutes les pièces qu'elle a nettoyées brillent désormais.",
+    "La lettre qu'elle s'est écrite lui a rappelé de beaux souvenirs.",
+    "Les chansons que j'ai entendu chanter m'ont replongé en enfance.",
+    "Des fraises des bois, j'en ai cueilli une petite barquette.",
+    "Elle a laissé les fenêtres ouvertes toute la nuit.",
+    "Les décisions qu'ils ont prises ont été saluées par l'équipe.",
+    "Elles se sont parlé longuement au téléphone hier soir.",
+    "Toute honte bue, il a reconnu son erreur devant le groupe.",
+    "Elles sont toutes venues nous accueillir à la gare.",
+    "Les chemises bleu ciel sont rangées sur l'étagère du haut.",
+    "Elle porte des chaussures marron foncé très confortables.",
+    "Ils ont choisi des rideaux vert pomme pour la cuisine.",
+    "Il est arrivé à huit heures et demie précises.",
+    "Trois demi-journées suffiront pour boucler cet inventaire.",
+    "Quels que soient vos choix, nous soutiendrons votre démarche.",
+    "Quelque talent qu'il possède, il devra travailler dur.",
+    "Même les plus sceptiques ont été convaincus par la démonstration.",
+    "Nous irons au cinéma même s'il pleut des cordes.",
+    "À peine fut-il entré que la réunion commença.",
+    "Ne va pas croire que tout est si simple.",
+    "Sache que je te soutiendrai quoi qu'il arrive.",
+    "Il a dit qu'il passerait déposer les clés demain matin.",
+    "Elle m'avait promis qu'elle viendrait dès qu'elle le pourrait.",
+    "Je pensais que tu avais déjà envoyé la confirmation.",
+    "Il s'est demandé si le train arriverait à l'heure.",
+    "On ne sait jamais ce que la journée nous réserve.",
+    "On n'a pas toujours le temps de tout vérifier.",
+    "Le ministère de la Culture a dévoilé le calendrier des expositions.",
+    "Les Français aiment débattre autour d'un bon repas.",
+    "La rivière Seine traverse plusieurs départements avant la mer.",
+    "Elle a préparé tout le nécessaire : carnet, stylo et badge.",
+    "Après avoir relu le contrat, il a apposé sa signature.",
+    "Tu viens avec nous au restaurant ou tu préfères dîner chez toi ?",
+    "Cet événement culturel réunit chaque année des créateurs indépendants.",
+    "Ce modèle offre davantage d'autonomie que la génération précédente.",
+    "Ton point de vue est tout à fait sensé dans cette situation.",
+    "Ce projet est censé démarrer au début du mois prochain.",
+    "Quant à la répartition des tâches, nous en parlerons demain.",
+    "Quand nous aurons validé le budget, nous lancerons l'appel d'offres.",
+    "La pharmacie se trouve tout près de la station de tramway.",
+    "Des fautes d'orthographe, il en a corrigé une vingtaine.",
+    "Les maisons qu'ils ont fait construire sont très lumineuses.",
+    "Ils se sont revus avec plaisir dix ans après leurs études.",
+    "Toutes les réponses qu'elle a données étaient exactes."
+  ]
+}

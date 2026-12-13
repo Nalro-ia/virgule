@@ -21,6 +21,10 @@ const MOTS_OUTILS = new Set(
   ).split(" "),
 );
 
+/** Nombres en lettres et unités : « vingt-quatre heures sur vingt-quatre », « deux cents euros ». */
+const NOMBRE_OU_UNITE =
+  /^(?:(?:deux|trois|quatre|cinq|six|sept|huit|neuf|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|millions?|milliards?|et|un|une|dix)(?:-|$))+$|^(?:euros?|centimes?|dollars?|heures?|minutes?|secondes?|jours?|semaines?|mois|années?|mètres?|kilomètres?|kilos?|grammes?|litres?|pour-cent)$/u;
+
 /** Lettres d'un mot français (avec apostrophes et traits d'union internes). */
 const MOT = /[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;
 
@@ -68,7 +72,7 @@ export function repetitions(texte: string, distance = 15): Signalement[] {
   const vu = new Map<string, number>(); // forme → rang de la dernière occurrence
   liste.forEach((m, rang) => {
     const f = forme(m.texte);
-    if (f.length < 4 || MOTS_OUTILS.has(f) || /^\d+$/.test(f)) return;
+    if (f.length < 4 || MOTS_OUTILS.has(f) || /^\d+$/.test(f) || NOMBRE_OU_UNITE.test(f)) return;
     const avant = vu.get(f);
     if (avant !== undefined && rang - avant <= distance) {
       // Un saut de paragraphe entre les deux occurrences : on ne signale pas.

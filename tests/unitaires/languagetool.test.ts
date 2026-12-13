@@ -64,3 +64,17 @@ test("« les heures que j'ai dormi », « elles sont tout étonnées » : alerte
   const garde = ecarterFaussesAlertesLT([a2(t2.indexOf("étonnées"), "étonnées"), a2(t2.indexOf("contentes"), "contentes")], t2);
   assert.deepEqual(garde.map((s) => t2.slice(s.debut, s.fin)), ["contentes"]);
 });
+
+test("participe + infinitif, « lui a rappelé de », « se sont parlé », concordance : alertes écartées", () => {
+  const garde = (t: string, mot: string, regle: string) =>
+    ecarterFaussesAlertesLT(versSignalements([c({ offset: t.indexOf(mot), length: mot.length, rule: { id: regle } })]), t).length === 1;
+  assert.equal(garde("La pièce que nous avons vu jouer.", "vu", "QUE_AVOIR"), false);
+  assert.equal(garde("Les maisons qu'ils ont fait construire.", "fait", "D_N_QUE_R_AVOIR_PPA"), false);
+  assert.equal(garde("Les fleurs que j'ai vu éclore.", "vu", "D_N_QUE_R_AVOIR_PPA"), true);
+  assert.equal(garde("Les pommes que j'ai mangé hier.", "mangé", "QUE_AVOIR"), true);
+  assert.equal(garde("Elle lui a rappelé de beaux souvenirs.", "rappelé de", "RAPPELER_DE"), false);
+  assert.equal(garde("Je me rappelle de lui.", "rappelle de", "RAPPELER_DE"), true);
+  assert.equal(garde("Elles se sont parlé hier.", "parlé", "ETRE_VPPA_OU_ADJ"), false);
+  assert.equal(garde("Elle m'avait promis qu'elle viendrait dès qu'elle le pourrait.", "pourrait", "CONFUSION_FUTUR_CON"), false);
+  assert.equal(garde("Je viendrai dès que je pourrais.", "pourrais", "CONFUSION_FUTUR_CON"), true);
+});

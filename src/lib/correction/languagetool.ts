@@ -74,7 +74,28 @@ export function ecarterFaussesAlertesLT(signalements: Signalement[], texte: stri
       // « mes mails avaient disparu et même mon profil avait été supprimé » : après « et même »,
       // « voire »… le verbe s'accorde avec le dernier sujet, au singulier.
       // « les heures que j'ai dormi » : un verbe sans complément direct ne s'accorde jamais.
-      if (s.regle === "lt_QUE_AVOIR") return !INTRANSITIFS.test(texte.slice(s.debut, s.fin));
+      if (s.regle === "lt_QUE_AVOIR" && INTRANSITIFS.test(texte.slice(s.debut, s.fin))) return false;
+      // Participe suivi d'un infinitif (« la pièce que nous avons vu jouer ») : il ne s'accorde
+      // que si le nom fait l'action. LanguageTool ne le sait pas : on garde l'alerte seulement
+      // quand l'infinitif ne peut pas avoir de complément (« les fleurs que j'ai vu éclore »).
+      if (/^lt_(?:QUE_AVOIR|D_N_QUE_R_AVOIR_PPA)$/.test(s.regle)) {
+        const mot = texte.slice(s.fin).match(/^\s+(\p{L}+)/u)?.[1] ?? "";
+        const suite = /^(?:hier|premier|dernier|entier|cher|fier|amer|hiver)$/iu.test(mot) ? "" : mot;
+        if (texte.slice(s.debut, s.fin) === "fait" && /(?:er|ir|re)$/u.test(suite)) return false;
+        if (/(?:er|ir|re|oir)$/u.test(suite) && !INFINITIFS_SANS_COD.test(suite)) return false;
+      }
+      // « elle lui a rappelé de beaux souvenirs » : « rappeler quelque chose à quelqu'un » ; seul
+      // « se rappeler de » est fautif.
+      if (s.regle === "lt_RAPPELER_DE") return !/(?:^|\s)(?:lui|leur)\s+(?:a|avait|aura|aurait|ont|avaient)\s+$/iu.test(texte.slice(0, s.debut));
+      // « elles se sont parlé » : verbe qui ne s'accorde jamais à la forme pronominale.
+      if (s.regle === "lt_ETRE_VPPA_OU_ADJ" && PRONOMINAUX_INVARIABLES.test(texte.slice(s.debut, s.fin))) {
+        return !/(?:^|[\s'’])(?:se|s['’]|nous|vous)\s+\p{L}+\s+(?:\p{L}+\s+)?$/iu.test(texte.slice(0, s.debut));
+      }
+      // « elle m'avait promis qu'elle viendrait dès qu'elle le pourrait » : concordance au passé.
+      if (s.regle === "lt_CONFUSION_FUTUR_CON") {
+        const phrase = texte.slice(0, s.debut).split(/[.!?\n]/).pop() ?? "";
+        return !/\p{L}(?:rait|raient|rais)\s/u.test(phrase);
+      }
       // « elles sont tout étonnées » : devant une voyelle, « tout » reste invariable et l'adjectif est juste.
       if (s.regle === "lt_TOUT_CHAUD") return !/(?:^|\s)tout\s+$/iu.test(texte.slice(0, s.debut)) || !/^[aeiouyàâéèêëîïôûùh]/iu.test(texte.slice(s.debut, s.fin));
       if (s.regle === "lt_ACCORD_SUJET_VERBE" && s.suggestions.length && s.suggestions.every((x) => /nt$/.test(x))) {
@@ -86,6 +107,10 @@ export function ecarterFaussesAlertesLT(signalements: Signalement[], texte: stri
 }
 
 const INTRANSITIFS = /^(?:dormi|duré|régné|existé|ri|souri|nui|plu|menti|suffi|toussé|éternué|vécu|marché|couru|pesé|coûté|valu)$/iu;
+
+const INFINITIFS_SANS_COD =
+  /^(?:tomber|éclore|pousser|naître|mourir|venir|partir|arriver|entrer|courir|pleurer|rire|sourire|dormir|danser|grandir|fleurir|briller|disparaître|vieillir|marcher|nager|rouler|couler|trembler|sauter|crier|revenir|s['’]\p{L}+)$/iu;
+const PRONOMINAUX_INVARIABLES = /^(?:parlé|téléphoné|souri|ri|nui|plu|déplu|menti|ressemblé|succédé|suffi|survécu|écrit|dit|demandé|répondu|succombé)$/iu;
 
 const SUJET_SINGULIER_GRADATION =
   /(?:\bet\s+(?:même|surtout|enfin)|\bvoire(?:\s+même)?|\bou\s+même)\s+(?:mon|ma|ton|ta|son|sa|notre|votre|leur|le|la|l['’]|un|une|ce|cet|cette)\s*[^,;.!?]*$/iu;

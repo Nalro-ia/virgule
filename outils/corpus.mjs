@@ -4,6 +4,7 @@
 //         npm run corpus -- --grammalecte → Grammalecte seul
 //         npm run corpus -- --validation  → corpus de validation (phrases nouvelles)
 //         npm run corpus -- --difficile   → corpus difficile (pièges courants, plus large)
+//         npm run corpus -- --externe     → corpus externe (écrit par Gemini, jamais vu des règles)
 //         npm run corpus -- --json → résultat brut (utilisé par les tests)
 //         npm run corpus -- --languagetool → ajoute un serveur LanguageTool local
 //                                            (http://127.0.0.1:8081, à lancer avant)
@@ -29,7 +30,9 @@ const { charger } = require("./grammalecte-node.cjs");
 const CHEMIN_REFERENCE = fileURLToPath(new URL("../tests/corpus/reference.json", import.meta.url));
 const CHEMIN_VALIDATION = fileURLToPath(new URL("../tests/corpus/validation.json", import.meta.url));
 const CHEMIN_DIFFICILE = fileURLToPath(new URL("../tests/corpus/difficile.json", import.meta.url));
-const chemin = (fichier) => ({ validation: CHEMIN_VALIDATION, difficile: CHEMIN_DIFFICILE })[fichier] ?? CHEMIN_REFERENCE;
+const CHEMIN_EXTERNE = fileURLToPath(new URL("../tests/corpus/externe.json", import.meta.url));
+const chemin = (fichier) =>
+  ({ validation: CHEMIN_VALIDATION, difficile: CHEMIN_DIFFICILE, externe: CHEMIN_EXTERNE })[fichier] ?? CHEMIN_REFERENCE;
 
 /**
  * `sources` : « grammalecte » seul, ou « toutes » (Grammalecte, règles Virgule et style,
@@ -150,7 +153,7 @@ async function analysesLanguageTool(fichier, adresse = "http://127.0.0.1:8081") 
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const fichier = process.argv.includes("--validation") ? "validation" : process.argv.includes("--difficile") ? "difficile" : "reference";
+  const fichier = process.argv.includes("--validation") ? "validation" : process.argv.includes("--difficile") ? "difficile" : process.argv.includes("--externe") ? "externe" : "reference";
   const lt = process.argv.includes("--languagetool") ? await analysesLanguageTool(fichier) : null;
   const r = mesurer(process.argv.includes("--grammalecte") ? "grammalecte" : "toutes", fichier, lt);
   if (process.argv.includes("--json")) console.log(JSON.stringify(r, null, 2));
