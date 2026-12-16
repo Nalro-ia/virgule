@@ -150,6 +150,15 @@ Avant de garder une nouvelle règle Virgule, la passer aussi sur les milliers de
 d'exemple **correctes** du fichier `org/languagetool/rules/fr/grammar.xml` de LanguageTool :
 elle ne doit s'y déclencher que sur de vraies fautes.
 
+**Banc de fautes fabriquées.** `node outils/banc-fautes.mjs textes.json --n 100
+[--ngrammes <dossier LanguageTool> <dossier ngrams-fr/fr>] [--exemples "<type>"]` prend
+des phrases justes de Wikipédia sur lesquelles Virgule ne dit rien, y glisse une faute
+d'un type connu (a/à, et/est, nom ou adjectif sans s, -é/-er, -nt oublié, lettres
+inversées…) et donne, par type, le taux de fautes trouvées et bien corrigées. La bonne
+réponse est toujours connue : la phrase d'origine. Les taux sont optimistes (une seule
+faute dans une phrase juste) mais montrent les types de fautes les plus mal couverts.
+Le type « ces / ses » donne souvent une phrase encore juste : il est ambigu par nature.
+
 **Mémoire statistique.** `src/lib/correction/ngrammes.ts` signale un mot quand une
 variante proche (a/à, ses/ces, singulier/pluriel, é/er…) est beaucoup plus fréquente
 dans le même contexte de 3 mots, d'après les n-grammes français de LanguageTool

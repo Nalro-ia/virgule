@@ -24,6 +24,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   de », « a l'exception de », « a elle seule », « de 30 a 40 % »).
 - Mesure sur de vraies fautes tirées de l'historique de Wikipédia (corpus WiCoPaCo) :
   `outils/wicopaco.mjs`.
+- Banc de fautes fabriquées (`outils/banc-fautes.mjs`) : 16 types de fautes glissées
+  dans des phrases justes, avec un score par type.
 - Autres règles : « a eut » → « a eu », « deux type de » → « types », « les cas
   suivant : » → « suivants », « à l'age de » → « âge », « de part son » → « de par »,
   « bien évidement » → « évidemment », « un certains » → « certain », « à lieu » →
