@@ -313,7 +313,10 @@ fn trouver_ngrammes(dossier_lt: &str, dossier_ng: &str) -> Option<PathBuf> {
             let mut sous: Vec<PathBuf> = entrees.flatten().map(|e| e.path()).collect();
             sous.sort();
             for d in sous {
-                let nom = d.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+                let nom = d
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_lowercase())
+                    .unwrap_or_default();
                 if nom.starts_with("ngram") {
                     candidats.push(d.join("fr"));
                     candidats.push(d);
@@ -356,12 +359,18 @@ pub async fn ngrammes_compter(
     suites: Vec<String>,
 ) -> Result<std::collections::HashMap<String, u64>, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let java = trouver_java().ok_or("Java est introuvable : installe Java 17 ou plus récent.")?;
-        let jar = trouver_jar(&dossier_lt).ok_or("LanguageTool est introuvable dans le dossier indiqué.")?;
+        let java =
+            trouver_java().ok_or("Java est introuvable : installe Java 17 ou plus récent.")?;
+        let jar = trouver_jar(&dossier_lt)
+            .ok_or("LanguageTool est introuvable dans le dossier indiqué.")?;
         let racine = jar.parent().unwrap_or(Path::new(".")).to_path_buf();
         let index = trouver_ngrammes(&dossier_lt, &dossier_ng)
             .ok_or("Les n-grammes français sont introuvables (dossier ngrams-fr).")?;
-        let suites: Vec<&str> = suites.iter().map(String::as_str).filter(|s| suite_valide(s)).collect();
+        let suites: Vec<&str> = suites
+            .iter()
+            .map(String::as_str)
+            .filter(|s| suite_valide(s))
+            .collect();
         if suites.is_empty() {
             return Ok(Default::default());
         }
@@ -371,7 +380,8 @@ pub async fn ngrammes_compter(
             std::process::id(),
             NUMERO.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         ));
-        std::fs::write(&fichier, suites.join("\n")).map_err(|e| format!("Fichier temporaire : {e}"))?;
+        std::fs::write(&fichier, suites.join("\n"))
+            .map_err(|e| format!("Fichier temporaire : {e}"))?;
         let classes = format!(
             "{};{}",
             racine.join("languagetool.jar").display(),
@@ -379,7 +389,12 @@ pub async fn ngrammes_compter(
         );
         let mut commande = Command::new(java);
         commande
-            .args(["-Dstdout.encoding=UTF-8", "-cp", &classes, "org.languagetool.dev.NGramStats"])
+            .args([
+                "-Dstdout.encoding=UTF-8",
+                "-cp",
+                &classes,
+                "org.languagetool.dev.NGramStats",
+            ])
             .arg(&index)
             .arg(&fichier)
             .stdin(Stdio::null());
@@ -395,7 +410,10 @@ pub async fn ngrammes_compter(
             let erreur = String::from_utf8_lossy(&sortie.stderr);
             return Err(format!(
                 "Mémoire statistique : {}",
-                erreur.lines().next().unwrap_or("échec de l'outil NGramStats")
+                erreur
+                    .lines()
+                    .next()
+                    .unwrap_or("échec de l'outil NGramStats")
             ));
         }
         Ok(lire_comptes(&String::from_utf8_lossy(&sortie.stdout)))
@@ -441,7 +459,10 @@ mod tests {
         std::fs::create_dir_all(index.join("3grams")).unwrap();
         let lt = racine.to_string_lossy().into_owned();
         assert_eq!(trouver_ngrammes(&lt, ""), Some(index.clone()));
-        assert_eq!(trouver_ngrammes("", &index.to_string_lossy()), Some(index.clone()));
+        assert_eq!(
+            trouver_ngrammes("", &index.to_string_lossy()),
+            Some(index.clone())
+        );
         assert_eq!(trouver_ngrammes("", ""), None);
         let _ = std::fs::remove_dir_all(&racine);
     }
