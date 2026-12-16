@@ -824,7 +824,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     // « de nombreux mouvement », « quelques jour » : ces déterminants annoncent toujours un
     // nom au pluriel. Les mots outils et les noms propres sont laissés de côté.
     motif: new RegExp(
-      `${DEBUT_MOT}(?:de nombreux|de nombreuses|De nombreux|De nombreuses|quelques|Quelques) (?<f>(?!(?:et|ou|à|de|du|des|en|un|une|le|la|les|peu|fois|temps|uns|unes|autre|cent|mille|plus|moins|dont|que|qui|sur|par|pour|avec|dans|sans|mais|ni|car|ainsi|jusqu|parmi|entre|comme|très|trop|bien|mal)${FIN_MOT})\\p{Ll}{2,}[^sxz\\s\\p{P}\\p{N}])${FIN_MOT}(?![-'’(·])`,
+      `${DEBUT_MOT}(?:de nombreux|de nombreuses|De nombreux|De nombreuses|quelques|Quelques) (?<f>(?!(?:soient|soit|sont|furent|fussent|aient|ait|eurent|et|ou|à|de|du|des|en|un|une|le|la|les|peu|fois|temps|uns|unes|autre|cent|mille|plus|moins|dont|que|qui|sur|par|pour|avec|dans|sans|mais|ni|car|ainsi|jusqu|parmi|entre|comme|très|trop|bien|mal)${FIN_MOT})\\p{Ll}{2,}[^sxz\\s\\p{P}\\p{N}])${FIN_MOT}(?![-'’(·])`,
       "dgu",
     ),
     message: "Accord : après « de nombreux » ou « quelques », le nom se met au pluriel (de nombreux mouvements, quelques jours).",
@@ -832,7 +832,127 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     confiance: "haute",
     exemples: {
       fautes: ["De nombreux mouvement sont dérivés.", "Il reste quelques jour.", "De nombreuses propriété utiles."],
-      justes: ["De nombreux mouvements.", "Quelques fois par an.", "Quelque temps après.", "Quelques-uns sont venus.", "De nombreux et beaux jardins.", "Quelques peu de chose.", "Quelques 2 000 euros.", "Quelques Américains.", "De nombreuses grottes sont occupées.", "Quelques jours avant de partir.", "Pour de nombreux passionné(e)s."],
+      justes: ["De nombreux mouvements.", "Quelques fois par an.", "Quelque temps après.", "Quelques-uns sont venus.", "De nombreux et beaux jardins.", "Quelques peu de chose.", "Quelques 2 000 euros.", "Quelques Américains.", "De nombreuses grottes sont occupées.", "Quelques jours avant de partir.", "Pour de nombreux passionné(e)s.", "Quelques soient les raisons."],
+    },
+  },
+  {
+    id: "virgule_avoir_eut",
+    famille: "conjugaison",
+    // « n'auraient pas eut » : après l'auxiliaire avoir, le participe passé est « eu ».
+    motif: new RegExp(
+      `(?:${DEBUT_MOT}|(?<=[nN]['’]))(?:ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient|aurai|auras|aura|aurons|aurez|auront|aurais|aurait|aurions|auriez|auraient|ayant|avoir)(?: (?:pas|plus|jamais|déjà|bien|toujours|souvent|rarement|enfin|aussi|même|peut-être|tous|toutes))? (?<f>eut|eût)(?= \\p{L})`,
+      "dgu",
+    ),
+    message: "Conjugaison : après l'auxiliaire avoir, on écrit le participe passé « eu » (il a eu, ils n'auraient pas eu).",
+    suggerer: () => ["eu"],
+    confiance: "haute",
+    exemples: { fautes: ["Des jeux qui n'auraient pas eut la possibilité.", "Il a eut de la chance."], justes: ["Il a eu de la chance.", "Les difficultés qu'il a eues.", "Ils ont eu peur.", "Quand il eut fini, il partit."] },
+  },
+  {
+    id: "virgule_types_pluriel",
+    famille: "grammaire",
+    // « deux type de comportement » : après un nombre ou « plusieurs », ces noms de
+    // catégorie se mettent au pluriel.
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|plusieurs|Plusieurs|Deux|Trois|Quatre|Cinq) (?<f>type|sorte|genre|forme|espèce|catégorie|façon|manière|variété|famille|classe)(?= d(?:e |['’]))`,
+      "dgu",
+    ),
+    message: "Accord : après un nombre ou « plusieurs », le nom se met au pluriel (deux types de, plusieurs sortes de).",
+    suggerer: (f) => [`${f}s`],
+    confiance: "haute",
+    exemples: { fautes: ["La conductivité est liée à deux type de comportement.", "Il existe trois sorte de pommes."], justes: ["Deux types de comportement.", "Un type de comportement."] },
+  },
+  {
+    id: "virgule_suivants",
+    famille: "grammaire",
+    // « Les algorithmes suivant sont… » : adjectif (les suivants), pas la préposition
+    // « suivant » (= selon), quand rien ne le complète.
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:les|des|ces|Les|Des|Ces) (?:\\p{L}+ )?\\p{L}+[sx] (?<f>suivant|suivante)(?=\\s*(?:[:.;]|$)| (?:sont|ont|furent|étaient|seront|peuvent|doivent|permettent)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Accord : « suivant » est ici un adjectif ; il s'accorde avec le nom (les algorithmes suivants, les règles suivantes).",
+    suggerer: (f) => (f === "suivante" ? ["suivantes"] : ["suivants", "suivantes"]),
+    confiance: "haute",
+    exemples: { fautes: ["Les algorithmes suivant sont utilisés.", "Les points suivant :"], justes: ["Les points suivants :", "Les élèves suivant le cours.", "Les règles suivantes sont claires.", "Les jours suivant la fête."] },
+  },
+  {
+    id: "virgule_age",
+    famille: "orthographe",
+    // « à l'age de 43 ans » : « âge » prend un accent circonflexe (« age » est une pièce de charrue).
+    motif: new RegExp(`(?<=[Ll]['’])(?<f>ages?)(?= (?:de|d['’]|adulte|d['’]or|moyen|légal|requis|mûr|tendre|avancé|limite|minimum|maximum)${FIN_MOT}|\\s*[,.;:!?])`, "dgu"),
+    message: "Orthographe : « âge » prend un accent circonflexe (à l'âge de 43 ans).",
+    suggerer: (f) => [f.replace(/^a/u, "â")],
+    confiance: "haute",
+    exemples: { fautes: ["Il termina sa carrière à l'age de 43 ans.", "Arrivé à l'age adulte."], justes: ["À l'âge de 43 ans.", "L'agence de Paris."] },
+  },
+  {
+    id: "virgule_de_par",
+    famille: "orthographe",
+    // « De part son principe » : la locution est « de par » (= par, du fait de).
+    motif: new RegExp(`${DEBUT_MOT}(?:[Dd]e) (?<f>part) (?=(?:son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|votre|nos|vos|le|la|les|l['’]|sa|ce|cette|ces|leur)${FIN_MOT})`, "dgu"),
+    message: "Locution : on écrit « de par » (de par son principe, de par le monde), et non « de part ».",
+    suggerer: () => ["par"],
+    confiance: "haute",
+    exemples: { fautes: ["De part son principe, le train est rapide.", "Connu de part le monde."], justes: ["De par son principe.", "De part et d'autre.", "Il reçoit sa part de gâteau.", "Une part de la ville."] },
+  },
+  {
+    id: "virgule_evidemment",
+    famille: "orthographe",
+    // « bien évidement » : l'adverbe s'écrit « évidemment » ; « évidement » est un nom (action d'évider).
+    motif: new RegExp(`(?:${DEBUT_MOT}(?:bien|tout|très|et|mais|ou|or|donc|car|sont|est|a|ont|sera|serait) |(?:^|[.!?]\\s+))(?<f>[ÉéEe]videment)(?=${FIN_MOT}(?! (?:de|du|des|d['’])${FIN_MOT}))`, "dgu"),
+    message: "Orthographe : l'adverbe s'écrit « évidemment » (deux m). « Évidement » est un nom (l'évidement d'une pièce).",
+    suggerer: (f) => [memeCasse(f, "évidemment")],
+    confiance: "haute",
+    exemples: { fautes: ["Il joue de l'alto bien évidement.", "Évidement, il a raison."], justes: ["Il joue bien évidemment.", "L'évidement de la pièce."] },
+  },
+  {
+    id: "virgule_un_certain",
+    famille: "grammaire",
+    // « un certains nombre » : après « un », « certain » reste au singulier.
+    motif: new RegExp(`${DEBUT_MOT}(?:[Uu]n|[Uu]ne) (?<f>certains|certaines)(?= \\p{L})`, "dgu"),
+    message: "Accord : après « un », « certain » reste au singulier (un certain nombre, une certaine idée).",
+    suggerer: (f) => [f.replace(/s$/u, "")],
+    confiance: "haute",
+    exemples: { fautes: ["Un titre utilisé dans un certains nombre d'Églises."], justes: ["Un certain nombre.", "Certains nombres."] },
+  },
+  {
+    id: "virgule_a_lieu",
+    famille: "grammaire",
+    // « La commémoration à lieu le 10e jour » : avoir lieu, verbe avoir.
+    motif: new RegExp(`${DEBUT_MOT}(?<!(?:au|du|en) )(?<f>à) (?=lieu (?!de${FIN_MOT}|d['’]))`, "dgu"),
+    message: "Confusion : dans « avoir lieu », c'est le verbe avoir, sans accent (la fête a lieu demain).",
+    suggerer: () => ["a"],
+    confiance: "haute",
+    exemples: { fautes: ["La commémoration à lieu le 10e jour.", "Le festival à lieu en juillet."], justes: ["La fête a lieu demain.", "Au lieu de partir.", "Il y a lieu de s'inquiéter."] },
+  },
+  {
+    id: "virgule_partir_de",
+    famille: "orthographe",
+    // « à partie de 1855 » : la locution est « à partir de ».
+    motif: new RegExp(`${DEBUT_MOT}[àÀ] (?<f>partie) (?=(?:de|d['’]) ?(?:\\d|maintenant|demain|là|ce moment|cette date|cette époque|aujourd))`, "dgu"),
+    message: "Locution : on écrit « à partir de » (à partir de 1855).",
+    suggerer: () => ["partir"],
+    confiance: "haute",
+    exemples: { fautes: ["Des bambous plantés à partie de 1855.", "À partie de maintenant."], justes: ["À partir de 1855.", "Pris à partie de façon injuste."] },
+  },
+  {
+    id: "virgule_ppas_sujet_feminin",
+    famille: "conjugaison",
+    // « La Coupe de Croatie de football a été créé » : le sujet en tête de phrase est
+    // féminin (« La », « Une », « Cette ») ; un complément s'intercale (« de football »)
+    // et masque l'accord. Pas de virgule ni de relatif entre les deux ; les noms
+    // collectifs (la plupart, la moitié…) sont laissés de côté.
+    motif: new RegExp(
+      `(?:^|[.!?]\\s+)(?:La|Une|Cette) (?!(?:plupart|moitié|majorité|minorité|totalité|partie|foule|série|centaine|dizaine|douzaine|vingtaine|trentaine|quinzaine|cinquantaine|quantité|multitude|somme|masse|poignée|infinité|personne|grande|petite|première|dernière|seule)${FIN_MOT})\\p{L}+(?:-\\p{L}+)?(?: (?:de|du|des|d['’]|de la|de l['’]|sur|en|à|au|aux|pour|contre)\\s?(?:la |le |les |l['’])?\\p{L}+(?:-\\p{L}+)?(?: (?:de|du|des|d['’])\\s?\\p{L}+)?)? (?:est|a été|fut|était|sera|serait|avait été|aura été|aurait été|fût) (?<f>(?!(?:oui|aussi|ici|ainsi|lundi|mardi|mercredi|jeudi|vendredi|samedi|midi|parmi|depuis|puis|jamais|alors|tout|plus|bien|déjà|ni|si|ceci|celui|lui|été|côté|thé|café|né)${FIN_MOT})(?!\\p{Ll}*(?:ité|auté|erté|onté)${FIN_MOT})\\p{Ll}+(?:é|i|u|is|it))(?=\\s*[.,;:!?]|\\s+(?:par|en|à|au|aux|dans|pour|sur|le|la|les|l['’]|depuis|avec|entre|lors|comme|sous|après|avant|vers)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Accord : avec être, le participe passé s'accorde avec le sujet, ici féminin (la coupe a été créée).",
+    suggerer: (f) => [/is$|it$/u.test(f) ? `${f}e` : `${f}e`],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["La Coupe de Croatie de football a été créé en 1941.", "La Loi sur la clarté est adopté par le Parlement.", "La langue de la région est parlé dans le Nord."],
+      justes: ["La Coupe de Croatie a été créée en 1941.", "La plupart du temps est passé à lire.", "La réponse est oui.", "La moitié du groupe est parti.", "Une partie du stade a été détruit en 1990.", "La mère, dont le fils est né, sourit.", "La religion est loyauté au monde."],
     },
   },
   {

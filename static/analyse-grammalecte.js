@@ -93,6 +93,11 @@ var VirguleGrammalecte = (function () {
         suggestions.push(...lot);
         if (suggestions.length >= MAX_SUGGESTIONS) break;
       }
+      // Fautes de frappe que le moteur range mal ou oublie (« dasn » → « dans »,
+      // « écivain » → « écrivain », « copurs » → « cours ») : ajoutées en fin de liste,
+      // l'interface les retrie par distance. Jusqu'à 4 places leur sont réservées.
+      const frappe = fautesDeFrappe(e.sValue).filter((p) => !suggestions.includes(p)).slice(0, 4);
+      if (frappe.length) suggestions.splice(MAX_SUGGESTIONS - frappe.length, Infinity, ...frappe);
       const passeSimple = passeSimpleInvente(e.sValue, suggestions, texte.slice(0, e.nStart));
       if (passeSimple) suggestions.unshift(passeSimple);
       erreurs.push({
@@ -108,6 +113,28 @@ var VirguleGrammalecte = (function () {
       });
     }
     return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+  }
+
+  const LETTRES = "abcdefghijklmnopqrstuvwxyzéèêëàâîïôûùüç";
+
+  /**
+   * Mots du dictionnaire à une faute de frappe de `mot` : deux lettres voisines
+   * inversées, une lettre oubliée, une lettre en trop. L'élision de tête (« l' ») est
+   * gardée telle quelle. Au plus 6 mots.
+   */
+  function fautesDeFrappe(mot) {
+    const m = /^((?:[a-zA-Z]{1,5})['’])?(.+)$/u.exec(mot);
+    const tete = m[1] || "";
+    const corps = m[2];
+    if (corps.length < 3 || /[^\p{L}-]/u.test(corps) || /^\p{Lu}/u.test(corps)) return [];
+    const vus = new Set();
+    const essayer = (c) => {
+      if (c !== corps && c.length > 2 && !vus.has(c) && correcteur.isValid(c)) vus.add(c);
+    };
+    for (let i = 0; i < corps.length - 1; i++) essayer(corps.slice(0, i) + corps[i + 1] + corps[i] + corps.slice(i + 2));
+    for (let i = 0; i <= corps.length; i++) for (const l of LETTRES) essayer(corps.slice(0, i) + l + corps.slice(i));
+    for (let i = 0; i < corps.length; i++) essayer(corps.slice(0, i) + corps.slice(i + 1));
+    return [...vus].slice(0, 6).map((c) => tete + c);
   }
 
   // Terminaisons du passé simple des verbes en -er, avec la personne qu'elles désignent.

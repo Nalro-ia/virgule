@@ -7,6 +7,7 @@
 const COUT_ACCENT = 0.3; // e ↔ é : la même lettre, accent oublié ou en trop
 const COUT_CASSE = 0.1; // a ↔ A
 const COUT_FINALE_MUETTE = 0.6; // lettre finale muette oubliée ou ajoutée (vien → viens)
+const COUT_INVERSION = 0.7; // deux lettres voisines inversées, la faute de frappe la plus courante (dasn → dans)
 const FINALES_MUETTES = new Set(["s", "t", "e", "x", "d", "z", "p"]);
 
 function sansAccent(c: string): string {
@@ -42,7 +43,7 @@ export function distance(source: string, cible: string): number {
         d[i - 1][j - 1] + coutSubstitution(a[i - 1], b[j - 1]),
       );
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + COUT_INVERSION);
       }
     }
   }
