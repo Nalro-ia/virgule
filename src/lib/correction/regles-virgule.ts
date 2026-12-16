@@ -76,13 +76,13 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   {
     id: "virgule_a_locution",
     famille: "grammaire",
-    motif: new RegExp(`${DEBUT_MOT}(?<f>a) (?:cause d|partir d|travers${FIN_MOT}|propos d|peu près|condition qu|condition d|l'heure actuelle|plusieurs reprises)|(?<=(?:va|vais|vas|allons|allez|vont|aller|venu|venue|venus|venues|venir|viens|vient|parti|partie|partis|parties|rentré|rentrée|rentrer|revenu|revenue|y) )(?<g>a) (?:vélo|cheval|pied|genoux)`, "dgu"),
+    motif: new RegExp(`${DEBUT_MOT}(?<![Yy] )(?<f>a) (?:cause d|partir d|travers${FIN_MOT}|propos d|peu près|condition qu|condition d|l'heure actuelle|plusieurs reprises|proximité d|l['’]exception d|l['’]instar d|côté d|la fois${FIN_MOT}|nouveau${FIN_MOT}|savoir${FIN_MOT}|l['’]époque${FIN_MOT}|(?:elle|lui) seule?${FIN_MOT}|(?:eux|elles) seul(?:e)?s${FIN_MOT}|mi-chemin|mi-temps|l['’]inverse d|l['’]image d|l['’]aube d|l['’]issue d|l['’]encontre d)|(?<=(?:[Dd]e |[Ee]ntre )\\d{1,3}(?:[,.]\\d+)? )(?<h>a)(?= \\d)|(?<=\\d )(?<i>a)(?= \\d+(?:[,.]\\d+)? ?%)|(?<=(?:va|vais|vas|allons|allez|vont|aller|venu|venue|venus|venues|venir|viens|vient|parti|partie|partis|parties|rentré|rentrée|rentrer|revenu|revenue|y) )(?<g>a) (?:vélo|cheval|pied|genoux)`, "dgu"),
     message: "Confusion : dans cette locution, « à » est une préposition et prend un accent.",
     suggerer: () => ["à"],
     confiance: "haute",
     exemples: {
-      fautes: ["Il est venu a cause de toi.", "Il y va a vélo."],
-      justes: ["Il est venu à cause de toi.", "Le train a traversé la ville.", "Il a pied dans la piscine.", "Il a tout de suite compris.", "Il a moins que toi.", "Il a vélo et voiture."],
+      fautes: ["Il est venu a cause de toi.", "Il y va a vélo.", "Un village situé a proximité de Lyon.", "Tous, a l'exception de Paul.", "De 30 a 40 % de l'énergie.", "La coprolalie a elle seule ne suffit pas.", "Il est revenu a l'époque."],
+      justes: ["Il est venu à cause de toi.", "Il a l'aide de sa mère.", "Il a l'occasion de venir.", "Elle a peine à le croire.", "Un raisonnement a priori.", "Le groupe fondé en 1990 a 30 membres.", "Les jeux de 1989 a 13 disciplines.", "Lorsqu'il y a proximité d'un restaurant.", "Le train a traversé la ville.", "Il a pied dans la piscine.", "Il a tout de suite compris.", "Il a moins que toi.", "Il a vélo et voiture."],
     },
   },
   {
@@ -817,6 +817,33 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     suggerer: (f) => (f === "tel" ? ["tels", "telles"] : ["telles"]),
     confiance: "haute",
     exemples: { fautes: ["De tel agissements nuisent.", "Je n'ai jamais vu de telle erreurs."], justes: ["De tels agissements nuisent.", "Un tel homme.", "De tel ou tel endroit."] },
+  },
+  {
+    id: "virgule_quantite_pluriel",
+    famille: "grammaire",
+    // « de nombreux mouvement », « quelques jour » : ces déterminants annoncent toujours un
+    // nom au pluriel. Les mots outils et les noms propres sont laissés de côté.
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:de nombreux|de nombreuses|De nombreux|De nombreuses|quelques|Quelques) (?<f>(?!(?:et|ou|à|de|du|des|en|un|une|le|la|les|peu|fois|temps|uns|unes|autre|cent|mille|plus|moins|dont|que|qui|sur|par|pour|avec|dans|sans|mais|ni|car|ainsi|jusqu|parmi|entre|comme|très|trop|bien|mal)${FIN_MOT})\\p{Ll}{2,}[^sxz\\s\\p{P}\\p{N}])${FIN_MOT}(?![-'’(·])`,
+      "dgu",
+    ),
+    message: "Accord : après « de nombreux » ou « quelques », le nom se met au pluriel (de nombreux mouvements, quelques jours).",
+    suggerer: (f) => (/(?:au|eu|eau)$/u.test(f) ? [`${f}x`] : /al$/u.test(f) ? [f.replace(/al$/u, "aux"), `${f}s`] : [`${f}s`]),
+    confiance: "haute",
+    exemples: {
+      fautes: ["De nombreux mouvement sont dérivés.", "Il reste quelques jour.", "De nombreuses propriété utiles."],
+      justes: ["De nombreux mouvements.", "Quelques fois par an.", "Quelque temps après.", "Quelques-uns sont venus.", "De nombreux et beaux jardins.", "Quelques peu de chose.", "Quelques 2 000 euros.", "Quelques Américains.", "De nombreuses grottes sont occupées.", "Quelques jours avant de partir.", "Pour de nombreux passionné(e)s."],
+    },
+  },
+  {
+    id: "virgule_toute_une",
+    famille: "grammaire",
+    // « c'est tout une histoire » : devant un nom féminin, « tout » adjectif s'accorde.
+    motif: new RegExp(`${DEBUT_MOT}(?<!(?:avant|malgré|après|surtout|pour|en|de) )(?<f>[Tt]out) (?=une (?!fois${FIN_MOT})\\p{L})`, "dgu"),
+    message: "Accord : devant « une », on écrit « toute » (toute une histoire, toute une vie).",
+    suggerer: (f) => [memeCasse(f, "toute")],
+    confiance: "haute",
+    exemples: { fautes: ["C'est tout une page qui se tourne.", "Tout une vie de travail."], justes: ["C'est toute une page.", "Tout un monde.", "Il a tout, une maison et un jardin.", "Il fait tout une fois de plus.", "C'est avant tout une lutte.", "Elle reste malgré tout une ville."] },
   },
   {
     id: "virgule_la_plupart",

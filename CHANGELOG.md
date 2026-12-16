@@ -9,6 +9,14 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+
+- Règles Virgule : « de nombreux mouvement », « quelques jour » → pluriel ; « c'est tout
+  une histoire » → « toute une » ; « a » → « à » dans d'autres locutions (« a proximité
+  de », « a l'exception de », « a elle seule », « de 30 a 40 % »).
+- Mesure sur de vraies fautes tirées de l'historique de Wikipédia (corpus WiCoPaCo) :
+  `outils/wicopaco.mjs`.
+
 ### Corrigé
 
 - Beaucoup moins de fausses alertes, d'après un test sur 120 articles de qualité de

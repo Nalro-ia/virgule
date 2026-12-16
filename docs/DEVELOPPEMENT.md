@@ -135,6 +135,17 @@ mesure la plus directe du « bruit ». Première passe (120 articles, 6,4 millio
 caractères) : elle a fait taire les exposants typographiques (« XIXe », « 1er »), les
 espaces insécables invisibles (« 50 000 ») et les noms propres répétés.
 
+**Vraies fautes : WiCoPaCo.** Ce corpus public (Max et Wisniewski, LREC 2010) réunit les
+corrections faites par les contributeurs de Wikipédia : la phrase avant et après. On le
+télécharge hors du dépôt (`datasets-CNRS/wicopaco_phrases` sur Hugging Face, 242 Mo),
+puis `python -I outils/wicopaco-extraire.py train.csv corrections.json` garde les
+corrections d'un seul mot (73 000 environ) et `node outils/wicopaco.mjs corrections.json
+--part dev|test [--n 2000] [--languagetool]` mesure. On n'écrit des règles qu'en lisant
+la partie `dev` ; la partie `test` reste la mesure à l'aveugle. Deux catégories :
+« mot inconnu » (chateau) et « mot existant » mal employé (ces/ses, situé/située) ;
+dans la seconde, environ un tiers des « corrections » sont des retouches de style ou
+des erreurs de Wikipédia, donc le taux y est sous-estimé.
+
 Avant de garder une nouvelle règle Virgule, la passer aussi sur les milliers de phrases
 d'exemple **correctes** du fichier `org/languagetool/rules/fr/grammar.xml` de LanguageTool :
 elle ne doit s'y déclencher que sur de vraies fautes.
