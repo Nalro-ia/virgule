@@ -9,6 +9,32 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+
+- **Mémoire statistique** (option de l'analyse renforcée) : Virgule compare chaque passage
+  aux n-grammes français de LanguageTool (des milliards de mots de français correct) et
+  signale un mot quand une variante proche est des millions de fois plus courante dans
+  le même contexte (« et a Taiwan » → « à », « a été créer » → « créé », « tout les
+  programmes » → « tous »). Demande Java, LanguageTool et le fichier `ngrams-fr`
+  (1,8 Go). Mesuré à l'aveugle sur de vraies fautes : 20 fautes de plus sur 1 045,
+  4 alertes sur 2 500 phrases justes de Wikipédia, dont 3 vraies fautes.
+
+- Règles Virgule : « de nombreux mouvement », « quelques jour » → pluriel ; « c'est tout
+  une histoire » → « toute une » ; « a » → « à » dans d'autres locutions (« a proximité
+  de », « a l'exception de », « a elle seule », « de 30 a 40 % »).
+- Mesure sur de vraies fautes tirées de l'historique de Wikipédia (corpus WiCoPaCo) :
+  `outils/wicopaco.mjs`.
+- Autres règles : « a eut » → « a eu », « deux type de » → « types », « les cas
+  suivant : » → « suivants », « à l'age de » → « âge », « de part son » → « de par »,
+  « bien évidement » → « évidemment », « un certains » → « certain », « à lieu » →
+  « a lieu », « à partie de » → « à partir de », participe après un sujet féminin
+  éloigné (« La Coupe de Croatie a été créé » → « créée »).
+- Suggestions : les fautes de frappe (lettres inversées, oubliées, en trop) sont
+  cherchées dans le dictionnaire (« dasn » → « dans », « écivain » → « écrivain ») ;
+  une consonne doublée ou une confusion an/en passe devant (« appele » → « appelle »).
+  Sur 955 vraies fautes jamais vues, la bonne suggestion passe de 89 % à 91 %.
+- `outils/wicopaco-ia.mjs` : mesure de la relecture par IA locale.
+
 ### Corrigé
 
 - Beaucoup moins de fausses alertes, d'après un test sur 120 articles de qualité de

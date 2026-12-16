@@ -6,7 +6,7 @@
   import { chargerCatalogue, clePresente, detecterMateriel, enregistrerCle, listerModeles } from "$lib/ia/client.ts";
   import { PALIERS, memoireGraphique, memoireVive, palier, type Catalogue, type Materiel } from "$lib/ia/materiel.ts";
   import ChoixModele from "./ChoixModele.svelte";
-  import { detecterLanguageTool, ouvrirPageLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
+  import { detecterLanguageTool, detecterNgrammes, ouvrirPageLanguageTool, ouvrirPageNgrammes, testerLanguageTool } from "$lib/correction/languagetool.ts";
   import { estConseille as conseille, meilleurInstalle } from "$lib/ia/modeles.ts";
 
   interface Props {
@@ -22,8 +22,17 @@
   // Démarrage automatique : dossier du serveur et ce que Virgule y trouve.
   let dossierLT = $state(configuration.reglages.languagetool.dossier);
   let detectionLT = $state<{ java: string | null; serveur: string | null } | null>(null);
+  // Mémoire statistique : dossier des n-grammes trouvé (null : introuvable).
+  let dossierNg = $state(configuration.reglages.languagetool.dossier_ngrammes);
+  let detectionNg = $state<string | null | undefined>(undefined);
   async function detecterLT() {
     detectionLT = await detecterLanguageTool(dossierLT).catch(() => null);
+    if (configuration.reglages.languagetool.ngrammes) detectionNg = await detecterNgrammes(dossierLT, dossierNg).catch(() => null);
+  }
+  async function enregistrerDossierNg() {
+    if (dossierNg !== configuration.reglages.languagetool.dossier_ngrammes)
+      await modifier(() => configuration.modifier({ languagetool: { ...configuration.reglages.languagetool, dossier_ngrammes: dossierNg.trim() } }));
+    await detecterLT();
   }
   async function enregistrerDossierLT() {
     await detecterLT();
@@ -31,7 +40,8 @@
       await modifier(() => configuration.modifier({ languagetool: { ...configuration.reglages.languagetool, dossier: dossierLT.trim() } }));
   }
   $effect(() => {
-    if (section === "correction" && configuration.reglages.languagetool.demarrage_auto) void detecterLT();
+    const lt = configuration.reglages.languagetool;
+    if (section === "correction" && (lt.demarrage_auto || lt.ngrammes)) void detecterLT();
   });
 
   async function testerLT() {
@@ -368,7 +378,7 @@
             />
             Lancer le serveur automatiquement (et l'arrêter en quittant Virgule)
           </label>
-          {#if r.languagetool.demarrage_auto}
+          {#if r.languagetool.demarrage_auto || r.languagetool.ngrammes}
             <div class="ligne">
               <input
                 type="text"
@@ -390,7 +400,44 @@
                   : "languagetool-server.jar introuvable dans ce dossier. Indique le dossier décompressé de LanguageTool."}
               </p>
             {/if}
-            <p class="aide">Le serveur met une dizaine de secondes à démarrer et utilise environ 1 Go de mémoire.</p>
+            {#if r.languagetool.demarrage_auto}
+              <p class="aide">Le serveur met une dizaine de secondes à démarrer et utilise environ 1 Go de mémoire.</p>
+            {/if}
+          {/if}
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={r.languagetool.ngrammes}
+              disabled={!dansTauri}
+              onchange={(e) => modifier(() => configuration.modifier({ languagetool: { ...r.languagetool, ngrammes: e.currentTarget.checked } }))}
+            />
+            Mémoire statistique : comparer chaque passage à des milliards de mots de français correct
+          </label>
+          {#if r.languagetool.ngrammes}
+            {#if detectionNg}
+              <p class="aide">N-grammes trouvés : {detectionNg}</p>
+            {:else if detectionNg === null}
+              <p class="aide erreur">
+                N-grammes introuvables. Télécharge « ngrams-fr » (1,8 Go, 3,2 Go une fois décompressé) et décompresse-le dans
+                le dossier de LanguageTool, ou indique son dossier :
+              </p>
+              <div class="ligne">
+                <input
+                  type="text"
+                  bind:value={dossierNg}
+                  onchange={enregistrerDossierNg}
+                  placeholder="Dossier des n-grammes, par exemple C:\LanguageTool\ngrams-fr"
+                  aria-label="Dossier des n-grammes"
+                  spellcheck="false"
+                />
+                <button class="bouton secondaire" onclick={enregistrerDossierNg}>Vérifier</button>
+              </div>
+              <button class="lien" onclick={() => ouvrirPageNgrammes()}>Page de téléchargement des n-grammes</button>
+            {/if}
+            <p class="aide">
+              Repère les mots qui existent mais sont mal employés (a/à, ses/ces, singulier/pluriel) en comparant leur contexte
+              aux n-grammes de LanguageTool. Demande Java ; l'analyse prend environ une seconde de plus.
+            </p>
           {/if}
           <p class="aide">
             Facultatif. LanguageTool demande Java et environ 250 Mo. Télécharge le serveur depuis la page officielle et

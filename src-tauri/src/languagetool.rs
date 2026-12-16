@@ -118,6 +118,16 @@ pub fn ouvrir_page_languagetool() -> Result<(), String> {
         .map_err(|e| format!("Ouverture du navigateur impossible : {e}"))
 }
 
+/// Ouvre la page officielle des n-grammes de LanguageTool dans le navigateur.
+#[tauri::command]
+pub fn ouvrir_page_ngrammes() -> Result<(), String> {
+    std::process::Command::new("explorer")
+        .arg("https://languagetool.org/download/ngram-data/")
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Ouverture du navigateur impossible : {e}"))
+}
+
 // ── Démarrage automatique du serveur ──────────────────────────────────────────
 
 fn port(url: &Url) -> u16 {
@@ -281,8 +291,160 @@ pub fn arreter() {
     }
 }
 
+// ── Mémoire statistique (n-grammes) ───────────────────────────────────────────
+
+/// Vrai si le dossier est un index de n-grammes LanguageTool (sous-dossier `3grams`).
+fn est_index_ngrammes(d: &Path) -> bool {
+    d.join("3grams").is_dir()
+}
+
+/// Dossier des n-grammes français : celui indiqué, ou trouvé à côté de LanguageTool
+/// (`ngrams-fr/fr`, le dossier tel que l'archive officielle le donne).
+fn trouver_ngrammes(dossier_lt: &str, dossier_ng: &str) -> Option<PathBuf> {
+    let mut candidats = Vec::new();
+    for base in [dossier_ng.trim(), dossier_lt.trim()] {
+        if base.is_empty() {
+            continue;
+        }
+        let base = Path::new(base);
+        candidats.push(base.to_path_buf());
+        candidats.push(base.join("fr"));
+        if let Ok(entrees) = std::fs::read_dir(base) {
+            let mut sous: Vec<PathBuf> = entrees.flatten().map(|e| e.path()).collect();
+            sous.sort();
+            for d in sous {
+                let nom = d.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+                if nom.starts_with("ngram") {
+                    candidats.push(d.join("fr"));
+                    candidats.push(d);
+                }
+            }
+        }
+    }
+    candidats.into_iter().find(|d| est_index_ngrammes(d))
+}
+
+/// Dossier des n-grammes trouvé, pour l'afficher dans les réglages.
+#[tauri::command]
+pub fn ngrammes_detecter(dossier_lt: String, dossier_ng: String) -> Option<String> {
+    trouver_ngrammes(&dossier_lt, &dossier_ng).map(|p| p.to_string_lossy().into_owned())
+}
+
+/// Garde les suites que l'outil de LanguageTool sait compter : 1 à 3 mots, une ligne.
+fn suite_valide(s: &str) -> bool {
+    let n = s.split(' ').count();
+    !s.is_empty() && n <= 3 && !s.contains(['\n', '\r', '\t']) && !s.contains("  ")
+}
+
+/// Lit la sortie de NGramStats : une ligne « compte suite » par suite demandée.
+fn lire_comptes(sortie: &str) -> std::collections::HashMap<String, u64> {
+    sortie
+        .lines()
+        .filter_map(|l| {
+            let (n, suite) = l.split_once(' ')?;
+            Some((suite.to_string(), n.parse().ok()?))
+        })
+        .collect()
+}
+
+/// Compte des suites de mots dans les n-grammes, avec l'outil NGramStats de LanguageTool
+/// (un seul lancement de Java pour toutes les suites). Rien ne sort de la machine.
+#[tauri::command]
+pub async fn ngrammes_compter(
+    dossier_lt: String,
+    dossier_ng: String,
+    suites: Vec<String>,
+) -> Result<std::collections::HashMap<String, u64>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let java = trouver_java().ok_or("Java est introuvable : installe Java 17 ou plus récent.")?;
+        let jar = trouver_jar(&dossier_lt).ok_or("LanguageTool est introuvable dans le dossier indiqué.")?;
+        let racine = jar.parent().unwrap_or(Path::new(".")).to_path_buf();
+        let index = trouver_ngrammes(&dossier_lt, &dossier_ng)
+            .ok_or("Les n-grammes français sont introuvables (dossier ngrams-fr).")?;
+        let suites: Vec<&str> = suites.iter().map(String::as_str).filter(|s| suite_valide(s)).collect();
+        if suites.is_empty() {
+            return Ok(Default::default());
+        }
+        static NUMERO: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let fichier = std::env::temp_dir().join(format!(
+            "virgule-ngrammes-{}-{}.txt",
+            std::process::id(),
+            NUMERO.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
+        std::fs::write(&fichier, suites.join("\n")).map_err(|e| format!("Fichier temporaire : {e}"))?;
+        let classes = format!(
+            "{};{}",
+            racine.join("languagetool.jar").display(),
+            racine.join("libs").join("*").display()
+        );
+        let mut commande = Command::new(java);
+        commande
+            .args(["-Dstdout.encoding=UTF-8", "-cp", &classes, "org.languagetool.dev.NGramStats"])
+            .arg(&index)
+            .arg(&fichier)
+            .stdin(Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            commande.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
+        }
+        let sortie = commande.output();
+        let _ = std::fs::remove_file(&fichier);
+        let sortie = sortie.map_err(|e| format!("Mémoire statistique : {e}"))?;
+        if !sortie.status.success() {
+            let erreur = String::from_utf8_lossy(&sortie.stderr);
+            return Err(format!(
+                "Mémoire statistique : {}",
+                erreur.lines().next().unwrap_or("échec de l'outil NGramStats")
+            ));
+        }
+        Ok(lire_comptes(&String::from_utf8_lossy(&sortie.stdout)))
+    })
+    .await
+    .map_err(|e| format!("Mémoire statistique : {e}"))?
+}
+
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn ngrammes_suites_et_comptes() {
+        assert!(suite_valide("il a été"));
+        assert!(!suite_valide("il a été là"));
+        assert!(!suite_valide(""));
+        let c = lire_comptes("1630779 il a été\n559 il à été\n0 l' age\n");
+        assert_eq!(c.get("il a été"), Some(&1630779));
+        assert_eq!(c.get("l' age"), Some(&0));
+    }
+
+    /// Avec les vraies données (dossier LT_ESSAI, par exemple E:\\IA\\LanguageTool) :
+    /// `LT_ESSAI=... cargo test -- --ignored ngrammes_vraies_donnees`.
+    #[test]
+    #[ignore]
+    fn ngrammes_vraies_donnees() {
+        let dossier = std::env::var("LT_ESSAI").expect("LT_ESSAI");
+        let c = tauri::async_runtime::block_on(ngrammes_compter(
+            dossier,
+            String::new(),
+            vec!["il a été".into(), "il à été".into(), "l' âge de".into()],
+        ))
+        .unwrap();
+        assert!(c["il a été"] > 1_000_000, "{c:?}");
+        assert!(c["il à été"] < 10_000, "{c:?}");
+        assert!(c["l' âge de"] > 100_000, "{c:?}");
+    }
+
+    #[test]
+    fn ngrammes_trouves_a_cote_de_languagetool() {
+        let racine = std::env::temp_dir().join(format!("virgule-ng-{}", std::process::id()));
+        let index = racine.join("ngrams-fr").join("fr");
+        std::fs::create_dir_all(index.join("3grams")).unwrap();
+        let lt = racine.to_string_lossy().into_owned();
+        assert_eq!(trouver_ngrammes(&lt, ""), Some(index.clone()));
+        assert_eq!(trouver_ngrammes("", &index.to_string_lossy()), Some(index.clone()));
+        assert_eq!(trouver_ngrammes("", ""), None);
+        let _ = std::fs::remove_dir_all(&racine);
+    }
     use super::*;
 
     #[test]

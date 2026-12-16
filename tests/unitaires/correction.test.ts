@@ -80,7 +80,7 @@ test("la distance favorise accents et lettres finales muettes", () => {
   assert.equal(distance("chat", "chat"), 0);
   assert.ok(distance("ecole", "école") < 1);
   assert.ok(distance("vien", "viens") < distance("vien", "vie"));
-  assert.equal(distance("lse", "les"), 1, "inversion de deux lettres");
+  assert.equal(distance("lse", "les"), 0.7, "inversion de deux lettres");
 });
 
 test("les suggestions d'orthographe sont retriées", () => {
