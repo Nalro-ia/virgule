@@ -47,3 +47,14 @@ test("la suggestion corrige la phrase", () => {
     assert.equal(faute.slice(0, s.debut) + s.suggestions[0] + faute.slice(s.fin), attendu);
   }
 });
+
+test("une règle à plusieurs branches souligne seulement le mot fautif (groupes h et i)", () => {
+  for (const [texte, mot] of [
+    ["Les produits contre de l'argent où de l'or.", "où"],
+    ["Une hausse de 30 a 40 % des prix.", "a"],
+  ]) {
+    const s = analyserReglesVirgule(texte);
+    assert.equal(s.length, 1, texte);
+    assert.equal(texte.slice(s[0].debut, s[0].fin), mot, texte);
+  }
+});

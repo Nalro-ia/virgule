@@ -956,6 +956,73 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     },
   },
   {
+    id: "virgule_et_est_sujet",
+    famille: "grammaire",
+    // « La mission et profondément liée à… » : en tête de phrase, un groupe sujet court
+    // (déterminant + nom, ou « celle-ci ») suivi de « et » puis d'un participe et d'une
+    // préposition : c'est le verbe être.
+    motif: new RegExp(
+      `(?:^|(?<=[.!?;:]\\s))(?:(?:(?:Le|La|Un|Une|Ce|Cet|Cette|Son|Sa|Leur|Mon|Ma|Ton|Ta|Notre|Votre) |L['’])\\p{Ll}[\\p{Ll}-]+|Celle-ci|Celui-ci|Cela) (?<f>et) (?:(?:très|bien|largement|généralement|notamment|profondément|cependant|également|souvent|toujours|aussi|ensuite|alors|encore|déjà|désormais|actuellement|principalement|particulièrement|surtout|parfois|rarement|pourtant|donc|lui-même|elle-même|entièrement|totalement|essentiellement|officiellement|finalement|aujourd'hui|aujourd’hui|initialement|progressivement) )?(?=(?!(?:ami|amie|allié|alliée|associé|associée|employé|employée|député|délégué|élu|élue|envoyé|invité|marié|mariée|aîné|aînée|abbé|curé|apprenti|parti|partie|vie|pluie|sortie|année|journée|idée)${FIN_MOT})\\p{Ll}+(?:é|ée|és|ées|i|ie|is|ise|u|ue|it|ite|erte|orte|einte|uite)(?: (?:par|en|à|au|aux|dans|de|d['’]|du|des|comme|sur|pour|lors|depuis|avec|entre|sous|chez|vers|dès)${FIN_MOT}|\\s*[.,;]))`,
+      "dgu",
+    ),
+    message: "Confusion : ici, c'est le verbe être (« la mission est liée à… »), et non « et » qui relie deux mots.",
+    suggerer: () => ["est"],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["La mission et profondément liée à la foi.", "Une procession et attestée à Namur.", "Celle-ci et cependant retirée en 2016."],
+      justes: ["La mission est liée à la foi.", "Le roi et la reine arrivent.", "Le confident et ami de Napoléon.", "Il fut capturé et emprisonné par les Anglais.", "La ville et ses environs.", "Malade et alité, l'empereur refuse."],
+    },
+  },
+  {
+    id: "virgule_et_entre",
+    famille: "grammaire",
+    // « entre 320 est 790 mètres », « entre l'Épire est la Serbie » : c'est la conjonction.
+    motif: new RegExp(
+      `(?<=[Ee]ntre (?:l['’]an |l['’]année )?\\d[\\d\\u00a0\\u202f ]*(?:[,.]\\d+)?(?: ?(?:h|heures?|km|m|mètres|cm|mm|kg|g|t|ans|%|°C|millions?|milliards?|mille))?(?: \\d+)? )(?<f>est)(?= \\d)|(?<=[Ee]ntre (?:l['’]|la |le |les )?\\p{Lu}[\\p{L}-]+ )(?<g>est)(?= (?:l['’]|la |le |les )?\\p{Lu})`,
+      "dgu",
+    ),
+    message: "Confusion : après « entre… », les deux termes sont reliés par « et » (entre 320 et 790 mètres).",
+    suggerer: () => ["et"],
+    confiance: "haute",
+    exemples: {
+      fautes: ["Son altitude varie entre 320 est 790 mètres.", "Entre 1665 est 1682, la ville grandit.", "Un rapprochement entre l'Épire est la Serbie."],
+      justes: ["Son altitude varie entre 320 et 790 mètres.", "La différence entre les deux est la taille.", "Le lien entre Paris est ancien."],
+    },
+  },
+  {
+    id: "virgule_ou_choix",
+    famille: "grammaire",
+    // « où » écrit pour « ou » (choix) : entre deux nombres, deux citations, ou devant la
+    // même préposition qu'avant (« à la tempe où derrière », « de Tournai où de Bruges »).
+    motif: new RegExp(
+      `(?<=\\d )(?<f>où)(?= \\d)|(?<=» )(?<g>où)(?= «)|${DEBUT_MOT}(?<p>à|aux|de|en|par|pour|sur|dans|sans|sous|avec|chez|vers) (?:[^\\s.,;:!?()«»]+ ){1,4}(?<h>où) \\k<p>(?= (?!\\d|partir|cette|ce|cet|ces|l['’]époque|nouveau|effet|outre|ailleurs|particulier|la suite|son|sa|ses|leur|leurs|lui)\\p{L})`,
+      "dgu",
+    ),
+    message: "Confusion : pour marquer un choix, écris « ou » sans accent. « Où » indique le lieu ou le moment.",
+    suggerer: (f) => [memeCasse(f, "ou")],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Entre 1898 et 1905 où 1906.", "Elle vit en ville où en campagne.", "Originaires de Tournai où de Bruges.", "Qualifié de « despotique » où « autocratique »."],
+      justes: ["Originaires de Tournai ou de Bruges.", "Il retourna en France où en 1802 il fut nommé.", "Il vit à Lyon où à partir de 1990 il enseigne.", "Dans la ville où dans chaque rue on danse.", "Des endroits où des personnes souffrent."],
+    },
+  },
+  {
+    id: "virgule_ou_lieu",
+    famille: "grammaire",
+    // « dans la mesure ou », « là ou », « la seule région ou il… » : c'est le relatif « où ».
+    motif: new RegExp(
+      `(?:${DEBUT_MOT}(?:[Dd]ans la mesure|[Aa]u sens|[Aa]u cas|[Aa]u moment|[Àà] l['’]époque|[Dd]u moment)|(?<!(?:ici|ou|et) )${DEBUT_MOT}[Ll]à) (?<f>ou)(?= (?!ailleurs|ici|là|non|pas|bien|plus|moins)\\p{L})|${DEBUT_MOT}(?:région|diocèse|rue|village|lieu|zone|cité|commune|salle|pièce|endroit|ville|pays|époque|moment|fois|période|siècle|maison|île|cas|instant)s? (?<g>ou)(?= (?:il|elle|ils|elles|on|l['’]on|je|j['’]|nous|vous|tu) )`,
+      "dgu",
+    ),
+    message: "Confusion : pour indiquer le lieu ou le moment, écris « où » avec un accent (dans la mesure où, là où).",
+    suggerer: (f) => [memeCasse(f, "où")],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Dans la mesure ou un des thèmes est la liberté.", "Là ou les jeux de stratégie échouent.", "La seule région ou il est populaire.", "Au sens ou elle ne contredit rien."],
+      justes: ["Dans la mesure où il vient.", "Ici ou là.", "Là ou ailleurs.", "Une fois ou deux.", "Le jour ou la nuit.", "Un jour ou l'autre.", "Je commande pour un mois ou je m'abonne."],
+    },
+  },
+  {
     id: "virgule_toute_une",
     famille: "grammaire",
     // « c'est tout une histoire » : devant un nom féminin, « tout » adjectif s'accorde.
@@ -1159,7 +1226,10 @@ export function analyserReglesVirgule(texte: string, ignorees: Set<string> = new
     if (ignorees.has(r.id)) continue;
     r.motif.lastIndex = 0;
     for (const m of texte.matchAll(r.motif)) {
-      const idx = m.indices?.groups?.f ?? m.indices?.groups?.f2 ?? m.indices?.groups?.f3 ?? m.indices?.groups?.g ?? m.indices?.[0];
+      // Passage fautif : le premier groupe nommé f, f2, f3, g, h ou i qui a trouvé quelque
+      // chose (une règle à plusieurs branches en nomme un par branche), sinon tout le motif.
+      const g = m.indices?.groups;
+      const idx = g?.f ?? g?.f2 ?? g?.f3 ?? g?.g ?? g?.h ?? g?.i ?? m.indices?.[0];
       if (!idx) continue;
       const [debut, fin] = idx;
       const faute = texte.slice(debut, fin);

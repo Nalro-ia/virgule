@@ -26,6 +26,9 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   `outils/wicopaco.mjs`.
 - Banc de fautes fabriquées (`outils/banc-fautes.mjs`) : 16 types de fautes glissées
   dans des phrases justes, avec un score par type.
+- Règles et/est et ou/où : « La mission et liée à… » → « est », « entre 320 est 790 »
+  → « et », « de Tournai où de Bruges » → « ou », « dans la mesure ou », « là ou »,
+  « la seule région ou il… » → « où ».
 - Autres règles : « a eut » → « a eu », « deux type de » → « types », « les cas
   suivant : » → « suivants », « à l'age de » → « âge », « de part son » → « de par »,
   « bien évidement » → « évidemment », « un certains » → « certain », « à lieu » →
@@ -38,6 +41,9 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 - `outils/wicopaco-ia.mjs` : mesure de la relecture par IA locale.
 
 ### Corrigé
+
+- Certaines règles Virgule à plusieurs branches (« de 30 a 40 % ») soulignaient tout le
+  passage au lieu du seul mot fautif, et leur correction remplaçait tout le passage.
 
 - Beaucoup moins de fausses alertes, d'après un test sur 120 articles de qualité de
   Wikipédia (6,4 millions de caractères) :
