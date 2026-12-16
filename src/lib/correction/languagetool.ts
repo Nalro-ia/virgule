@@ -4,6 +4,7 @@
 
 import { invoke } from "@tauri-apps/api/core";
 import type { Famille, Signalement } from "./signalement.ts";
+import { SourceNgrammes } from "./ngrammes.ts";
 
 export interface ReglagesLanguageTool {
   actif: boolean;
@@ -12,6 +13,10 @@ export interface ReglagesLanguageTool {
   demarrage_auto: boolean;
   /** Dossier qui contient languagetool-server.jar (ou son dossier parent). */
   dossier: string;
+  /** Mémoire statistique : n-grammes français, interrogés avec l'outil de LanguageTool. */
+  ngrammes: boolean;
+  /** Dossier des n-grammes ; vide : cherché à côté de LanguageTool (ngrams-fr). */
+  dossier_ngrammes: string;
 }
 
 export const REGLAGES_LT_PAR_DEFAUT: ReglagesLanguageTool = {
@@ -19,7 +24,15 @@ export const REGLAGES_LT_PAR_DEFAUT: ReglagesLanguageTool = {
   adresse: "http://127.0.0.1:8081",
   demarrage_auto: false,
   dossier: "",
+  ngrammes: false,
+  dossier_ngrammes: "",
 };
+
+/** Dossier des n-grammes trouvé (ou null). */
+export async function detecterNgrammes(dossierLT: string, dossierNg: string): Promise<string | null> {
+  if (!dansTauri) return null;
+  return invoke("ngrammes_detecter", { dossierLt: dossierLT, dossierNg });
+}
 
 /** Ce que Virgule trouve pour lancer le serveur lui-même (chemins, ou null). */
 export async function detecterLanguageTool(dossier: string): Promise<{ java: string | null; serveur: string | null }> {
@@ -188,13 +201,37 @@ async function demander(adresse: string, texte: string, typographieStricte: bool
  */
 export class SourceLanguageTool {
   private cache = new Map<string, Signalement[]>();
+  private dossiers = { lt: "", ng: "" };
+  private ngrammes = new SourceNgrammes(async (suites) => {
+    const r = await invoke<Record<string, number>>("ngrammes_compter", {
+      dossierLt: this.dossiers.lt,
+      dossierNg: this.dossiers.ng,
+      suites,
+    });
+    return new Map(Object.entries(r));
+  });
+  /** Dernière erreur de la mémoire statistique (affichée dans les réglages), ou "". */
+  erreurNgrammes = "";
 
   async analyser(texte: string, r: ReglagesLanguageTool, typographieStricte: boolean): Promise<Signalement[]> {
-    const cle = `${typographieStricte}|${texte}`;
+    const avecNgrammes = r.ngrammes && dansTauri;
+    const cle = `${typographieStricte}|${avecNgrammes}|${texte}`;
     const deja = this.cache.get(cle);
     if (deja) return deja;
+    this.dossiers = { lt: r.dossier, ng: r.dossier_ngrammes };
+    // La mémoire statistique tourne en même temps que LanguageTool ; si elle échoue,
+    // LanguageTool garde ses résultats.
+    const statistique = avecNgrammes
+      ? this.ngrammes.analyser(texte).then(
+          (s) => ((this.erreurNgrammes = ""), s),
+          (e) => ((this.erreurNgrammes = String(e instanceof Error ? e.message : e)), [] as Signalement[]),
+        )
+      : Promise.resolve([] as Signalement[]);
     const reponse = await demander(r.adresse, texte, typographieStricte);
-    const signalements = ecarterFaussesAlertesLT(versSignalements(reponse.matches ?? []), texte);
+    const signalements = [
+      ...ecarterFaussesAlertesLT(versSignalements(reponse.matches ?? []), texte),
+      ...(await statistique),
+    ];
     if (this.cache.size > 50) this.cache.clear();
     this.cache.set(cle, signalements);
     return signalements;
@@ -210,6 +247,12 @@ export async function testerLanguageTool(adresse: string): Promise<string> {
   if (dansTauri) return invoke("lt_tester", { adresse });
   const r = await demander(adresse, "Bonjour.", false);
   return r.software?.version ?? "version inconnue";
+}
+
+/** Page officielle des n-grammes de LanguageTool (fichier ngrams-fr). */
+export async function ouvrirPageNgrammes(): Promise<void> {
+  if (dansTauri) await invoke("ouvrir_page_ngrammes");
+  else window.open("https://languagetool.org/download/ngram-data/", "_blank");
 }
 
 export async function ouvrirPageLanguageTool(): Promise<void> {

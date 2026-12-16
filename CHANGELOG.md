@@ -11,6 +11,14 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ### Ajouté
 
+- **Mémoire statistique** (option de l'analyse renforcée) : Virgule compare chaque passage
+  aux n-grammes français de LanguageTool (des milliards de mots de français correct) et
+  signale un mot quand une variante proche est des millions de fois plus courante dans
+  le même contexte (« et a Taiwan » → « à », « a été créer » → « créé », « tout les
+  programmes » → « tous »). Demande Java, LanguageTool et le fichier `ngrams-fr`
+  (1,8 Go). Mesuré à l'aveugle sur de vraies fautes : 20 fautes de plus sur 1 045,
+  4 alertes sur 2 500 phrases justes de Wikipédia, dont 3 vraies fautes.
+
 - Règles Virgule : « de nombreux mouvement », « quelques jour » → pluriel ; « c'est tout
   une histoire » → « toute une » ; « a » → « à » dans d'autres locutions (« a proximité
   de », « a l'exception de », « a elle seule », « de 30 a 40 % »).

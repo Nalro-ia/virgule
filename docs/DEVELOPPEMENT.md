@@ -150,15 +150,19 @@ Avant de garder une nouvelle règle Virgule, la passer aussi sur les milliers de
 d'exemple **correctes** du fichier `org/languagetool/rules/fr/grammar.xml` de LanguageTool :
 elle ne doit s'y déclencher que sur de vraies fautes.
 
-**Mémoire statistique (prototype).** `outils/ngrammes.mjs` signale un mot quand une
+**Mémoire statistique.** `src/lib/correction/ngrammes.ts` signale un mot quand une
 variante proche (a/à, ses/ces, singulier/pluriel, é/er…) est beaucoup plus fréquente
 dans le même contexte de 3 mots, d'après les n-grammes français de LanguageTool
 (`ngrams-fr-20150913.zip`, 1,8 Go, 3,2 Go décompressé, hors du dépôt). Mesure de
 décembre 2026 sur la partie `test` (réglages figés sur `dev`, seuil 6, mot d'origine
 vu au moins 100 000 fois) : 20 fautes de plus sur 1 045 « mots existants », 4 alertes
 sur 2 500 phrases de Wikipédia dont 3 vraies fautes. Couper les suites rares de la
-table fait chuter la détection : il faut les comptages complets. Pas encore dans
-l'application.
+table fait chuter la détection : il faut les comptages complets. Dans l'application,
+c'est une option de l'analyse renforcée : la commande Rust `ngrammes_compter` lance une
+fois Java avec l'outil `NGramStats` de LanguageTool pour toutes les suites d'un texte
+(moins d'une seconde). Mesure : `node outils/ngrammes.mjs <cas.json> <textes.json>
+<dossier LanguageTool> <dossier ngrams-fr/fr> [--exemples]`. Test sur les vraies
+données : `LT_ESSAI=<dossier LanguageTool> cargo test -- --ignored ngrammes_vraies_donnees`.
 
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.
