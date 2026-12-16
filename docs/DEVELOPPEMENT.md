@@ -150,6 +150,16 @@ Avant de garder une nouvelle règle Virgule, la passer aussi sur les milliers de
 d'exemple **correctes** du fichier `org/languagetool/rules/fr/grammar.xml` de LanguageTool :
 elle ne doit s'y déclencher que sur de vraies fautes.
 
+**Mémoire statistique (prototype).** `outils/ngrammes.mjs` signale un mot quand une
+variante proche (a/à, ses/ces, singulier/pluriel, é/er…) est beaucoup plus fréquente
+dans le même contexte de 3 mots, d'après les n-grammes français de LanguageTool
+(`ngrams-fr-20150913.zip`, 1,8 Go, 3,2 Go décompressé, hors du dépôt). Mesure de
+décembre 2026 sur la partie `test` (réglages figés sur `dev`, seuil 6, mot d'origine
+vu au moins 100 000 fois) : 20 fautes de plus sur 1 045 « mots existants », 4 alertes
+sur 2 500 phrases de Wikipédia dont 3 vraies fautes. Couper les suites rares de la
+table fait chuter la détection : il faut les comptages complets. Pas encore dans
+l'application.
+
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.
 
