@@ -16,6 +16,16 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   de », « a l'exception de », « a elle seule », « de 30 a 40 % »).
 - Mesure sur de vraies fautes tirées de l'historique de Wikipédia (corpus WiCoPaCo) :
   `outils/wicopaco.mjs`.
+- Autres règles : « a eut » → « a eu », « deux type de » → « types », « les cas
+  suivant : » → « suivants », « à l'age de » → « âge », « de part son » → « de par »,
+  « bien évidement » → « évidemment », « un certains » → « certain », « à lieu » →
+  « a lieu », « à partie de » → « à partir de », participe après un sujet féminin
+  éloigné (« La Coupe de Croatie a été créé » → « créée »).
+- Suggestions : les fautes de frappe (lettres inversées, oubliées, en trop) sont
+  cherchées dans le dictionnaire (« dasn » → « dans », « écivain » → « écrivain ») ;
+  une consonne doublée ou une confusion an/en passe devant (« appele » → « appelle »).
+  Sur 955 vraies fautes jamais vues, la bonne suggestion passe de 89 % à 91 %.
+- `outils/wicopaco-ia.mjs` : mesure de la relecture par IA locale.
 
 ### Corrigé
 
