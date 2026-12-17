@@ -24,7 +24,7 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.3.1**, publiée le 13 décembre 2026 : une correction solide même
+> **État : version 1.4.0**, publiée le 17 décembre 2026 : une correction solide même
 > sans LanguageTool (19 nouvelles règles pour les fautes courantes), et une **première
 > extension pour Chrome et Edge, 100 % locale**, en version d'essai. Voir le
 > [journal des modifications](CHANGELOG.md) et la [feuille de route](docs/FEUILLE-DE-ROUTE.md)
