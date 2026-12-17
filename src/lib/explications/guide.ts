@@ -386,7 +386,7 @@ const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
   { fiche: "orthographe", regle: /^virgule_(?:age|evidemment)$/ },
   { fiche: "paronymes", regle: /^virgule_(?:de_par|partir_de)$/ },
   { fiche: "gn", regle: /^virgule_un_certain$/ },
-  { fiche: "ppas-etre", regle: /^virgule_ppas_sujet_feminin$/ },
+  { fiche: "ppas-etre", regle: /^virgule_(?:ppas_sujet_feminin|accord_sujet)$/ },
   { fiche: "conj-sujet", regle: /^virgule_(?:la_plupart|inversion_pluriel)$/ },
   { fiche: "paronymes", regle: /^virgule_(?:pret_pres|cour_cours|sense|sitot|quoi_que)$/ },
   { fiche: "quel-que", regle: /^virgule_quelque_adj$/ },

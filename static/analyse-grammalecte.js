@@ -112,7 +112,219 @@ var VirguleGrammalecte = (function () {
         lien: "",
       });
     }
+    // Accord du participe avec un sujet éloigné, quand Grammalecte n'a rien vu à cet endroit.
+    for (const e of accordsSujet(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
     return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+  }
+
+  // ── Accord du participe avec le sujet du verbe être ─────────────────────────
+  // « Sa présidence est écourté » : on part de « être » et on remonte vers la gauche
+  // jusqu'au début du groupe sujet (déterminant + nom + compléments). Le nom principal
+  // donne le genre et le nombre ; le participe qui suit « être » doit les reprendre.
+  // On ne signale que les cas nets : sujet au début d'une proposition, nom de genre et de
+  // nombre sûrs, pas de nom collectif (« la plupart des… »), pas de coordination.
+
+  const FORMES_ETRE = new Set("est sont était étaient fut furent sera seront serait seraient soit soient fût".split(" "));
+  const FORMES_AVOIR = new Set("a ont avait avaient eut eurent aura auront aurait auraient ait aient".split(" "));
+  const MODAUX = new Set("peut peuvent pouvait pouvaient pourra pourront pourrait pourraient doit doivent devait devaient devra devront devrait devraient va vont allait allaient semble semblent semblait semblaient paraît paraissent".split(" "));
+  const ADVERBES = new Set("ne n' pas plus jamais aussi très bien déjà toujours souvent encore désormais alors ensuite également ainsi enfin parfois peu trop tôt vite mal longtemps aujourd'hui depuis".split(" "));
+  const PREPOSITIONS = new Set("de d' du des à au aux en sur pour par avec dans entre contre sous chez vers selon sans".split(" "));
+  const DETERMINANTS = {
+    le: "ms", la: "fs", "l'": "s", un: "ms", une: "fs", ce: "ms", cet: "ms", cette: "fs",
+    mon: "s", ton: "s", son: "s", ma: "fs", ta: "fs", sa: "fs", notre: "s", votre: "s", leur: "s", chaque: "s",
+    les: "p", des: "p", ces: "p", mes: "p", tes: "p", ses: "p", nos: "p", vos: "p", leurs: "p", plusieurs: "p",
+  };
+  const FRONTIERES = new Set("mais dont où que qu' lorsque lorsqu' quand si car puis puisque puisqu'".split(" "));
+  const ETRE_PLURIEL = /^(?:sont|étaient|furent|seront|seraient|soient|ont|avaient|eurent|auront|auraient|aient|peuvent|pouvaient|pourront|pourraient|doivent|devaient|devront|devraient|vont|allaient|semblent|semblaient|paraissent)$/;
+  const INTRODUCTEURS = /^(?:en|dans|à|au|aux|après|avant|lors|depuis|pendant|durant|selon|malgré|dès|vers|sous|sur|par|pour|avec|chez|entre|près|cependant|pourtant|toutefois|ainsi|enfin|ensuite|alors|puis|néanmoins|finalement|aujourd'hui|désormais|par|de|d'|du|des|le|la|l'|les|\d.*)$/;
+  const COLLECTIFS = /^(?:plupart|partie|part|majorité|minorité|moitié|totalité|ensemble|nombre|total|série|foule|groupe|centaines?|dizaines?|douzaines?|vingtaines?|trentaines?|quarantaines?|cinquantaines?|soixantaines?|milliers?|millions?|milliards?|quantité|multitude|infinité|reste|tiers|quart|pourcentage|proportion|poignée|masse|grande?|plus|moins|personne|famille|couple|paire)$/;
+
+  const ANTEPOSES = /^(?:(?:premi|derni)(?:er|ère)s?|\p{L}+ièmes?|nouve(?:au|l|lle)(?:s|x)?|grand(?:e|s|es)?|petit(?:e|s|es)?|seul(?:e|s|es)?|même(?:s)?|autres?|ancien(?:ne|s|nes)?|jeunes?|vie(?:ux|il|ille|illes)|bon(?:ne|s|nes)?|mauvais(?:e|es)?|be(?:au|l|lle|aux|lles)|haut(?:e|s|es)?|prochain(?:e|s|es)?|gros(?:se|ses)?|long(?:ue|s|ues)?|vrai(?:e|s|es)?|véritables?|principa(?:l|le|ux|les)|seconde?s?|faux|fausses?|large?s?|simples?|unique)$/u;
+
+  function natures(mot) {
+    return analyserMot(mot).map((x) => x.description);
+  }
+
+  /** Genre (m/f/null) et nombre (s/p/null) d'un nom d'après le dictionnaire. */
+  function genreNombreNom(mot) {
+    const noms = natures(mot).filter((d) => /^nom/.test(d));
+    if (!noms.length) return null;
+    const g = noms.every((d) => /féminin/.test(d)) ? "f" : noms.every((d) => /masculin/.test(d)) ? "m" : null;
+    const n = noms.every((d) => /singulier/.test(d)) ? "s" : noms.every((d) => /pluriel/.test(d)) ? "p" : null;
+    return { g, n };
+  }
+
+  /** Accords possibles d'un participe passé : ensemble de « ms », « fs », « mp », « fp ». */
+  function accordsParticipe(mot) {
+    const res = new Set();
+    for (const d of natures(mot)) {
+      if (!/participe passé/.test(d)) continue;
+      const gs = /épicène/.test(d) ? ["m", "f"] : /féminin/.test(d) ? ["f"] : /masculin/.test(d) ? ["m"] : [];
+      const ns = /invariable/.test(d) ? ["s", "p"] : /pluriel/.test(d) ? ["p"] : /singulier/.test(d) ? ["s"] : [];
+      for (const g of gs) for (const n of ns) res.add(g + n);
+    }
+    return res;
+  }
+
+  /** Forme du participe accordée en `gn` (« fs »…), si elle existe ; sinon null. */
+  function accorderParticipe(mot, gn) {
+    const base = mot.replace(/(?:es|e|s)$/, (f) => (/[éiu]$/.test(mot.slice(0, -f.length)) || f === "s" || f === "es" || f === "e" ? "" : f));
+    const candidats = [base, base + "e", base + "s", base + "es", mot.replace(/e?s$/, "") + (gn[0] === "f" ? "e" : "") + (gn[1] === "p" ? "s" : "")];
+    for (const c of candidats) if (c && c !== mot && accordsParticipe(c).has(gn)) return c;
+    return null;
+  }
+
+  function accordsSujet(texte) {
+    const erreurs = [];
+    const jetons = [...texte.matchAll(/[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*['’]?|[^\s\p{L}\p{N}]/gu)].map((m) => {
+      let t = m[0];
+      let fin = m.index + t.length;
+      // « l'Allemagne » → « l' » + « Allemagne ».
+      const el = /^((?:qu|lorsqu|puisqu|[ldnjmtsc]))['’](?=\p{L})/iu.exec(t);
+      if (el) return [{ t: el[1].toLowerCase() + "'", debut: m.index, fin: m.index + el[0].length }, { t: t.slice(el[0].length), debut: m.index + el[0].length, fin }];
+      return [{ t, debut: m.index, fin }];
+    }).flat();
+    const bas = (i) => (jetons[i] ? jetons[i].t.toLowerCase().replace(/’/g, "'") : "");
+    for (let i = 0; i < jetons.length; i++) {
+      // 1. Le participe : précédé de « être » (est, sont…, a été, peut être), et d'adverbes.
+      const p = bas(i);
+      if (!/[ée]s?$|[iu]e?s?$|[st]e?s?$/.test(p) || p === "été") continue;
+      let k = i - 1;
+      while (k >= 0 && ADVERBES.has(bas(k)) && i - k <= 3) k--;
+      let v = k;
+      if (FORMES_ETRE.has(bas(v))) {
+        // rien
+      } else if (bas(v) === "été" && FORMES_AVOIR.has(bas(v - 1))) {
+        v--;
+      } else if (bas(v) === "être" && MODAUX.has(bas(v - 1))) {
+        v--;
+      } else continue;
+      const verbePluriel = ETRE_PLURIEL.test(bas(v - (bas(v) === "été" || bas(v) === "être" ? 1 : 0))) || /^(?:sont|étaient|furent|seront|seraient|soient)$/.test(bas(v));
+      const accords = accordsParticipe(jetons[i].t);
+      if (!accords.size) continue;
+      // Ce mot doit être seulement un participe ou un adjectif (pas un nom : « est sorti »
+      // reste ambigu avec « la sortie »).
+      if (natures(jetons[i].t).some((d) => /^(?:nom|verbe)/.test(d))) continue;
+      // 2. Le groupe sujet, de droite à gauche : noms, adjectifs, déterminants, prépositions.
+      let j = v - 1;
+      while (j >= 0 && ADVERBES.has(bas(j)) && bas(j) !== "pas") j--;
+      const fin = j;
+      let debut = -1;
+      let ok = true;
+      for (; j >= 0; j--) {
+        const t = bas(j);
+        if (t === ")") {
+          // Une parenthèse entière est sautée ; sans parenthèse ouvrante (« a) »), on se tait.
+          let o = j - 1;
+          while (o >= 0 && bas(o) !== "(" && !/^[.;:!?]$/.test(bas(o))) o--;
+          if (o < 0 || bas(o) !== "(") {
+            ok = false;
+            break;
+          }
+          j = o;
+          continue;
+        }
+        if (t === ",") {
+          // Une incise « , comprenant deux spots, » est sautée si le groupe reprend avant.
+          let c = j - 1;
+          while (c >= 0 && bas(c) !== "," && !/^[.;:!?«»"]$/.test(bas(c))) c--;
+          const ouvre = bas(c + 1);
+          const nette = /^(?:qui|dont|où|notamment|lequel|laquelle|lesquels|lesquelles)$/.test(ouvre) || natures(jetons[c + 1]?.t ?? "").some((d) => /participe/.test(d));
+          if (c > 0 && bas(c) === "," && c < j - 1 && nette && /\p{Ll}/u.test(bas(c - 1)) && natures(jetons[c - 1].t).some((d) => /^nom|adjectif/.test(d))) {
+            j = c;
+            continue;
+          }
+          // Virgule après un complément d'introduction (« En 1926, », « Cependant, ») : le
+          // groupe sujet commence après. Sinon, la phrase est trop complexe : on se tait.
+          let a = j - 1;
+          while (a >= 0 && !/^[.;:!?«»"()]$/.test(bas(a))) {
+            if (bas(a) === "," || natures(jetons[a].t).some((x) => /^verbe/.test(x) && !/participe|infinitif/.test(x)) && !natures(jetons[a].t).some((x) => /^nom|adjectif/.test(x))) break;
+            a--;
+          }
+          if (a >= 0 && bas(a) === ",") ok = false;
+          else if (a >= 0 && !/^[.;:!?«»"()]$/.test(bas(a))) ok = false;
+          else if (!INTRODUCTEURS.test(bas(a + 1))) ok = false;
+          debut = j + 1;
+          break;
+        }
+        if (t === "et" || t === "ou" || t === "ni") {
+          // « … et sa présidence est écourtée » : « et » relie deux propositions seulement
+          // si le verbe est au singulier et qu'un verbe conjugué ou une virgule le précède.
+          const av = jetons[j - 1] ? natures(jetons[j - 1].t) : [];
+          const verbeAvant = av.length && av.every((x) => /^verbe/.test(x) && !/infinitif|participe/.test(x));
+          if (verbePluriel || !(bas(j - 1) === "," || verbeAvant)) ok = false;
+          debut = j + 1;
+          break;
+        }
+        // « Le portrait ainsi que les lettres sont… » : comparaison, le sujet est avant.
+        if ((t === "que" || t === "qu'") && /^(?:ainsi|autant|plus|moins|même|aussi|tant)$/.test(bas(j - 1))) {
+          ok = false;
+          break;
+        }
+        if (/^[.;:!?«»"(]$/.test(t) || FRONTIERES.has(t)) {
+          debut = j + 1;
+          break;
+        }
+        if (t === "qui" || t === "comme" || t === "on" || t === "il" || t === "elle" || t === "ils" || t === "elles" || t === "ce" && bas(j + 1) === "qui") {
+          ok = false;
+          break;
+        }
+        if (DETERMINANTS[t] || PREPOSITIONS.has(t) || /^\d/.test(t)) continue;
+        const n = natures(jetons[j].t);
+        if (!n.length) {
+          // Nom propre ou mot inconnu dans un complément : accepté, sauf en tête de groupe.
+          if (/^\p{Lu}/u.test(jetons[j].t)) continue;
+          ok = false;
+          break;
+        }
+        // Un verbe conjugué (et rien d'autre) met fin au groupe sujet : ce n'est pas lui.
+        if (n.every((d) => /^verbe/.test(d) && !/infinitif|participe/.test(d))) {
+          ok = false;
+          break;
+        }
+        if (n.some((d) => /^nom|adjectif|participe|déterminant|adverbe/.test(d))) continue;
+        ok = false;
+        break;
+      }
+      if (!ok) continue;
+      if (debut < 0) debut = 0;
+      if (debut > fin) continue;
+      // 3. Le nom principal : premier nom après le premier déterminant, en tête de groupe.
+      let d = debut;
+      if (/^(?:seul|seule|seuls|seules|tout|toute|tous|toutes)$/.test(bas(d)) && DETERMINANTS[bas(d + 1)]) d++;
+      const det = DETERMINANTS[bas(d)];
+      if (!det) continue;
+      let h = d + 1;
+      // Adjectifs placés avant le nom (« une nouvelle équipe », « la première partie »).
+      while (h < fin && ANTEPOSES.test(bas(h)) && natures(jetons[h + 1]?.t ?? "").some((x) => /^nom/.test(x))) h++;
+      if (h > fin) continue;
+      const nom = jetons[h].t;
+      if (!natures(nom).some((x) => /^nom/.test(x))) continue;
+      if (/^\p{Lu}/u.test(nom) || COLLECTIFS.test(nom.toLowerCase())) continue;
+      const gnNom = genreNombreNom(nom);
+      if (!gnNom) continue;
+      const g = gnNom.g ?? (det.length === 2 ? det[0] : null);
+      const n = det.endsWith("p") ? (gnNom.n === "s" ? null : "p") : gnNom.n === "p" ? null : gnNom.n ?? "s";
+      if (!g || !n || (n === "p") !== verbePluriel) continue;
+      // Le déterminant ne doit pas contredire le nom (« son armée » est permis : « son »
+      // n'a pas de genre).
+      if (det.length === 2 && det[0] !== g) continue;
+      const voulu = g + n;
+      if (accords.has(voulu)) continue;
+      const bonne = accorderParticipe(jetons[i].t, voulu);
+      if (!bonne) continue;
+      const libelle = { ms: "masculin singulier", fs: "féminin singulier", mp: "masculin pluriel", fp: "féminin pluriel" }[voulu];
+      erreurs.push({
+        debut: jetons[i].debut,
+        fin: jetons[i].fin,
+        type: "ppas",
+        regle: "virgule_accord_sujet",
+        message: `Accord avec le sujet « ${nom} » (${libelle}) : après le verbe être, le participe s'accorde avec le sujet.`,
+        suggestions: [bonne],
+        lien: "",
+      });
+    }
+    return erreurs;
   }
 
   const LETTRES = "abcdefghijklmnopqrstuvwxyzéèêëàâîïôûùüç";

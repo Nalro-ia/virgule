@@ -150,6 +150,14 @@ Avant de garder une nouvelle règle Virgule, la passer aussi sur les milliers de
 d'exemple **correctes** du fichier `org/languagetool/rules/fr/grammar.xml` de LanguageTool :
 elle ne doit s'y déclencher que sur de vraies fautes.
 
+**Accord avec le sujet.** `accordsSujet` (dans `static/analyse-grammalecte.js`, pour
+avoir le dictionnaire de Grammalecte sous la main) part de « être » (est, a été, doit
+être…), remonte le groupe sujet jusqu'au début de la proposition, prend le nom
+principal et vérifie le genre et le nombre du participe. Mesure : +12 fautes sur 100 au
+banc (participe après être, à l'aveugle), 10 alertes sur 6,4 millions de caractères de
+Wikipédia dont 8 à 9 vraies fautes, aucune sur les 9 292 phrases correctes de
+LanguageTool.
+
 **Banc de fautes fabriquées.** `node outils/banc-fautes.mjs textes.json --n 100
 [--ngrammes <dossier LanguageTool> <dossier ngrams-fr/fr>] [--exemples "<type>"]` prend
 des phrases justes de Wikipédia sur lesquelles Virgule ne dit rien, y glisse une faute

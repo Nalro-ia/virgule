@@ -9,6 +9,12 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+- Accord du participe avec un sujet éloigné du verbe être : Virgule remonte jusqu'au
+  nom principal du sujet (« Une nouvelle équipe de hockey est implanté » → « implantée »,
+  « un sixième autel, consacré aux trois rois, est consacrée » → « consacré »). Il se tait
+  quand la phrase est ambiguë : sujets coordonnés, noms collectifs, comparaisons.
+
 ## [1.4.0] — 2026-12-17
 
 ### Ajouté

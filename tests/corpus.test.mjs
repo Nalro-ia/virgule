@@ -58,3 +58,24 @@ test("typographie courante : ni exposants ni espaces insécables exigés", async
   // En typographie stricte, les exposants restent demandés.
   assert.ok(signale(charger({ typographieStricte: true }).moteur, "Au XIXe siècle.").length > 0);
 });
+
+test("accord du participe avec un sujet éloigné du verbe être", async () => {
+  const { createRequire } = await import("node:module");
+  const { moteur } = createRequire(import.meta.url)("../outils/grammalecte-node.cjs").charger();
+  const accord = (t) => JSON.parse(JSON.stringify(moteur.analyser(t).filter((e) => e.regle === "virgule_accord_sujet").map((e) => [t.slice(e.debut, e.fin), e.suggestions[0]])));
+  // Fautes : le sujet est loin du participe.
+  assert.deepEqual(accord("La même année, une nouvelle équipe de hockey est implanté à Montréal."), [["implanté", "implantée"]]);
+  assert.deepEqual(accord("En 1664, un sixième autel, consacré aux trois rois, est consacrée sur le jubé."), [["consacrée", "consacré"]]);
+  assert.deepEqual(accord("Une prudence accrue doit être exercé chez les patients."), [["exercé", "exercée"]]);
+  assert.deepEqual(accord("V et Jackie s'échappent, mais l'étui protecteur de la Relic est endommagée, forçant V à agir."), [["endommagée", "endommagé"]]);
+  // Phrases justes : sujets coordonnés, collectifs, comparaisons, adjectifs placés avant.
+  for (const juste of [
+    "Alexis et son épouse sont alors emprisonnés.",
+    "Le portrait ainsi que les lettres du nom sont réalisés à la peinture.",
+    "La plupart des maisons sont construites en bois.",
+    "Une centaine d'étalons était concernée.",
+    "Les composants électroniques peuvent être nettoyés.",
+    "Son élégance, son calme et ses allures sont appréciés.",
+    "La découverte de Io et des autres satellites est publiée par l'astronome.",
+  ]) assert.deepEqual(accord(juste), [], juste);
+});
