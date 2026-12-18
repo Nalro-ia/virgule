@@ -14,6 +14,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   nom principal du sujet (« Une nouvelle équipe de hockey est implanté » → « implantée »,
   « un sixième autel, consacré aux trois rois, est consacrée » → « consacré »). Il se tait
   quand la phrase est ambiguë : sujets coordonnés, noms collectifs, comparaisons.
+- Homophones tranchés par le verbe de la phrase : « Le paracétamol et stable » → « est »
+  (pas d'autre verbe), « termine la saison a la dernière place » → « à » (la phrase a déjà
+  son verbe), « les sarcophages son photographiés » → « sont », « mais ont dénombre » →
+  « on », « le maire où majordome » → « ou » (aucun verbe ne suit), « l'Allemagne est le
+  Royaume-Uni » → « et » (fin d'énumération).
 
 - Garde-fou contre les changements de sens : en relecture, une modification de l'IA qui
   change un nombre (« dix-huit » → « dix-sept »), le temps d'un verbe (« réponds » →

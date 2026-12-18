@@ -79,3 +79,37 @@ test("accord du participe avec un sujet éloigné du verbe être", async () => {
     "La découverte de Io et des autres satellites est publiée par l'astronome.",
   ]) assert.deepEqual(accord(juste), [], juste);
 });
+
+test("homophones tranchés par le verbe de la phrase", async () => {
+  const { createRequire } = await import("node:module");
+  const { moteur } = createRequire(import.meta.url)("../outils/grammalecte-node.cjs").charger();
+  const verbe = (t) => JSON.parse(JSON.stringify(moteur.analyser(t).filter((e) => /^virgule_verbe/.test(e.regle)).map((e) => [t.slice(e.debut, e.fin), e.suggestions[0]])));
+  // Fautes : le reste de la phrase tranche.
+  assert.deepEqual(verbe("L'axe hydrologique principal de la ville et constitué par la Savoureuse."), [["et", "est"]]);
+  assert.deepEqual(verbe("Le paracétamol et stable dans l'eau, mais sa stabilité diminue."), [["et", "est"]]);
+  assert.deepEqual(verbe("Les deux sarcophages son photographiés et ouverts sur place."), [["son", "sont"]]);
+  assert.deepEqual(verbe("Il ne pouvait endommager davantage sont genou."), [["sont", "son"]]);
+  assert.deepEqual(verbe("La ville ne compte aucune exploitation, mais ont dénombre 250 agriculteurs."), [["ont", "on"]]);
+  assert.deepEqual(verbe("Détroit termine la saison de manière catastrophique a la dernière place."), [["a", "à"]]);
+  assert.deepEqual(verbe("La série de Boston à en effet été interrompue en 1967."), [["à", "a"]]);
+  assert.deepEqual(verbe("Plusieurs pays, notamment les États-Unis, les Pays-Bas, l'Allemagne est le Royaume-Uni."), [["est", "et"]]);
+  assert.deepEqual(verbe("Les édits doivent être appliqués par le maire où majordome du palais."), [["où", "ou"]]);
+  // Phrases justes : verbe dans une relative, nom « son », relatif « où » suivi de son verbe.
+  for (const juste of [
+    "Il a la grippe.",
+    "Pierre, qui aime le vin, a une cave.",
+    "Le livre que j'ai lu a une couverture rouge.",
+    "Le son de la cloche.",
+    "Meilleur son pour la saison.",
+    "Il aime son pays et son temps.",
+    "La ville où il habite est belle.",
+    "Un lieu où dormir.",
+    "On ne sait où exactement.",
+    "Il souhaite s'emparer de Nicée où Théodore Lascaris, en se proclamant empereur, s'est installé.",
+    "Elle n'est pas pressée d'aller à Bath où son père et sa sœur ont décidé de vivre.",
+    "Le chat noir et blanc.",
+    "Une première mi-temps dominée par les locaux et concrétisée par un but.",
+    "Les couleurs du drapeau américain sont rouge, blanc et bleu.",
+    "Mika Häkkinen et Gerhard Berger sont quatrième et cinquième.",
+  ]) assert.deepEqual(verbe(juste), [], juste);
+});

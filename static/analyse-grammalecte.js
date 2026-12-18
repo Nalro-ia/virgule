@@ -114,6 +114,8 @@ var VirguleGrammalecte = (function () {
     }
     // Accord du participe avec un sujet éloigné, quand Grammalecte n'a rien vu à cet endroit.
     for (const e of accordsSujet(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
+    // Homophones tranchés par le verbe de la phrase (et/est, a/à, son/sont, où/ou…).
+    for (const e of homophonesVerbe(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
     return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
   }
 
@@ -323,6 +325,211 @@ var VirguleGrammalecte = (function () {
         suggestions: [bonne],
         lien: "",
       });
+    }
+    return erreurs;
+  }
+
+  // ── Homophones tranchés par le verbe de la phrase ───────────────────────────
+  // « Le paracétamol et stable » : la phrase n'a aucun verbe conjugué, « et » doit être
+  // « est ». « Détroit termine la saison a la dernière place » : la phrase a déjà son
+  // verbe, ce « a » est la préposition « à ». Même idée pour son/sont, ont/on, où/ou et
+  // « est » au bout d'une énumération. On ne signale que les cas nets : au moindre doute
+  // (subordonnée, relative, mot à la fois nom et verbe), on se tait.
+
+  function jetonsDe(texte) {
+    // Les nombres à virgule (« 18,63 ») restent d'un seul tenant.
+    return [...texte.matchAll(/\p{N}+(?:[,.]\p{N}+)+|[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*['’]?|[^\s\p{L}\p{N}]/gu)]
+      .map((m) => {
+        const t = m[0];
+        const fin = m.index + t.length;
+        const el = /^((?:qu|lorsqu|puisqu|jusqu|[ldnjmtsc]))['’](?=\p{L})/iu.exec(t);
+        if (el) return [{ t: el[1] + "'", debut: m.index, fin: m.index + el[0].length }, { t: t.slice(el[0].length), debut: m.index + el[0].length, fin }];
+        return [{ t, debut: m.index, fin }];
+      })
+      .flat()
+      .map((j) => ({ ...j, b: j.t.toLowerCase().replace(/’/g, "'") }));
+  }
+
+  const FIN_PHRASE = /^[.!?;:…«»"“”()[\]]$/;
+  const ARTICLES = new Set("le la l' les un une des du au aux ce cet cette ces mon ma mes ton ta tes son sa ses notre nos votre vos leur leurs chaque plusieurs quelques".split(" "));
+  const SUBORDONNANTS = new Set("qui que qu' dont où lequel laquelle lesquels lesquelles quand lorsque lorsqu' si s' comme puisque puisqu' car et ou ni mais tandis alors donc".split(" "));
+  const CLITIQUES = new Set("il elle on ils elles y en n' l' lui leur nous vous m' t' s' se me te j' je tu qui ce c' ça cela ceci chacun tout rien personne".split(" "));
+  const conjugue = (d) => /^verbe/.test(d) && !/infinitif|participe/.test(d);
+  const adverbeSeul = (mot) => {
+    const n = natures(mot);
+    return n.length > 0 && n.every((d) => /^adverbe|^\[mot grammatical\] adverbe/.test(d));
+  };
+
+  /** Le jeton `i` peut-il être un verbe conjugué ? Un mot précédé d'un article est un nom. */
+  function verbePossible(J, i) {
+    const n = natures(J[i].t);
+    if (!n.some(conjugue)) return false;
+    if (n.every(conjugue)) return true;
+    return !(ARTICLES.has(J[i - 1]?.b) || PREPOSITIONS.has(J[i - 1]?.b));
+  }
+  /** Le jeton `i` est-il sûrement un verbe conjugué (aucune autre lecture) ? */
+  function verbeSur(J, i) {
+    const n = natures(J[i].t);
+    return n.length > 0 && n.every(conjugue);
+  }
+
+  function homophonesVerbe(texte) {
+    const erreurs = [];
+    const J = jetonsDe(texte);
+    const signaler = (j, forme, regle, message) =>
+      erreurs.push({ debut: j.debut, fin: j.fin, type: "conf", regle, message, suggestions: [/^\p{Lu}/u.test(j.t) ? forme[0].toUpperCase() + forme.slice(1) : forme], lien: "" });
+    // Bornes de la phrase autour du jeton i.
+    const bornes = (i) => {
+      let a = i;
+      while (a > 0 && !FIN_PHRASE.test(J[a - 1].b)) a--;
+      let z = i;
+      while (z < J.length - 1 && !FIN_PHRASE.test(J[z + 1].b)) z++;
+      return [a, z];
+    };
+    const aucunVerbe = (a, z, sauf) => {
+      for (let k = a; k <= z; k++) if (k !== sauf && verbePossible(J, k)) return false;
+      return true;
+    };
+
+    for (let i = 0; i < J.length; i++) {
+      const b = J[i].b;
+      const suivant = J[i + 1];
+      if (!suivant) break;
+      const ns = natures(suivant.t);
+
+      // 1. « Les deux sarcophages son photographiés » → sont.
+      const avantSon = J[i - 1] ? natures(J[i - 1].t) : [];
+      const adjectifAvant = avantSon.length > 0 && avantSon.every((d) => /adjectif/.test(d));
+      if (J[i].t === "son" && !ARTICLES.has(J[i - 1]?.b) && !PREPOSITIONS.has(J[i - 1]?.b) && !/^(?:du|beau|bon|grand|petit|seul|même|premier|dernier|nouveau|vrai|meilleur)$/.test(J[i - 1]?.b ?? "")) {
+        // Un mot seulement pluriel (« photographiés », « présents ») : jamais après le possessif.
+        const pluriel = /^\p{Ll}/u.test(suivant.t) && ns.length > 0 && ns.every((d) => /pluriel/.test(d) && !/invariable|^verbe|nom propre/.test(d));
+        const outil = /^(?:le|la|les|un|une|des|à|dans|pour|sur|par|en)$/.test(suivant.b) || (adverbeSeul(suivant.t) && !/^(?:plus|moins|très|si|aussi|trop|tout|bien|assez|fort|peu|beaucoup|tant|autant)$/.test(suivant.b));
+        // Devant un participe pluriel, « son » n'est jamais possessif ; devant un outil, il peut
+        // être le nom « son » (« Meilleur son pour… ») : pas après un adjectif.
+        if (pluriel || (outil && !adjectifAvant)) signaler(J[i], "sont", "virgule_verbe_son", "Confusion : devant un participe, un adjectif ou un complément, c'est le verbe être « sont » (« ils sont »), pas le possessif « son ».");
+      }
+
+      // 2. « annonce sont souhait » → son : « sont » devant un nom masculin singulier.
+      // Le mot d'avant doit être un verbe ou un adverbe : après un nom, « sont » a un sujet.
+      const avantSont = J[i - 1] ? natures(J[i - 1].t) : [];
+      const verbeAvant = avantSont.length > 0 && (avantSont.every((d) => /^verbe/.test(d)) || avantSont.every((d) => /adverbe/.test(d)));
+      if (J[i].t === "sont" && verbeAvant && !CLITIQUES.has(J[i - 1]?.b)) {
+        const nomSing = ns.length > 0 && ns.every((d) => /^nom,/.test(d) && /(?:masculin|épicène) singulier/.test(d));
+        const attribut = /^(?:légion|partie|témoin|maître|monnaie|membre|source|fonction|cause|objet|matière|gage|sujet|propriété|nombre|signe|preuve|fruit|lieu|chose|leader|champion|vainqueur|premier|dernier)$/.test(suivant.b);
+        if (nomSing && !attribut && !/^(?:de|d'|du|des)$/.test(J[i + 2]?.b ?? "") && /^\p{Ll}/u.test(suivant.t)) {
+          signaler(J[i], "son", "virgule_verbe_sont", "Confusion : devant un nom, c'est le possessif « son » (« son genou »), pas le verbe « sont ».");
+        }
+      }
+
+      // 3. « mais ont dénombre » → on : « ont » devant un verbe conjugué.
+      if (J[i].t === "ont" && (i === 0 || /^(?:,|mais|et|ou|que|qu'|si|où|quand|lorsque|lorsqu'|comme|puis|alors|donc)$/.test(J[i - 1].b) || FIN_PHRASE.test(J[i - 1].b)) && verbeSur(J, i + 1) && !natures(suivant.t).some((d) => /participe/.test(d))) {
+        signaler(J[i], "on", "virgule_verbe_ont", "Confusion : devant un verbe conjugué, c'est le pronom « on » (« on dénombre »), pas le verbe « ont ».");
+      }
+
+      // 4. « termine la saison a la dernière place » → à : la proposition a déjà son verbe.
+      if (J[i].t === "a" && ((ARTICLES.has(suivant.b) && suivant.b !== "du" && suivant.b !== "des") || /^\d/.test(suivant.t) || (/^\p{Lu}/u.test(suivant.t) && natures(suivant.t).some((d) => /^nom propre/.test(d)))) && !CLITIQUES.has(J[i - 1]?.b) && J[i - 1]?.b !== ",") {
+        const [a] = bornes(i);
+        let verbe = -1;
+        let net = true;
+        for (let k = i - 1; k >= a; k--) {
+          if (SUBORDONNANTS.has(J[k].b) || J[k].b === "," || /^\p{Lu}/u.test(J[k].t) && k === a && natures(J[k].t).some(conjugue)) {
+            if (verbe < 0) net = false;
+            break;
+          }
+          if (verbeSur(J, k)) verbe = k;
+        }
+        // Rien qui puisse ouvrir une nouvelle proposition avant le verbe (« Le livre que… »).
+        if (verbe >= 0 && net) {
+          for (let k = a; k < verbe; k++) if (SUBORDONNANTS.has(J[k].b)) net = false;
+        }
+        if (verbe >= 0 && net) signaler(J[i], "à", "virgule_verbe_a", "Confusion : la phrase a déjà son verbe ; devant ce complément, c'est la préposition « à ».");
+      }
+
+      // 5. « La série à en effet été interrompue » → a : « à » devant « été ».
+      if (b === "à") {
+        let k = i + 1;
+        if (J[k]?.b === "en" && J[k + 1]?.b === "effet") k += 2;
+        while (k < J.length && k - i <= 3 && adverbeSeul(J[k].t)) k++;
+        if (k > i + 1 && J[k]?.b === "été") signaler(J[i], "a", "virgule_verbe_a_ete", "Confusion : devant « été », c'est l'auxiliaire avoir « a » (« a été »), pas la préposition « à ».");
+      }
+
+      // 6. « Le paracétamol et stable » → est : aucune autre lecture possible de la phrase.
+      if (J[i].t === "et") {
+        const [a, fin] = bornes(i);
+        // À droite, la proposition s'arrête à la première virgule (« …stable dans l'eau, mais… »).
+        let z = i;
+        while (z < fin && J[z + 1].b !== ",") z++;
+        let k = i + 1;
+        if (J[k]?.b === "de" && J[k + 1]?.b === "nouveau") k += 2;
+        while (k <= z && k - i <= 3 && adverbeSeul(J[k].t)) k++;
+        const w = J[k];
+        const nw = w ? natures(w.t) : [];
+        const attributSeul = nw.length > 0 && nw.every((d) => /^(?:participe passé|adjectif)/.test(d)) && !nw.some((d) => /^nom/.test(d));
+        const participe = nw.some((d) => /^participe passé/.test(d));
+        const avant = J[i - 1];
+        const na = avant ? natures(avant.t) : [];
+        const avantOk = avant && (na.some((d) => /^nom/.test(d)) || (!na.length && /^\p{Lu}/u.test(avant.t))) && !na.some((d) => /participe/.test(d)) && !(na.every((d) => /adjectif/.test(d)) && !participe);
+        // Un fragment entre guillemets (« un petit homme bossu et ratatiné ») n'est pas une phrase.
+        const debutSujet = !/^[«"“]$/.test(J[a - 1]?.b ?? "") && ARTICLES.has(J[a].b) || (/^\p{Lu}/u.test(J[a].t) && !natures(J[a].t).length);
+        // Un participe dans le sujet (« dominée par les locaux et concrétisée ») : coordination.
+        const participeAvant = J.slice(a, i).some((x, r) => !ARTICLES.has(J[a + r - 1]?.b) && natures(x.t).some((d) => /^participe passé/.test(d)));
+        if (w && k <= z && attributSeul && avantOk && debutSujet && !participeAvant && aucunVerbe(a, z, -1) && !J.slice(a, i).some((x) => x.b === ",")) {
+          // Le nom principal du sujet doit s'accorder avec l'attribut (« Sa partie… alimentée »).
+          let h = a + (ARTICLES.has(J[a].b) ? 1 : 0);
+          while (h < i && !natures(J[h].t).some((d) => /^nom/.test(d))) h++;
+          const gn = h < i ? genreNombreNom(J[h].t) : null;
+          const accords = participe ? accordsParticipe(w.t) : new Set(nw.flatMap((d) => (/épicène/.test(d) ? ["m", "f"] : /féminin/.test(d) ? ["f"] : ["m"]).map((g) => g + (/pluriel/.test(d) ? "p" : /invariable/.test(d) ? "s" : "s"))));
+          const ok = !gn || !gn.g || !gn.n || accords.has(gn.g + gn.n) || [...accords].some((x) => x[1] === gn.n && /épicène/.test(nw.join()));
+          if (gn && gn.n === "s" && ok) signaler(J[i], "est", "virgule_verbe_et", "Confusion : la phrase n'a pas d'autre verbe ; c'est le verbe être « est », pas la conjonction « et ».");
+        }
+      }
+
+      // 7. « l'Allemagne est le Royaume-Uni » → et : « est » au bout d'une énumération.
+      if (J[i].t === "est" && (ARTICLES.has(suivant.b) || /^\d/.test(suivant.t))) {
+        const nominal = (de, a) => {
+          if (de > a) return false;
+          if (!(ARTICLES.has(J[de].b) || /^\p{Lu}/u.test(J[de].t) || /^\d/.test(J[de].t))) return false;
+          for (let k = de; k <= a; k++) if (verbePossible(J, k) || SUBORDONNANTS.has(J[k].b)) return false;
+          return true;
+        };
+        let c1 = i - 1;
+        while (c1 >= 0 && J[c1].b !== "," && !FIN_PHRASE.test(J[c1].b)) c1--;
+        if (c1 > 0 && J[c1].b === "," && nominal(c1 + 1, i - 1)) {
+          let c2 = c1 - 1;
+          while (c2 >= 0 && J[c2].b !== "," && !FIN_PHRASE.test(J[c2].b)) c2--;
+          if (c2 > 0 && J[c2].b === "," && nominal(c2 + 1, c1 - 1)) {
+            // Avant l'énumération : un verbe sûr dans la même phrase.
+            const [a] = bornes(i);
+            let verbe = false;
+            for (let k = a; k < c2; k++) if (verbeSur(J, k) || /^(?:notamment|comme|dont|tels|telles|tel|telle)$/.test(J[k].b)) verbe = true;
+            if (verbe) signaler(J[i], "et", "virgule_verbe_est", "Confusion : au bout d'une énumération, c'est la conjonction « et », pas le verbe « est ».");
+          }
+        }
+      }
+
+      // 8. « le maire où majordome » → ou : aucun verbe ne suit ce « où ».
+      // Après « où » : ni déterminant, ni nombre, ni nom propre, qui ouvriraient le sujet d'une
+      // relative dont le verbe vient plus loin (« où Michel Ange Doukas, un gouverneur, … »).
+      const ouvreSujet = ARTICLES.has(suivant.b) || /^\p{N}/u.test(suivant.t) || /^\p{Lu}/u.test(suivant.t) || /^(?:et|ou|l'|que|qu')$/.test(suivant.b);
+      if (J[i].t === "où" && !ouvreSujet && !/^(?:d'|là|par|partout|importe|jusqu')$/.test(J[i - 1]?.b ?? "")) {
+        let z = i + 1;
+        // Jusqu'à la fin de la proposition : « où son père et sa sœur ont décidé » a bien un verbe.
+        while (z < J.length && !FIN_PHRASE.test(J[z].b) && J[z].b !== ",") z++;
+        z--;
+        const infinitif = ns.some((d) => /infinitif/.test(d));
+        const avantInfinitif = J[i - 1] && natures(J[i - 1].t).some((d) => /infinitif/.test(d));
+        // Après une préposition, le verbe peut venir après une virgule : toute la phrase compte.
+        const [, finPhrase] = bornes(i);
+        const zz = PREPOSITIONS.has(suivant.b) || adverbeSeul(suivant.t) ? finPhrase : z;
+        // « on ne sait où exactement » : un adverbe seul après « où », c'est l'interrogatif.
+        if (z === i + 1 && adverbeSeul(suivant.t)) z = -1;
+        if (z >= i + 1 && aucunVerbe(i + 1, zz, -1) && (!infinitif || avantInfinitif) && J[i - 1] && !FIN_PHRASE.test(J[i - 1].b) && J[i - 1].b !== ",") {
+          // Le relatif « où » aurait un verbe après lui ; ici, rien : c'est l'alternative « ou ».
+          if (!J.slice(i + 1, z + 1).some((x) => /^(?:il|elle|ils|elles|on|je|tu|nous|vous)$/.test(x.b))) {
+            signaler(J[i], "ou", "virgule_verbe_ou", "Confusion : aucun verbe ne suit ; pour une alternative, c'est « ou » sans accent (« le maire ou le majordome »).");
+          }
+        }
+      }
     }
     return erreurs;
   }

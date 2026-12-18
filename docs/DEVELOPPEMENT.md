@@ -158,6 +158,17 @@ banc (participe après être, à l'aveugle), 10 alertes sur 6,4 millions de cara
 Wikipédia dont 8 à 9 vraies fautes, aucune sur les 9 292 phrases correctes de
 LanguageTool.
 
+**Homophones tranchés par le verbe.** `homophonesVerbe` (même fichier) regarde si la
+phrase a déjà un verbe conjugué : sans verbe, « et » devant un participe ou un adjectif
+est « est » ; avec un verbe sûr avant lui, « a » devant un complément est « à » ; « son »
+devant un mot pluriel est « sont » ; « où » sans verbe après lui est « ou ». Un mot à la
+fois nom et verbe compte comme nom après un article ; au moindre doute (relative,
+subordonnée, incise, citation), la règle se tait. Mesure à l'aveugle (banc complet avec
+mémoire statistique, graine 11) : total 74 % → 76 % ; ou/où 30 % → 47 %, son/sont 80 % →
+84 % (a/à et et/est : +1 point, la mémoire statistique trouvait déjà ces cas) ; 2 alertes sur
+51 255 phrases de Wikipédia (une vraie faute, un passage en catalan) ; sur les 9 292
+phrases correctes de LanguageTool, 6 alertes, toutes de vraies fautes « a » → « à ».
+
 **Banc de fautes fabriquées.** `node outils/banc-fautes.mjs textes.json --n 100
 [--ngrammes <dossier LanguageTool> <dossier ngrams-fr/fr>] [--exemples "<type>"]` prend
 des phrases justes de Wikipédia sur lesquelles Virgule ne dit rien, y glisse une faute
