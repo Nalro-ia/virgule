@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { TAILLE_BLOC, assembler, decouper, nettoyerReponse } from "../../src/lib/ia/texte.ts";
-import { estAnglais, langueDuTexte, modificationsDouteuses, referencesPerdues, ressembleAReformulation, secretApparent } from "../../src/lib/ia/garde-fous.ts";
+import { changeLeSens, nomPropreChange, estAnglais, langueDuTexte, modificationsDouteuses, referencesPerdues, ressembleAReformulation, secretApparent } from "../../src/lib/ia/garde-fous.ts";
 import { consigne, estTraduction, langueCible, libelleAction, temperature } from "../../src/lib/ia/consignes.ts";
 import { appliquerModifications, modifications } from "../../src/lib/correction/differences.ts";
 
@@ -87,7 +87,8 @@ test("deux mots voisins changés forment une seule modification", () => {
 import { estConseille, meilleurInstalle } from "../../src/lib/ia/modeles.ts";
 
 test("le meilleur modèle conseillé installé est choisi", () => {
-  assert.equal(meilleurInstalle(["llama3.2:latest", "gemma3:4b", "qwen3.5:4b"]), "qwen3.5:4b");
+  assert.equal(meilleurInstalle(["llama3.2:latest", "gemma3:4b", "qwen2.5:latest"]), "qwen2.5:latest");
+  assert.equal(meilleurInstalle(["llama3.2:latest", "qwen3.5:4b"]), "qwen3.5:4b");
   assert.equal(meilleurInstalle(["qwen3.5:9b", "qwen3.5:4b"]), "qwen3.5:4b", "le nom exact passe avant");
   assert.equal(meilleurInstalle(["gemma3:4b"]), "gemma3:4b");
   assert.equal(meilleurInstalle(["mistral:latest"]), undefined);
@@ -151,6 +152,33 @@ test("relecture : une modification qui reformule est repérée", () => {
   assert.equal(ressembleAReformulation({ avant: "entrain", apres: "en train" }), false);
   assert.equal(ressembleAReformulation({ avant: "", apres: "ne " }), false);
   assert.equal(ressembleAReformulation({ avant: ",", apres: "" }), false);
+});
+
+test("relecture : une modification qui change le sens n'est pas gardée d'office", () => {
+  const sens = (avant: string, apres: string) => changeLeSens({ avant, apres });
+  assert.equal(sens("dix-huit", "dix-sept"), "nombre");
+  assert.equal(sens("12", "13"), "nombre");
+  assert.equal(sens("réponds", "répondrai"), "temps");
+  assert.equal(sens("a mangé", "mange"), "temps");
+  assert.equal(sens("sont", "seront"), "temps");
+  assert.equal(sens("Les dossiers sont prêts", "Le dossier est prêt"), "singulier ou pluriel");
+  assert.equal(sens("Ils croient", "Il croit"), "singulier ou pluriel");
+  assert.equal(sens("la marque ou des", "la marque et des"), "conjonction");
+  assert.equal(sens("et", "est"), null);
+  const nom = (texte: string, avant: string, apres: string) => nomPropreChange(texte, { debutAvant: texte.indexOf(avant), avant, apres });
+  assert.equal(nom("Une bataille de Borodino eut lieu.", "Borodino", "Borodine"), true);
+  assert.equal(nom("Le modèle de la Lègion d'honneur.", "Lègion", "Légion"), false, "accent seul");
+  assert.equal(nom("Il pleut. Sa ira mieux.", "Sa", "Ça"), false, "début de phrase");
+  assert.equal(nom("Quand à moi, je reste.", "Quand", "Quant"), false, "début du texte");
+  // Corrections ordinaires : le sens ne change pas.
+  for (const [avant, apres] of [["à été crée", "a été créé"], ["un", "une"], ["sont", "son"], ["et", "est"], ["enfant", "enfants"],
+    ["mangeré", "mangerai"], ["dorment", "dort"], ["leur", "leurs"], ["ses livres", "les livres"], ["tout les", "tous les"], ["cents", "cent"]]) {
+    assert.equal(sens(avant, apres), null, `${avant} → ${apres}`);
+  }
+  const avant = "Il viendra vers dix-huit heures. Les enfant dorment.";
+  const liste = modifications(avant, "Il viendra vers dix-sept heures. Les enfants dorment.");
+  const douteuses = modificationsDouteuses(avant, liste);
+  assert.deepEqual(liste.filter((_, i) => !douteuses.has(i)).map((m) => m.apres.trim()), ["enfants"]);
 });
 
 test("relecture : un bloc par paragraphe", () => {

@@ -1,7 +1,7 @@
 // Modèles conseillés, du meilleur au plus léger, d'après l'évaluation maison
 // (outils/evaluer-ia.mjs, résultats dans docs/MODELES-IA.md).
 
-export const MODELES_CONSEILLES = ["qwen3.5:4b", "gemma3:4b"];
+export const MODELES_CONSEILLES = ["qwen2.5:7b", "gemma3:4b", "qwen3.5:4b"];
 
 /** « qwen2.5 », « qwen2.5:latest » et « qwen2.5:7b » désignent le même modèle dans Ollama. */
 const nomCourt = (m: string) => m.replace(/:(latest|7b|4b|8b|9b)$/, "");

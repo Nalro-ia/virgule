@@ -49,7 +49,7 @@
   {#if douteuses.size}
     <p class="note">
       {douteuses.size > 1 ? `${douteuses.size} modifications changent` : "Une modification change"} plus qu'une faute
-      (mot supprimé ou remplacé) : {douteuses.size > 1 ? "elles sont annulées" : "elle est annulée"}. Clique pour garder.
+      (mot supprimé ou remplacé, nombre, temps du verbe, singulier ou pluriel) : {douteuses.size > 1 ? "elles sont annulées" : "elle est annulée"}. Clique pour garder.
     </p>
   {/if}
 

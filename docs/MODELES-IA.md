@@ -74,11 +74,31 @@ un peu.
 | gemma3:4b | 48 % | 21 % | 6 min |
 | mistral-nemo (12B) | 1 % | 6 % | 57 min |
 
-**Conseillés depuis :** **qwen3.5:4b** par défaut, **gemma3:4b** en secours. Les
-modèles de 9B débordent d'une carte de 6 Go et passent en partie sur le processeur :
-4 fois plus lents pour à peine mieux. mistral-nemo recopie presque toujours la phrase.
-qwen3.5 « réfléchit » avant de répondre : Virgule envoie `think: false` à Ollama pour
-qu'il réponde directement (sans effet sur les autres modèles).
+Sur le corpus maison (même jour, même consigne), qwen3.5:4b fait moins bien que
+qwen2.5 : 83 % corrigées contre 87 %, et 9 % de phrases justes abîmées contre 3 %, dont
+de vrais changements de sens (« dix-huit heures » → « dix-sept heures », « je te
+réponds » → « je te répondrai »). **qwen2.5 reste donc conseillé en premier**, gemma3:4b
+ensuite, qwen3.5:4b en troisième (deux fois plus rapide). Les modèles de 9B débordent
+d'une carte de 6 Go : 4 fois plus lents pour à peine mieux. mistral-nemo recopie presque
+toujours la phrase. qwen3.5 « réfléchit » avant de répondre : Virgule envoie
+`think: false` à Ollama pour qu'il réponde directement (sans effet sur les autres).
+
+### Garde-fou contre les changements de sens
+
+En relecture, Virgule ne garde pas d'office une modification qui change un nombre, le
+temps d'un verbe (auxiliaire ajouté ou retiré, passage au futur), le singulier ou le
+pluriel d'un déterminant ou d'un pronom, « ou » en « et », ou qui déforme un nom propre
+(`src/lib/ia/garde-fous.ts`). Elle reste proposée dans la revue, un clic suffit à la garder.
+Les deux outils de mesure donnent aussi le résultat « avec garde-fous » :
+
+| Corpus maison | Corrigées | Abîmées sans filtre | Abîmées avec filtre |
+|---|---|---|---|
+| qwen2.5 | 87 % | 3 % | 3 % |
+| qwen3.5:4b | 83 % | 9 % | **0 %** |
+| gemma3:4b | 81 % | 6 % | 6 % |
+
+Le filtre ne coûte aucune correction. Les phrases encore abîmées ne changent pas le
+sens : ce sont des fautes du modèle (« ne t'inquiète pas » → « ne t'inquiètes pas »).
 
 ## Complémentarité avec Grammalecte
 

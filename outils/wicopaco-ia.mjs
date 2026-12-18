@@ -11,6 +11,15 @@ import { readFileSync } from "node:fs";
 
 import { CONSIGNE_RELECTURE, limiteJetons, temperature } from "../src/lib/ia/consignes.ts";
 import { nettoyerReponse } from "../src/lib/ia/texte.ts";
+import { appliquerModifications, modifications } from "../src/lib/correction/differences.ts";
+import { modificationsDouteuses } from "../src/lib/ia/garde-fous.ts";
+
+/** Ce que Virgule garde d'office de la réponse du modèle (garde-fous appliqués). */
+function filtrer(phrase, sortie) {
+  const liste = modifications(phrase, sortie);
+  const douteuses = modificationsDouteuses(phrase, liste);
+  return appliquerModifications(phrase, liste, new Set(liste.flatMap((_, i) => (douteuses.has(i) ? [] : [i]))));
+}
 
 const OLLAMA = (process.env.OLLAMA ?? "http://127.0.0.1:11434").replace(/\/$/, "");
 const [fichier, modele] = process.argv.slice(2);
@@ -48,7 +57,7 @@ function fenetre(phrase, debut, fin) {
 const contient = (texte, passage) => normaliser(texte).replace(/[.,;:!?»«"()]/g, "").includes(passage);
 
 const cas = JSON.parse(readFileSync(fichier, "utf8")).filter((c) => c.categorie === "existant").slice(0, n);
-let reparees = 0, abimees = 0, virgule = 0, ensemble = 0;
+let reparees = 0, abimees = 0, virgule = 0, ensemble = 0, repareesF = 0, abimeesF = 0;
 const debut = performance.now();
 for (const c of cas) {
   const finApres = c.fin - c.faute.length + c.correction.length;
@@ -61,6 +70,12 @@ for (const c of cas) {
     abimees++;
     if (process.argv.includes("--details")) console.log(`  abîmée : ${c.apres}\n       → ${r2}`);
   }
+  if (contient(filtrer(c.avant, r1), attendu)) repareesF++;
+  const f2 = filtrer(c.apres, r2);
+  if (normaliser(f2) !== normaliser(c.apres)) {
+    abimeesF++;
+    if (process.argv.includes("--details")) console.log(`  filtrée modifiée : ${c.apres}\n       → ${f2}`);
+  }
   if (c.Virgule.detectee) virgule++;
   if (ok || c.Virgule.detectee) ensemble++;
 }
@@ -70,3 +85,5 @@ console.log(`  Virgule (règles) détecte     ${pc(virgule)}`);
 console.log(`  IA : faute réparée           ${pc(reparees)}`);
 console.log(`  IA : phrase juste abîmée     ${pc(abimees)}`);
 console.log(`  Règles ou IA                 ${pc(ensemble)}`);
+console.log(`  Avec garde-fous : réparée    ${pc(repareesF)}`);
+console.log(`  Avec garde-fous : juste modifiée ${pc(abimeesF)}`);

@@ -36,7 +36,7 @@ test("une carte intégrée ne compte pas", () => {
 });
 
 test("modèle conseillé selon la machine", () => {
-  assert.equal(modeleConseille(catalogue, machine(6, 32))?.nom, "qwen3.5:4b", "GTX 1060 6 Go");
+  assert.equal(modeleConseille(catalogue, machine(6, 32))?.nom, "qwen2.5:7b", "GTX 1060 6 Go");
   assert.equal(modeleConseille(catalogue, machine(4, 16))?.nom, "gemma3:4b");
   assert.equal(modeleConseille(catalogue, machine(12, 32))?.nom, "gemma3:12b");
   assert.equal(modeleConseille(catalogue, machine(24, 64))?.nom, "qwen2.5:32b");

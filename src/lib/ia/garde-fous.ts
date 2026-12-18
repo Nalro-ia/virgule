@@ -7,6 +7,8 @@
 //   une clé demande confirmation.
 // - Reformulation : en relecture, une modification qui change plus qu'une faute n'est
 //   pas gardée d'office.
+// - Sens : en relecture, une modification qui change un nombre, le temps d'un verbe ou
+//   le nombre (singulier, pluriel) du sujet n'est pas gardée d'office non plus.
 
 import { distance } from "../correction/suggestions.ts";
 
@@ -134,14 +136,107 @@ export function ressembleAReformulation(m: { avant: string; apres: string }): bo
   return distance(avant.toLowerCase(), apres.toLowerCase()) > Math.max(3, Math.max(avant.length, apres.length) / 2);
 }
 
+const NOMBRES = new Map<string, string>(
+  Object.entries({
+    zéro: "0", un: "1", une: "1", premier: "1er", première: "1er", deux: "2", second: "2e", seconde: "2e",
+    trois: "3", quatre: "4", cinq: "5", six: "6", sept: "7", huit: "8", neuf: "9", dix: "10",
+    onze: "11", douze: "12", treize: "13", quatorze: "14", quinze: "15", seize: "16", vingt: "20",
+    vingts: "20", trente: "30", quarante: "40", cinquante: "50", soixante: "60", cent: "100",
+    cents: "100", mille: "1000", million: "1e6", millions: "1e6", milliard: "1e9", milliards: "1e9",
+  }),
+);
+const AUXILIAIRES = new Set(
+  "ai as a avons avez ont avais avait avions aviez avaient eu suis es est sommes êtes sont étais était étions étiez étaient été".split(" "),
+);
+/** Homophones corrigés couramment : « il à mangé » → « a » ne change pas le temps. */
+const HOMOPHONES_AUXILIAIRES: Record<string, string> = { à: "a", et: "est", son: "sont", ses: "est", ces: "est" };
+const SINGULIERS = new Set("le la l un une ce cet cette mon ma ton ta son sa notre votre il elle".split(" "));
+const PLURIELS = new Set("les des ces mes tes ses nos vos ils elles".split(" "));
+/** Terminaisons du futur et du conditionnel. */
+const FUTUR = /r(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)$/;
+
+const motsDe = (t: string) => t.toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{N}]+/gu) ?? [];
+
+function compter<T>(liste: T[]): Map<T, number> {
+  const c = new Map<T, number>();
+  for (const x of liste) c.set(x, (c.get(x) ?? 0) + 1);
+  return c;
+}
+function memesComptes<T>(a: Map<T, number>, b: Map<T, number>): boolean {
+  return a.size === b.size && [...a].every(([k, n]) => b.get(k) === n);
+}
+
+/** Un mot passe au futur ou au conditionnel (« réponds » → « répondrai »), ou l'inverse. */
+function changeDeFutur(avant: string[], apres: string[]): boolean {
+  const vers = (de: string[], a: string[]) =>
+    a.some((mot) => {
+      const t = mot.match(FUTUR);
+      if (!t) return false;
+      const radical = mot.slice(0, mot.length - t[0].length);
+      if (radical.length < 3) return false;
+      // Même verbe de l'autre côté, sans le « r » du futur : « réponds », pas « mangeré ».
+      return de.some((d) => d.startsWith(radical) && !d.slice(radical.length).startsWith("r"));
+    });
+  return vers(avant, apres) || vers(apres, avant);
+}
+
+/**
+ * Pourquoi une modification de relecture risque de changer le sens, ou `null` :
+ * un nombre changé (« dix-huit » → « dix-sept »), un verbe qui change de temps
+ * (« a mangé » → « mange », « sont » → « seront ») ou un déterminant ou un pronom qui
+ * passe du pluriel au singulier (« Les dossiers » → « Le dossier », « Ils » → « Il »).
+ */
+export function changeLeSens(m: { avant: string; apres: string }): string | null {
+  const avant = motsDe(m.avant);
+  const apres = motsDe(m.apres);
+  const nombres = (mots: string[]) => compter(mots.flatMap((x) => (/^\d/.test(x) ? [x] : NOMBRES.has(x) ? [NOMBRES.get(x)!] : [])));
+  if (!memesComptes(nombres(avant), nombres(apres))) return "nombre";
+  // Un auxiliaire en plus ou en moins, même en comptant les homophones (« à » → « a »).
+  const auxiliaires = (mots: string[], homophones: boolean) =>
+    mots.map((x) => (homophones ? (HOMOPHONES_AUXILIAIRES[x] ?? x) : x)).filter((x) => AUXILIAIRES.has(x)).length;
+  const auxiliaireChange = [false, true].every((h) => auxiliaires(avant, h) !== auxiliaires(apres, h));
+  if (auxiliaireChange || changeDeFutur(avant, apres)) return "temps";
+  const compte = (mots: string[], ens: Set<string>) => mots.filter((x) => ens.has(x)).length;
+  const sing = compte(apres, SINGULIERS) - compte(avant, SINGULIERS);
+  const plur = compte(apres, PLURIELS) - compte(avant, PLURIELS);
+  if ((sing > 0 && plur < 0) || (sing < 0 && plur > 0)) return "singulier ou pluriel";
+  const conjonctions = (mots: string[]) => compter<string>(mots.filter((x) => x === "et" || x === "ou" || x === "ni"));
+  const ca = conjonctions(avant);
+  const cb = conjonctions(apres);
+  // « ou » devenu « et » (ou l'inverse) ; « et » → « est » reste une correction ordinaire.
+  if (["et", "ou", "ni"].some((c) => (ca.get(c) ?? 0) > (cb.get(c) ?? 0)) && ["et", "ou", "ni"].some((c) => (cb.get(c) ?? 0) > (ca.get(c) ?? 0))) {
+    return "conjonction";
+  }
+  return null;
+}
+
+/** Forme d'un mot sans accents ni majuscules : « Lègion » et « Légion » se valent. */
+const sansAccents = (mot: string) => mot.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
+
+/**
+ * Un nom propre déformé (« Borodino » → « Borodine ») : un mot à majuscule qui n'ouvre
+ * pas une phrase et dont les lettres changent (un accent ou une majuscule ne compte pas).
+ */
+export function nomPropreChange(texte: string, m: { debutAvant: number; avant: string; apres: string }): boolean {
+  const apres = new Set(motsDe(m.apres).map(sansAccents));
+  for (const x of m.avant.matchAll(/[\p{L}\p{N}]+/gu)) {
+    if (!/^\p{Lu}/u.test(x[0]) || apres.has(sansAccents(x[0]))) continue;
+    const avantLeMot = texte.slice(0, m.debutAvant + x.index).trimEnd();
+    if (avantLeMot && !/[.!?…:;«"“(\n*•–—-]$/.test(avantLeMot)) return true;
+  }
+  return false;
+}
+
 /**
  * Indices des modifications de relecture à ne pas garder d'office : celles qui ressemblent
- * à une reformulation, et leurs voisines proches dans la même phrase. Une reformulation
+ * à une reformulation ou qui risquent de changer le sens, et leurs voisines proches dans la même phrase. Une reformulation
  * arrive souvent en plusieurs morceaux (« ne réponda pas » → « ne m'a pas répondu ») :
  * n'en garder qu'une partie casserait la phrase.
  */
 export function modificationsDouteuses(texte: string, liste: { debutAvant: number; finAvant: number; avant: string; apres: string }[]): Set<number> {
-  const douteuses = new Set(liste.flatMap((m, i) => (ressembleAReformulation(m) ? [i] : [])));
+  const douteuses = new Set(
+    liste.flatMap((m, i) => (ressembleAReformulation(m) || changeLeSens(m) || nomPropreChange(texte, m) ? [i] : [])),
+  );
   const voisines = (a: number, b: number) => {
     const entre = texte.slice(liste[a].finAvant, liste[b].debutAvant);
     return entre.length <= 20 && !/[.!?…\n]/.test(entre);

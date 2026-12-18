@@ -15,10 +15,17 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   « un sixième autel, consacré aux trois rois, est consacrée » → « consacré »). Il se tait
   quand la phrase est ambiguë : sujets coordonnés, noms collectifs, comparaisons.
 
+- Garde-fou contre les changements de sens : en relecture, une modification de l'IA qui
+  change un nombre (« dix-huit » → « dix-sept »), le temps d'un verbe (« réponds » →
+  « répondrai »), le singulier ou le pluriel du sujet (« Les dossiers » → « Le dossier »),
+  « ou » en « et », ou qui déforme un nom propre n'est plus gardée d'office : elle reste
+  proposée dans la revue.
+- qwen3.5:4b rejoint les modèles conseillés, en troisième (rapide, mais change plus
+  souvent le sens que qwen2.5 ; mesures dans docs/MODELES-IA.md).
+
 ### Modifié
-- Modèle IA conseillé : **qwen3.5:4b** remplace qwen2.5 (plus de fautes réparées, deux fois
-  plus rapide sur une carte de 6 Go ; mesures dans docs/MODELES-IA.md). Virgule demande
-  aux modèles qui « réfléchissent » de répondre directement (`think: false`).
+- Virgule demande aux modèles qui « réfléchissent » (qwen3.5…) de répondre directement
+  (`think: false`) : sans cela, leurs réponses étaient très lentes, voire vides.
 
 ## [1.4.0] — 2026-12-17
 
