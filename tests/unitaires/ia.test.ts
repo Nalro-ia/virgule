@@ -87,10 +87,11 @@ test("deux mots voisins changés forment une seule modification", () => {
 import { estConseille, meilleurInstalle } from "../../src/lib/ia/modeles.ts";
 
 test("le meilleur modèle conseillé installé est choisi", () => {
-  assert.equal(meilleurInstalle(["llama3.2:latest", "gemma3:4b", "qwen2.5:latest"]), "qwen2.5:latest");
+  assert.equal(meilleurInstalle(["llama3.2:latest", "gemma3:4b", "qwen3.5:4b"]), "qwen3.5:4b");
+  assert.equal(meilleurInstalle(["qwen3.5:9b", "qwen3.5:4b"]), "qwen3.5:4b", "le nom exact passe avant");
   assert.equal(meilleurInstalle(["gemma3:4b"]), "gemma3:4b");
   assert.equal(meilleurInstalle(["mistral:latest"]), undefined);
-  assert.ok(estConseille("qwen2.5") && !estConseille("qwen2.5-coder:latest"));
+  assert.ok(estConseille("qwen3.5:4b") && !estConseille("qwen2.5-coder:latest"));
 });
 
 import { phraseAutour, demandeExplication } from "../../src/lib/ia/consignes.ts";

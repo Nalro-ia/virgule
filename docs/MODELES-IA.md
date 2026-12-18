@@ -57,6 +57,29 @@ corrigées pour une seule erreur, « personne ne le crut » devenu « personne n
 crut ». Isolée, la même phrase est bien corrigée : le contexte long rend le modèle
 un peu moins prudent. La revue des modifications permet d'annuler ce genre d'écart.
 
+## Résultats du 18 décembre 2026 (WiCoPaCo)
+
+Mesure plus dure : 120 vraies phrases fautives de WiCoPaCo (corrections de
+Wikipédia), même PC. Outil : `node outils/wicopaco-ia.mjs <fichier> <modèle> --n 120`.
+« Abîmées » compte toute modification d'une phrase censée juste ; une partie sont en
+fait de vraies corrections (« à été crée » → « a été créé »), le chiffre exagère donc
+un peu.
+
+| Modèle | Réparées | Abîmées | Durée (120 phrases) |
+|---|---|---|---|
+| **qwen3.5:4b** | **57 %** | 26 % | **6,5 min** |
+| mimo-v2.6:9b | 58 % | 23 % | 24 min |
+| qwen3.5:9b | 57 % | 27 % | 24 min |
+| qwen2.5 (7B) | 54 % | 26 % | 12 min |
+| gemma3:4b | 48 % | 21 % | 6 min |
+| mistral-nemo (12B) | 1 % | 6 % | 57 min |
+
+**Conseillés depuis :** **qwen3.5:4b** par défaut, **gemma3:4b** en secours. Les
+modèles de 9B débordent d'une carte de 6 Go et passent en partie sur le processeur :
+4 fois plus lents pour à peine mieux. mistral-nemo recopie presque toujours la phrase.
+qwen3.5 « réfléchit » avant de répondre : Virgule envoie `think: false` à Ollama pour
+qu'il réponde directement (sans effet sur les autres modèles).
+
 ## Complémentarité avec Grammalecte
 
 L'IA corrige des fautes que Grammalecte ne voit pas (ou / où, ces / ses, a / à selon

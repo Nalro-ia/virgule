@@ -96,7 +96,7 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
   six tons ; « Traduire » passe le texte en anglais, espagnol, allemand ou italien, et
   inversement. Chaque modification de l'IA peut être gardée ou annulée, et Virgule
   t'alerte si un chiffre, une date ou un lien a disparu.
-  [Modèles conseillés](docs/MODELES-IA.md) : qwen2.5, gemma3:4b.
+  [Modèles conseillés](docs/MODELES-IA.md) : qwen3.5:4b, gemma3:4b.
 - **Adapté à ton ordinateur** : au premier lancement, Virgule détecte ta carte
   graphique et ta mémoire, conseille un modèle, t'aide à installer Ollama et
   télécharge le modèle pour toi.

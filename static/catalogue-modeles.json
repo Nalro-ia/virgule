@@ -43,6 +43,16 @@
       "description": "Bon compromis pour une carte de 10 à 12 Go."
     },
     {
+      "nom": "qwen3.5:4b",
+      "libelle": "Qwen 3.5 4B",
+      "parametres": 4,
+      "taille": 3.3,
+      "memoire": 4.5,
+      "qualite": null,
+      "licence": "Apache 2.0",
+      "description": "Le meilleur rapport qualité/vitesse mesuré sur une carte de 6 Go (WiCoPaCo, décembre 2026)."
+    },
+    {
       "nom": "qwen2.5:7b",
       "libelle": "Qwen 2.5 7B",
       "parametres": 7,

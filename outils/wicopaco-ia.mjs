@@ -26,6 +26,8 @@ async function relire(phrase) {
     body: JSON.stringify({
       model: modele,
       stream: false,
+      // Les modèles qui « réfléchissent » (Qwen 3.5, DeepSeek R1…) répondent sans réfléchir à voix haute.
+      think: false,
       keep_alive: "10m",
       options: { temperature: temperature("relecture"), num_predict: limiteJetons(phrase) },
       messages: [

@@ -178,6 +178,8 @@ async fn executer(
             "model": demande.modele,
             "messages": messages,
             "stream": true,
+            // Réponse directe pour les modèles qui « réfléchissent » (qwen3.5…).
+            "think": false,
             "keep_alive": "10m",
             "options": { "temperature": demande.temperature, "num_predict": demande.limite_jetons },
         })),

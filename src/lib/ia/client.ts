@@ -92,6 +92,9 @@ async function envoyerDepuisNavigateur(
       body: JSON.stringify({
         model: c.modele,
         stream: true,
+        // Les modèles qui « réfléchissent » (qwen3.5…) répondent directement : sans
+        // cela, la réponse arrive très lentement, voire vide. Ignoré par les autres.
+        think: false,
         keep_alive: "10m",
         options: { temperature, num_predict: limiteJetons(texte) },
         messages: [

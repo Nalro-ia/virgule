@@ -15,6 +15,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   « un sixième autel, consacré aux trois rois, est consacrée » → « consacré »). Il se tait
   quand la phrase est ambiguë : sujets coordonnés, noms collectifs, comparaisons.
 
+### Modifié
+- Modèle IA conseillé : **qwen3.5:4b** remplace qwen2.5 (plus de fautes réparées, deux fois
+  plus rapide sur une carte de 6 Go ; mesures dans docs/MODELES-IA.md). Virgule demande
+  aux modèles qui « réfléchissent » de répondre directement (`think: false`).
+
 ## [1.4.0] — 2026-12-17
 
 ### Ajouté
