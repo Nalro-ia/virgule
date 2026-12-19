@@ -108,6 +108,9 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 - **Détection renforcée** : des règles écrites pour Virgule complètent Grammalecte
   (ce/se, où, à, participes des verbes pronominaux…), et un serveur LanguageTool local
   peut s'ajouter en option. Les sources sont fusionnées en une seule liste.
+- **Modèle des homophones** (option, 131 Mo) : un petit modèle de langue (CamemBERT)
+  tranche et/est, a/à, ou/où, son/sont, on/ont, ce/se et ces/ses en lisant toute la
+  phrase. Il tourne sur ta machine, sans Internet une fois téléchargé.
 - **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause,
   démarrage avec Windows.
 - **Thème clair ou sombre**, couleur d'accent et taille du texte au choix ; utilisable

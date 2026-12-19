@@ -8,6 +8,7 @@
   import ChoixModele from "./ChoixModele.svelte";
   import { detecterLanguageTool, detecterNgrammes, ouvrirPageLanguageTool, ouvrirPageNgrammes, testerLanguageTool } from "$lib/correction/languagetool.ts";
   import { estConseille as conseille, meilleurInstalle } from "$lib/ia/modeles.ts";
+  import { etatModele, supprimerModele, telechargerModele, type InfosModele } from "$lib/correction/modele-client.ts";
 
   interface Props {
     onfermer: () => void;
@@ -43,6 +44,32 @@
     const lt = configuration.reglages.languagetool;
     if (section === "correction" && (lt.demarrage_auto || lt.ngrammes)) void detecterLT();
   });
+
+  // Modèle des homophones : état du téléchargement.
+  let infosModele = $state<InfosModele | null>(null);
+  let avanceModele = $state<number | null>(null);
+  let erreurModele = $state("");
+  $effect(() => {
+    if (section === "correction") void etatModele().then((i) => (infosModele = i), () => (infosModele = null));
+  });
+  async function installerModele() {
+    erreurModele = "";
+    avanceModele = 0;
+    try {
+      await telechargerModele((p) => (avanceModele = p));
+      infosModele = await etatModele();
+      if (!configuration.reglages.modele_homophones) await modifier(() => configuration.modifier({ modele_homophones: true }));
+    } catch (e) {
+      erreurModele = e instanceof Error ? e.message : String(e);
+    } finally {
+      avanceModele = null;
+    }
+  }
+  async function retirerModele() {
+    await modifier(() => configuration.modifier({ modele_homophones: false }));
+    await supprimerModele().catch((e) => (erreurModele = String(e)));
+    infosModele = await etatModele();
+  }
 
   async function testerLT() {
     testLT = { ok: true, message: "Test en cours…" };
@@ -330,6 +357,33 @@
             Signaler aussi l'apostrophe droite (') et les espaces insécables manquantes
           </label>
           <p class="aide">Utile pour un texte destiné à l'impression ; inutile dans un message courant.</p>
+        </section>
+        <section>
+          <h3>Homophones (modèle de langue)</h3>
+          {#if infosModele?.installe}
+            <label class="case">
+              <input
+                type="checkbox"
+                checked={r.modele_homophones}
+                onchange={(e) => modifier(() => configuration.modifier({ modele_homophones: e.currentTarget.checked }))}
+              />
+              Trancher et/est, a/à, ou/où, son/sont, on/ont, ce/se et ces/ses avec le modèle
+            </label>
+            <button class="lien" onclick={retirerModele}>Supprimer le modèle du disque</button>
+          {:else if avanceModele !== null}
+            <p class="aide" role="status">Téléchargement… {Math.round(avanceModele * 100)} %</p>
+            <progress max="1" value={avanceModele}></progress>
+          {:else}
+            <button class="bouton secondaire" disabled={!dansTauri} onclick={installerModele}>
+              Télécharger le modèle ({infosModele ? Math.round(infosModele.taille_octets / 1_000_000) : 131} Mo)
+            </button>
+          {/if}
+          {#if erreurModele}<p class="aide erreur">{erreurModele}</p>{/if}
+          <p class="aide">
+            Facultatif. CamemBERT (Inria, licence MIT) lit la phrase et dit quelle orthographe y convient : « Le paracétamol
+            et stable » → « est ». Il ne réécrit rien et tourne sur ce PC, sans Internet une fois téléchargé. Il double
+            presque la détection de ces fautes, pour moins d'une fausse alerte sur 10 000 mots.
+          </p>
         </section>
         <section>
           <h3>Style</h3>

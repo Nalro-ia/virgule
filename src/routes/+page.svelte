@@ -26,6 +26,7 @@
   import { analyserReglesVirgule } from "$lib/correction/regles-virgule.ts";
   import { accorderSynonyme } from "$lib/correction/accord.ts";
   import { SourceLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
+  import { libererModele, sourceModele } from "$lib/correction/modele-client.ts";
   import {
     CONSIGNE_EXPLICATION,
     LANGUES,
@@ -52,9 +53,11 @@
 
   const grammalecte = new SourceGrammalecte();
   const languagetool = new SourceLanguageTool();
+  const modele = sourceModele();
   /** État du module LanguageTool facultatif. */
   let etatLT = $state<"inactif" | "attente" | "pret" | "erreur">("inactif");
   let erreurLTSignalee = false;
+  let erreurModeleSignalee = false;
   const historique = new Historique();
 
   type EtatMoteur = "chargement" | "pret" | "veille" | "erreur";
@@ -176,9 +179,10 @@
   // leurs résultats en cache).
   let styleConnu = "";
   $effect(() => {
-    const style = JSON.stringify([configuration.reglages.style, configuration.reglages.languagetool]);
+    const style = JSON.stringify([configuration.reglages.style, configuration.reglages.languagetool, configuration.reglages.modele_homophones]);
     if (styleConnu && style !== styleConnu) {
       erreurLTSignalee = false;
+      erreurModeleSignalee = false;
       analyser();
     }
     styleConnu = style;
@@ -215,6 +219,32 @@
       // Ordre des sources : il départage les règles à confiance égale (Grammalecte d'abord).
       signalements = fusionner([r.signalements, regles, style], instantane);
       if (r.nouveaux) dureeAnalyse = r.duree;
+      // Sources plus lentes (LanguageTool, modèle des homophones) : leurs signalements
+      // s'ajoutent quand ils arrivent.
+      let deLT: Signalement[] = [];
+      let duModele: Signalement[] = [];
+      const refondre = () => {
+        if (instantane !== texte) return;
+        signalements = fusionner([r.signalements, regles, deLT, duModele, style], instantane);
+      };
+      if (configuration.reglages.modele_homophones && dansTauri) {
+        modele
+          .analyser(instantane)
+          .then((m) => {
+            duModele = m.filter((s) => !configuration.reglesIgnorees.has(s.regle));
+            refondre();
+          })
+          .catch((e) => {
+            if (!erreurModeleSignalee) {
+              erreurModeleSignalee = true;
+              bandeau = {
+                nature: "alerte",
+                message: `Modèle des homophones indisponible : ${e instanceof Error ? e.message : e}`,
+                action: { libelle: "Réglages", faire: () => (reglagesOuverts = true) },
+              };
+            }
+          });
+      }
       const lt = configuration.reglages.languagetool;
       if (lt.actif) {
         // LanguageTool est plus lent : ses signalements s'ajoutent quand ils arrivent.
@@ -224,9 +254,8 @@
           .then((lts) => {
             etatLT = "pret";
             erreurLTSignalee = false;
-            if (instantane !== texte) return;
-            const visibles = lts.filter((s) => !configuration.reglesIgnorees.has(s.regle));
-            signalements = fusionner([r.signalements, regles, visibles, style], instantane);
+            deLT = lts.filter((s) => !configuration.reglesIgnorees.has(s.regle));
+            refondre();
           })
           .catch((e) => {
             etatLT = "erreur";
@@ -637,6 +666,10 @@
       const delai = new Promise<Signalement[]>((ok) => setTimeout(() => ok([]), 8000));
       listes.push(await Promise.race([languagetool.analyser(texteRecu, lt, configuration.reglages.typographie_stricte).catch(() => []), delai]));
     }
+    if (configuration.reglages.modele_homophones && dansTauri) {
+      const delai = new Promise<Signalement[]>((ok) => setTimeout(() => ok([]), 8000));
+      listes.push(await Promise.race([modele.analyser(texteRecu).catch(() => []), delai]));
+    }
     const signalements = filtrer(fusionner(listes, texteRecu), texteRecu, {
       dictionnaire: configuration.motsConnus,
       reglesIgnorees: configuration.reglesIgnorees,
@@ -653,6 +686,7 @@
     if (!minutes) return;
     minuterieLiberation = setTimeout(() => {
       grammalecte.liberer();
+      void libererModele();
       etatMoteur = "veille";
     }, minutes * 60_000);
   }

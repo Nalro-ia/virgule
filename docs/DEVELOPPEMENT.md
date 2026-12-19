@@ -201,6 +201,20 @@ fois Java avec l'outil `NGramStats` de LanguageTool pour toutes les suites d'un 
 <dossier LanguageTool> <dossier ngrams-fr/fr> [--exemples]`. Test sur les vraies
 données : `LT_ESSAI=<dossier LanguageTool> cargo test -- --ignored ngrammes_vraies_donnees`.
 
+**Modèle des homophones.** `src-tauri/src/modele.rs` charge CamemBERT
+(`Xenova/camembert-base`, ONNX quantifié, 112 Mo) avec ONNX Runtime 1.32 chargé à
+l'exécution (`ort`, `load-dynamic`) : l'exécutable n'importe aucune DLL de plus et
+démarre même sans le modèle. Le modèle, `tokenizer.json` et `onnxruntime.dll` (tirée du
+paquet PyPI officiel) sont téléchargés à la demande dans
+`%LOCALAPPDATA%\io.github.nalro-ia.virgule\modeles\camembert-base`, empreintes SHA-256
+vérifiées. Le mot est masqué et on compare `log P(variante) − log P(écrit)` ; seuil 5
+(6 pour ces/ses), voir `src/lib/correction/homophones-modele.ts`. Mesures de décembre
+2026 : banc graine 11, et/est 100 %, son/sont 100 %, a/à 95 %, ce/se 96 %, ou/où 80 %,
+ces/ses 16 à 36 %, 0 fausse alerte ; 7 765 homophones de LanguageTool : 31 alertes, toutes
+de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes ;
+WiCoPaCo (310 vraies fautes) : 37 % → 66 %. Environ 40 ms par homophone. Test sur le vrai
+modèle : `MODELE_ESSAI=<dossier> cargo test -- --ignored modele_vrai`.
+
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.
 
@@ -277,5 +291,9 @@ Dans `%APPDATA%\io.github.nalro-ia.virgule\` (les fichiers de l'ancien dossier
 `fr.virgule.app` y sont repris au premier lancement) :
 - `reglages.json` : réglages (un champ manquant reprend sa valeur par défaut) ;
 - `dictionnaire.txt` : dictionnaire personnel, un mot par ligne, modifiable à la main.
+
+Le modèle des homophones, s'il est téléchargé, est dans
+`%LOCALAPPDATA%\io.github.nalro-ia.virgule\modeles\` (« Supprimer le modèle du disque »
+dans les réglages l'efface).
 
 Supprimer ce dossier remet Virgule à zéro.

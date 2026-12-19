@@ -50,6 +50,8 @@ pub struct Reglages {
     /// Accepte les demandes de l'extension navigateur (Chrome, Edge), par la messagerie
     /// native : aucun port réseau ouvert.
     pub extension_navigateur: bool,
+    /// Homophones tranchés par le modèle de langue local (CamemBERT, téléchargé à part).
+    pub modele_homophones: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -146,6 +148,7 @@ impl Default for Reglages {
             demarrage_auto: false,
             verifier_mises_a_jour: true,
             extension_navigateur: false,
+            modele_homophones: false,
         }
     }
 }

@@ -29,6 +29,13 @@ futures-util = "0.3"
 tokio = { version = "1", features = ["sync", "macros", "net", "io-util", "time"] }
 # Clés d'API dans le Gestionnaire d'identification de Windows
 keyring = { version = "3", features = ["windows-native"] }
+# Modèle des homophones (CamemBERT en ONNX, voir src/modele.rs)
+# ONNX Runtime est chargé à l'exécution (load-dynamic) : téléchargé avec le modèle, jamais
+# exigé au démarrage.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-17"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+tokenizers = { version = "1", default-features = false, features = ["convert", "normalizers", "unigram"] }
+sha2 = "0.10"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = [

@@ -426,7 +426,7 @@ const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
   { fiche: "ce-se", regle: /se_ceux_ce|conf_ce_se/ },
   { fiche: "ce-se", extrait: /^(ce|se)$/i },
   // Mémoire statistique : la fiche dépend du mot (les homophones sont pris plus haut).
-  { fiche: "et-est", regle: /^ngrammes$/, extrait: /^(et|est)$/i },
+  { fiche: "et-est", regle: /^(?:ngrammes|modele_homophones)$/, extrait: /^(et|est)$/i },
   { fiche: "tout", regle: /^ngrammes$/, extrait: /^tou(t|s|te|tes)$/i },
   { fiche: "ppas-infinitif", regle: /^ngrammes$/, extrait: /(é|ée|és|ées|er)$/i },
   { fiche: "gn", regle: /^ngrammes$/ },

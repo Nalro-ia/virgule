@@ -28,6 +28,8 @@ export interface Reglages {
   verifier_mises_a_jour: boolean;
   /** Accepte les demandes de l'extension navigateur (messagerie native, sans port réseau). */
   extension_navigateur: boolean;
+  /** Homophones tranchés par le modèle de langue local (CamemBERT, téléchargé à part). */
+  modele_homophones: boolean;
 }
 
 /** Même structure que `ReglagesIa` dans src-tauri/src/reglages.rs. */
@@ -66,6 +68,7 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   demarrage_auto: false,
   verifier_mises_a_jour: true,
   extension_navigateur: false,
+  modele_homophones: false,
 };
 
 /** Complète des réglages lus (peut-être d'une version plus ancienne) avec les valeurs par défaut. */

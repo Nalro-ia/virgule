@@ -10,6 +10,12 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 ## [Non publié]
 
 ### Ajouté
+- Modèle des homophones (option, Réglages → Correction) : CamemBERT (Inria, licence MIT)
+  lit la phrase et dit quelle orthographe convient pour et/est, a/à, ou/où, son/sont,
+  on/ont, ce/se et ces/ses. Téléchargé à la demande (131 Mo, empreintes vérifiées), il
+  tourne ensuite sans Internet. Mesure sur 310 vraies fautes de WiCoPaCo : 37 % trouvées
+  sans le modèle, 66 % avec ; sur 37 757 homophones justes de Wikipédia, 2 vraies
+  fausses alertes.
 - Accord du participe avec un sujet éloigné du verbe être : Virgule remonte jusqu'au
   nom principal du sujet (« Une nouvelle équipe de hockey est implanté » → « implantée »,
   « un sixième autel, consacré aux trois rois, est consacrée » → « consacré »). Il se tait

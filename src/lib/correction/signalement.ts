@@ -5,7 +5,7 @@
 // signalé par plusieurs sources ne donne qu'une fiche.
 
 export type Famille = "orthographe" | "grammaire" | "conjugaison" | "typographie" | "style";
-export type Source = "grammalecte" | "virgule" | "languagetool" | "ia";
+export type Source = "grammalecte" | "virgule" | "languagetool" | "ia" | "modele";
 /** « haute » : sûre au point d'être appliquée d'office si elle est seule. */
 export type Confiance = "haute" | "moyenne" | "basse";
 
@@ -44,6 +44,7 @@ export const LIBELLE_SOURCE: Record<Source, string> = {
   virgule: "Règles Virgule",
   languagetool: "LanguageTool",
   ia: "IA",
+  modele: "Modèle des homophones",
 };
 
 /** Types de règle Grammalecte, rangés par famille. Les autres types sont typographiques. */

@@ -11,6 +11,7 @@ mod ia;
 mod languagetool;
 mod materiel;
 mod mises_a_jour;
+mod modele;
 mod reglages;
 mod systeme;
 
@@ -350,6 +351,7 @@ pub fn run() {
         )
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(ia::EnCours::default())
+        .manage(modele::EtatModele::default())
         .manage(extension::serveur::Attentes::default())
         .setup(|app| {
             let handle = app.handle().clone();
@@ -428,7 +430,12 @@ pub fn run() {
             extension::serveur::extension_repondre,
             materiel::detecter_materiel,
             mises_a_jour::maj_verifier,
-            mises_a_jour::maj_installer
+            mises_a_jour::maj_installer,
+            modele::modele_etat,
+            modele::modele_telecharger,
+            modele::modele_supprimer,
+            modele::modele_liberer,
+            modele::modele_comparer
         ])
         .build(tauri::generate_context!())
         .expect("Virgule n'a pas pu démarrer")
