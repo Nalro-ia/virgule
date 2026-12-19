@@ -369,9 +369,16 @@ var VirguleGrammalecte = (function () {
   }
   /** Le jeton `i` est-il sûrement un verbe conjugué (aucune autre lecture) ? */
   function verbeSur(J, i) {
+    if (AUX_SURS.has(J[i].t) && !ARTICLES.has(J[i - 1]?.b) && !PREPOSITIONS.has(J[i - 1]?.b) && J[i - 1]?.b !== "l'") return true;
     const n = natures(J[i].t);
     return n.length > 0 && n.every(conjugue);
   }
+  // « est », « fut »… ont aussi une lecture de nom (le point cardinal) : hors article, c'est le verbe.
+  const AUX_SURS = new Set("est sont était étaient fut furent sera seront ont avait avaient eut eurent".split(" "));
+  // Mots qui ouvrent une autre proposition : le verbe d'avant n'est plus celui de « est ».
+  const OUVRE_PROPOSITION = new Set([..."cependant pourtant puis ensuite sinon néanmoins toutefois or enfin voire soit ainsi aussi auquel auxquels auxquelles duquel desquels desquelles quoi quiconque pourquoi comment combien quel quelle quels quelles point tant tellement autant — – [ ] ( )".split(" ")]);
+  // Après ces mots, « est » est le point cardinal (« la façade est du château »).
+  const ORIENTABLES = /^(?:nord|sud|ouest|façade|aile|côte|rive|frontière|partie|flanc|mur|muraille|côté|entrée|porte|pignon|tour|bras|transept|zone|secteur|quartier|banlieue|région|versant|bordure|limite|sortie|extrémité|bout|pointe|face|galerie|nef|chapelle|travée|abside|portail|terrasse|bâtiment|corps|cour|jardin|parc|gare|quai|ligne|voie|route|autoroute|rocade|périphérique|accès|bassin|massif|plateau|faubourg|district|arrondissement|province|État|état|pavillon|tribune|virage|aire|lisière|marge|pente|crête|vallée|berge|digue|jetée|môle|pile|culée|arche|travée|baie|fenêtre|vitrail|rose|clocher|campanile|chevet|croisillon|déambulatoire|cloître|enceinte|rempart|bastion|fossé|glacis|courtine|demi-lune|lunette|redoute|fort|front|camp|cimetière|domaine)$/i;
 
   function homophonesVerbe(texte) {
     const erreurs = [];
@@ -461,10 +468,16 @@ var VirguleGrammalecte = (function () {
         while (z < fin && J[z + 1].b !== ",") z++;
         let k = i + 1;
         if (J[k]?.b === "de" && J[k + 1]?.b === "nouveau") k += 2;
+        if (/^(?:lui-même|elle-même)$/.test(J[k]?.b ?? "")) k++;
         while (k <= z && k - i <= 3 && adverbeSeul(J[k].t)) k++;
         const w = J[k];
         const nw = w ? natures(w.t) : [];
-        const attributSeul = nw.length > 0 && nw.every((d) => /^(?:participe passé|adjectif)/.test(d)) && !nw.some((d) => /^nom/.test(d));
+        // « indispensable » est « nom, adjectif » ; « connu » a une lecture de nom, mais pas
+        // derrière un adverbe (« généralement connu »).
+        const nomPur = (d) => /^nom/.test(d) && !/^nom, adjectif/.test(d);
+        // « général », « demie » sont aussi « nom, adjectif » : seulement derrière un adverbe.
+        const lu = (d) => /^(?:participe passé|adjectif)/.test(d) || (k > i + 1 && /^nom, adjectif/.test(d));
+        const attributSeul = /^\p{Ll}/u.test(w?.t ?? "") && nw.length > 0 && nw.some(lu) && nw.every((d) => lu(d) || (nomPur(d) && k > i + 1 && nw.some((x) => /^participe passé/.test(x))));
         const participe = nw.some((d) => /^participe passé/.test(d));
         const avant = J[i - 1];
         const na = avant ? natures(avant.t) : [];
@@ -473,7 +486,11 @@ var VirguleGrammalecte = (function () {
         const debutSujet = !/^[«"“]$/.test(J[a - 1]?.b ?? "") && ARTICLES.has(J[a].b) || (/^\p{Lu}/u.test(J[a].t) && !natures(J[a].t).length);
         // Un participe dans le sujet (« dominée par les locaux et concrétisée ») : coordination.
         const participeAvant = J.slice(a, i).some((x, r) => !ARTICLES.has(J[a + r - 1]?.b) && natures(x.t).some((d) => /^participe passé/.test(d)));
-        if (w && k <= z && attributSeul && avantOk && debutSujet && !participeAvant && aucunVerbe(a, z, -1) && !J.slice(a, i).some((x) => x.b === ",")) {
+        // « celle-ci et cependant retirée », « ce qui y et instauré » : sujet pronom, sans doute possible.
+        const pronomSujet = /^(?:celui-ci|celle-ci|celui-là|celle-là|cela|ceci|ça|elle|il|on)$/.test(avant?.b ?? "") || (avant?.b === "qui" || (/^(?:y|en)$/.test(avant?.b ?? "") && J[i - 2]?.b === "qui"));
+        if (w && k <= z && attributSeul && pronomSujet && !nw.some((d) => /pluriel/.test(d) && !/invariable/.test(d))) {
+          signaler(J[i], "est", "virgule_verbe_et", "Confusion : devant un participe ou un adjectif, après ce sujet, c'est le verbe être « est », pas la conjonction « et ».");
+        } else if (w && k <= z && attributSeul && avantOk && debutSujet && !participeAvant && aucunVerbe(a, z, -1) && !J.slice(a, i).some((x) => x.b === ",")) {
           // Le nom principal du sujet doit s'accorder avec l'attribut (« Sa partie… alimentée »).
           let h = a + (ARTICLES.has(J[a].b) ? 1 : 0);
           while (h < i && !natures(J[h].t).some((d) => /^nom/.test(d))) h++;
@@ -505,6 +522,67 @@ var VirguleGrammalecte = (function () {
             if (verbe) signaler(J[i], "et", "virgule_verbe_est", "Confusion : au bout d'une énumération, c'est la conjonction « et », pas le verbe « est ».");
           }
         }
+      }
+
+      // 9. « tombe gravement malade est peut de moins en moins » → et : la proposition a
+      // déjà son verbe, ou « est » est suivi d'un verbe conjugué.
+      if (J[i].t === "est" && !CLITIQUES.has(J[i - 1]?.b) && !ARTICLES.has(J[i - 1]?.b) && !PREPOSITIONS.has(J[i - 1]?.b) && !FIN_PHRASE.test(J[i - 1]?.b ?? ".") && J[i - 1].b !== "," && !SUBORDONNANTS.has(J[i - 1].b) && !OUVRE_PROPOSITION.has(J[i - 1].b) && !/^(?:quel|quelle|quels|quelles|tel|telle|tels|telles|comment|combien|pourquoi|où|là|ici)$/.test(J[i - 1].b) && !ORIENTABLES.test(J[i - 1].t) && !/^\p{Lu}/u.test(J[i - 1].t)) {
+        // « est peut », « est organise » : un verbe conjugué à la 3ᵉ personne, qui ne soit pas un
+        // participe mal écrit (« est rétablit », « est récrée ») ni un passé simple rare (« dosai »).
+        const nsv = natures(suivant.t);
+        const participeMalEcrit = [suivant.b.replace(/e$/, "é"), suivant.b.replace(/es$/, "és"), suivant.b.replace(/[ts]$/, ""), suivant.b.replace(/ent$/, "és")].some((c) => c !== suivant.b && natures(c).some((d) => /^participe passé/.test(d)));
+        const suivantVerbe = verbeSur(J, i + 1) && /^\p{Ll}/u.test(suivant.t) && !nsv.some((d) => /participe/.test(d)) && nsv.some((d) => /3ᵉ p/.test(d) && !/passé simple/.test(d)) && !participeMalEcrit;
+        const [a] = bornes(i);
+        let verbe = -1;
+        let net = true;
+        for (let k = i - 1; k >= a; k--) {
+          if (SUBORDONNANTS.has(J[k].b) || OUVRE_PROPOSITION.has(J[k].b) || J[k].b === "," || J[k].b === "-" || (/^\p{Lu}/u.test(J[k].t) && k === a && natures(J[k].t).some(conjugue))) {
+            if (verbe < 0) net = false;
+            break;
+          }
+          // « J'accepte L'unité de mesure est… » : une majuscule au milieu ouvre une autre phrase.
+          if (k > a && /^(?:L'|Le|La|Les|Un|Une|Des|Ce|Cette|Ces)$/.test(J[k].t)) {
+            net = false;
+            break;
+          }
+          // « Ce met est… » : après un déterminant, c'est un nom. « Noir c'est noir est… » : un titre.
+          if (verbeSur(J, k) && !ARTICLES.has(J[k - 1]?.b)) {
+            if (J[k - 1]?.b === "c'") net = false;
+            verbe = k;
+          }
+        }
+        if (verbe >= 0 && net) for (let k = a; k < verbe; k++) if (SUBORDONNANTS.has(J[k].b) || OUVRE_PROPOSITION.has(J[k].b)) net = false;
+        const suite = !FIN_PHRASE.test(suivant.b) && suivant.b !== "," && suivant.b !== "-" && !/^(?:que|qu'|du|des|de|d')$/.test(suivant.b) && !/^\p{Lu}/u.test(suivant.t);
+        if ((suivantVerbe && J[i - 1].b !== "ne") || (verbe >= 0 && net && suite)) {
+          signaler(J[i], "et", "virgule_verbe_est", "Confusion : la proposition a déjà son verbe ; pour relier deux éléments, c'est la conjonction « et », pas le verbe « est ».");
+        }
+      }
+
+      // 10. ces/ses : seulement les tournures figées, le reste dépend du sens.
+      // « ces propres bureaux », « augmenter ces chances », « à ces débuts » → ses.
+      if (b === "ces") {
+        const n2 = J[i + 2]?.b ?? "";
+        const avantB = J[i - 1]?.b ?? "";
+        const avantVerbe = J[i - 1] && natures(J[i - 1].t).some((d) => /^verbe/.test(d));
+        const fige =
+          /^(?:propres|moindres)$/.test(suivant.b) ||
+          (suivant.b === "chances" && avantVerbe) ||
+          (suivant.b === "distances" && /^(?:gard|pren|pri)/.test(avantB)) ||
+          (/^(?:preuves|adieux)$/.test(suivant.b) && /^(?:fait|faire|font|fit|firent|fera|feront|ferait|feraient|faisait|faisaient|faisant)$/.test(avantB)) ||
+          (avantB === "à" && /^(?:côtés|dépens|trousses|débuts)$/.test(suivant.b) && !/^(?:de|du|des|d')$/.test(n2) && !(J[i + 2] && natures(J[i + 2].t).some((d) => /adjectif/.test(d)))) ||
+          (avantB === "de" && suivant.b === "propres");
+        if (fige && n2 !== "-ci" && n2 !== "-là") signaler(J[i], "ses", "virgule_ces_ses", "Confusion : dans cette tournure, c'est le possessif « ses » (« ses chances », « à ses débuts »), pas le démonstratif « ces ».");
+      }
+      // « ses années-là », « ses derniers ont… », « un de ses jours » → ces.
+      if (b === "ses") {
+        const demonstratif =
+          /-(?:ci|là)$/.test(suivant.b) ||
+          (J[i + 2] && /-(?:ci|là)$/.test(J[i + 2].b) && natures(suivant.t).some((d) => /^adjectif|^nom, adjectif/.test(d)) && !natures(suivant.t).some((d) => /^nom,/.test(d))) ||
+          (/^(?:derniers|dernières)$/.test(suivant.b) && J[i + 2] && (J[i + 2].b === "," || (verbeSur(J, i + 2) && !natures(J[i + 2].t).some((d) => /^nom|^adjectif/.test(d))))) ||
+          (J[i + 2]?.b === "en" && J[i + 3]?.b === "question") ||
+          (J[i - 2]?.b === "un" && J[i - 1]?.b === "de" && suivant.b === "jours") ||
+          (J[i - 1]?.b === "par" && suivant.b === "temps");
+        if (demonstratif) signaler(J[i], "ces", "virgule_ses_ces", "Confusion : pour désigner (« ces années-là », « ces derniers »), c'est le démonstratif « ces », pas le possessif « ses ».");
       }
 
       // 8. « le maire où majordome » → ou : aucun verbe ne suit ce « où ».

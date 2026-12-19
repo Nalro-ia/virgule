@@ -169,6 +169,15 @@ mémoire statistique, graine 11) : total 74 % → 76 % ; ou/où 30 % → 47 %, s
 51 255 phrases de Wikipédia (une vraie faute, un passage en catalan) ; sur les 9 292
 phrases correctes de LanguageTool, 6 alertes, toutes de vraies fautes « a » → « à ».
 
+Ajouts suivants : « est » → « et » quand la proposition a déjà un verbe sûr avant lui (sans
+subordonnant, virgule, tiret ni mot interrogatif entre les deux ; pas après un nom qui
+s'oriente, « la façade est du château »), ou quand un verbe conjugué le suit (« est
+peut ») ; « et » → « est » après un pronom sujet (« celle-ci et cependant retirée ») ;
+ces/ses dans quelques tournures figées. Graine 11 : et/est 30 % → 40 %, total 76 % → 77 % ;
+ces/ses reste à 2 % (le banc les fabrique presque toujours ambiguës). Fausses alertes : 0
+sur les phrases justes des deux bancs, 1 sur 51 255 phrases de Wikipédia (corrigée) ; sur
+LanguageTool, les 4 alertes « est » → « et » tombent sur des phrases elles-mêmes fautives.
+
 **Banc de fautes fabriquées.** `node outils/banc-fautes.mjs textes.json --n 100
 [--ngrammes <dossier LanguageTool> <dossier ngrams-fr/fr>] [--exemples "<type>"]` prend
 des phrases justes de Wikipédia sur lesquelles Virgule ne dit rien, y glisse une faute

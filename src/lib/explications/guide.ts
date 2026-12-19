@@ -421,7 +421,7 @@ const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
   { fiche: "son-sont", extrait: /^(son|sont)$/i },
   { fiche: "sa-ca", extrait: /^(sa|ça|ca)$/i },
   { fiche: "leur", extrait: /^leurs?$/i },
-  { fiche: "ces-ses-cest", regle: /ces_ses|c_s_verbe|c_est/ },
+  { fiche: "ces-ses-cest", regle: /ces_ses|ses_ces|c_s_verbe|c_est/ },
   { fiche: "ces-ses-cest", extrait: /^(ces|ses|c'est|c’est|s'est|s’est)$/i },
   { fiche: "ce-se", regle: /se_ceux_ce|conf_ce_se/ },
   { fiche: "ce-se", extrait: /^(ce|se)$/i },

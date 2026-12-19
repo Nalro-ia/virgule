@@ -20,6 +20,15 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   « on », « le maire où majordome » → « ou » (aucun verbe ne suit), « l'Allemagne est le
   Royaume-Uni » → « et » (fin d'énumération).
 
+- « est » écrit pour « et » : « tombe gravement malade est peut participer », « une
+  croissance forte est régulière » → « et » (la proposition a déjà son verbe). Et dans
+  l'autre sens : « celle-ci et cependant retirée », « ce qui y et instauré » → « est ».
+
+- ces/ses dans les tournures figées seulement : « augmenter ces chances », « à ces
+  débuts », « ces propres bureaux » → « ses » ; « un de ses jours », « ses derniers ont… »
+  → « ces ». Ailleurs, « ces activités » et « ses activités » sont justes toutes les deux :
+  Virgule ne touche à rien.
+
 - Garde-fou contre les changements de sens : en relecture, une modification de l'IA qui
   change un nombre (« dix-huit » → « dix-sept »), le temps d'un verbe (« réponds » →
   « répondrai »), le singulier ou le pluriel du sujet (« Les dossiers » → « Le dossier »),

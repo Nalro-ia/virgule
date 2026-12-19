@@ -83,7 +83,7 @@ test("accord du participe avec un sujet éloigné du verbe être", async () => {
 test("homophones tranchés par le verbe de la phrase", async () => {
   const { createRequire } = await import("node:module");
   const { moteur } = createRequire(import.meta.url)("../outils/grammalecte-node.cjs").charger();
-  const verbe = (t) => JSON.parse(JSON.stringify(moteur.analyser(t).filter((e) => /^virgule_verbe/.test(e.regle)).map((e) => [t.slice(e.debut, e.fin), e.suggestions[0]])));
+  const verbe = (t) => JSON.parse(JSON.stringify(moteur.analyser(t).filter((e) => /^virgule_(?:verbe|ces_ses|ses_ces)/.test(e.regle)).map((e) => [t.slice(e.debut, e.fin), e.suggestions[0]])));
   // Fautes : le reste de la phrase tranche.
   assert.deepEqual(verbe("L'axe hydrologique principal de la ville et constitué par la Savoureuse."), [["et", "est"]]);
   assert.deepEqual(verbe("Le paracétamol et stable dans l'eau, mais sa stabilité diminue."), [["et", "est"]]);
@@ -94,6 +94,14 @@ test("homophones tranchés par le verbe de la phrase", async () => {
   assert.deepEqual(verbe("La série de Boston à en effet été interrompue en 1967."), [["à", "a"]]);
   assert.deepEqual(verbe("Plusieurs pays, notamment les États-Unis, les Pays-Bas, l'Allemagne est le Royaume-Uni."), [["est", "et"]]);
   assert.deepEqual(verbe("Les édits doivent être appliqués par le maire où majordome du palais."), [["où", "ou"]]);
+  assert.deepEqual(verbe("Théodore II tombe gravement malade est peut de moins en moins participer au gouvernement."), [["est", "et"]]);
+  assert.deepEqual(verbe("Le secteur du bâtiment connaît une croissance forte est régulière."), [["est", "et"]]);
+  assert.deepEqual(verbe("Le principe du jeu est simple est prenant."), [["est", "et"]]);
+  assert.deepEqual(verbe("Celle-ci et cependant retirée en 2016."), [["et", "est"]]);
+  assert.deepEqual(verbe("Le gouvernement qui y et instauré est une monarchie."), [["et", "est"]]);
+  assert.deepEqual(verbe("Le joueur augmentera ces chances de succès."), [["ces", "ses"]]);
+  assert.deepEqual(verbe("En 2024, le jeu est encore à ces débuts, avec une petite équipe."), [["ces", "ses"]]);
+  assert.deepEqual(verbe("On se reverra un de ses jours."), [["ses", "ces"]]);
   // Phrases justes : verbe dans une relative, nom « son », relatif « où » suivi de son verbe.
   for (const juste of [
     "Il a la grippe.",
@@ -111,5 +119,17 @@ test("homophones tranchés par le verbe de la phrase", async () => {
     "Une première mi-temps dominée par les locaux et concrétisée par un but.",
     "Les couleurs du drapeau américain sont rouge, blanc et bleu.",
     "Mika Häkkinen et Gerhard Berger sont quatrième et cinquième.",
+    "Cela explique pourquoi l'araméen est par la suite la langue administrative.",
+    "La façade est du château date du XVe siècle.",
+    "Il visite la Chine du nord à l'est.",
+    "Le livre qu'il a écrit est bon.",
+    "Il travaille dur cependant sa femme est malade.",
+    "Le comte et général originaire du Wurtemberg.",
+    "Une version de huit heures et demie.",
+    "Ce met est une spécialité locale.",
+    "Il pense à ces débuts difficiles du cinéma muet.",
+    "Ces chances sont minces.",
+    "On trouvera les formules définissant ces distances.",
+    "Ses derniers jours furent calmes.",
   ]) assert.deepEqual(verbe(juste), [], juste);
 });
