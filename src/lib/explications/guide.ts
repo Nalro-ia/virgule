@@ -3,6 +3,7 @@
 // fautif ; `explication()` choisit la fiche qui correspond à un signalement.
 
 import type { Signalement } from "$lib/correction/signalement.ts";
+import { SELON_LE_MOT, entree } from "../correction/catalogue.ts";
 
 export interface FicheGuide {
   id: string;
@@ -358,61 +359,8 @@ export const GUIDE: FicheGuide[] = [
 
 const PAR_ID = new Map(GUIDE.map((f) => [f.id, f]));
 
-/** Correspondances règle de Grammalecte → fiche, de la plus précise à la plus générale. */
+/** Correspondances règle de Grammalecte (ou mot signalé) → fiche, de la plus précise à la plus générale. */
 const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
-  // Règles Virgule.
-  { fiche: "ce-se", regle: /^virgule_ce_serait$/ },
-  { fiche: "ou-ou", regle: /^virgule_ou_relatif$/ },
-  { fiche: "a-a", regle: /^virgule_a_/ },
-  { fiche: "ppas-pronominal", regle: /^virgule_(participe_pronominal|permis_de|pronominal_pluriel|pronominal_corps)$/ },
-  { fiche: "et-est", regle: /^virgule_et_(?:est|est_sujet|entre)$|^virgule_verbe_(?:et|est)$/ },
-  { fiche: "a-a", regle: /^virgule_verbe_a(?:_ete)?$/ },
-  { fiche: "son-sont", regle: /^virgule_verbe_sont?$/ },
-  { fiche: "on-ont", regle: /^virgule_verbe_ont$/ },
-  { fiche: "ou-ou", regle: /^virgule_verbe_ou$/ },
-  { fiche: "ou-ou", regle: /^virgule_ou_(?:choix|lieu)$/ },
-  { fiche: "plutot", regle: /^virgule_plus_tot$/ },
-  { fiche: "paronymes", regle: /^virgule_(?:mur|court|resonner|raisonner|premices|premisses|filtre|philtre|quoique|si_tot)$/ },
-  { fiche: "mots-invariables", regle: /^virgule_(?:couleur_trait|nu|possible|ci_joint)$/ },
-  { fiche: "ppas-avoir", regle: /^virgule_(?:invariables_avoir|en_ppas)$/ },
-  { fiche: "conj-sujet", regle: /^virgule_beaucoup_de_temps$/ },
-  { fiche: "voie-voix", regle: /^virgule_voi[ex]$/ },
-  { fiche: "quand-quant", regle: /^virgule_quen_a$/ },
-  { fiche: "ppas-avoir", regle: /^virgule_combien_ppas$/ },
-  { fiche: "concordance", regle: /^virgule_concordance$/ },
-  { fiche: "concordance", regle: /^virgule_si_(?:conditionnel|futur)$/ },
-  { fiche: "subjonctif", regle: /^virgule_bien_que_indicatif$/ },
-  { fiche: "imperatif", regle: /^virgule_imperatif_s$/ },
-  { fiche: "passe-simple", regle: /^virgule_passe_simple_is$/ },
-  { fiche: "mots-invariables", regle: /^virgule_demi(?:e|_trait)$/ },
-  { fiche: "gn", regle: /^virgule_de_tel$|^virgule_quantite_pluriel$|^virgule_types_pluriel$|^virgule_suivants$/ },
-  { fiche: "ppas-avoir", regle: /^virgule_avoir_eut$/ },
-  { fiche: "orthographe", regle: /^virgule_(?:age|evidemment)$/ },
-  { fiche: "paronymes", regle: /^virgule_(?:de_par|partir_de)$/ },
-  { fiche: "gn", regle: /^virgule_un_certain$/ },
-  { fiche: "ppas-etre", regle: /^virgule_(?:ppas_sujet_feminin|accord_sujet)$/ },
-  { fiche: "conj-sujet", regle: /^virgule_(?:la_plupart|inversion_pluriel)$/ },
-  { fiche: "paronymes", regle: /^virgule_(?:pret_pres|cour_cours|sense|sitot|quoi_que)$/ },
-  { fiche: "quel-que", regle: /^virgule_quelque_adj$/ },
-  { fiche: "pleonasme", regle: /^virgule_avere$/ },
-  { fiche: "constructions", regle: /^virgule_(?:rappeler_de|saurais_gre)$/ },
-  { fiche: "ppas-avoir", regle: /^virgule_cod_avant_pluriel$/ },
-  { fiche: "negation", regle: /^virgule_ne_oublie$/ },
-  { fiche: "nombres", regle: /^virgule_vingt_mille$/ },
-  { fiche: "majuscules", regle: /^virgule_ministere$/ },
-  { fiche: "ni-ny", regle: /^virgule_ni_ny$/ },
-  { fiche: "ppas-etre", regle: /^virgule_(prisent|et_moi_sommes)$/ },
-  { fiche: "ppas-infinitif", regle: /^virgule_ete_infinitif$/ },
-  { fiche: "tout", regle: /^virgule_toutes_feminin$|^virgule_toute_une$/ },
-  { fiche: "formes-fautives", regle: /^virgule_barbarismes$/ },
-  { fiche: "conditionnel-politesse", regle: /^virgule_conditionnel/ },
-  { fiche: "chez-a", regle: /^virgule_chez_le$/ },
-  { fiche: "constructions", regle: /^virgule_(en_rappeler_de|pallier_a|faute_de|pour_pas_que)$/ },
-  { fiche: "pleonasme", regle: /^virgule_pleonasme$/ },
-  { fiche: "orthographe", regle: /^virgule_mots_rares$/ },
-  { fiche: "espaces", regle: /^virgule_espace/ },
-  { fiche: "repetition", regle: /^virgule_repetition$/ },
-  { fiche: "phrase-longue", regle: /^virgule_phrase_longue$/ },
   // Homophones repérés par le mot fautif, quelle que soit la règle.
   { fiche: "a-a", extrait: /^[aà]$/i },
   { fiche: "ou-ou", extrait: /^o[uù]$/i },
@@ -452,6 +400,9 @@ const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
 /** Fiche du guide qui explique ce signalement, ou `null`. `extrait` : le passage fautif. */
 export function explication(s: Pick<Signalement, "regle">, extrait: string): FicheGuide | null {
   const mot = extrait.trim();
+  // Règles Virgule : la fiche est donnée par le catalogue (src/lib/correction/catalogue.ts).
+  const e = entree(s.regle);
+  if (e && e.fiche !== SELON_LE_MOT) return PAR_ID.get(e.fiche) ?? null;
   for (const c of CORRESPONDANCES) {
     if (c.regle && !c.regle.test(s.regle)) continue;
     if (c.extrait && !c.extrait.test(mot)) continue;

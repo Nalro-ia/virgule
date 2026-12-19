@@ -1,0 +1,227 @@
+// Catalogue des règles de Virgule : toutes les règles écrites par le projet, quel que
+// soit le moteur qui les applique, avec leur fiche du guide, leurs exemples et leur
+// précision mesurée. C'est la liste de référence : un test vérifie que chaque règle du
+// code y figure, que sa fiche existe, que ses exemples passent et qu'elle a une mesure ;
+// `npm run catalogue` en tire docs/REGLES.md.
+//
+// Les règles de Grammalecte et de LanguageTool n'y sont pas : elles ont leur propre
+// documentation. Seules celles écrites pour Virgule (identifiants « virgule_… ») et les
+// deux sources statistiques (mémoire des n-grammes, modèle des homophones) y figurent.
+
+import type { Famille } from "./signalement.ts";
+import { REGLES_VIRGULE } from "./regles-virgule.ts";
+import MESURES from "./mesures-regles.json" with { type: "json" };
+
+export type Moteur = "regles" | "phrase" | "style" | "statistique" | "modele";
+
+export const MOTEURS: Record<Moteur, { nom: string; fichier: string }> = {
+  regles: { nom: "Règles à motif", fichier: "src/lib/correction/regles-virgule.ts" },
+  phrase: { nom: "Analyse de la phrase (verbe, sujet)", fichier: "static/analyse-grammalecte.js" },
+  style: { nom: "Style", fichier: "src/lib/correction/style.ts" },
+  statistique: { nom: "Mémoire statistique (option)", fichier: "src/lib/correction/ngrammes.ts" },
+  modele: { nom: "Modèle des homophones (option)", fichier: "src/lib/correction/homophones-modele.ts" },
+};
+
+/** La fiche dépend du mot signalé (a/à, et/est…) : voir `explication()` dans le guide. */
+export const SELON_LE_MOT = "selon-le-mot";
+
+export interface EntreeCatalogue {
+  id: string;
+  titre: string;
+  famille: Famille;
+  moteur: Moteur;
+  /** Identifiant d'une fiche du guide, ou SELON_LE_MOT. */
+  fiche: string;
+  /** Exemples : vérifiés par les tests pour les moteurs regles, phrase et style. */
+  exemples: { fautes: string[]; justes: string[] };
+}
+
+export interface Mesure {
+  /** Corpus du dépôt (tests/corpus) : fautes trouvées, dont bien corrigées, et fausses alertes. */
+  corpus: { trouvees: number; corrigees: number; fausses: number } | null;
+  /** Phrases de Wikipédia (supposées justes) : alertes levées. Une alerte n'est pas forcément fausse. */
+  wikipedia: { alertes: number } | null;
+  /** Mesure faite à part (sources qui demandent leurs données), en clair. */
+  note?: string;
+}
+
+export interface MesuresRegles {
+  date: string;
+  sources: { corpus: { fautes: number; correctes: number }; wikipedia: { phrases: number } | null };
+  regles: Record<string, Mesure>;
+}
+
+/** Règles de l'analyse de la phrase (static/analyse-grammalecte.js), appliquées dans le moteur Grammalecte. */
+const REGLES_PHRASE: EntreeCatalogue[] = [
+  {
+    id: "virgule_verbe_et",
+    titre: "« et » pour « est » quand la phrase n'a pas d'autre verbe",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "et-est",
+    exemples: {
+      fautes: ["Le paracétamol et stable dans l'eau, mais sa stabilité diminue.", "Celle-ci et cependant retirée en 2016.", "Le gouvernement qui y et instauré est une monarchie."],
+      justes: ["Le chat noir et blanc.", "Mika Häkkinen et Gerhard Berger sont quatrième et cinquième.", "Le comte et général originaire du Wurtemberg."],
+    },
+  },
+  {
+    id: "virgule_verbe_est",
+    titre: "« est » pour « et » quand la proposition a déjà son verbe",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "et-est",
+    exemples: {
+      fautes: ["Plusieurs pays, notamment les États-Unis, les Pays-Bas, l'Allemagne est le Royaume-Uni.", "Le secteur du bâtiment connaît une croissance forte est régulière.", "Le principe du jeu est simple est prenant."],
+      justes: ["Cela explique pourquoi l'araméen est par la suite la langue administrative.", "La façade est du château date du XVe siècle.", "Le livre qu'il a écrit est bon.", "Ce met est une spécialité locale."],
+    },
+  },
+  {
+    id: "virgule_verbe_son",
+    titre: "« son » pour « sont » devant un participe",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "son-sont",
+    exemples: {
+      fautes: ["Les deux sarcophages son photographiés et ouverts sur place."],
+      justes: ["Le son de la cloche.", "Meilleur son pour la saison.", "Il aime son pays et son temps."],
+    },
+  },
+  {
+    id: "virgule_verbe_sont",
+    titre: "« sont » pour « son » devant un nom",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "son-sont",
+    exemples: { fautes: ["Il ne pouvait endommager davantage sont genou."], justes: ["Ils sont partis hier.", "Les livres sont rangés."] },
+  },
+  {
+    id: "virgule_verbe_ont",
+    titre: "« ont » pour « on » devant un verbe conjugué",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "on-ont",
+    exemples: { fautes: ["La ville ne compte aucune exploitation, mais ont dénombre 250 agriculteurs."], justes: ["Ils ont dénombré 250 agriculteurs.", "On dénombre 250 agriculteurs."] },
+  },
+  {
+    id: "virgule_verbe_a",
+    titre: "« a » pour « à » quand la phrase a déjà son verbe",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "a-a",
+    exemples: {
+      fautes: ["Détroit termine la saison de manière catastrophique a la dernière place."],
+      justes: ["Il a la grippe.", "Pierre, qui aime le vin, a une cave.", "Le livre que j'ai lu a une couverture rouge."],
+    },
+  },
+  {
+    id: "virgule_verbe_a_ete",
+    titre: "« à été » pour « a été »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "a-a",
+    exemples: { fautes: ["La série de Boston à en effet été interrompue en 1967."], justes: ["La série de Boston a en effet été interrompue en 1967.", "Il pense à l'été prochain."] },
+  },
+  {
+    id: "virgule_verbe_ou",
+    titre: "« où » pour « ou » quand aucun verbe ne suit",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ou-ou",
+    exemples: {
+      fautes: ["Les édits doivent être appliqués par le maire où majordome du palais."],
+      justes: ["La ville où il habite est belle.", "Un lieu où dormir.", "On ne sait où exactement.", "Par exemple une chaise symbolisera pour un petit chien une place où s'asseoir.", "Elle n'est pas pressée d'aller à Bath où son père et sa sœur ont décidé de vivre."],
+    },
+  },
+  {
+    id: "virgule_ces_ses",
+    titre: "« ces » pour « ses » dans les tournures figées (ses chances, à ses débuts)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: {
+      fautes: ["Le joueur augmentera ces chances de succès.", "En 2024, le jeu est encore à ces débuts, avec une petite équipe."],
+      justes: ["Il pense à ces débuts difficiles du cinéma muet.", "Ces chances sont minces.", "On trouvera les formules définissant ces distances."],
+    },
+  },
+  {
+    id: "virgule_ses_ces",
+    titre: "« ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: { fautes: ["On se reverra un de ses jours."], justes: ["Ses derniers jours furent calmes.", "Il a rangé ses affaires."] },
+  },
+  {
+    id: "virgule_accord_sujet",
+    titre: "Accord du participe avec un sujet éloigné du verbe être",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-etre",
+    exemples: {
+      fautes: [
+        "La même année, une nouvelle équipe de hockey est implanté à Montréal.",
+        "En 1664, un sixième autel, consacré aux trois rois, est consacrée sur le jubé.",
+        "Une prudence accrue doit être exercé chez les patients.",
+      ],
+      justes: [
+        "Alexis et son épouse sont alors emprisonnés.",
+        "Le portrait ainsi que les lettres du nom sont réalisés à la peinture.",
+        "Une centaine d'étalons était concernée.",
+        "Dans la péninsule, l'infime fraction du continent occupée par des plantes a été multipliée par 14.",
+        "La découverte de Io et des autres satellites est publiée par l'astronome.",
+      ],
+    },
+  },
+];
+
+const AUTRES: EntreeCatalogue[] = [
+  {
+    id: "virgule_repetition",
+    titre: "Répétition proche d'un mot plein",
+    famille: "style",
+    moteur: "style",
+    fiche: "repetition",
+    exemples: { fautes: ["Le jardin est beau. Dans le jardin, il y a des fleurs."], justes: ["Il est là et il est content et il est parti.", "Le jardin.\n\nLe jardin."] },
+  },
+  {
+    id: "virgule_phrase_longue",
+    titre: "Phrase trop longue (seuil réglable, désactivé par défaut)",
+    famille: "style",
+    moteur: "style",
+    fiche: "phrase-longue",
+    exemples: {
+      fautes: ["Celle-ci est un peu plus longue que la précédente, vraiment, et elle continue encore longtemps sans jamais vraiment s'arrêter ni reprendre son souffle avant la fin."],
+      justes: ["Court."],
+    },
+  },
+  {
+    id: "ngrammes",
+    titre: "Mot moins fréquent qu'une variante proche dans le même contexte",
+    famille: "grammaire",
+    moteur: "statistique",
+    fiche: SELON_LE_MOT,
+    exemples: { fautes: ["Il est partit hier soir."], justes: ["Il est parti hier soir."] },
+  },
+  {
+    id: "modele_homophones",
+    titre: "Homophone que le modèle de langue juge improbable dans la phrase",
+    famille: "grammaire",
+    moteur: "modele",
+    fiche: SELON_LE_MOT,
+    exemples: { fautes: ["Le fleuve compte quatorze barrages, dont trois au Canada est onze aux États-Unis."], justes: ["Le fleuve compte quatorze barrages, dont trois au Canada et onze aux États-Unis."] },
+  },
+];
+
+export const CATALOGUE: EntreeCatalogue[] = [
+  ...REGLES_VIRGULE.map((r): EntreeCatalogue => ({ id: r.id, titre: r.titre, famille: r.famille, moteur: "regles", fiche: r.fiche, exemples: r.exemples })),
+  ...REGLES_PHRASE,
+  ...AUTRES,
+];
+
+const PAR_ID = new Map(CATALOGUE.map((e) => [e.id, e]));
+
+export function entree(id: string): EntreeCatalogue | undefined {
+  return PAR_ID.get(id);
+}
+
+export const MESURES_REGLES = MESURES as MesuresRegles;

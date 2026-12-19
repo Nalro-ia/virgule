@@ -1,0 +1,1034 @@
+{
+  "date": "2026-12-19",
+  "sources": {
+    "corpus": {
+      "fautes": 543,
+      "correctes": 487
+    },
+    "wikipedia": {
+      "phrases": 51255
+    }
+  },
+  "regles": {
+    "virgule_ce_serait": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ou_relatif": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 4,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_a_tous": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_a_locution": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 1
+      }
+    },
+    "virgule_a_date": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_participe_pronominal": {
+      "corpus": {
+        "trouvees": 7,
+        "corrigees": 7,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_permis_de": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_en_rappeler_de": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pallier_a": {
+      "corpus": {
+        "trouvees": 5,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pleonasme": {
+      "corpus": {
+        "trouvees": 9,
+        "corrigees": 7,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_conditionnel_politesse": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_chez_le": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_faute_de": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pour_pas_que": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_mots_rares": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_a_mouvement": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ni_ny": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_et_est": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pronominal_pluriel": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pronominal_corps": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 4,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_prisent": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ete_infinitif": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_et_moi_sommes": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_toutes_feminin": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_barbarismes": {
+      "corpus": {
+        "trouvees": 13,
+        "corrigees": 13,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 1
+      }
+    },
+    "virgule_plus_tot": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_voix": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_voie": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_quen_a": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_combien_ppas": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_concordance": {
+      "corpus": {
+        "trouvees": 8,
+        "corrigees": 8,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ne_oublie": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_vingt_mille": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ministere": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 4
+      }
+    },
+    "virgule_couleur_trait": {
+      "corpus": {
+        "trouvees": 8,
+        "corrigees": 8,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_nu": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 4,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_possible": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 2
+      }
+    },
+    "virgule_ci_joint": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_invariables_avoir": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 4,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_en_ppas": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 4,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_mur": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_court": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_resonner": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_raisonner": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_premices": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_premisses": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_filtre": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_philtre": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_quoique": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_si_tot": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_beaucoup_de_temps": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_si_conditionnel": {
+      "corpus": {
+        "trouvees": 5,
+        "corrigees": 5,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 1
+      }
+    },
+    "virgule_si_futur": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_bien_que_indicatif": {
+      "corpus": {
+        "trouvees": 5,
+        "corrigees": 5,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_demie": {
+      "corpus": {
+        "trouvees": 5,
+        "corrigees": 5,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_demi_trait": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_de_tel": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_quantite_pluriel": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 2
+      }
+    },
+    "virgule_avoir_eut": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_types_pluriel": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_suivants": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_age": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_de_par": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_evidemment": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_un_certain": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_a_lieu": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_partir_de": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ppas_sujet_feminin": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 1
+      }
+    },
+    "virgule_et_est_sujet": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_et_entre": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ou_choix": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ou_lieu": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_toute_une": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_la_plupart": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pret_pres": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_cour_cours": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 4,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_sense": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_quoi_que": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_quelque_adj": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_sitot": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_imperatif_s": {
+      "corpus": {
+        "trouvees": 8,
+        "corrigees": 8,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_avere": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 4,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_rappeler_de": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_saurais_gre": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_inversion_pluriel": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_cod_avant_pluriel": {
+      "corpus": {
+        "trouvees": 5,
+        "corrigees": 5,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_passe_simple_is": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_espace_apres_point": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 2
+      }
+    },
+    "virgule_verbe_et": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_verbe_est": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_verbe_son": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_verbe_sont": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_verbe_ont": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_verbe_a": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 2
+      }
+    },
+    "virgule_verbe_a_ete": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_verbe_ou": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ces_ses": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ses_ces": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_accord_sujet": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 10
+      }
+    },
+    "virgule_repetition": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_phrase_longue": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "ngrammes": {
+      "corpus": null,
+      "wikipedia": null,
+      "note": "WiCoPaCo (partie test) : 20 fautes de plus sur 1 045 mots existants ; 4 alertes sur 2 500 phrases de Wikipédia, dont 3 vraies fautes."
+    },
+    "modele_homophones": {
+      "corpus": null,
+      "wikipedia": null,
+      "note": "WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes."
+    }
+  }
+}

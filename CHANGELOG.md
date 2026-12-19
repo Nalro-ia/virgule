@@ -10,6 +10,10 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 ## [Non publié]
 
 ### Ajouté
+- Catalogue des règles ([docs/REGLES.md](docs/REGLES.md)) : les 103 règles écrites pour
+  Virgule, rangées par fiche du guide, chacune avec un exemple et sa précision mesurée
+  seule (corpus du dépôt et 51 000 phrases de Wikipédia). Un test refuse une règle sans
+  fiche, sans exemples ou sans mesure.
 - Modèle des homophones (option, Réglages → Correction) : CamemBERT (Inria, licence MIT)
   lit la phrase et dit quelle orthographe convient pour et/est, a/à, ou/où, son/sont,
   on/ont, ce/se et ces/ses. Téléchargé à la demande (131 Mo, empreintes vérifiées), il
@@ -46,6 +50,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 ### Modifié
 - Virgule demande aux modèles qui « réfléchissent » (qwen3.5…) de répondre directement
   (`think: false`) : sans cela, leurs réponses étaient très lentes, voire vides.
+
+### Corrigé
+- Deux fausses alertes trouvées en mesurant les règles sur Wikipédia : « une place où
+  s'asseoir » (le relatif « où » suivi d'un infinitif à pronom) et « l'infime fraction… a été
+  multipliée » (le nom principal est « fraction », pas l'adjectif « infime »).
 
 ## [1.4.0] — 2026-12-17
 

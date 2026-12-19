@@ -298,7 +298,9 @@ var VirguleGrammalecte = (function () {
       if (!det) continue;
       let h = d + 1;
       // Adjectifs placés avant le nom (« une nouvelle équipe », « la première partie »).
-      while (h < fin && ANTEPOSES.test(bas(h)) && natures(jetons[h + 1]?.t ?? "").some((x) => /^nom/.test(x))) h++;
+      // Aussi un mot à la fois nom et adjectif suivi d'un nom (« l'infime fraction »).
+      const adjectifAvant = (k) => ANTEPOSES.test(bas(k)) || (natures(jetons[k].t).some((x) => /^adjectif/.test(x)) && /\p{Ll}/u.test(jetons[k + 1]?.t ?? ""));
+      while (h < fin && adjectifAvant(h) && natures(jetons[h + 1]?.t ?? "").some((x) => /^nom/.test(x))) h++;
       if (h > fin) continue;
       const nom = jetons[h].t;
       if (!natures(nom).some((x) => /^nom/.test(x))) continue;
@@ -594,7 +596,10 @@ var VirguleGrammalecte = (function () {
         // Jusqu'à la fin de la proposition : « où son père et sa sœur ont décidé » a bien un verbe.
         while (z < J.length && !FIN_PHRASE.test(J[z].b) && J[z].b !== ",") z++;
         z--;
-        const infinitif = ns.some((d) => /infinitif/.test(d));
+        // « une place où s'asseoir », « où le mettre » : l'infinitif peut suivre des pronoms.
+        let w = i + 1;
+        while (J[w] && /^(?:se|s'|me|m'|te|t'|nous|vous|le|la|les|l'|lui|leur|y|en)$/.test(J[w].b)) w++;
+        const infinitif = (J[w] ? natures(J[w].t) : ns).some((d) => /infinitif/.test(d));
         const avantInfinitif = J[i - 1] && natures(J[i - 1].t).some((d) => /infinitif/.test(d));
         // Après une préposition, le verbe peut venir après une virgule : toute la phrase compte.
         const [, finPhrase] = bornes(i);

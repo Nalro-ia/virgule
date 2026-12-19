@@ -37,6 +37,8 @@ raccourci Ctrl+Alt+R devient actif.
 | `npm run corpus` | rapport détaillé sur le corpus (fautes manquées, fausses alertes) |
 | `node outils/chasse.mjs textes.json` | chasse aux fausses alertes sur de gros textes justes (voir « Corpus ») |
 | `npm run check` | vérification des types TypeScript et du code Svelte |
+| `npm run mesurer-regles` | mesure chaque règle Virgule seule sur les corpus (`-- --wikipedia <textes.json>` pour Wikipédia) |
+| `npm run catalogue` | réécrit [REGLES.md](REGLES.md), le catalogue des règles, à partir du code et des mesures |
 | `npm run evaluer-ia -- qwen2.5` | note un ou plusieurs modèles Ollama sur le corpus (voir [MODELES-IA.md](MODELES-IA.md)) |
 | `npm run tauri build` | construit l'installeur (dans `src-tauri/target/release/bundle`) |
 | `cargo test` (dans `src-tauri`) | tests de la partie Rust |
@@ -104,6 +106,21 @@ une couleur **et** une forme de trait ; les boutons sans texte ont un `aria-labe
 
 Dans `tests/unitaires/`, avec le lanceur intégré de Node (`node:test`). Chaque module
 de `src/lib/correction` a ses tests. Ajouter un test à chaque correction de défaut.
+
+### Catalogue des règles
+
+Toutes les règles écrites pour Virgule sont rangées dans `src/lib/correction/catalogue.ts` :
+celles de `regles-virgule.ts`, celles de l'analyse de la phrase (`static/analyse-grammalecte.js`),
+le style et les deux sources statistiques. Chaque règle y a un titre, une fiche du guide,
+des exemples fautifs et justes, et une mesure (`src/lib/correction/mesures-regles.json`).
+`tests/unitaires/catalogue.test.ts` refuse une règle du code absente du catalogue, une
+fiche inconnue, des exemples qui ne passent plus, une règle sans mesure, et un
+[REGLES.md](REGLES.md) pas à jour.
+
+Pour ajouter une règle : l'écrire avec son `titre`, sa `fiche` et ses `exemples`
+(dans `regles-virgule.ts`, ou dans le catalogue pour l'analyse de la phrase), ajouter
+un cas dans un corpus, puis `npm run mesurer-regles -- --wikipedia <textes.json> --voir`
+(relire chaque alerte) et `npm run catalogue`.
 
 ### Corpus de référence
 

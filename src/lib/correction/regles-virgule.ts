@@ -8,6 +8,10 @@ import type { Confiance, Famille, Signalement } from "./signalement.ts";
 
 export interface RegleVirgule {
   id: string;
+  /** Titre court pour le catalogue (docs/REGLES.md). */
+  titre: string;
+  /** Fiche du guide qui l'explique (src/lib/explications/guide.ts). */
+  fiche: string;
   famille: Famille;
   /** Expression avec le drapeau `d` ; le groupe nommé `f` délimite la faute (sinon : tout). */
   motif: RegExp;
@@ -36,6 +40,8 @@ const INVARIABLES = "parlé|téléphoné|souri|nui|plu|déplu|complu|menti|resse
 export const REGLES_VIRGULE: RegleVirgule[] = [
   {
     id: "virgule_ce_serait",
+    titre: "« Se serait » pour « ce serait »",
+    fiche: "ce-se",
     famille: "grammaire",
     motif: new RegExp(
       `(?:^|(?<=[.!?…]\\s+|\\n))(?<f>Se) (?:serait|sera|serai|fut|fût|était) (?:bien|mieux|dommage|bon|possible|normal|vrai|faux|un|une|le|la|trop|plus|génial|super|parfait|simple|difficile|facile|important|utile|inutile|nécessaire|gentil|sympa|drôle|incroyable|impossible|pas|vraiment|sûrement|peut-être)${FIN_MOT}`,
@@ -51,6 +57,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ou_relatif",
+    titre: "« ou » pour « où » (lieu, moment, question)",
+    fiche: "ou-ou",
     famille: "grammaire",
     motif: new RegExp(
       `(?:${DEBUT_MOT}(?:sais|sait|savons|savez|savent|savoir|su|savais|savait|demande|demandes|demandait|demandent|ignore|ignores|ignorait|dis-moi|dites-moi|montre-moi|devine|regarde|voir|voilà|c'est là|là|partout|par|(?:le|la|l'|l’|du|au|ce|cet|cette|chaque|même) (?:endroit|moment|instant|époque|pays|ville|maison|quartier|jour|soir|matin|nuit|semaine|mois|heure|minute|seconde|fois|an|année|période))(?: (?:pas|plus|bien|trop|vraiment|même|jamais))? (?<f>ou)(?= (?:je|j'|tu|il|elle|on|nous|vous|ils|elles|se|s'|ça|cela|tout|aller|trouver|est|sont|était|va|vont|vas|allez|habite|habites|habitent|vit|vivent|mettre|ranger|chercher)${FIN_MOT})(?! [^\\s]+ (?:ne|n'|pas)${FIN_MOT})|(?<=[dD]['’])(?<g>ou)(?= ))`,
@@ -66,6 +74,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_a_tous",
+    titre: "« a » pour « à » après une salutation",
+    fiche: "a-a",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?:bonjour|bonsoir|salut|merci|bienvenue|bravo|courage|félicitations|santé|gloire) (?<f>a) (?:tous|toutes|toi|vous|chacun|chacune|tout le monde)${FIN_MOT}`, "dgiu"),
     message: "Confusion : après une salutation, « à » est une préposition (bonjour à tous). « a » sans accent est le verbe avoir.",
@@ -75,6 +85,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_a_locution",
+    titre: "« a » pour « à » dans une locution (à cause de, à vélo…)",
+    fiche: "a-a",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?<![Yy] )(?<f>a) (?:cause d|partir d|travers${FIN_MOT}|propos d|peu près|condition qu|condition d|l'heure actuelle|plusieurs reprises|proximité d|l['’]exception d|l['’]instar d|côté d|la fois${FIN_MOT}|nouveau${FIN_MOT}|savoir${FIN_MOT}|l['’]époque${FIN_MOT}|(?:elle|lui) seule?${FIN_MOT}|(?:eux|elles) seul(?:e)?s${FIN_MOT}|mi-chemin|mi-temps|l['’]inverse d|l['’]image d|l['’]aube d|l['’]issue d|l['’]encontre d)|(?<=(?:[Dd]e |[Ee]ntre )\\d{1,3}(?:[,.]\\d+)? )(?<h>a)(?= \\d)|(?<=\\d )(?<i>a)(?= \\d+(?:[,.]\\d+)? ?%)|(?<=(?:va|vais|vas|allons|allez|vont|aller|venu|venue|venus|venues|venir|viens|vient|parti|partie|partis|parties|rentré|rentrée|rentrer|revenu|revenue|y) )(?<g>a) (?:vélo|cheval|pied|genoux)`, "dgu"),
     message: "Confusion : dans cette locution, « à » est une préposition et prend un accent.",
@@ -87,6 +99,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_a_date",
+    titre: "« a » pour « à » devant une date ou une heure",
+    fiche: "a-a",
     famille: "grammaire",
     // « déplacé a jeudi », « rendez-vous a midi » : devant un jour, un mois ou une heure,
     // après un participe passé ou un mot de rendez-vous, c'est la préposition « à ».
@@ -104,6 +118,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_participe_pronominal",
+    titre: "Participe invariable : ils se sont parlé",
+    fiche: "ppas-pronominal",
     famille: "conjugaison",
     motif: new RegExp(
       `${DEBUT_MOT}(?:se |s'|nous nous |vous vous |me |m'|te |t')${ETRE} (?<f>(?:${INVARIABLES})(?:e|s|es))${FIN_MOT}`,
@@ -120,6 +136,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_permis_de",
+    titre: "« s'est permise de » pour « s'est permis de »",
+    fiche: "ppas-pronominal",
     famille: "conjugaison",
     motif: new RegExp(`${DEBUT_MOT}(?:se |s'|nous nous |vous vous |me |m'|te |t')${ETRE} (?<f>permise|permises)(?= (?:de|d')|$| d')`, "dgiu"),
     message: "Accord : « se permettre de » : le pronom est complément indirect (permettre à soi) ; le participe passé « permis » reste invariable.",
@@ -132,6 +150,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_en_rappeler_de",
+    titre: "« s'en rappeler de » pour « se rappeler »",
+    fiche: "constructions",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?<f>(?<p>m|t|s|nous|vous)(?:'| )en (?<v>rappel${L}*) de)${FIN_MOT}`, "dgiu"),
     message: "Construction fautive : « se rappeler » se construit sans « de », et « en » fait doublon. Dis « je me rappelle cette histoire » ou « je m'en souviens ».",
@@ -144,6 +164,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_pallier_a",
+    titre: "« pallier à » pour « pallier »",
+    fiche: "constructions",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?<v>pallie|pallies|pallient|pallier|pallions|palliez|palliait|palliaient|pallié|palliée|pallieront|palliera|pallierait) (?<f>(?:à|au|aux) )`, "dgiu"),
     message: "Construction : « pallier » est transitif direct (on pallie un manque), sans « à ».",
@@ -153,6 +175,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_pleonasme",
+    titre: "Pléonasmes courants (monter en haut…)",
+    fiche: "pleonasme",
     famille: "style",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>(?:mont${L}*) en haut|(?:descend${L}*) en bas|(?:sort${L}*) dehors|(?:entr${L}*) dedans|(?:recul${L}*) en arrière|(?:répét${L}*|repet${L}*) (?:à nouveau|encore une fois)|(?:collabor${L}*) ensemble)${FIN_MOT}`,
@@ -168,6 +192,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_conditionnel_politesse",
+    titre: "« je voudrai » pour « je voudrais » (politesse)",
+    fiche: "conditionnel-politesse",
     famille: "conjugaison",
     motif: new RegExp(`(?<!(?:[Dd]emain|bientôt|prochain|prochaine|plus tard|ce soir|cet été|cet hiver|à l'avenir)[^.!?\\n]*)${DEBUT_MOT}(?:[Jj]e |[Jj]['’])(?<f>voudrai|aimerai|souhaiterai) (?:un|une|des|du|de la|le|la|les|bien|beaucoup|vous|te|savoir|connaître|que|qu')${FIN_MOT}`, "dgu"),
     message: "Pour une demande polie, on emploie le conditionnel (je voudrais, j'aimerais), qui se termine par -ais. « Je voudrai » est un futur.",
@@ -177,6 +203,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_chez_le",
+    titre: "« au coiffeur » pour « chez le coiffeur »",
+    fiche: "chez-a",
     famille: "grammaire",
     motif: new RegExp(
       `${DEBUT_MOT}(?:vais|vas|va|allons|allez|vont|aller|allé|allée|allés|allées|irai|iras|ira|irons|irez|iront|irais|irait|passe|passer|passé|rendez-vous|retourne|retourner) (?<f>au) (?:coiffeur|médecin|docteur|dentiste|boulanger|boucher|garagiste|notaire|pharmacien|plombier|vétérinaire|kiné|kinésithérapeute|psychologue|psy|cordonnier|fleuriste)${FIN_MOT}`,
@@ -189,6 +217,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_faute_de",
+    titre: "« la faute à » pour « la faute de »",
+    fiche: "constructions",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}la faute (?<f>à|au|aux) (?=\\p{L})`, "dgiu"),
     message: "En langue soignée : « la faute de quelqu'un » (c'est la faute de Paul), et non « la faute à ».",
@@ -198,6 +228,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_pour_pas_que",
+    titre: "« pour pas que » pour « pour que… ne… pas »",
+    fiche: "constructions",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?<f>pour pas qu)`, "dgiu"),
     message: "En langue soignée : « pour que… ne… pas » (pour que tu ne partes pas), et non « pour pas que ».",
@@ -207,6 +239,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_mots_rares",
+    titre: "Mot rare pris pour un mot courant (encor → encore)",
+    fiche: "orthographe",
     famille: "orthographe",
     motif: new RegExp(`${DEBUT_MOT}(?:(?<f>encor)(?! et toujours)|(?<=(?:très|si|trop|plus|aussi|fait|bien) )(?<g>bau))${FIN_MOT}`, "dgiu"),
     message: "Ce mot existe (forme poétique ou terme de marine), mais ici il s'agit sans doute d'une faute de frappe.",
@@ -216,6 +250,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_a_mouvement",
+    titre: "« a » pour « à » après un verbe de mouvement",
+    fiche: "a-a",
     famille: "grammaire",
     // « parti a la plage » : après un verbe de mouvement, « a » ne peut pas être le verbe avoir.
     motif: new RegExp(
@@ -232,6 +268,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ni_ny",
+    titre: "« n'y » pour « ni » dans ni… ni…",
+    fiche: "ni-ny",
     famille: "grammaire",
     // « n'y » suivi d'un nom (pas d'un verbe) après une négation en « ni » : c'est le second « ni ».
     motif: new RegExp(
@@ -248,6 +286,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_et_est",
+    titre: "« et » pour « est » après un pronom sujet",
+    fiche: "et-est",
     famille: "grammaire",
     // « elle et repartie » : entre un pronom sujet et un participe passé, il faut le verbe être.
     motif: new RegExp(
@@ -264,6 +304,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_pronominal_pluriel",
+    titre: "Accord du pronominal : ils se sont battus",
+    fiche: "ppas-pronominal",
     famille: "conjugaison",
     // « ils se sont battu pour… » : sujet pluriel, pronom complément direct, pas de COD
     // après le participe : il s'accorde.
@@ -281,6 +323,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_pronominal_corps",
+    titre: "Pronominal suivi du complément : elle s'est coupé le doigt",
+    fiche: "ppas-pronominal",
     famille: "conjugaison",
     // « elle s'est coupée le doigt » : le complément direct (le doigt) vient après :
     // le participe ne s'accorde pas avec le sujet.
@@ -298,6 +342,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_prisent",
+    titre: "« prisent » pour « prises »",
+    fiche: "ppas-etre",
     famille: "conjugaison",
     motif: new RegExp(
       `${DEBUT_MOT}(?:[Ll]es|[Dd]es|[Cc]es|[Mm]es|[Tt]es|[Ss]es|[Nn]os|[Vv]os|[Ll]eurs) \\p{L}+s (?<f>(?:com|per|sou|re|pro|ad|é)?(?:pri|mi)sent)(?=\\s*(?:[.,;:!?]|$|hier|aujourd'hui|lors|par|en|depuis|récemment|ce matin|cette semaine|dans|pour|sont|seront|ont|étaient|avaient)${FIN_MOT})`,
@@ -310,6 +356,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ete_infinitif",
+    titre: "Infinitif après « été » (a été envoyer)",
+    fiche: "ppas-infinitif",
     famille: "conjugaison",
     // « le dossier a été envoyer » : après « été » (voix passive), un participe passé.
     // « J'ai été chercher le pain » (familier pour « je suis allé chercher ») n'est pas visé.
@@ -324,6 +372,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_et_moi_sommes",
+    titre: "Accord avec « … et moi sommes »",
+    fiche: "ppas-etre",
     famille: "conjugaison",
     motif: new RegExp(`${DEBUT_MOT}et (?:moi|nous) sommes (?:(?:bien|déjà|enfin|tous|toutes) )?(?<f>[a-zàâçéèêëîïôûù]+(?:é|i|u))${FIN_MOT}`, "dgu"),
     message: "Accord : « … et moi » forment un sujet pluriel (nous) ; avec « être », le participe passé se met au pluriel.",
@@ -333,6 +383,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_toutes_feminin",
+    titre: "« tout » pour « toutes » devant un adjectif féminin",
+    fiche: "tout",
     famille: "grammaire",
     // « elles sont tout contentes » : devant un adjectif féminin qui commence par une
     // consonne, « tout » s'accorde (toutes contentes) ; devant une voyelle il reste « tout ».
@@ -347,6 +399,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_barbarismes",
+    titre: "Formes inventées (vous faisez, ils croivent…)",
+    fiche: "formes-fautives",
     famille: "conjugaison",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>faisez|disez|(?<=vous )contredites|envoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|renvoyer(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)|résoud|absoud|dissoud|croivent|croyent|voyent|courirai|courirais|mourirai|mourirait|acquéra|acquérai|acquérait|\\p{L}+e-s['’]en|connection|connections|vigilents?|vigilentes?|appèle|appèles|appèlent|jète|jètes|jètent)${FIN_MOT}`,
@@ -398,6 +452,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_plus_tot",
+    titre: "« plutôt » pour « plus tôt »",
+    fiche: "plutot",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?<f>plutôt) que (?=(?:prévu|d'habitude|d’habitude|d'ordinaire|d’ordinaire|d'habitude|la dernière fois|l'an dernier|l’an dernier|l'année dernière|la veille)${FIN_MOT})`, "dgiu"),
     message: "Confusion : « plus tôt » (contraire de « plus tard ») s'écrit en deux mots. « Plutôt » marque une préférence (plutôt du thé que du café).",
@@ -410,6 +466,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_voix",
+    titre: "« voie » pour « voix »",
+    fiche: "voie-voix",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?:(?:perdu|perd|perdre|baissé|baisse|baisser|élevé|élève|élever|haussé|hausse|hausser|éclairci|éclaircir|mué) (?:sa|la|ma|ta|leur|votre|notre) (?<f>voie)|à (?<f2>voie) (?:basse|haute|grave)|(?<f3>voie) off)${FIN_MOT}`,
@@ -425,6 +483,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_voie",
+    titre: "« voix » pour « voie »",
+    fiche: "voie-voix",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>voix) (?=(?:d['’]accès|de sortie|de garage|ferrée|ferrées|navigable|sans issue|lactée|publique|cyclable|de circulation|d['’]eau)${FIN_MOT})`,
@@ -440,6 +500,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_quen_a",
+    titre: "« qu'en à » pour « quant à »",
+    fiche: "quand-quant",
     famille: "orthographe",
     motif: new RegExp(`${DEBUT_MOT}(?<f>qu['’]en) (?=à ${L})`, "dgiu"),
     message: "Confusion : « quant à » (en ce qui concerne) s'écrit avec un t.",
@@ -452,6 +514,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_combien_ppas",
+    titre: "Accord après « combien de » (as-tu lues)",
+    fiche: "ppas-avoir",
     famille: "grammaire",
     motif: new RegExp(
       `(?<![àÀ] |[Pp]our |[Aa]vec |[Cc]hez |[Dd]e |[Ss]ur )${DEBUT_MOT}combien (?:de |d['’])(?!(?:fois|temps|heures|minutes|secondes|jours|ans|années|mois|semaines|euros|kilos|kilomètres|mètres|litres|degrés)${FIN_MOT})\\p{L}+s (?:as-tu|a-t-il|a-t-elle|a-t-on|avez-vous|avons-nous|ont-ils|ont-elles) (?<f>(?!(?:dormi|couru|marché|vécu|pesé|coûté|valu|duré|nagé|roulé|attendu|voyagé)${FIN_MOT})[a-zàâçéèêëîïôûù]+(?:é|i|u|t))${FIN_MOT}(?!\\s+(?!hier${FIN_MOT})\\p{L}+(?:er|ir|re)${FIN_MOT})`,
@@ -467,6 +531,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_concordance",
+    titre: "Concordance des temps (s'il viendra → viendrait)",
+    fiche: "concordance",
     famille: "conjugaison",
     motif: new RegExp(
       `${DEBUT_MOT}(?:(?:[mtl]['’]|lui |leur |nous |vous ))?(?:pensais|pensait|pensions|pensiez|pensaient|croyais|croyait|croyions|croyiez|croyaient|espérais|espérait|espérions|espériez|espéraient|imaginais|imaginait|supposais|supposait|demandais|demandait|demandions|demandiez|demandaient|(?:avais|avait|avions|aviez|avaient) (?:dit|promis|assuré|annoncé|affirmé|expliqué|écrit|juré|certifié|garanti|confirmé|répété|indiqué|signalé|prévenu|laissé entendre)|s['’]est demandé|se sont demandé)(?: \\p{L}+ment)? (?:que |qu['’]|si |s['’])(?:je |j['’]|tu |il |ils |elle |elles |on |nous |vous |(?:le|la|les|ce|cet|cette|ces|mon|ma|mes|son|sa|ses|leur|leurs) \\p{L}+ |l['’]\\p{L}+ )(?:(?<f>\\p{L}{2,}(?:rai|ras|ra|rons|rez|ront))|(?<f2>ai|as|a|avons|avez|ont)(?= (?:déjà |bien |vraiment |tout )?\\p{L}+(?:é|i|u|is|it|ert|int)${FIN_MOT}))${FIN_MOT}`,
@@ -486,6 +552,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ne_oublie",
+    titre: "« ne » oublié dans la négation",
+    fiche: "negation",
     famille: "grammaire",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>on (?:a|avait|aura)(?= plus (?:le temps|envie|besoin|le droit|le choix|rien|personne|jamais|aucun|aucune)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}que${FIN_MOT}))|on \\p{L}+(?:e|t)(?= plus (?:ce|cet|cette|ces|rien|personne|jamais|aucun|aucune|du tout)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}que${FIN_MOT})))`,
@@ -504,6 +572,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_vingt_mille",
+    titre: "« vingts mille » pour « vingt mille »",
+    fiche: "nombres",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?<f>(?:\\p{L}+-)*(?:vingts|cents)) (?=mille${FIN_MOT})`, "dgiu"),
     message: "Nombres : « vingt » et « cent » ne prennent pas de s devant « mille » (quatre-vingt mille).",
@@ -516,6 +586,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ministere",
+    titre: "Majuscule de « ministère »",
+    fiche: "majuscules",
     famille: "typographie",
     motif: new RegExp(`(?<=(?:^|[\\s(])(?:[Ll]e|du|au|[Uu]n|ce) )(?<f>Ministère)(?= (?:de|des|du)${FIN_MOT})`, "dgu"),
     message: "Majuscules : « ministère » prend une minuscule ; c'est le domaine qui prend la majuscule (le ministère de la Justice).",
@@ -528,6 +600,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_couleur_trait",
+    titre: "Couleur composée sans trait d'union (bleu marine)",
+    fiche: "mots-invariables",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>(?:bleu|vert|rouge|jaune|gris|marron|rose|orange|violet|noir|blanc)-(?:marine|ciel|pomme|foncé|clair|pâle|bouteille|olive|vif|nuit|turquoise|émeraude|canard|anis|amande|saumon|glacé|roi|électrique|pastel|sapin|perle|anthracite|acier|tendre|fluo))${FIN_MOT}`,
@@ -540,6 +614,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_nu",
+    titre: "« pieds-nus » pour « pieds nus »",
+    fiche: "mots-invariables",
     famille: "orthographe",
     motif: new RegExp(`${DEBUT_MOT}(?<f>pieds?-nus?|tête-nue|bras-nus|jambes-nues)${FIN_MOT}`, "dgiu"),
     message: "« nu » placé après le nom s'en sépare sans trait d'union et s'accorde : pieds nus, tête nue (mais nu-pieds, nu-tête).",
@@ -553,6 +629,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_possible",
+    titre: "« possible » invariable après « le plus de »",
+    fiche: "mots-invariables",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?:le plus|le moins|le mieux|autant) (?:de |d['’])\\p{L}+ (?<f>possibles)${FIN_MOT}`, "dgiu"),
     message: "Après « le plus de… », « possible » reste invariable : il se rapporte au sous-entendu « qu'il est possible ».",
@@ -562,6 +640,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ci_joint",
+    titre: "« ci-joint » invariable en tête de phrase",
+    fiche: "mots-invariables",
     famille: "grammaire",
     motif: new RegExp(
       `(?<=(?:^|[.!?\\n])\\s*)(?<f>Ci-(?:joint|inclus)(?:e|s|es))(?= (?:les|la|le|l['’]|des|une|un|mes|nos|vos|ma|mon|votre|notre|copie|deux|trois)${FIN_MOT})`,
@@ -574,6 +654,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_invariables_avoir",
+    titre: "Participe invariable sans complément direct (les heures dormi)",
+    fiche: "ppas-avoir",
     famille: "grammaire",
     motif: new RegExp(
       `(?<![\\p{L}\\p{N}-])(?:a|ai|as|avons|avez|ont|avait|avaient|avais|aura|auront) (?<f>(?:duré|dormi|régné|existé|souri|nui|menti|suffi|toussé|éternué|ri)(?:e|s|es)|plu(?:e|es))${FIN_MOT}`,
@@ -586,6 +668,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_en_ppas",
+    titre: "Participe invariable après « en »",
+    fiche: "ppas-avoir",
     famille: "grammaire",
     motif: new RegExp(
       `${DEBUT_MOT}en (?:a|ai|as|avons|avez|ont|avait|avaient|avais|aura|auront) (?<f>(?!(?:envies?|vies?|amies?|parties?|sorties?|copies?|séries?|idées?|années?|journées?|entrées?|arrivées?|soirées?|armées?|rues?|tenues?|venues?|revues?|vues?|issues?|statues?|pluies?|suites?|fuites?|visites?|limites?|dites|faites|tous|toutes|chaque|quelque|quelques|plusieurs|aucune|chacune|une|presque|même|mêmes|jamais|assez|aussi|plus|peu|trop|beaucoup|eu|eue|eues|eus)${FIN_MOT})\\p{Ll}+(?:é(?:e|s|es)|i(?:e|es)|u(?:e|s|es)|(?:is|it)(?:e|es)))${FIN_MOT}`,
@@ -598,6 +682,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_mur",
+    titre: "« mûr » pour « mur »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `(?<=(?:^|[\\s(])(?:[Ll]e|[Uu]n|du|au|ce|[Vv]ieux|grand|haut|petit|gros|long|les|des|ces) )(?<f>mûrs?)(?= (?:d['’]|(?:de|en|mitoyens?|porteurs?|du|antibruit)${FIN_MOT}))`,
@@ -610,6 +696,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_court",
+    titre: "« cour » pour « court »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(`${DEBUT_MOT}(?:plus|moins|trop|très|si|assez|aussi) (?<f>cour)${FIN_MOT}`, "dgiu"),
     message: "Confusion : « court » (contraire de « long ») prend un t ; la « cour » est un espace ouvert.",
@@ -619,6 +707,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_resonner",
+    titre: "« raisonner » pour « résonner »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?:cloches?|sonneries?|sirènes?|échos?|tambours?|tonnerre|klaxons?|applaudissements|carillons?)(?: \\p{L}+){0,4}? (?<f>raisonn\\p{L}*)`,
@@ -631,6 +721,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_raisonner",
+    titre: "« résonner » pour « raisonner »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>résonn\\p{L}*) (?=(?:calmement|logiquement|juste|correctement|froidement|sainement|faux|clairement|par l['’]absurde|avec (?:méthode|logique|rigueur|bon sens|lucidité)|ainsi|de la sorte)${FIN_MOT})`,
@@ -643,6 +735,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_premices",
+    titre: "« prémisses » pour « prémices »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>prémisses) (?=(?:d['’]une?|de la|du|de l['’]|des) ?(?!(?:raisonnement|syllogisme|argument|argumentation|démonstration|théorème|hypothèse|déduction|logique|thèse|preuve)${FIN_MOT})\\p{L})`,
@@ -655,6 +749,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_premisses",
+    titre: "« prémices » pour « prémisses »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>prémices) (?=(?:de votre|de ce|de son|du|d['’]un|de mon|de ton|de leur|de notre|de cet) ?(?:raisonnement|syllogisme|argument|argumentation|démonstration|théorème|hypothèse)${FIN_MOT})`,
@@ -667,6 +763,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_filtre",
+    titre: "« philtre » pour « filtre »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>philtres?) (?=(?:de la|du|de l['’]|à) ?(?:machine|cafetière|piscine|aspirateur|hotte|lave-vaisselle|café|eau|huile|air|particules|charbon|moteur|climatisation|aquarium)${FIN_MOT})`,
@@ -679,6 +777,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_philtre",
+    titre: "« filtre » pour « philtre »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(`${DEBUT_MOT}(?<f>filtres?) (?=(?:d['’]amour|magiques?)${FIN_MOT})`, "dgiu"),
     message: "Confusion : un « philtre » est une boisson magique ; un « filtre » retient les impuretés.",
@@ -688,6 +788,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_quoique",
+    titre: "« quoi que » pour « quoique » (bien que)",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>quoi qu['’])(?=(?:il|elle|on|ils|elles) (?:soit|soient|fût|fussent) (?:très|trop|si|bien|assez|plutôt|un peu|fort|encore|malade|malades|riche|riches|pauvre|jeune|jeunes|vieux|vieille|petit|petite|grand|grande|(?!(?:arrivée?s?|advenue?s?|survenue?s?|devenue?s?|venue?s?|passée?s?)${FIN_MOT})\\p{L}+(?:é|ée|és|ées|ant|ante|ants|antes|if|ive|ifs|ives|eux|euse|euses|able|ables|ible|ibles))${FIN_MOT})`,
@@ -700,6 +802,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_si_tot",
+    titre: "« sitôt » pour « si tôt » (de si bonne heure)",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(`${DEBUT_MOT}(?<f>sitôt) (?=(?:le|ce) (?:matin|soir)${FIN_MOT})`, "dgiu"),
     message: "Confusion : « si tôt » (de si bonne heure) s'écrit en deux mots ; « sitôt » veut dire « aussitôt ».",
@@ -709,6 +813,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_beaucoup_de_temps",
+    titre: "Accord après « beaucoup de » + singulier",
+    fiche: "conj-sujet",
     famille: "conjugaison",
     motif: new RegExp(
       `${DEBUT_MOT}(?:beaucoup|peu|trop|tant|autant) de (?:temps|monde|argent|travail|bruit|courage|patience|énergie) (?<f>ont|sont)${FIN_MOT}`,
@@ -721,6 +827,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_si_conditionnel",
+    titre: "Conditionnel après « si » (si j'aurais)",
+    fiche: "concordance",
     famille: "conjugaison",
     motif: new RegExp(
       `(?:^|[.!?;:]\\s*|,\\s*|(?:^|\\s)(?:et|mais|ou|même|sauf|comme) )(?:[Ss]i |[Ss]['’])(?:je |j['’]|tu |il |elle |on |nous |vous |ils |elles )(?:(?:ne |n['’])?(?:me |m['’]|te |t['’]|se |s['’]|le |la |les |l['’]|lui |leur |y |en )*)?(?<f>(?:aur|saur|ir|\\p{L}*(?:e|[cm]our|pour|ver|quer|[^a]d|tt|ît|viv|suiv|cev|(?:fin|part|sort|dorm|serv|sent|ment|ouvr|offr|souffr|chois|réuss|ag|grand|réfléch|obé|sub|bât|nourr|réag|suff|d|l|écr|r|fu|cu|du|tru|nu|jou|o)i)r)(?:ais|ait|ions|iez|aient))${FIN_MOT}`,
@@ -754,6 +862,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_si_futur",
+    titre: "Futur pour conditionnel après « si » + passé",
+    fiche: "concordance",
     famille: "conjugaison",
     motif: new RegExp(
       `(?:^|[.!?]\\s+)[Ss]i [^.!?,\\n]{2,60}?\\p{L}+(?:ais|ait|ions|iez|aient)${FIN_MOT}[^.!?,\\n]{0,40}, (?:je |j['’])(?:(?:ne |n['’])?(?:me |m['’]|te |t['’]|le |la |les |l['’]|lui |leur |vous |nous |y |en )*)?(?<f>\\p{L}+rai)${FIN_MOT}`,
@@ -769,6 +879,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_bien_que_indicatif",
+    titre: "Indicatif après « bien que » (subjonctif attendu)",
+    fiche: "subjonctif",
     famille: "conjugaison",
     motif: new RegExp(
       `(?<!(?:si|tant|aussi) )(?<![\\p{L}\\p{N}'’-])(?:bien|quoi|pour|afin|sans|avant|à moins|en attendant|pourvu) qu['’](?:il|elle|on|ils|elles) (?:ne |n['’])?(?<f>fait|font|est|sont|a|ont|peut|peuvent|va|vont|veut|veulent|sait|savent|vient|prend)${FIN_MOT}`,
@@ -790,6 +902,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_demie",
+    titre: "« et demi » pour « et demie »",
+    fiche: "mots-invariables",
     famille: "grammaire",
     motif: new RegExp(
       `${DEBUT_MOT}(?:heures?|journées?|semaines?|minutes?|secondes?|douzaines?|bouteilles?|tasses?|pages?|années?|livres?|nuits?) et (?<f>demi)${FIN_MOT}`,
@@ -802,6 +916,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_demi_trait",
+    titre: "« demie-heure » pour « demi-heure »",
+    fiche: "mots-invariables",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?<f>demie)-(?=\\p{L})`, "dgiu"),
     message: "Devant le nom, avec un trait d'union, « demi » ne s'accorde jamais : une demi-heure.",
@@ -811,6 +927,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_de_tel",
+    titre: "Accord de « tel » (de tels agissements)",
+    fiche: "gn",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?:de|De) (?<f>tel|telle)(?= \\p{L}+[sx]${FIN_MOT})`, "dgu"),
     message: "Accord : « tel » s'accorde avec le nom qui suit (de tels agissements, de telles erreurs).",
@@ -820,11 +938,14 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_quantite_pluriel",
+    titre: "Pluriel après « de nombreux », « quelques »",
+    fiche: "gn",
     famille: "grammaire",
     // « de nombreux mouvement », « quelques jour » : ces déterminants annoncent toujours un
-    // nom au pluriel. Les mots outils et les noms propres sont laissés de côté.
+    // nom au pluriel. Les mots outils et les noms propres sont laissés de côté, ainsi que
+    // les pluriels latins en -ae (« paterae ») et les mots suivis d'une majuscule (unités).
     motif: new RegExp(
-      `${DEBUT_MOT}(?:de nombreux|de nombreuses|De nombreux|De nombreuses|quelques|Quelques) (?<f>(?!(?:soient|soit|sont|furent|fussent|aient|ait|eurent|et|ou|à|de|du|des|en|un|une|le|la|les|peu|fois|temps|uns|unes|autre|cent|mille|plus|moins|dont|que|qui|sur|par|pour|avec|dans|sans|mais|ni|car|ainsi|jusqu|parmi|entre|comme|très|trop|bien|mal)${FIN_MOT})\\p{Ll}{2,}[^sxz\\s\\p{P}\\p{N}])${FIN_MOT}(?![-'’(·])`,
+      `${DEBUT_MOT}(?:de nombreux|de nombreuses|De nombreux|De nombreuses|quelques|Quelques) (?<f>(?!(?:soient|soit|sont|furent|fussent|aient|ait|eurent|et|ou|à|de|du|des|en|un|une|le|la|les|peu|fois|temps|uns|unes|autre|cent|mille|plus|moins|dont|que|qui|sur|par|pour|avec|dans|sans|mais|ni|car|ainsi|jusqu|parmi|entre|comme|très|trop|bien|mal)${FIN_MOT})(?!\\p{L}*ae${FIN_MOT})\\p{Ll}{2,}[^sxz\\s\\p{P}\\p{N}])${FIN_MOT}(?![-'’(·])(?! \\p{Lu})`,
       "dgu",
     ),
     message: "Accord : après « de nombreux » ou « quelques », le nom se met au pluriel (de nombreux mouvements, quelques jours).",
@@ -832,11 +953,13 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     confiance: "haute",
     exemples: {
       fautes: ["De nombreux mouvement sont dérivés.", "Il reste quelques jour.", "De nombreuses propriété utiles."],
-      justes: ["De nombreux mouvements.", "Quelques fois par an.", "Quelque temps après.", "Quelques-uns sont venus.", "De nombreux et beaux jardins.", "Quelques peu de chose.", "Quelques 2 000 euros.", "Quelques Américains.", "De nombreuses grottes sont occupées.", "Quelques jours avant de partir.", "Pour de nombreux passionné(e)s.", "Quelques soient les raisons."],
+      justes: ["De nombreux mouvements.", "Quelques fois par an.", "Quelque temps après.", "Quelques-uns sont venus.", "De nombreux et beaux jardins.", "Quelques peu de chose.", "Quelques 2 000 euros.", "Quelques Américains.", "De nombreuses grottes sont occupées.", "Quelques jours avant de partir.", "Pour de nombreux passionné(e)s.", "Quelques soient les raisons.", "Les distributions de nombreuses paterae.", "Une valeur de quelques pico Farad."],
     },
   },
   {
     id: "virgule_avoir_eut",
+    titre: "« avoir eut » pour « avoir eu »",
+    fiche: "ppas-avoir",
     famille: "conjugaison",
     // « n'auraient pas eut » : après l'auxiliaire avoir, le participe passé est « eu ».
     motif: new RegExp(
@@ -850,6 +973,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_types_pluriel",
+    titre: "Pluriel après un nombre ou « plusieurs »",
+    fiche: "gn",
     famille: "grammaire",
     // « deux type de comportement » : après un nombre ou « plusieurs », ces noms de
     // catégorie se mettent au pluriel.
@@ -864,6 +989,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_suivants",
+    titre: "Accord de « suivant » adjectif",
+    fiche: "gn",
     famille: "grammaire",
     // « Les algorithmes suivant sont… » : adjectif (les suivants), pas la préposition
     // « suivant » (= selon), quand rien ne le complète.
@@ -878,6 +1005,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_age",
+    titre: "« age » pour « âge »",
+    fiche: "orthographe",
     famille: "orthographe",
     // « à l'age de 43 ans » : « âge » prend un accent circonflexe (« age » est une pièce de charrue).
     motif: new RegExp(`(?<=[Ll]['’])(?<f>ages?)(?= (?:de|d['’]|adulte|d['’]or|moyen|légal|requis|mûr|tendre|avancé|limite|minimum|maximum)${FIN_MOT}|\\s*[,.;:!?])`, "dgu"),
@@ -888,6 +1017,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_de_par",
+    titre: "« de part » pour « de par »",
+    fiche: "paronymes",
     famille: "orthographe",
     // « De part son principe » : la locution est « de par » (= par, du fait de).
     motif: new RegExp(`${DEBUT_MOT}(?:[Dd]e) (?<f>part) (?=(?:son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|votre|nos|vos|le|la|les|l['’]|sa|ce|cette|ces|leur)${FIN_MOT})`, "dgu"),
@@ -898,6 +1029,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_evidemment",
+    titre: "« évidement » pour « évidemment »",
+    fiche: "orthographe",
     famille: "orthographe",
     // « bien évidement » : l'adverbe s'écrit « évidemment » ; « évidement » est un nom (action d'évider).
     motif: new RegExp(`(?:${DEBUT_MOT}(?:bien|tout|très|et|mais|ou|or|donc|car|sont|est|a|ont|sera|serait) |(?:^|[.!?]\\s+))(?<f>[ÉéEe]videment)(?=${FIN_MOT}(?! (?:de|du|des|d['’])${FIN_MOT}))`, "dgu"),
@@ -908,6 +1041,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_un_certain",
+    titre: "« un certains » pour « un certain »",
+    fiche: "gn",
     famille: "grammaire",
     // « un certains nombre » : après « un », « certain » reste au singulier.
     motif: new RegExp(`${DEBUT_MOT}(?:[Uu]n|[Uu]ne) (?<f>certains|certaines)(?= \\p{L})`, "dgu"),
@@ -918,6 +1053,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_a_lieu",
+    titre: "« à lieu » pour « a lieu »",
+    fiche: "a-a",
     famille: "grammaire",
     // « La commémoration à lieu le 10e jour » : avoir lieu, verbe avoir.
     motif: new RegExp(`${DEBUT_MOT}(?<!(?:au|du|en) )(?<f>à) (?=lieu (?!de${FIN_MOT}|d['’]))`, "dgu"),
@@ -928,6 +1065,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_partir_de",
+    titre: "« à partie de » pour « à partir de »",
+    fiche: "paronymes",
     famille: "orthographe",
     // « à partie de 1855 » : la locution est « à partir de ».
     motif: new RegExp(`${DEBUT_MOT}[àÀ] (?<f>partie) (?=(?:de|d['’]) ?(?:\\d|maintenant|demain|là|ce moment|cette date|cette époque|aujourd))`, "dgu"),
@@ -938,6 +1077,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ppas_sujet_feminin",
+    titre: "Accord du participe avec un sujet féminin (a été créée)",
+    fiche: "ppas-etre",
     famille: "conjugaison",
     // « La Coupe de Croatie de football a été créé » : le sujet en tête de phrase est
     // féminin (« La », « Une », « Cette ») ; un complément s'intercale (« de football »)
@@ -957,6 +1098,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_et_est_sujet",
+    titre: "« et » pour « est » après un nom sujet",
+    fiche: "et-est",
     famille: "grammaire",
     // « La mission et profondément liée à… » : en tête de phrase, un groupe sujet court
     // (déterminant + nom, ou « celle-ci ») suivi de « et » puis d'un participe et d'une
@@ -975,6 +1118,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_et_entre",
+    titre: "« est » pour « et » dans « entre… et… »",
+    fiche: "et-est",
     famille: "grammaire",
     // « entre 320 est 790 mètres », « entre l'Épire est la Serbie » : c'est la conjonction.
     motif: new RegExp(
@@ -991,6 +1136,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ou_choix",
+    titre: "« où » pour « ou » (choix)",
+    fiche: "ou-ou",
     famille: "grammaire",
     // « où » écrit pour « ou » (choix) : entre deux nombres, deux citations, ou devant la
     // même préposition qu'avant (« à la tempe où derrière », « de Tournai où de Bruges »).
@@ -1008,6 +1155,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_ou_lieu",
+    titre: "« ou » pour « où » dans une locution (dans la mesure où…)",
+    fiche: "ou-ou",
     famille: "grammaire",
     // « dans la mesure ou », « là ou », « la seule région ou il… » : c'est le relatif « où ».
     motif: new RegExp(
@@ -1024,6 +1173,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_toute_une",
+    titre: "« tout une » pour « toute une »",
+    fiche: "tout",
     famille: "grammaire",
     // « c'est tout une histoire » : devant un nom féminin, « tout » adjectif s'accorde.
     motif: new RegExp(`${DEBUT_MOT}(?<!(?:avant|malgré|après|surtout|pour|en|de) )(?<f>[Tt]out) (?=une (?!fois${FIN_MOT})\\p{L})`, "dgu"),
@@ -1034,6 +1185,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_la_plupart",
+    titre: "Accord après « la plupart des »",
+    fiche: "conj-sujet",
     famille: "conjugaison",
     motif: new RegExp(
       `${DEBUT_MOT}[Ll]a plupart (?:des|de ses|de leurs|de nos|de vos|de ces|d['’]entre (?:eux|elles|nous|vous)) (?:\\p{L}+ ){0,2}?(?<f>est|a|était|avait|sera|aura|fut|reste|semble|pense|veut|peut|doit)${FIN_MOT}`,
@@ -1049,6 +1202,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_pret_pres",
+    titre: "« prêt de » pour « près de »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?:tout|très|si|plus|assez|trop|situé|située|situés|situées|situe|trouve|trouvent|habite|habitent|vit|vivent) (?<f>prêts?|prêtes?)(?= de (?:la|l['’]|le|les|chez|mon|ma|mes|son|sa|ses|notre|votre|leur|ce|cette|cet)${FIN_MOT})`,
@@ -1061,6 +1216,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_cour_cours",
+    titre: "« cours » pour « cour »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?:(?:la|une|cette|ma|ta|sa|notre|votre|leur) (?<f>cours)|(?:un|le|ce|du|au|mon|ton|son|des|les|ces|mes|tes|ses|aux) (?<f2>cour))${FIN_MOT}`,
@@ -1073,6 +1230,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_sense",
+    titre: "« censé » et « sensé »",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?:tout à fait|très|plutôt|parfaitement|fort|assez|peu|bien|si|pas) (?<f>censée?s?)${FIN_MOT}(?!\\s+(?:(?:ne |n['’])?(?:me |te |se |le |la |les |l['’]|y |en )?\\p{L}+(?:er|ir|re|oir)|être|avoir)${FIN_MOT})`,
@@ -1085,6 +1244,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_quoi_que",
+    titre: "« quoique » pour « quoi que » (quelle que soit la chose)",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>quoique?|quoiqu['’]) ?(?=(?:je |j['’]|tu |il |elle |on |nous |vous |ils |elles )(?:(?:me|te|nous|vous|lui|leur|se) )?(?:dises|disiez|dise|disions|disent|fasses|fassiez|fasse|fassions|fassent|décidiez|décides|décide|décidions|décident|pensiez|penses|pense|pensent|choisissiez|choisisses|choisisse|choisissent|veuilles|vouliez|arrive|advienne|fasse)(?=\\s*[,.;]|\\s+(?:en|à|demain|aujourd['’]hui|maintenant|là|ici|ensuite|plus tard)${FIN_MOT}))`,
@@ -1097,6 +1258,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_quelque_adj",
+    titre: "« quel que » pour « quelque » devant un adjectif",
+    fiche: "quel-que",
     famille: "orthographe",
     motif: new RegExp(`${DEBUT_MOT}(?<f>quel(?:le)?s? que) (?=\\p{L}+ qu['’])`, "dgiu"),
     message: "Devant un adjectif suivi de « que », on écrit « quelque » en un mot, invariable : quelque habile qu'il soit.",
@@ -1106,6 +1269,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_sitot",
+    titre: "« sitôt » pour « si tôt » après un verbe",
+    fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
       `(?<![Dd]e )(?<=\\p{L}(?:er|ir|re|é|i|u) )(?<f>sitôt)(?!\\s+(?:que|après|arrivée?s?|partie?s?|sortie?s?|rentrée?s?|dit|fait|levée?s?)${FIN_MOT})${FIN_MOT}`,
@@ -1118,6 +1283,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_imperatif_s",
+    titre: "Impératif + en/y : achètes-en, vas-y",
+    fiche: "imperatif",
     famille: "conjugaison",
     motif: new RegExp(`${DEBUT_MOT}(?<f>(?:\\p{L}+e|[Vv]a)-(?:en|y))${FIN_MOT}(?!-)`, "dgu"),
     message: "Impératif : devant « en » et « y », on ajoute un s pour la liaison (donnes-en, penses-y, vas-y).",
@@ -1127,6 +1294,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_avere",
+    titre: "« s'avérer vrai / faux »",
+    fiche: "pleonasme",
     famille: "grammaire",
     motif: new RegExp(`${DEBUT_MOT}(?<f>avérée?s? (?:faux|fausses?|vraie?s?|exacte?s?))${FIN_MOT}`, "dgiu"),
     message: "« s'avérer » veut déjà dire « se révéler vrai » : « s'avérer vrai » est un pléonasme, « s'avérer faux » une contradiction. Écris « s'est avéré » ou « s'est révélé faux ».",
@@ -1136,6 +1305,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_rappeler_de",
+    titre: "« se rappeler de » pour « se rappeler »",
+    fiche: "constructions",
     famille: "grammaire",
     motif: new RegExp(
       `${DEBUT_MOT}(?<f>(?:me|te|se|nous|vous) rappel\\p{L}* (?:(?:très |bien |très bien |encore |toujours |parfaitement |mal |vaguement )*)(?:de la|de l['’]|du|des|de (?=(?:notre|votre|mon|ma|mes|ton|ta|tes|son|sa|ses|leur|leurs|ce|cette|cet|ces)${FIN_MOT})))`,
@@ -1148,6 +1319,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_saurais_gre",
+    titre: "« serais gré » pour « saurais gré »",
+    fiche: "constructions",
     famille: "orthographe",
     motif: new RegExp(`${DEBUT_MOT}(?<f>serai|serais|serait|serions|seriez|seraient) (?=(?:très |infiniment |vivement |bien )?gré${FIN_MOT})`, "dgiu"),
     message: "L'expression est « savoir gré » : je vous saurais gré de… (verbe savoir).",
@@ -1157,6 +1330,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_inversion_pluriel",
+    titre: "Accord avec un sujet placé après le verbe",
+    fiche: "conj-sujet",
     famille: "conjugaison",
     motif: new RegExp(
       `(?<!(?:[Ii]l|[Oo]n|[Jj]e|[Tt]u|[Ee]lle|[Çç]a|[Cc]ela|[Cc]eci|qui|que|le|la|du|au|ce|ne|se|me|te|lui|en|y|[Ii]l n['’]|qu['’]il|qu['’]il n['’]|[Ii]l ne|[Ii]l y) )(?<!['’])(?<!\\p{L} \\p{Lu}\\p{Ll}+ )(?<![\\p{L}\\p{N}'’-])(?<f>subsiste|reste|existe|demeure|figure|apparaît|règne|vit|habite)(?: encore| toujours| aussi| là| ici)? (?=(?:quelques|plusieurs|de nombreux|de nombreuses|certains|certaines|nombre de|beaucoup de)${FIN_MOT})(?!\\p{L}+(?: \\p{L}+)? (?:fois|jours|nuits|semaines|mois|ans|années|heures|minutes|siècles|décennies)${FIN_MOT})`,
@@ -1169,6 +1344,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_cod_avant_pluriel",
+    titre: "Accord avec le complément placé avant (que j'ai relues)",
+    fiche: "ppas-avoir",
     famille: "grammaire",
     motif: new RegExp(
       `${DEBUT_MOT}(?:[Ll]es|[Dd]es|[Cc]es|[Mm]es|[Tt]es|[Ss]es|[Nn]os|[Vv]os|[Ll]eurs) (?!(?:fois|jours|heures|minutes|secondes|semaines|mois|ans|années|nuits|soirs|matins|kilomètres|mètres|kilos|euros|dollars|siècles|décennies)${FIN_MOT})\\p{L}+[sx] (?:qu['’]|que )(?:j['’]|tu |il |elle |on |nous |vous |ils |elles )(?:ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient) (?<f>(?!(?:dormi|couru|marché|vécu|pesé|coûté|valu|duré|régné|attendu|voyagé|travaillé|nagé|roulé|existé|souri|ri|pleuré|vu|entendu|laissé|fait|senti|regardé|écouté|voulu|pu|dû|su|fallu|osé|cru|pensé|souhaité|espéré|dit|commencé|essayé|tenté|eu|été|prévu|décidé|choisi|préféré|aimé|cherché)${FIN_MOT})\\p{Ll}+(?:é|i|u))${FIN_MOT}(?!\\s+(?:(?:me |te |se |le |la |les |nous |vous |lui |leur |[mtsl]['’]|y |en )?(?!(?:hier|premier|dernier|soir|entier)${FIN_MOT})\\p{L}+(?:er|ir|re|oir))${FIN_MOT})`,
@@ -1184,6 +1361,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_passe_simple_is",
+    titre: "Passé simple en -is pour -it (il prit)",
+    fiche: "passe-simple",
     famille: "conjugaison",
     // « Julien se leva, pris son téléphone » : après un verbe au passé simple en -a (3e
     // personne), le suivant est aussi à la 3e personne (prit, mit, sortit). Un complément
@@ -1210,6 +1389,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
   {
     id: "virgule_espace_apres_point",
+    titre: "Espace manquante après la ponctuation",
+    fiche: "espaces",
     famille: "typographie",
     motif: /(?<=[»”")\]])(?<f>[.!?…])(?=\p{Lu}\p{Ll})/dgu,
     message: "Il manque une espace après la ponctuation, avant la phrase suivante.",
