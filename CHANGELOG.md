@@ -10,6 +10,10 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 ## [Non publié]
 
 ### Ajouté
+- Accords vérifiés par le modèle de langue (option déjà présente, sans nouveau
+  téléchargement) : « de deux **manière** », « né à Lyon et **décédée** à Paris ». Une
+  correction n'est proposée que si le modèle répond deux fois la même chose ; elle est
+  signalée « à vérifier » et arrive au fur et à mesure sur un long texte.
 - « ne » oublié dans la négation : « je sais pas » (je ne sais pas), « c'est pas grave »,
   « mon frère aime pas », « on peut plus avancer », « y a pas de lait ».
 - Subjonctif : « il est temps que tu **pars** » (partes), « je suis content que tu **es** là »

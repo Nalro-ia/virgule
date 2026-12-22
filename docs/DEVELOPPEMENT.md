@@ -237,6 +237,23 @@ de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fa
 WiCoPaCo (310 vraies fautes) : 37 % → 66 %. Environ 40 ms par homophone. Test sur le vrai
 modèle : `MODELE_ESSAI=<dossier> cargo test -- --ignored modele_vrai`.
 
+**Accords vérifiés par le modèle.** Même modèle, commande `modele_accords`. Le moteur
+Grammalecte donne les noms, adjectifs et participes de chaque phrase avec leurs autres
+formes (`candidatsAccord`, `static/analyse-grammalecte.js`) ; le mot est masqué et deux
+écarts sont calculés : sur le mot (`log P(autre forme) − log P(écrit)`) et sur l'accord
+(somme des probabilités de tous les mots du vocabulaire portant chaque accord, d'après
+`src-tauri/ressources/traits-camembert.bin`, refait par `node outils/traits-modele.mjs
+<tokenizer.json>`). `src/lib/correction/accords-modele.ts` ne signale que si les deux
+désignent la même forme : seuils 2 et 1,5 (2,5 et 2 pour un mot découpé en plusieurs
+jetons ; 4 et 3,5 après « de », « à », « sans »… où les deux nombres sont permis), et
+garde-fous (participes après avoir, genre des personnes). Mesures du 22 décembre 2026 :
+WiCoPaCo (1 500 vraies fautes jamais lues) 579 → 615 trouvées (38,6 → 41 %), 35 des 36
+nouvelles bien corrigées, 5 alertes de plus sur les phrases corrigées ; 0 fausse alerte sur
+les 593 phrases justes des corpus ; 800 phrases de Wikipédia neuves : 5 alertes dont 2
+vraies fautes. Environ 40 ms par mot vérifié sur un i7-6700K (80 ms si le PC est
+occupé), soit 8 à 18 s pour une page de 500 mots la première fois ; ensuite seules les phrases modifiées sont revues. Test sur
+le vrai modèle : `MODELE_ESSAI=<dossier> cargo test --release -- --ignored accords_vrais`.
+
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.
 
@@ -334,7 +351,7 @@ Dans `%APPDATA%\io.github.nalro-ia.virgule\` (les fichiers de l'ancien dossier
 - `reglages.json` : réglages (un champ manquant reprend sa valeur par défaut) ;
 - `dictionnaire.txt` : dictionnaire personnel, un mot par ligne, modifiable à la main.
 
-Le modèle des homophones, s'il est téléchargé, est dans
+Le modèle de langue, s'il est téléchargé, est dans
 `%LOCALAPPDATA%\io.github.nalro-ia.virgule\modeles\` (« Supprimer le modèle du disque »
 dans les réglages l'efface).
 

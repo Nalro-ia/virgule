@@ -1469,5 +1469,61 @@ var VirguleGrammalecte = (function () {
     }));
   }
 
-  return { initialiser, definirOptions, analyser, synonymes, conjuguer, analyserMot };
+  // ── Mots à faire vérifier par le modèle de langue (option) ──────────────────
+  // Voir src/lib/correction/accords-modele.ts. Un accord est codé sur 4 bits
+  // (1 : masc. sing., 2 : fém. sing., 4 : masc. plur., 8 : fém. plur.) ; les traits d'un mot
+  // réunissent ses accords comme adjectif (bits 0 à 3) et comme nom (bits 4 à 7).
+
+  const GENRES_NOMBRES = ["ms", "fs", "mp", "fp"];
+  const ADJ_OU_PP = /adjectif|participe passé/;
+  const MOT_GRAMMATICAL = /grammatical|déterminant|préposition|pronom|conjonction/;
+  const TRAITS = new Map();
+  const FORMES = new Map();
+
+  function traitsAccord(mot) {
+    if (!TRAITS.has(mot)) {
+      const n = natures(mot);
+      const code = (garde) => {
+        const accords = accordsDe(mot, garde);
+        return GENRES_NOMBRES.reduce((c, gn, i) => c | (accords.has(gn) ? 1 << i : 0), 0);
+      };
+      TRAITS.set(mot, !n.length || n.some((d) => MOT_GRAMMATICAL.test(d)) ? 0 : code(ADJ_OU_PP) | (code(NOM) << 4));
+    }
+    return TRAITS.get(mot);
+  }
+
+  /** Autres formes accordées d'un nom, d'un adjectif ou d'un participe (« situé » → située…). */
+  function autresFormes(mot) {
+    if (FORMES.has(mot)) return FORMES.get(mot);
+    const n = natures(mot);
+    const formes = new Set();
+    if (n.length && !n.some((d) => MOT_GRAMMATICAL.test(d) || /nom propre|adverbe/.test(d))) {
+      if (n.some((d) => (ADJ_OU_PP.test(d) && !/^nom/.test(d)) || /nom, adjectif/.test(d))) for (const gn of GENRES_NOMBRES) formes.add(formeAccordee(mot, gn, ADJ_OU_PP));
+      if (n.some((d) => /^nom/.test(d))) {
+        for (const g of new Set([...accordsDe(mot, /^nom/)].map((x) => x[0]))) for (const nb of "sp") formes.add(formeAccordee(mot, g + nb, /^nom/));
+        if (/[sx]$/.test(mot)) for (const c of [mot.slice(0, -1), mot.replace(/aux$/, "al"), mot.replace(/aux$/, "ail")]) if (natures(c).some((d) => /^nom/.test(d) && /singulier/.test(d))) formes.add(c);
+      }
+      formes.delete(mot);
+      formes.delete(null);
+    }
+    const liste = [...formes].filter((x) => x[0] === mot[0]);
+    if (FORMES.size > 20000) FORMES.clear();
+    FORMES.set(mot, liste);
+    return liste;
+  }
+
+  /** Pour chaque phrase, les mots dont l'accord peut être vérifié, avec leurs autres formes. */
+  function candidatsAccord(phrases) {
+    return phrases.map((phrase) =>
+      [...phrase.matchAll(/(?<![\p{L}\p{N}-])(?:(?:qu|[ldnjmtsc])['’])?(\p{Ll}\p{L}{3,})(?![\p{L}\p{N}-])/gu)].flatMap((m) => {
+        const mot = m[1];
+        const formes = autresFormes(mot);
+        if (!formes.length) return [];
+        const mots = [mot, ...formes];
+        return [{ debut: m.index + m[0].length - mot.length, mots, traits: mots.map(traitsAccord) }];
+      }),
+    );
+  }
+
+  return { initialiser, definirOptions, analyser, synonymes, conjuguer, analyserMot, candidatsAccord, traitsAccord };
 })();

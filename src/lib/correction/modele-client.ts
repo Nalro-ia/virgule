@@ -1,7 +1,8 @@
-// Appels au modèle des homophones (commandes Rust de src-tauri/src/modele.rs).
+// Appels au modèle de langue des homophones et des accords (commandes Rust de src-tauri/src/modele.rs).
 
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { dansTauri } from "$lib/reglages.svelte.ts";
+import { SourceAccords, type Chercheur, type QuestionAccord, type ReponseAccord } from "./accords-modele.ts";
 import { SourceModele, type Question } from "./homophones-modele.ts";
 
 export interface InfosModele {
@@ -38,7 +39,12 @@ export async function libererModele(): Promise<void> {
   if (dansTauri) await invoke("modele_liberer");
 }
 
-/** Source d'analyse branchée sur le modèle local. */
+/** Accords vérifiés par le modèle local ; `chercher` donne les mots à vérifier. */
+export function sourceAccords(chercher: Chercheur): SourceAccords {
+  return new SourceAccords(chercher, (questions: QuestionAccord[]) => invoke<(ReponseAccord | null)[]>("modele_accords", { questions }));
+}
+
+/** Homophones tranchés par le modèle local. */
 export function sourceModele(): SourceModele {
   return new SourceModele((questions: Question[]) => invoke<(number | null)[][]>("modele_comparer", { questions }));
 }

@@ -58,6 +58,9 @@ onmessage = (evenement) => {
       case "analyserMot":
         resultat = VirguleGrammalecte.analyserMot(donnees.mot);
         break;
+      case "candidatsAccord":
+        resultat = VirguleGrammalecte.candidatsAccord(donnees.phrases);
+        break;
       default:
         throw new Error(`Commande inconnue : ${commande}`);
     }

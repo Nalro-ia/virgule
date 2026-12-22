@@ -128,7 +128,7 @@ if (fichierWiki) {
 }
 
 // Sources statistiques : mesure faite à part, reportée.
-for (const id of ["ngrammes", "modele_homophones"]) if (MESURES_REGLES.regles[id]) mesures[id] = MESURES_REGLES.regles[id];
+for (const id of ["ngrammes", "modele_homophones", "modele_accords"]) if (MESURES_REGLES.regles[id]) mesures[id] = MESURES_REGLES.regles[id];
 
 const resultat = {
   date: new Date().toISOString().slice(0, 10),

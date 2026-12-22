@@ -44,7 +44,7 @@ export const LIBELLE_SOURCE: Record<Source, string> = {
   virgule: "Règles Virgule",
   languagetool: "LanguageTool",
   ia: "IA",
-  modele: "Modèle des homophones",
+  modele: "Modèle de langue",
 };
 
 /** Types de règle Grammalecte, rangés par famille. Les autres types sont typographiques. */

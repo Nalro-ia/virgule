@@ -1169,6 +1169,11 @@
       "corpus": null,
       "wikipedia": null,
       "note": "WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes."
+    },
+    "modele_accords": {
+      "corpus": null,
+      "wikipedia": null,
+      "note": "WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes."
     }
   }
 }

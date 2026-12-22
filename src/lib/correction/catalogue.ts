@@ -6,7 +6,7 @@
 //
 // Les règles de Grammalecte et de LanguageTool n'y sont pas : elles ont leur propre
 // documentation. Seules celles écrites pour Virgule (identifiants « virgule_… ») et les
-// deux sources statistiques (mémoire des n-grammes, modèle des homophones) y figurent.
+// deux sources statistiques (mémoire des n-grammes, modèle de langue) y figurent.
 
 import type { Famille } from "./signalement.ts";
 import { REGLES_VIRGULE } from "./regles-virgule.ts";
@@ -19,7 +19,7 @@ export const MOTEURS: Record<Moteur, { nom: string; fichier: string }> = {
   phrase: { nom: "Analyse de la phrase (verbe, sujet)", fichier: "static/analyse-grammalecte.js" },
   style: { nom: "Style", fichier: "src/lib/correction/style.ts" },
   statistique: { nom: "Mémoire statistique (option)", fichier: "src/lib/correction/ngrammes.ts" },
-  modele: { nom: "Modèle des homophones (option)", fichier: "src/lib/correction/homophones-modele.ts" },
+  modele: { nom: "Modèle de langue (option)", fichier: "src/lib/correction/homophones-modele.ts et accords-modele.ts" },
 };
 
 /** La fiche dépend du mot signalé (a/à, et/est…) : voir `explication()` dans le guide. */
@@ -307,6 +307,14 @@ const AUTRES: EntreeCatalogue[] = [
     moteur: "modele",
     fiche: SELON_LE_MOT,
     exemples: { fautes: ["Le fleuve compte quatorze barrages, dont trois au Canada est onze aux États-Unis."], justes: ["Le fleuve compte quatorze barrages, dont trois au Canada et onze aux États-Unis."] },
+  },
+  {
+    id: "modele_accords",
+    titre: "Accord que le modèle de langue juge improbable dans la phrase",
+    famille: "grammaire",
+    moteur: "modele",
+    fiche: "gn",
+    exemples: { fautes: ["Ce problème peut se résoudre de deux manière.", "Le romancier, né à Lyon et décédée à Paris, a écrit vingt livres."], justes: ["Ce problème peut se résoudre de deux manières."] },
   },
 ];
 

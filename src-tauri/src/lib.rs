@@ -438,6 +438,7 @@ pub fn run() {
             modele::modele_supprimer,
             modele::modele_liberer,
             modele::modele_comparer,
+            modele::modele_accords,
             dictionnaire::dictionnaire_etat,
             dictionnaire::dictionnaire_telecharger,
             dictionnaire::dictionnaire_supprimer,

@@ -6,6 +6,7 @@
 
 import { confiance, familleDuType, type Signalement } from "./signalement.ts";
 import { trierSuggestions } from "./suggestions.ts";
+import type { Candidat } from "./accords-modele.ts";
 import { erreursSecondePasse, preparerSecondePasse } from "./seconde-passe.ts";
 
 /** Erreur telle que la rend static/analyse-grammalecte.js. */
@@ -170,6 +171,12 @@ export class SourceGrammalecte {
   async analyserMot(mot: string): Promise<{ lemme: string; description: string }[]> {
     await this.demarrer();
     return this.demander("analyserMot", { mot });
+  }
+
+  /** Mots de chaque phrase dont l'accord peut être vérifié par le modèle de langue. */
+  async candidatsAccord(phrases: string[]): Promise<Candidat[][]> {
+    await this.demarrer();
+    return this.demander("candidatsAccord", { phrases });
   }
 }
 

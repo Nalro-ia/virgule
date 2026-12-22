@@ -110,9 +110,9 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 - **Détection renforcée** : des règles écrites pour Virgule complètent Grammalecte
   (ce/se, où, à, participes des verbes pronominaux…), et un serveur LanguageTool local
   peut s'ajouter en option. Les sources sont fusionnées en une seule liste.
-- **Modèle des homophones** (option, 131 Mo) : un petit modèle de langue (CamemBERT)
-  tranche et/est, a/à, ou/où, son/sont, on/ont, ce/se et ces/ses en lisant toute la
-  phrase. Il tourne sur ta machine, sans Internet une fois téléchargé.
+- **Modèle de langue** (option, 131 Mo) : un petit modèle (CamemBERT) tranche les
+  homophones (et/est, a/à, ou/où, son/sont, on/ont, ce/se, ces/ses) et vérifie les
+  accords en lisant toute la phrase. Il tourne sur ta machine, sans Internet une fois téléchargé.
 - **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause,
   démarrage avec Windows.
 - **Thème clair ou sombre**, couleur d'accent et taille du texte au choix ; utilisable
@@ -150,7 +150,7 @@ Les trois premiers corpus sont écrits pour le projet ; les corpus externes vien
 autre IA (Gemini). Les fautes manquées des corpus externes ont servi à écrire de nouvelles règles : ces chiffres
 ne sont donc plus une mesure à l'aveugle, et chaque nouveau corpus reste la meilleure
 façon de juger Virgule. Sur 1 500 vraies corrections de Wikipédia (mots existants mal
-employés, moitié jamais lue, retouches de style comprises), Virgule en signale 39 %. `npm run corpus` refait la mesure (`-- --externe3`,
+employés, moitié jamais lue, retouches de style comprises), Virgule en signale 39 % (41 % avec les accords vérifiés par le modèle de langue). `npm run corpus` refait la mesure (`-- --externe3`,
 `-- --grammalecte`, `-- --languagetool` avec un serveur local lancé).
 
 ## Documentation

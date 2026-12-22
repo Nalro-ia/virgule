@@ -26,7 +26,7 @@
   import { analyserReglesVirgule } from "$lib/correction/regles-virgule.ts";
   import { accorderSynonyme } from "$lib/correction/accord.ts";
   import { SourceLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
-  import { libererModele, sourceModele } from "$lib/correction/modele-client.ts";
+  import { libererModele, sourceAccords, sourceModele } from "$lib/correction/modele-client.ts";
   import {
     CONSIGNE_EXPLICATION,
     LANGUES,
@@ -54,6 +54,7 @@
   const grammalecte = new SourceGrammalecte();
   const languagetool = new SourceLanguageTool();
   const modele = sourceModele();
+  const accords = sourceAccords((phrases) => grammalecte.candidatsAccord(phrases));
   /** État du module LanguageTool facultatif. */
   let etatLT = $state<"inactif" | "attente" | "pret" | "erreur">("inactif");
   let erreurLTSignalee = false;
@@ -219,7 +220,7 @@
       // Ordre des sources : il départage les règles à confiance égale (Grammalecte d'abord).
       signalements = fusionner([r.signalements, regles, style], instantane);
       if (r.nouveaux) dureeAnalyse = r.duree;
-      // Sources plus lentes (LanguageTool, modèle des homophones) : leurs signalements
+      // Sources plus lentes (LanguageTool, modèle de langue) : leurs signalements
       // s'ajoutent quand ils arrivent.
       let deLT: Signalement[] = [];
       let duModele: Signalement[] = [];
@@ -228,18 +229,27 @@
         signalements = fusionner([r.signalements, regles, deLT, duModele, style], instantane);
       };
       if (configuration.reglages.modele_homophones && dansTauri) {
+        const garder = (m: Signalement[]) => m.filter((s) => !configuration.reglesIgnorees.has(s.regle));
         modele
           .analyser(instantane)
-          .then((m) => {
-            duModele = m.filter((s) => !configuration.reglesIgnorees.has(s.regle));
+          .then(async (homophones) => {
+            duModele = garder(homophones);
             refondre();
+            if (configuration.reglesIgnorees.has("modele_accords")) return;
+            // Les accords demandent plus de calcul : ils arrivent au fur et à mesure.
+            const montrer = (a: Signalement[]) => {
+              duModele = garder([...homophones, ...a]);
+              refondre();
+            };
+            montrer(await accords.analyser(instantane, { avance: montrer, perime: () => instantane !== texte }));
           })
           .catch((e) => {
+            if (String(e).includes("Moteur arrêté")) return; // libéré pendant l'analyse
             if (!erreurModeleSignalee) {
               erreurModeleSignalee = true;
               bandeau = {
                 nature: "alerte",
-                message: `Modèle des homophones indisponible : ${e instanceof Error ? e.message : e}`,
+                message: `Modèle de langue indisponible : ${e instanceof Error ? e.message : e}`,
                 action: { libelle: "Réglages", faire: () => (reglagesOuverts = true) },
               };
             }
@@ -669,6 +679,11 @@
     if (configuration.reglages.modele_homophones && dansTauri) {
       const delai = new Promise<Signalement[]>((ok) => setTimeout(() => ok([]), 8000));
       listes.push(await Promise.race([modele.analyser(texteRecu).catch(() => []), delai]));
+      // Accords : au plus 2,5 secondes ; ce qui est fait est gardé, la suite viendra à la prochaine demande.
+      const limite = Date.now() + 2500;
+      if (!configuration.reglesIgnorees.has("modele_accords")) {
+        listes.push(await accords.analyser(texteRecu, { perime: () => Date.now() > limite }).catch(() => []));
+      }
     }
     const signalements = filtrer(fusionner(listes, texteRecu), texteRecu, {
       dictionnaire: configuration.motsConnus,

@@ -1,9 +1,15 @@
-//! Modèle de langue local (CamemBERT, Inria, licence MIT) pour trancher les homophones.
+//! Modèle de langue local (CamemBERT, Inria, licence MIT) pour trancher les homophones et
+//! vérifier les accords.
 //!
 //! Pour « Le paracétamol et stable », on masque le mot douteux et on demande au modèle
 //! la probabilité de chaque candidat (« et », « est ») à cette place. L'interface compare
 //! ensuite les deux (src/lib/correction/homophones-modele.ts). Le modèle ne réécrit rien :
 //! il choisit seulement entre deux orthographes.
+//!
+//! Pour un accord (« une ville situé »), il répond à deux questions : quelle forme du mot
+//! convient (« situé », « située »…), et quel accord il attend à cette place, d'après la
+//! probabilité de tous les mots masculins singuliers, féminins pluriels, etc. L'interface ne
+//! signale que si les deux concordent (src/lib/correction/accords-modele.ts).
 //!
 //! Le modèle (version ONNX compressée de Xenova/camembert-base, 112 Mo) n'est pas dans
 //! l'installeur : il est téléchargé à la demande depuis Hugging Face, à une version figée,
@@ -11,6 +17,8 @@
 //! ONNX Runtime (Microsoft, licence MIT), vient de même du paquet officiel publié sur PyPI ;
 //! il n'est chargé qu'à la première analyse, si bien que Virgule démarre sans lui.
 
+use std::collections::HashMap;
+use std::collections::hash_map::Entry;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -70,6 +78,14 @@ const FICHIERS: [Fichier; 3] = [
 
 /// Au-delà, le texte autour du mot est raccourci (le modèle lit au plus 512 jetons).
 const JETONS_MAX_COTE: usize = 200;
+/// Pour un accord, la phrase suffit : un contexte plus court va plus vite.
+const JETONS_MAX_ACCORD: usize = 100;
+
+/// Accords possibles de chaque jeton du modèle : adjectif (bits 0 à 3), nom (bits 4 à 7).
+/// Fichier produit par `node outils/traits-modele.mjs`, lié à la version figée ci-dessus.
+static TRAITS: &[u8] = include_bytes!("../ressources/traits-camembert.bin");
+/// En dessous, l'accord attendu ne justifie jamais une alerte : inutile d'aller plus loin.
+const ACCORD_MIN: f32 = 1.0;
 
 struct Moteur {
     // L'environnement d'ONNX Runtime doit vivre aussi longtemps que la session.
@@ -242,7 +258,7 @@ pub fn modele_liberer(etat: State<'_, EtatModele>) {
 
 fn charger(d: &Path) -> Result<Moteur, String> {
     if !installe_dans(d) {
-        return Err("Le modèle des homophones n'est pas téléchargé.".into());
+        return Err("Le modèle de langue n'est pas téléchargé.".into());
     }
     let jetons = tokenizers::from_file(d.join("tokenizer.json"))
         .map_err(|e| format!("Découpage du modèle illisible : {e}"))?;
@@ -269,6 +285,9 @@ fn charger(d: &Path) -> Result<Moteur, String> {
         .with_optimization_level(GraphOptimizationLevel::Level3)
         .map_err(|e| erreur(e.to_string()))?
         .with_intra_threads(4)
+        .map_err(|e| erreur(e.to_string()))?
+        // Sans attente active : un quart de calcul en moins, presque aussi rapide.
+        .with_intra_op_spinning(false)
         .map_err(|e| erreur(e.to_string()))?
         .commit_from_file(d.join("model_quantized.onnx"))
         .map_err(|e| erreur(e.to_string()))?;
@@ -316,18 +335,34 @@ impl Moteur {
             avant.drain(..avant.len() - JETONS_MAX_COTE);
         }
         apres.truncate(JETONS_MAX_COTE);
-        let position = avant.len() + 1;
-        let mut ids: Vec<i64> = Vec::with_capacity(avant.len() + apres.len() + 3);
-        ids.push(self.debut as i64);
-        ids.extend(avant.iter().map(|&i| i as i64));
-        ids.push(self.masque as i64);
-        ids.extend(apres.iter().map(|&i| i as i64));
-        ids.push(self.fin as i64);
         let jetons_mots: Vec<Option<u32>> = q
             .mots
             .iter()
             .map(|m| self.jeton_mot(m))
             .collect::<Result<_, _>>()?;
+        let ligne = &self.passer(&avant, &[self.masque], &apres)?[0];
+        Ok(jetons_mots
+            .iter()
+            .map(|j| j.map(|j| ligne[j as usize]))
+            .collect())
+    }
+
+    /// Un passage du modèle sur `avant + milieu + apres` : log-probabilités de tout le
+    /// vocabulaire à chaque place de `milieu`.
+    fn passer(
+        &mut self,
+        avant: &[u32],
+        milieu: &[u32],
+        apres: &[u32],
+    ) -> Result<Vec<Vec<f32>>, String> {
+        let ids: Vec<i64> = std::iter::once(&self.debut)
+            .chain(avant)
+            .chain(milieu)
+            .chain(apres)
+            .chain(std::iter::once(&self.fin))
+            .map(|&i| i as i64)
+            .collect();
+        let premiere = avant.len() + 1;
         let n = ids.len();
         let entree = Tensor::from_array(([1usize, n], ids)).map_err(|e| e.to_string())?;
         let attention =
@@ -340,16 +375,172 @@ impl Moteur {
             .try_extract_tensor::<f32>()
             .map_err(|e| e.to_string())?;
         let vocab = forme[2] as usize;
-        let ligne = &logits[position * vocab..(position + 1) * vocab];
-        // Log-softmax de la ligne du masque.
-        let max = ligne.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-        let somme: f32 = ligne.iter().map(|x| (x - max).exp()).sum();
-        let norme = max + somme.ln();
-        Ok(jetons_mots
-            .iter()
-            .map(|j| j.map(|j| ligne[j as usize] - norme))
+        Ok((premiere..premiere + milieu.len())
+            .map(|position| {
+                let ligne = &logits[position * vocab..(position + 1) * vocab];
+                // Log-softmax de la ligne.
+                let max = ligne.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
+                let somme: f32 = ligne.iter().map(|x| (x - max).exp()).sum();
+                let norme = max + somme.ln();
+                ligne.iter().map(|x| x - norme).collect()
+            })
             .collect())
     }
+
+    /// Jetons d'un mot à sa place : après une apostrophe, il ne commence pas par une espace.
+    fn jetons_en_place(&self, mot: &str, colle: bool) -> Result<Vec<u32>, String> {
+        if !colle {
+            return self.coder(&format!(" {mot}"));
+        }
+        let prefixe = self.coder("a'")?.len();
+        Ok(self.coder(&format!("a'{mot}"))?.split_off(prefixe))
+    }
+
+    fn accorder(&mut self, q: &QuestionAccord) -> Result<Option<ReponseAccord>, String> {
+        if q.mots.len() < 2 || q.mots.len() != q.traits.len() {
+            return Ok(None);
+        }
+        let colle = q.avant.ends_with(['\'', '’']);
+        let mut avant = self.coder(q.avant.trim_end())?;
+        let mut apres = self.coder(&q.apres)?;
+        if avant.len() > JETONS_MAX_ACCORD {
+            avant.drain(..avant.len() - JETONS_MAX_ACCORD);
+        }
+        apres.truncate(JETONS_MAX_ACCORD);
+        let ligne = self.passer(&avant, &[self.masque], &apres)?.remove(0);
+
+        // 1. L'accord attendu à cette place.
+        let accords: Vec<(f32, f32)> = q.traits[1..]
+            .iter()
+            .map(|&t| ecart_accord(&ligne, TRAITS, q.traits[0], t))
+            .collect();
+        if accords.iter().all(|a| a.0 < ACCORD_MIN) {
+            return Ok(None);
+        }
+
+        // 2. La forme du mot. Un mot en plusieurs jetons demande un passage de plus : le début
+        // commun aux formes reste visible, la suite est masquée.
+        let formes: Vec<Vec<u32>> = q
+            .mots
+            .iter()
+            .map(|m| self.jetons_en_place(m, colle))
+            .collect::<Result<_, _>>()?;
+        if formes.iter().any(Vec::is_empty) {
+            return Ok(None);
+        }
+        let entier = formes.iter().all(|f| f.len() == 1);
+        let notes: Vec<f32> = if entier {
+            formes.iter().map(|f| ligne[f[0] as usize]).collect()
+        } else {
+            let commun = debut_commun(&formes);
+            let debut = formes[0][..commun].to_vec();
+            let mut passages: HashMap<usize, Vec<Vec<f32>>> = HashMap::new();
+            let mut notes = Vec::with_capacity(formes.len());
+            for f in &formes {
+                let reste = &f[commun..];
+                if let Entry::Vacant(place) = passages.entry(reste.len()) {
+                    let mut milieu = debut.clone();
+                    milieu.extend(std::iter::repeat_n(self.masque, reste.len()));
+                    let mut lignes = self.passer(&avant, &milieu, &apres)?;
+                    place.insert(lignes.split_off(commun));
+                }
+                let lignes = &passages[&reste.len()];
+                notes.push(reste.iter().zip(lignes).map(|(&j, l)| l[j as usize]).sum());
+            }
+            notes
+        };
+        Ok(Some(ReponseAccord {
+            entier,
+            formes: accords
+                .iter()
+                .zip(&notes[1..])
+                .map(|(&(accord, masse), note)| (note - notes[0], accord, masse))
+                .collect(),
+        }))
+    }
+}
+
+/// Nombre de premiers jetons communs à toutes les formes (chacune garde au moins un jeton).
+fn debut_commun(formes: &[Vec<u32>]) -> usize {
+    let max = formes.iter().map(Vec::len).min().unwrap_or(1) - 1;
+    (0..max)
+        .take_while(|&k| formes.iter().all(|f| f[k] == formes[0][k]))
+        .count()
+}
+
+/// Écart entre l'accord d'une autre forme et celui du mot écrit, et la probabilité totale des
+/// mots comptés. Un mot à la fois nom et adjectif garde le plus prudent des deux calculs.
+fn ecart_accord(ligne: &[f32], vocabulaire: &[u8], ecrit: u8, autre: u8) -> (f32, f32) {
+    let mut resultat: Option<(f32, f32)> = None;
+    for decalage in [0, 4] {
+        let (e, a) = ((ecrit >> decalage) & 15, (autre >> decalage) & 15);
+        let (seul_autre, seul_ecrit) = (a & !e, e & !a);
+        if e == 0 || a == 0 || seul_autre == 0 || seul_ecrit == 0 {
+            continue;
+        }
+        let (mut pour, mut contre) = (0f32, 0f32);
+        for (log, t) in ligne.iter().zip(vocabulaire) {
+            let t = t >> decalage;
+            match (t & seul_autre != 0, t & seul_ecrit != 0) {
+                (true, false) => pour += log.exp(),
+                (false, true) => contre += log.exp(),
+                _ => {}
+            }
+        }
+        let ecart = (pour + 1e-7).ln() - (contre + 1e-7).ln();
+        if resultat.is_none_or(|(r, _)| ecart < r) {
+            resultat = Some((ecart, pour + contre));
+        }
+    }
+    resultat.unwrap_or((-9.0, 0.0))
+}
+
+/// Un mot à vérifier : `mots[0]` est écrit dans le texte, les suivants sont ses autres formes.
+#[derive(Deserialize)]
+pub struct QuestionAccord {
+    avant: String,
+    apres: String,
+    mots: Vec<String>,
+    /// Accords possibles de chaque mot, codés comme `TRAITS`.
+    traits: Vec<u8>,
+}
+
+#[derive(Serialize)]
+pub struct ReponseAccord {
+    /// Chaque forme est un seul jeton : comparaison plus sûre.
+    entier: bool,
+    /// Pour chaque autre forme : écart sur le mot, écart sur l'accord, probabilité comptée.
+    formes: Vec<(f32, f32, f32)>,
+}
+
+/// Vérifie des accords ; `None` quand rien ne contredit le mot écrit.
+#[tauri::command]
+pub async fn modele_accords(
+    app: AppHandle,
+    questions: Vec<QuestionAccord>,
+) -> Result<Vec<Option<ReponseAccord>>, String> {
+    avec_moteur(app, move |m| {
+        questions.iter().map(|q| m.accorder(q)).collect()
+    })
+    .await
+}
+
+/// Exécute `travail` hors du fil de l'interface, modèle chargé (à la première demande).
+async fn avec_moteur<T: Send + 'static>(
+    app: AppHandle,
+    travail: impl FnOnce(&mut Moteur) -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let d = dossier(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let etat = app.state::<EtatModele>();
+        let mut garde = etat.0.lock().unwrap();
+        if garde.is_none() {
+            *garde = Some(charger(&d)?);
+        }
+        travail(garde.as_mut().unwrap())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Répond à une série de questions (chargement du modèle à la première).
@@ -358,18 +549,10 @@ pub async fn modele_comparer(
     app: AppHandle,
     questions: Vec<Question>,
 ) -> Result<Vec<Vec<Option<f32>>>, String> {
-    let d = dossier(&app)?;
-    tauri::async_runtime::spawn_blocking(move || {
-        let etat = app.state::<EtatModele>();
-        let mut garde = etat.0.lock().unwrap();
-        if garde.is_none() {
-            *garde = Some(charger(&d)?);
-        }
-        let moteur = garde.as_mut().unwrap();
-        questions.iter().map(|q| moteur.repondre(q)).collect()
+    avec_moteur(app, move |m| {
+        questions.iter().map(|q| m.repondre(q)).collect()
     })
     .await
-    .map_err(|e| e.to_string())?
 }
 
 #[cfg(test)]
@@ -390,6 +573,53 @@ mod tests {
         let r = m.repondre(&q).unwrap();
         let (et, est) = (r[0].unwrap(), r[1].unwrap());
         assert!(est - et > 5.0, "et {et}, est {est}");
+    }
+
+    /// Notes de référence du test (questions et réponses calculées en Python) :
+    /// `MODELE_ESSAI=<dossier> ACCORDS_ESSAI=<questions.json> cargo test --release -- --ignored accords_vrais`.
+    /// Écrit les réponses à côté, dans `<questions.json>.rust.json`.
+    #[test]
+    #[ignore]
+    fn accords_vrais() {
+        let d = PathBuf::from(std::env::var("MODELE_ESSAI").expect("MODELE_ESSAI"));
+        let mut m = charger(&d).unwrap();
+        let q = QuestionAccord {
+            avant: "La troisième".into(),
+            apres: " de la série Lakers-Celtics a attiré du monde.".into(),
+            mots: vec!["rencontres".into(), "rencontre".into()],
+            traits: vec![8 << 4, 2 << 4],
+        };
+        let r = m.accorder(&q).unwrap().expect("accord");
+        assert!(r.formes[0].0 > 2.0 && r.formes[0].1 > 2.0, "{:?}", r.formes);
+        if let Ok(f) = std::env::var("ACCORDS_ESSAI") {
+            let qs: Vec<QuestionAccord> =
+                serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
+            let t = std::time::Instant::now();
+            let r: Vec<_> = qs.iter().map(|q| m.accorder(q).unwrap()).collect();
+            println!("{} questions en {:?}", qs.len(), t.elapsed());
+            fs::write(format!("{f}.rust.json"), serde_json::to_string(&r).unwrap()).unwrap();
+        }
+    }
+
+    #[test]
+    fn accord_attendu() {
+        // Vocabulaire : adjectif ms, adjectif fs, nom ms, adjectif ms ou fs.
+        let voc = [1u8, 2, 1 << 4, 3];
+        let ligne = [0.1f32.ln(), 0.6f32.ln(), 0.2f32.ln(), 0.1f32.ln()];
+        let (e, p) = ecart_accord(&ligne, &voc, 1, 2);
+        assert!((e - 6f32.ln()).abs() < 1e-3 && (p - 0.7).abs() < 1e-3);
+        // Rien à comparer : même accord, ou mot sans traits.
+        assert_eq!(ecart_accord(&ligne, &voc, 1, 1).0, -9.0);
+        assert_eq!(ecart_accord(&ligne, &voc, 0, 2).0, -9.0);
+        assert_eq!(debut_commun(&[vec![5, 6, 7], vec![5, 6, 8, 9]]), 2);
+        assert_eq!(debut_commun(&[vec![5], vec![5, 6]]), 0);
+    }
+
+    #[test]
+    fn traits_du_vocabulaire() {
+        // Un octet par jeton du modèle figé.
+        assert_eq!(TRAITS.len(), 32_005);
+        assert!(TRAITS.iter().filter(|&&t| t != 0).count() > 10_000);
     }
 
     #[test]

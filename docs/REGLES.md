@@ -20,7 +20,7 @@ Moteurs :
 - **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 20 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
-- **Modèle des homophones (option)** (`src/lib/correction/homophones-modele.ts`) : 1 règle.
+- **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts et accords-modele.ts`) : 2 règles.
 
 ## a ou à
 
@@ -100,6 +100,9 @@ Moteurs :
 | « un certains » pour « un certain » `virgule_un_certain` | regles | Un titre utilisé dans un certains nombre d'Églises. | 2 (2 bien corrigées) | 0 | 0 |
 | Pluriel du nom après « les », « des », « deux »… et « toute » devant un nom féminin `virgule_accord_nom` | phrase | Les participant au conseil sont venus. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord de l'adjectif ou du participe avec le nom juste avant (une ville située) `virgule_accord_adjectif` | phrase | Il s'est caché dans une maison construit en 1900. | 1 (1 bien corrigée) | 0 | 4 |
+| Accord que le modèle de langue juge improbable dans la phrase `modele_accords` | modele | Ce problème peut se résoudre de deux manière. | voir note | voir note | voir note |
+
+- `modele_accords` : WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes.
 
 ## Accord du verbe avec son sujet
 

@@ -46,7 +46,7 @@
     if (section === "correction" && (lt.demarrage_auto || lt.ngrammes)) void detecterLT();
   });
 
-  // Modèle des homophones : état du téléchargement.
+  // Modèle de langue : état du téléchargement.
   let infosModele = $state<InfosModele | null>(null);
   let avanceModele = $state<number | null>(null);
   let erreurModele = $state("");
@@ -361,7 +361,7 @@
           <p class="aide">Utile pour un texte destiné à l'impression ; inutile dans un message courant.</p>
         </section>
         <section>
-          <h3>Homophones (modèle de langue)</h3>
+          <h3>Homophones et accords (modèle de langue)</h3>
           {#if infosModele?.installe}
             <label class="case">
               <input
@@ -369,7 +369,7 @@
                 checked={r.modele_homophones}
                 onchange={(e) => modifier(() => configuration.modifier({ modele_homophones: e.currentTarget.checked }))}
               />
-              Trancher et/est, a/à, ou/où, son/sont, on/ont, ce/se et ces/ses avec le modèle
+              Trancher les homophones (et/est, a/à, ces/ses…) et vérifier les accords avec le modèle
             </label>
             <button class="lien" onclick={retirerModele}>Supprimer le modèle du disque</button>
           {:else if avanceModele !== null}
@@ -383,8 +383,9 @@
           {#if erreurModele}<p class="aide erreur">{erreurModele}</p>{/if}
           <p class="aide">
             Facultatif. CamemBERT (Inria, licence MIT) lit la phrase et dit quelle orthographe y convient : « Le paracétamol
-            et stable » → « est ». Il ne réécrit rien et tourne sur ce PC, sans Internet une fois téléchargé. Il double
-            presque la détection de ces fautes, pour moins d'une fausse alerte sur 10 000 mots.
+            et stable » → « est », « de deux manière » → « manières ». Il ne réécrit rien et tourne sur ce PC, sans Internet
+            une fois téléchargé. Il double presque la détection des homophones. Un accord qu'il est seul à voir est signalé
+            « à vérifier », jamais corrigé d'office ; sur un long texte, les accords s'affichent au fur et à mesure.
           </p>
         </section>
         <section>

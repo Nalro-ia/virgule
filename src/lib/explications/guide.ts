@@ -378,7 +378,7 @@ const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
   { fiche: "et-est", regle: /^(?:ngrammes|modele_homophones)$/, extrait: /^(et|est)$/i },
   { fiche: "tout", regle: /^ngrammes$/, extrait: /^tou(t|s|te|tes)$/i },
   { fiche: "ppas-infinitif", regle: /^ngrammes$/, extrait: /(é|ée|és|ées|er)$/i },
-  { fiche: "gn", regle: /^ngrammes$/ },
+  { fiche: "gn", regle: /^(?:ngrammes|modele_accords)$/ },
   { fiche: "quand-quant", regle: /quant_quand/ },
   { fiche: "quel-que", regle: /quel_que/ },
   { fiche: "mais-mes", regle: /mai_mais/ },
