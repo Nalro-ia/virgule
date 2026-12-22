@@ -60,8 +60,8 @@ const REGLES_PHRASE: EntreeCatalogue[] = [
     moteur: "phrase",
     fiche: "et-est",
     exemples: {
-      fautes: ["Le paracétamol et stable dans l'eau, mais sa stabilité diminue.", "Celle-ci et cependant retirée en 2016.", "Le gouvernement qui y et instauré est une monarchie."],
-      justes: ["Le chat noir et blanc.", "Mika Häkkinen et Gerhard Berger sont quatrième et cinquième.", "Le comte et général originaire du Wurtemberg."],
+      fautes: ["Le paracétamol et stable dans l'eau, mais sa stabilité diminue.", "Celle-ci et cependant retirée en 2016.", "Le gouvernement qui y et instauré est une monarchie.", "Le plafond de la chapelle et entièrement peint à la main."],
+      justes: ["Le chat noir et blanc.", "Une maison simple et toujours propre.", "Mika Häkkinen et Gerhard Berger sont quatrième et cinquième.", "Le comte et général originaire du Wurtemberg."],
     },
   },
   {
@@ -119,7 +119,7 @@ const REGLES_PHRASE: EntreeCatalogue[] = [
     famille: "grammaire",
     moteur: "phrase",
     fiche: "a-a",
-    exemples: { fautes: ["La série de Boston à en effet été interrompue en 1967."], justes: ["La série de Boston a en effet été interrompue en 1967.", "Il pense à l'été prochain."] },
+    exemples: { fautes: ["La série de Boston à en effet été interrompue en 1967."], justes: ["Il songe à sans cesse voyager.", "La série de Boston a en effet été interrompue en 1967.", "Il pense à l'été prochain."] },
   },
   {
     id: "virgule_verbe_ou",
@@ -128,7 +128,7 @@ const REGLES_PHRASE: EntreeCatalogue[] = [
     moteur: "phrase",
     fiche: "ou-ou",
     exemples: {
-      fautes: ["Les édits doivent être appliqués par le maire où majordome du palais."],
+      fautes: ["Les édits doivent être appliqués par le maire où majordome du palais.", "Il hésite entre le train où la voiture."],
       justes: ["La ville où il habite est belle.", "Un lieu où dormir.", "On ne sait où exactement.", "Par exemple une chaise symbolisera pour un petit chien une place où s'asseoir.", "Elle n'est pas pressée d'aller à Bath où son père et sa sœur ont décidé de vivre."],
     },
   },
@@ -149,7 +149,7 @@ const REGLES_PHRASE: EntreeCatalogue[] = [
     famille: "grammaire",
     moteur: "phrase",
     fiche: "ces-ses-cest",
-    exemples: { fautes: ["On se reverra un de ses jours."], justes: ["Ses derniers jours furent calmes.", "Il a rangé ses affaires."] },
+    exemples: { fautes: ["On se reverra un de ses jours."], justes: ["Ses derniers jours furent calmes.", "Il a pris un de ses jours de congé.", "Il a rangé ses affaires."] },
   },
   {
     id: "virgule_accord_sujet",
@@ -162,9 +162,11 @@ const REGLES_PHRASE: EntreeCatalogue[] = [
         "La même année, une nouvelle équipe de hockey est implanté à Montréal.",
         "En 1664, un sixième autel, consacré aux trois rois, est consacrée sur le jubé.",
         "Une prudence accrue doit être exercé chez les patients.",
+        "La grange de mon voisin, près du bois, est vendu.",
       ],
       justes: [
         "Alexis et son épouse sont alors emprisonnés.",
+        "Le matin, dans la cour, est posée une échelle.",
         "Le portrait ainsi que les lettres du nom sont réalisés à la peinture.",
         "Une centaine d'étalons était concernée.",
         "Dans la péninsule, l'infime fraction du continent occupée par des plantes a été multipliée par 14.",

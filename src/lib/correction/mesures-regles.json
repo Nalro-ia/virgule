@@ -2,8 +2,8 @@
   "date": "2026-12-22",
   "sources": {
     "corpus": {
-      "fautes": 604,
-      "correctes": 545
+      "fautes": 614,
+      "correctes": 561
     },
     "wikipedia": {
       "phrases": 51255
@@ -882,8 +882,8 @@
     },
     "virgule_verbe_et": {
       "corpus": {
-        "trouvees": 2,
-        "corrigees": 2,
+        "trouvees": 7,
+        "corrigees": 7,
         "fausses": 0
       },
       "wikipedia": {
@@ -942,8 +942,8 @@
     },
     "virgule_verbe_a_ete": {
       "corpus": {
-        "trouvees": 1,
-        "corrigees": 1,
+        "trouvees": 3,
+        "corrigees": 3,
         "fausses": 0
       },
       "wikipedia": {
@@ -952,8 +952,8 @@
     },
     "virgule_verbe_ou": {
       "corpus": {
-        "trouvees": 1,
-        "corrigees": 1,
+        "trouvees": 4,
+        "corrigees": 4,
         "fausses": 0
       },
       "wikipedia": {
@@ -972,8 +972,8 @@
     },
     "virgule_ses_ces": {
       "corpus": {
-        "trouvees": 1,
-        "corrigees": 1,
+        "trouvees": 3,
+        "corrigees": 3,
         "fausses": 0
       },
       "wikipedia": {
@@ -982,12 +982,12 @@
     },
     "virgule_accord_sujet": {
       "corpus": {
-        "trouvees": 1,
-        "corrigees": 1,
+        "trouvees": 3,
+        "corrigees": 3,
         "fausses": 0
       },
       "wikipedia": {
-        "alertes": 10
+        "alertes": 11
       }
     },
     "virgule_repetition": {

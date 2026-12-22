@@ -48,6 +48,9 @@ var VirguleGrammalecte = (function () {
     gc_engine.setOptions(options(reglages));
   }
 
+  // Un sujet placé après le participe (« est nommé un président »), pas « une première fois ».
+  const SUJET_APRES = /^ (?:un|une|des) (?!(?:\p{L}+ )?fois(?!\p{L}))/u;
+
   /**
    * Analyse un paragraphe. Chaque erreur : positions dans le paragraphe, type de règle
    * Grammalecte (converti en famille par l'interface), identifiant de règle, message,
@@ -58,6 +61,13 @@ var VirguleGrammalecte = (function () {
     for (const e of gc_engine.parse(texte, "FR", false, null, false)) {
       // « deux cent un visiteurs » : « un » fait partie d'un nombre, le nom reste au pluriel.
       if (/^g3__gn_un_/.test(e.sRuleId) && /(?:vingt|trente|quarante|cinquante|soixante|cent|mille)(?:-| et | )un[e]?\s+$/i.test(texte.slice(0, e.nStart))) continue;
+      if (/^gv1__ppas_sujet_être_accord/.test(e.sRuleId)) {
+        const apres = texte.slice(e.nEnd);
+        // « Le Canada est partie à la convention » : « être partie à », sans accord.
+        if (texte.slice(e.nStart, e.nEnd).endsWith("partie") && /^ (?:au|aux|à (?:la|l['’]|ce|cet|cette|un|une)) ?(?:présente? )?(?:traités?|conventions?|accords?|contrat|protocole|pacte|procès|procédure|litige|instance|conflit)(?![\p{L}])/u.test(apres)) continue;
+        // « La même année est construit un pont » : après une date, le sujet suit le verbe.
+        if (SUJET_APRES.test(apres) && /(?:^|[\s'’])(?:année|semaine|journée|nuit|soirée|époque|décennie|saison)(?: \p{L}+)? (?:est|sont|était|étaient|fut|furent|sera|seront)(?: \p{L}+)? $/iu.test(texte.slice(0, e.nEnd).replace(/\S+$/, ""))) continue;
+      }
       let suggestions = e.aSuggestions || [];
       if (!stricte) {
         // « 1er », « XIXe », « 3e » sont justes ; seule la typographie soignée les veut
@@ -205,8 +215,11 @@ var VirguleGrammalecte = (function () {
       const accords = accordsParticipe(jetons[i].t);
       if (!accords.size) continue;
       // Ce mot doit être seulement un participe ou un adjectif (pas un nom : « est sorti »
-      // reste ambigu avec « la sortie »).
-      if (natures(jetons[i].t).some((d) => /^(?:nom|verbe)/.test(d))) continue;
+      // reste ambigu avec « la sortie »). Exception : un nom masculin singulier (« vendu »).
+      const lectures = natures(jetons[i].t);
+      if (lectures.some((d) => /^verbe/.test(d) || (/^nom/.test(d) && !/masculin singulier/.test(d)))) continue;
+      // « L'année suivante est nommé un nouveau président » : le sujet suit le verbe.
+      if (SUJET_APRES.test(texte.slice(jetons[i].fin)) || (lectures.some((d) => /^nom/.test(d)) && DETERMINANTS[bas(i + 1)] && !/^\d/.test(bas(i + 2)))) continue;
       // 2. Le groupe sujet, de droite à gauche : noms, adjectifs, déterminants, prépositions.
       let j = v - 1;
       while (j >= 0 && ADVERBES.has(bas(j)) && bas(j) !== "pas") j--;
@@ -232,7 +245,10 @@ var VirguleGrammalecte = (function () {
           while (c >= 0 && bas(c) !== "," && !/^[.;:!?«»"]$/.test(bas(c))) c--;
           const ouvre = bas(c + 1);
           const nette = /^(?:qui|dont|où|notamment|lequel|laquelle|lesquels|lesquelles)$/.test(ouvre) || natures(jetons[c + 1]?.t ?? "").some((d) => /participe/.test(d));
-          if (c > 0 && bas(c) === "," && c < j - 1 && nette && /\p{Ll}/u.test(bas(c - 1)) && natures(jetons[c - 1].t).some((d) => /^nom|adjectif/.test(d))) {
+          // « , près du lac, » : un complément de lieu, sauf si le sujet suit le verbe
+          // (« Le matin, dans la cuisine, est posée une table »).
+          const lieu = /^(?:près|loin|dans|sur|sous|devant|derrière|face|chez|au|à|en)$/.test(ouvre) && !DETERMINANTS[bas(i + 1)];
+          if (c > 0 && bas(c) === "," && c < j - 1 && (nette || lieu) && /\p{Ll}/u.test(bas(c - 1)) && natures(jetons[c - 1].t).some((d) => /^nom|adjectif/.test(d))) {
             j = c;
             continue;
           }
@@ -457,7 +473,8 @@ var VirguleGrammalecte = (function () {
       // 5. « La série à en effet été interrompue » → a : « à » devant « été ».
       if (b === "à") {
         let k = i + 1;
-        if (J[k]?.b === "en" && J[k + 1]?.b === "effet") k += 2;
+        const locution = `${J[k]?.b} ${J[k + 1]?.b}`;
+        if (/^(?:en effet|en fait|en partie|en outre|sans doute|sans cesse|de nouveau|à nouveau|bien sûr)$/.test(locution)) k += 2;
         while (k < J.length && k - i <= 3 && adverbeSeul(J[k].t)) k++;
         if (k > i + 1 && J[k]?.b === "été") signaler(J[i], "a", "virgule_verbe_a_ete", "Confusion : devant « été », c'est l'auxiliaire avoir « a » (« a été »), pas la préposition « à ».");
       }
@@ -479,10 +496,14 @@ var VirguleGrammalecte = (function () {
         const nomPur = (d) => /^nom/.test(d) && !/^nom, adjectif/.test(d);
         // « général », « demie » sont aussi « nom, adjectif » : seulement derrière un adverbe.
         const lu = (d) => /^(?:participe passé|adjectif)/.test(d) || (k > i + 1 && /^nom, adjectif/.test(d));
-        const attributSeul = /^\p{Ll}/u.test(w?.t ?? "") && nw.length > 0 && nw.some(lu) && nw.every((d) => lu(d) || (nomPur(d) && k > i + 1 && nw.some((x) => /^participe passé/.test(x))));
         const participe = nw.some((d) => /^participe passé/.test(d));
         const avant = J[i - 1];
         const na = avant ? natures(avant.t) : [];
+        // Derrière un adverbe : « propre » est aussi un nom, « peint » aussi un verbe. Le mot
+        // d'avant doit alors être seulement un nom (pas « une cuisine simple et toujours propre »).
+        const nomAvant = na.length > 0 && na.every((d) => /^nom,(?! adjectif)/.test(d) || (conjugue(d) && ARTICLES.has(J[i - 2]?.b)));
+        const lectureEnPlus = (d) => k > i + 1 && ((nomPur(d) && (participe || nomAvant)) || (conjugue(d) && nomAvant));
+        const attributSeul = /^\p{Ll}/u.test(w?.t ?? "") && nw.length > 0 && nw.some(lu) && nw.every((d) => lu(d) || lectureEnPlus(d));
         const avantOk = avant && (na.some((d) => /^nom/.test(d)) || (!na.length && /^\p{Lu}/u.test(avant.t))) && !na.some((d) => /participe/.test(d)) && !(na.every((d) => /adjectif/.test(d)) && !participe);
         // Un fragment entre guillemets (« un petit homme bossu et ratatiné ») n'est pas une phrase.
         const debutSujet = !/^[«"“]$/.test(J[a - 1]?.b ?? "") && ARTICLES.has(J[a].b) || (/^\p{Lu}/u.test(J[a].t) && !natures(J[a].t).length);
@@ -492,7 +513,7 @@ var VirguleGrammalecte = (function () {
         const pronomSujet = /^(?:celui-ci|celle-ci|celui-là|celle-là|cela|ceci|ça|elle|il|on)$/.test(avant?.b ?? "") || (avant?.b === "qui" || (/^(?:y|en)$/.test(avant?.b ?? "") && J[i - 2]?.b === "qui"));
         if (w && k <= z && attributSeul && pronomSujet && !nw.some((d) => /pluriel/.test(d) && !/invariable/.test(d))) {
           signaler(J[i], "est", "virgule_verbe_et", "Confusion : devant un participe ou un adjectif, après ce sujet, c'est le verbe être « est », pas la conjonction « et ».");
-        } else if (w && k <= z && attributSeul && avantOk && debutSujet && !participeAvant && aucunVerbe(a, z, -1) && !J.slice(a, i).some((x) => x.b === ",")) {
+        } else if (w && k <= z && attributSeul && avantOk && debutSujet && !participeAvant && aucunVerbe(a, z, k) && !J.slice(a, i).some((x) => x.b === ",")) {
           // Le nom principal du sujet doit s'accorder avec l'attribut (« Sa partie… alimentée »).
           let h = a + (ARTICLES.has(J[a].b) ? 1 : 0);
           while (h < i && !natures(J[h].t).some((d) => /^nom/.test(d))) h++;
@@ -577,12 +598,16 @@ var VirguleGrammalecte = (function () {
       }
       // « ses années-là », « ses derniers ont… », « un de ses jours » → ces.
       if (b === "ses") {
+        // Rien ne précise le nom : ni complément, ni adjectif.
+        const finTournure = (k) => !J[k] || (!/^(?:de|d'|du|des|à)$/.test(J[k].b) && !natures(J[k].t).some((d) => /adjectif|participe/.test(d)));
         const demonstratif =
           /-(?:ci|là)$/.test(suivant.b) ||
           (J[i + 2] && /-(?:ci|là)$/.test(J[i + 2].b) && natures(suivant.t).some((d) => /^adjectif|^nom, adjectif/.test(d)) && !natures(suivant.t).some((d) => /^nom,/.test(d))) ||
           (/^(?:derniers|dernières)$/.test(suivant.b) && J[i + 2] && (J[i + 2].b === "," || (verbeSur(J, i + 2) && !natures(J[i + 2].t).some((d) => /^nom|^adjectif/.test(d))))) ||
           (J[i + 2]?.b === "en" && J[i + 3]?.b === "question") ||
-          (J[i - 2]?.b === "un" && J[i - 1]?.b === "de" && suivant.b === "jours") ||
+          // « un de ces jours », « un de ces quatre », mais « un de ses jours de congé ».
+          (J[i - 2]?.b === "un" && J[i - 1]?.b === "de" && /^(?:jours|soirs|matins)$/.test(suivant.b) && finTournure(i + 2)) ||
+          (J[i - 2]?.b === "un" && J[i - 1]?.b === "de" && suivant.b === "quatre" && (!J[i + 2] || FIN_PHRASE.test(J[i + 2].b) || J[i + 2].b === "matins")) ||
           (J[i - 1]?.b === "par" && suivant.b === "temps");
         if (demonstratif) signaler(J[i], "ces", "virgule_ses_ces", "Confusion : pour désigner (« ces années-là », « ces derniers »), c'est le démonstratif « ces », pas le possessif « ses ».");
       }
@@ -590,6 +615,21 @@ var VirguleGrammalecte = (function () {
       // 8. « le maire où majordome » → ou : aucun verbe ne suit ce « où ».
       // Après « où » : ni déterminant, ni nombre, ni nom propre, qui ouvriraient le sujet d'une
       // relative dont le verbe vient plus loin (« où Michel Ange Doukas, un gouverneur, … »).
+      const avantOu = J[i - 1] ? natures(J[i - 1].t) : [];
+      if (J[i].t === "où" && avantOu.length > 0 && avantOu.every((d) => /^nom|adjectif/.test(d))) {
+        // Le reste de la phrase, sans virgule, jusqu'à un vrai point.
+        let z = i;
+        while (z < J.length - 1 && !FIN_PHRASE.test(J[z + 1].b)) z++;
+        const reste = J.slice(i + 1, z + 1);
+        const clos = (!J[z + 1] || /^[.?!;]$/.test(J[z + 1].b)) && reste.length > 0;
+        const nomSeul = (x) => /^\p{Ll}/u.test(x.t) && natures(x.t).some((d) => /^nom/.test(d));
+        const adjectifSeul = (x) => natures(x.t).length > 0 && natures(x.t).every((d) => /^adjectif/.test(d));
+        // « le thé où le café. » : un groupe nominal entier, et rien qui puisse être un verbe.
+        const groupe = ARTICLES.has(suivant.b) && ARTICLES.has(J[i - 2]?.b) && reste.length >= 2 && nomSeul(reste[1]) && reste.slice(2).every(adjectifSeul);
+        // « par chèque où carte bancaire. » : « carte » serait un verbe sans sujet.
+        const nomNu = PREPOSITIONS.has(J[i - 2]?.b) && nomSeul(suivant) && natures(suivant.t).some(conjugue) && reste.slice(1).every(adjectifSeul);
+        if (clos && (groupe || nomNu)) signaler(J[i], "ou", "virgule_verbe_ou", "Confusion : aucun verbe ne suit ; pour une alternative, c'est « ou » sans accent (« le maire ou le majordome »).");
+      }
       const ouvreSujet = ARTICLES.has(suivant.b) || /^\p{N}/u.test(suivant.t) || /^\p{Lu}/u.test(suivant.t) || /^(?:et|ou|l'|que|qu')$/.test(suivant.b);
       if (J[i].t === "où" && !ouvreSujet && !/^(?:d'|là|par|partout|importe|jusqu')$/.test(J[i - 1]?.b ?? "")) {
         let z = i + 1;

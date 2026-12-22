@@ -8,7 +8,7 @@ La liste de référence est `src/lib/correction/catalogue.ts` ; un test refuse u
 sans fiche, sans exemples ou sans mesure.
 
 Mesure du 2026-12-22 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
-- **Corpus** : les 604 fautes et 545 phrases correctes de `tests/corpus`.
+- **Corpus** : les 614 fautes et 561 phrases correctes de `tests/corpus`.
   « Trouvées » : la règle touche la faute ; « bien corrigées » : sa suggestion donne la phrase
   attendue ; « fausses » : alertes sur les phrases correctes.
 - **Wikipédia** : alertes sur 51 255 phrases d'articles (hors du dépôt).
@@ -32,7 +32,7 @@ Moteurs :
 | « a » pour « à » après un verbe de mouvement `virgule_a_mouvement` | regles | Il est parti a la plage. | 1 (1 bien corrigée) | 0 | 0 |
 | « à lieu » pour « a lieu » `virgule_a_lieu` | regles | La commémoration à lieu le 10e jour. | 2 (2 bien corrigées) | 0 | 0 |
 | « a » pour « à » quand la phrase a déjà son verbe `virgule_verbe_a` | phrase | Détroit termine la saison de manière catastrophique a la dernière place. | 1 (1 bien corrigée) | 0 | 2 |
-| « à été » pour « a été » `virgule_verbe_a_ete` | phrase | La série de Boston à en effet été interrompue en 1967. | 1 (1 bien corrigée) | 0 | 0 |
+| « à été » pour « a été » `virgule_verbe_a_ete` | phrase | La série de Boston à en effet été interrompue en 1967. | 3 (3 bien corrigées) | 0 | 0 |
 
 ## ou ou où
 
@@ -41,7 +41,7 @@ Moteurs :
 | « ou » pour « où » (lieu, moment, question) `virgule_ou_relatif` | regles | Dis-moi ou tu vas. | 4 (4 bien corrigées) | 0 | 0 |
 | « où » pour « ou » (choix) `virgule_ou_choix` | regles | Entre 1898 et 1905 où 1906. | 2 (2 bien corrigées) | 0 | 0 |
 | « ou » pour « où » dans une locution (dans la mesure où…) `virgule_ou_lieu` | regles | Dans la mesure ou un des thèmes est la liberté. | 1 (1 bien corrigée) | 0 | 0 |
-| « où » pour « ou » quand aucun verbe ne suit `virgule_verbe_ou` | phrase | Les édits doivent être appliqués par le maire où majordome du palais. | 1 (1 bien corrigée) | 0 | 0 |
+| « où » pour « ou » quand aucun verbe ne suit `virgule_verbe_ou` | phrase | Les édits doivent être appliqués par le maire où majordome du palais. | 4 (4 bien corrigées) | 0 | 0 |
 
 ## on ou ont
 
@@ -61,7 +61,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « ces » pour « ses » dans les tournures figées (ses chances, à ses débuts) `virgule_ces_ses` | phrase | Le joueur augmentera ces chances de succès. | 2 (2 bien corrigées) | 0 | 0 |
-| « ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers) `virgule_ses_ces` | phrase | On se reverra un de ses jours. | 1 (1 bien corrigée) | 0 | 0 |
+| « ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers) `virgule_ses_ces` | phrase | On se reverra un de ses jours. | 3 (3 bien corrigées) | 0 | 0 |
 
 ## ce ou se
 
@@ -113,7 +113,7 @@ Moteurs :
 | « et » pour « est » après un pronom sujet `virgule_et_est` | regles | Elle et repartie aussitôt. | 1 (1 bien corrigée) | 0 | 0 |
 | « et » pour « est » après un nom sujet `virgule_et_est_sujet` | regles | La mission et profondément liée à la foi. | 1 (1 bien corrigée) | 0 | 0 |
 | « est » pour « et » dans « entre… et… » `virgule_et_entre` | regles | Son altitude varie entre 320 est 790 mètres. | 2 (2 bien corrigées) | 0 | 0 |
-| « et » pour « est » quand la phrase n'a pas d'autre verbe `virgule_verbe_et` | phrase | Le paracétamol et stable dans l'eau, mais sa stabilité diminue. | 2 (2 bien corrigées) | 0 | 0 |
+| « et » pour « est » quand la phrase n'a pas d'autre verbe `virgule_verbe_et` | phrase | Le paracétamol et stable dans l'eau, mais sa stabilité diminue. | 7 (7 bien corrigées) | 0 | 0 |
 | « est » pour « et » quand la proposition a déjà son verbe `virgule_verbe_est` | phrase | Plusieurs pays, notamment les États-Unis, les Pays-Bas, l'Allemagne est le Royaume-Uni. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## plutôt ou plus tôt
@@ -206,7 +206,7 @@ Moteurs :
 | « prisent » pour « prises » `virgule_prisent` | regles | Les décisions prisent hier. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord avec « … et moi sommes » `virgule_et_moi_sommes` | regles | Mes amis et moi sommes allé au concert. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord du participe avec un sujet féminin (a été créée) `virgule_ppas_sujet_feminin` | regles | La Coupe de Croatie de football a été créé en 1941. | 1 (1 bien corrigée) | 0 | 1 |
-| Accord du participe avec un sujet éloigné du verbe être `virgule_accord_sujet` | phrase | La même année, une nouvelle équipe de hockey est implanté à Montréal. | 1 (1 bien corrigée) | 0 | 10 |
+| Accord du participe avec un sujet éloigné du verbe être `virgule_accord_sujet` | phrase | La même année, une nouvelle équipe de hockey est implanté à Montréal. | 3 (3 bien corrigées) | 0 | 11 |
 
 ## Participe passé avec avoir
 

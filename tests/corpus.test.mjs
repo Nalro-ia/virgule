@@ -49,7 +49,7 @@ test("corpus externe n° 3 (sans LanguageTool)", () => {
 
 test("corpus de surveillance des règles", () => {
   const r = mesurer("toutes", "regles");
-  assert.ok(r.tauxDetection >= 0.87, `détection ${r.tauxDetection} < 0.87`);
+  assert.ok(r.tauxDetection >= 0.97, `détection ${r.tauxDetection} < 0.97`);
   assert.equal(r.faussesAlertes.length, 0, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
 });
 

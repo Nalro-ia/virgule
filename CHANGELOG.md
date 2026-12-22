@@ -9,6 +9,14 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Corrigé
+- Fautes qui passaient à travers : « Ce tableau **et** entièrement peint » (est), « La
+  lettre **à** sans doute été perdue » (a), « par chèque **où** carte bancaire » et « entre
+  le thé **où** le café » (ou), « un de **ses** soirs » (ces), « La maison…, près du lac, est
+  **vendu** » (vendue).
+- Fausses alertes retirées : « un de ses jours de congé », « La même année est construit un
+  pont » (le sujet suit le verbe), « Le Canada est partie à la convention ».
+
 ## [1.5.0] — 2026-12-22
 
 ### Ajouté

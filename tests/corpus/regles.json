@@ -365,6 +365,66 @@
       "phrase": "Le musée est petit, mais ont trouve des merveilles.",
       "fragment": "ont",
       "correction": "on"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le bureau de mon frère et toujours calme.",
+      "fragment": "et",
+      "correction": "est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le portail et soigneusement repeint chaque printemps.",
+      "fragment": "et",
+      "correction": "est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le dossier à de nouveau été refusé.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Tu préfères la tarte où le gâteau ?",
+      "fragment": "où",
+      "correction": "ou"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je passerai te voir un de ses quatre.",
+      "fragment": "ses",
+      "correction": "ces"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La voiture de mon oncle, dans le garage, est réparé depuis hier.",
+      "fragment": "réparé",
+      "correction": "réparée"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La réponse est connu de tous.",
+      "fragment": "connu",
+      "correction": "connue"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Le garçon est partie au marché.",
+      "fragment": "partie",
+      "correction": "parti"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La salle est rénové une première fois en 1951.",
+      "fragment": "rénové",
+      "correction": "rénovée"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La porte de ma chambre et toujours fermée.",
+      "fragment": "et",
+      "correction": "est"
     }
   ],
   "correctes": [
@@ -425,6 +485,22 @@
     "On ne le reverra pas de sitôt.",
     "Nous partirons sitôt le matin levé.",
     "Les manteaux sont abîmés davantage.",
-    "Les gardes sont fatigués, mais ont trouvé la clé."
+    "Les gardes sont fatigués, mais ont trouvé la clé.",
+    "Une cuisine simple et toujours propre.",
+    "Le peintre arrive et repeint rapidement le mur.",
+    "Elle pense à sans cesse déménager.",
+    "Il hésite entre la ville où il est né et Paris.",
+    "Voici le café où la serveuse chante.",
+    "Le quartier où danse la foule reste éclairé.",
+    "Il a profité d'un de ses soirs de repos.",
+    "Un de ses jours de congé tombe lundi.",
+    "Un de ses quatre enfants est malade.",
+    "Le matin, dans la cuisine, est posée une table.",
+    "L'année suivante est nommé un nouveau président.",
+    "Le gouvernement est partie au traité.",
+    "Sa sœur, à Paris, est professeur.",
+    "La même année est construit un pont.",
+    "Le Canada est partie à la convention.",
+    "Le peintre de la chapelle et toujours fidèle ami arrive demain."
   ]
 }
