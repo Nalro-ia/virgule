@@ -103,6 +103,8 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 - **Explications** : chaque faute renvoie à une fiche du guide (la règle, un exemple
   juste, un exemple fautif) ; « Pourquoi ? » demande à l'IA d'expliquer la faute dans ta
   phrase.
+- **Dictionnaire hors ligne** (option, 32 Mo) : 358 000 mots avec définitions, exemples,
+  prononciation, étymologie et fréquence.
 - **Outils** : conjugueur, synonymes, analyse d'un mot, statistiques et lisibilité ;
   clic droit sur un mot du texte pour y accéder. Répétitions et phrases longues signalées.
 - **Détection renforcée** : des règles écrites pour Virgule complètent Grammalecte
@@ -182,3 +184,9 @@ un autre nom et le nom « Virgule » n'est pas cédé. Créé par Orlan (Nalro-I
 
 L'analyse repose sur [Grammalecte](https://grammalecte.net) d'Olivier R. (GPL v3),
 fourni tel quel dans `vendor/` (voir [vendor/PROVENANCE.md](vendor/PROVENANCE.md)).
+
+Le dictionnaire hors ligne, téléchargé à part, est tiré du
+[Wiktionnaire](https://fr.wiktionary.org) (ses contributeurs, extraction par
+[wiktextract](https://kaikki.org/frwiktionary/)) et de [Lexique 4](https://www.lexique.org)
+(B. New, C. Pallier et al.). Il est diffusé sous licence
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr), comme ses sources.

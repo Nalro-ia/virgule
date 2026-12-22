@@ -822,7 +822,7 @@
     </div>
     <nav aria-label="Modes">
       <button class="onglet" class:actif={mode === "correction"} aria-current={mode === "correction" ? "page" : undefined} onclick={() => (mode = "correction")}>Correction</button>
-      <button class="onglet" class:actif={mode === "outils"} aria-current={mode === "outils" ? "page" : undefined} onclick={() => (mode = "outils")} title="Conjugaison, synonymes, analyse, statistiques">Outils</button>
+      <button class="onglet" class:actif={mode === "outils"} aria-current={mode === "outils" ? "page" : undefined} onclick={() => (mode = "outils")} title="Définition, conjugaison, synonymes, analyse, statistiques">Outils</button>
       <button class="onglet" disabled title="Discussion avec l'IA : arrive plus tard">IA</button>
     </nav>
     <div class="droite">
@@ -1026,6 +1026,7 @@
     <div class="voile-menu" onclick={() => (menuMot = null)} oncontextmenu={(e) => { e.preventDefault(); menuMot = null; }}></div>
     <div class="menu-mot" role="menu" aria-label="Outils pour « {menuMot.mot} »" use:menuClavier style="left: {menuMot.x}px; top: {menuMot.y}px">
       <div class="menu-titre">{menuMot.mot}</div>
+      <button role="menuitem" onclick={() => ouvrirOutil("definition")}>Définition</button>
       <button role="menuitem" onclick={() => ouvrirOutil("synonymes")}>Synonymes</button>
       <button role="menuitem" onclick={() => ouvrirOutil("conjugaison")}>Conjuguer</button>
       <button role="menuitem" onclick={() => ouvrirOutil("mot")}>Analyser le mot</button>

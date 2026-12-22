@@ -22,3 +22,6 @@ Thumbs.db
 
 # Clés de signature des mises à jour : jamais dans le dépôt (elles vivent dans KeePass)
 *.key
+
+# Python (outils)
+__pycache__/

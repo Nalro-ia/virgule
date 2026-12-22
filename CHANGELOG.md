@@ -10,6 +10,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 ## [Non publié]
 
 ### Ajouté
+- Dictionnaire hors ligne (option, 32 Mo) : clic droit sur un mot → « Définition », ou
+  onglet Outils. 358 000 mots avec définitions, exemples, prononciation, étymologie,
+  synonymes, contraires et fréquence. Un verbe conjugué mène à son infinitif, et « ecole »
+  trouve « école ». Téléchargé à la demande (empreinte vérifiée), il marche ensuite sans
+  Internet. Sources : Wiktionnaire et Lexique 4 (CC BY-SA 4.0).
 - Catalogue des règles ([docs/REGLES.md](docs/REGLES.md)) : les 102 règles écrites pour
   Virgule, rangées par fiche du guide, chacune avec un exemple et sa précision mesurée
   seule (corpus du dépôt et 51 000 phrases de Wikipédia). Un test refuse une règle sans

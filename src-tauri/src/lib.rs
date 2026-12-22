@@ -6,6 +6,7 @@
 //! réglages. Toute la correction se fait dans l'interface (TypeScript et Grammalecte).
 
 mod demarrage;
+mod dictionnaire;
 pub mod extension;
 mod ia;
 mod languagetool;
@@ -352,6 +353,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(ia::EnCours::default())
         .manage(modele::EtatModele::default())
+        .manage(dictionnaire::EtatDictionnaire::default())
         .manage(extension::serveur::Attentes::default())
         .setup(|app| {
             let handle = app.handle().clone();
@@ -435,7 +437,11 @@ pub fn run() {
             modele::modele_telecharger,
             modele::modele_supprimer,
             modele::modele_liberer,
-            modele::modele_comparer
+            modele::modele_comparer,
+            dictionnaire::dictionnaire_etat,
+            dictionnaire::dictionnaire_telecharger,
+            dictionnaire::dictionnaire_supprimer,
+            dictionnaire::dictionnaire_chercher
         ])
         .build(tauri::generate_context!())
         .expect("Virgule n'a pas pu démarrer")

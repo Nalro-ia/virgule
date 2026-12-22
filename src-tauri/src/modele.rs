@@ -27,15 +27,15 @@ use tauri::{AppHandle, Manager, State};
 use tokenizers::{EncodeOptions, Tokenizer};
 
 /// Un fichier à télécharger, à une adresse figée : il ne peut pas changer sous nos pieds.
-struct Fichier {
-    url: &'static str,
+pub(crate) struct Fichier {
+    pub(crate) url: &'static str,
     /// Nom du fichier gardé sur le disque.
-    nom: &'static str,
+    pub(crate) nom: &'static str,
     /// Taille et empreinte de ce qui est téléchargé.
-    taille: u64,
-    sha256: &'static str,
+    pub(crate) taille: u64,
+    pub(crate) sha256: &'static str,
     /// Pour une archive : le fichier à en extraire, et sa taille.
-    extraire: Option<(&'static str, u64)>,
+    pub(crate) extraire: Option<(&'static str, u64)>,
 }
 
 impl Fichier {
@@ -102,8 +102,8 @@ fn installe_dans(d: &Path) -> bool {
 
 #[derive(Serialize)]
 pub struct InfosModele {
-    installe: bool,
-    taille_octets: u64,
+    pub(crate) installe: bool,
+    pub(crate) taille_octets: u64,
 }
 
 /// Le modèle est-il téléchargé ?
@@ -123,7 +123,7 @@ pub enum Progression {
     Erreur { message: String },
 }
 
-async fn telecharger_fichier(
+pub(crate) async fn telecharger_fichier(
     client: &reqwest::Client,
     f: &Fichier,
     d: &Path,

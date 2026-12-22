@@ -1,9 +1,12 @@
-<!-- Volet Outils : conjugueur, synonymes, analyse d'un mot, statistiques du texte. -->
+<!-- Volet Outils : dictionnaire, conjugueur, synonymes, analyse d'un mot, statistiques du texte. -->
 <script lang="ts">
   import type { Conjugaison, FormesConjugaison, SourceGrammalecte } from "$lib/correction/grammalecte.ts";
+  import { definir } from "$lib/dictionnaire/dictionnaire-client.ts";
+  import { frequence, nature, type Article } from "$lib/dictionnaire/dictionnaire.ts";
   import { statistiques } from "$lib/correction/style.ts";
+  import InstallerDictionnaire from "./InstallerDictionnaire.svelte";
 
-  export type Outil = "conjugaison" | "synonymes" | "mot" | "statistiques";
+  export type Outil = "definition" | "conjugaison" | "synonymes" | "mot" | "statistiques";
 
   interface Props {
     grammalecte: SourceGrammalecte;
@@ -18,6 +21,7 @@
   let { grammalecte, texte, outil = $bindable(), mot = $bindable(), onremplacer }: Props = $props();
 
   const OUTILS: { cle: Outil; libelle: string }[] = [
+    { cle: "definition", libelle: "Définition" },
     { cle: "conjugaison", libelle: "Conjugaison" },
     { cle: "synonymes", libelle: "Synonymes" },
     { cle: "mot", libelle: "Analyse" },
@@ -28,6 +32,9 @@
   let conjugaison = $state<Conjugaison | null>(null);
   let synonymes = $state<[string, string[]][]>([]);
   let analyse = $state<{ lemme: string; description: string }[]>([]);
+  let articles = $state<Article[]>([]);
+  /** Dictionnaire hors ligne téléchargé ? `null` tant qu'on ne sait pas. */
+  let dictionnaireInstalle = $state<boolean | null>(null);
   let chargement = $state(false);
   let erreur = $state("");
 
@@ -37,18 +44,27 @@
     const m = mot.trim();
     const o = outil;
     const f = { ...formes };
+    const installe = dictionnaireInstalle;
     if (o === "statistiques") return;
     erreur = "";
     if (!m) {
       conjugaison = null;
       synonymes = [];
       analyse = [];
+      articles = [];
       return;
     }
+    if (o === "definition" && !installe) return;
+    // Une réponse lente ne doit pas remplacer celle d'un mot tapé après.
+    let perime = false;
     chargement = true;
     const minuterie = setTimeout(async () => {
       try {
-        if (o === "conjugaison") conjugaison = await grammalecte.conjuguer(m, f);
+        if (o === "definition") {
+          const lemmes = (await grammalecte.analyserMot(m)).map((a) => a.lemme);
+          const trouves = await definir(m, lemmes);
+          if (!perime) articles = trouves;
+        } else if (o === "conjugaison") conjugaison = await grammalecte.conjuguer(m, f);
         else if (o === "synonymes") synonymes = await grammalecte.synonymes(m.toLowerCase());
         else analyse = await grammalecte.analyserMot(m);
       } catch (e) {
@@ -57,7 +73,10 @@
         chargement = false;
       }
     }, 150);
-    return () => clearTimeout(minuterie);
+    return () => {
+      perime = true;
+      clearTimeout(minuterie);
+    };
   });
 
   /** Groupes de temps du tableau de Grammalecte : [titre, clé du sous-titre, préfixe des formes]. */
@@ -93,6 +112,38 @@
   <div class="contenu">
     {#if erreur}
       <p class="vide">{erreur}</p>
+    {:else if outil === "definition"}
+      {#if !dictionnaireInstalle}
+        <InstallerDictionnaire bind:installe={dictionnaireInstalle} />
+      {:else if articles.length && mot.trim()}
+        {#each articles as a, i (i)}
+          <article>
+            <h3 class="verbe">{a.m}{#if a.p}<span class="prononciation">[{a.p}]</span>{/if}</h3>
+            <p class="info">{nature(a)}{frequence(a.f) ? ` · mot ${frequence(a.f)}` : ""}</p>
+            <ol class="sens">
+              {#each a.s as s}
+                <li>
+                  {#each s.t ?? [] as t}<span class="marque">{t}</span>{" "}{/each}{s.d}
+                  {#if s.x}<div class="exemple">« {s.x[0]} »{s.x[1] ? ` — ${s.x[1]}` : ""}</div>{/if}
+                </li>
+              {/each}
+            </ol>
+            {#each [["Synonymes", a.y], ["Contraires", a.a]] as const as [titre, liste]}
+              {#if liste}
+                <p class="lies"><b>{titre} :</b> {#each liste as v, j}{j ? ", " : ""}<button class="lien" onclick={() => (mot = v)}>{v}</button>{/each}</p>
+              {/if}
+            {/each}
+            {#if a.e}<p class="lies"><b>Origine :</b> {a.e}</p>{/if}
+          </article>
+        {/each}
+        <p class="info">
+          Wiktionnaire et Lexique 4, licence CC BY-SA 4.0. Page d'origine : fr.wiktionary.org/wiki/{articles[0].m.replace(/ /g, "_")}
+        </p>
+      {:else if mot.trim() && !chargement}
+        <p class="vide">« {mot.trim()} » n'est pas dans le dictionnaire.</p>
+      {:else if !mot.trim()}
+        <p class="vide">Écris un mot, ou fais un clic droit sur un mot du texte.</p>
+      {/if}
     {:else if outil === "conjugaison"}
       <div class="formes">
         <label><input type="checkbox" bind:checked={formes.negatif} /> négatif</label>
@@ -193,6 +244,7 @@
     gap: 10px;
     min-height: 0;
     flex: 1;
+    padding: 0 16px 16px;
   }
   .choix {
     display: flex;
@@ -241,6 +293,40 @@
   .verbe {
     margin: 10px 0 0;
     font-size: 18px;
+  }
+  .prononciation {
+    margin-left: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--texte-pale);
+  }
+  article + article {
+    border-top: 1px solid var(--bord);
+    margin-top: 12px;
+  }
+  .sens {
+    margin: 6px 0;
+    padding-left: 22px;
+    line-height: 1.5;
+  }
+  .sens li {
+    margin-bottom: 6px;
+  }
+  .marque {
+    border: 1px solid var(--bord);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-size: 11px;
+    color: var(--texte-doux);
+  }
+  .exemple {
+    color: var(--texte-pale);
+    font-style: italic;
+  }
+  .lies {
+    margin: 4px 0;
+    color: var(--texte-doux);
+    line-height: 1.5;
   }
   h4 {
     margin: 12px 0 6px;

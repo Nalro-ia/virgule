@@ -411,7 +411,7 @@ La première étape de construction tranche entre A et B sur un prototype.
 | LanguageTool | LGPL 2.1 | compatible ; module facultatif téléchargé à part |
 | Tauri | MIT / Apache 2.0 | compatible |
 | Modèles d'IA | variables | licence affichée dans le catalogue ; téléchargés par l'utilisateur, non redistribués par Virgule |
-| Sources de synonymes et définitions | à choisir | vérifier la compatibilité (beaucoup sont en CC BY-SA) et créditer |
+| Wiktionnaire, Lexique 4 | CC BY-SA 4.0 | définitions et fréquences ; fichier de données à part, sous la même licence, crédité dans l'application et le README |
 
 Le nom et le logo « Virgule » pourront être protégés par un dépôt de marque, sans
 restreindre la liberté du code.

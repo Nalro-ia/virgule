@@ -171,6 +171,10 @@ préfère une règle précise à « mot inconnu », et laisse le style à part.
   Grammalecte, à partir d'un infinitif ou d'une forme conjuguée), `synonymes`
   (thésaurus de Grammalecte) et `analyserMot` (lexicographe). Le clic droit sur un mot
   ouvre l'outil choisi ; un synonyme cliqué remplace le mot dans le texte.
+- **Définitions** : `src-tauri/src/dictionnaire.rs` lit `dictionnaire.zip`, une archive de
+  blocs triés dont il ne décompresse que celui du mot cherché. Le mot passe d'abord par
+  `analyserMot`, qui donne l'infinitif ou le singulier ; `src/lib/dictionnaire/` calcule la
+  clé (sans accent ni majuscule) et choisit les articles.
 
 ## Réglages
 
@@ -207,6 +211,7 @@ par une carte au centre (`src/lib/composants/MiseAJour.svelte`) : « Plus tard �
 | `infos` | version, erreur de raccourci éventuelle, état de pause |
 | `lire_reglages`, `enregistrer_reglages` | réglages |
 | `lire_dictionnaire`, `enregistrer_dictionnaire` | dictionnaire personnel |
+| `dictionnaire_etat`, `dictionnaire_telecharger`, `dictionnaire_supprimer`, `dictionnaire_chercher` | dictionnaire de définitions hors ligne |
 | `remplacer`, `copier` | rendre le texte corrigé |
 | `masquer`, `mettre_en_pause`, `quitter` | fenêtre et application |
 | `ia_envoyer`, `ia_annuler` | demande à l'IA (réponse en flux par un canal), annulation |

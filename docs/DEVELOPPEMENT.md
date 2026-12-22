@@ -240,6 +240,26 @@ modèle : `MODELE_ESSAI=<dossier> cargo test -- --ignored modele_vrai`.
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.
 
+### Dictionnaire hors ligne
+
+`outils/dictionnaire.py` fabrique `dictionnaire.zip` (32 Mo, en 45 s) à partir de deux
+fichiers gardés hors du dépôt ; leurs adresses sont en tête du script :
+
+```
+python -I -B -X utf8 outils/dictionnaire.py francais.jsonl.gz Lexique4.15.txt dictionnaire.zip
+```
+
+Couverture : 99,5 % des 5 000 mots les plus fréquents de Lexique, 98,5 % des 20 000
+premiers. Sont écartés les noms propres, les formes fléchies et les citations datées
+d'après 1920.
+
+Pour publier une nouvelle version : la mettre dans une publication GitHub **à part**, avec
+un nouveau nom (`dictionnaire-2`…), puis reporter l'adresse, la taille et l'empreinte
+SHA-256 dans `src-tauri/src/dictionnaire.rs`. Cette publication ne doit jamais devenir la
+« dernière » (`gh release create dictionnaire-2 --latest=false …`) : Virgule cherche ses
+mises à jour dans la dernière publication. Vérification avec le vrai fichier :
+`DICO_ESSAI=<dictionnaire.zip> cargo test -- --ignored dictionnaire_vrai`.
+
 ### Essais manuels
 
 Ce qui ne se teste pas automatiquement (à refaire avant chaque version) :

@@ -9,7 +9,7 @@ export interface InfosModele {
   taille_octets: number;
 }
 
-type Progression = { etape: "avance"; recu: number; total: number } | { etape: "fin" } | { etape: "erreur"; message: string };
+export type Progression = { etape: "avance"; recu: number; total: number } | { etape: "fin" } | { etape: "erreur"; message: string };
 
 export async function etatModele(): Promise<InfosModele> {
   if (!dansTauri) return { installe: false, taille_octets: 0 };

@@ -6,6 +6,7 @@
   import { chargerCatalogue, clePresente, detecterMateriel, enregistrerCle, listerModeles } from "$lib/ia/client.ts";
   import { PALIERS, memoireGraphique, memoireVive, palier, type Catalogue, type Materiel } from "$lib/ia/materiel.ts";
   import ChoixModele from "./ChoixModele.svelte";
+  import InstallerDictionnaire from "./InstallerDictionnaire.svelte";
   import { detecterLanguageTool, detecterNgrammes, ouvrirPageLanguageTool, ouvrirPageNgrammes, testerLanguageTool } from "$lib/correction/languagetool.ts";
   import { estConseille as conseille, meilleurInstalle } from "$lib/ia/modeles.ts";
   import { etatModele, supprimerModele, telechargerModele, type InfosModele } from "$lib/correction/modele-client.ts";
@@ -342,6 +343,7 @@
           </p>
           <p class="aide">
             Analyse grammaticale : Grammalecte, d'Olivier R. (GPL v3).<br />
+            Définitions : contributeurs du Wiktionnaire ; fréquences : Lexique 4, de B. New et C. Pallier (CC BY-SA 4.0).<br />
             Code source : github.com/Nalro-IA/virgule
           </p>
         </section>
@@ -657,6 +659,11 @@
           {:else}
             <p class="aide">Vide pour l'instant.</p>
           {/if}
+        </section>
+        <section>
+          <h3>Dictionnaire de définitions</h3>
+          <InstallerDictionnaire gestion />
+          <p class="aide">Sources : Wiktionnaire et Lexique 4 (licence CC BY-SA 4.0).</p>
         </section>
       {:else}
         <section>
