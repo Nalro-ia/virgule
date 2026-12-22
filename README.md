@@ -24,9 +24,9 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.5.0**, publiée le 22 décembre 2026 : un **dictionnaire hors
-> ligne** de 358 000 mots, un **modèle des homophones** (et/est, a/à, ces/ses…) et une
-> relecture par IA mieux protégée contre les changements de sens. Voir le
+> **État : version 1.6.0**, 23 décembre 2026 : bien plus de fautes d'**accord**
+> trouvées, la **négation** (« je sais pas ») et le **subjonctif**, des accords vérifiés
+> par le **modèle de langue** (option) et moins de fausses alertes. Voir le
 > [journal des modifications](CHANGELOG.md) et la [feuille de route](docs/FEUILLE-DE-ROUTE.md)
 > pour la suite.
 >

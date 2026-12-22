@@ -9,6 +9,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.6.0] — 2026-12-23
+
 ### Ajouté
 - Accords vérifiés par le modèle de langue (option déjà présente, sans nouveau
   téléchargement) : « de deux **manière** », « né à Lyon et **décédée** à Paris ». Une
@@ -34,6 +36,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   nu** » (pieds nus), « elle **à** toujours aimé » (a), « et **s'est** lunettes » (ses).
 
 ### Corrigé
+- Une même faute ne donne plus deux fiches quand deux règles proposent la même correction
+  (« de **deux manière** », « il se met **a courir** », « **leur enfants** »).
 - Fautes qui passaient à travers : « Ce tableau **et** entièrement peint » (est), « La
   lettre **à** sans doute été perdue » (a), « par chèque **où** carte bancaire » et « entre
   le thé **où** le café » (ou), « un de **ses** soirs » (ces), « La maison…, près du lac, est
@@ -487,7 +491,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.5.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/Nalro-IA/virgule/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Nalro-IA/virgule/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Nalro-IA/virgule/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/Nalro-IA/virgule/compare/v1.3.0...v1.3.1
