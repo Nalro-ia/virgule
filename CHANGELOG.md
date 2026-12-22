@@ -20,6 +20,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   cent euros que cela a coûté »).
 - Accord avec un sujet suivi d'une relative (« la décision qu'ils ont prise est
   **contesté** ») et accord de « tel que » (« la situation est **tel** que »).
+- Accords dans le groupe du nom : « les **participant** », « 100 **balle** », « **tout**
+  personne », « une ville **situé** au nord », « des actes **volontaire** ».
+- Accords après « être » dans les phrases complexes : « une série qui était **devenu** »,
+  « la plupart des mutations sont **retrouvés** », « où sont **rangés** les bouteilles » ; et
+  participe accordé à tort (« il a **redéfinie** cette notion »).
 - « Demain, je **serais** absent » (serai), « il partirait dès que le bus **arrivera** »
   (arriverait), « le montant **du** par le client » (dû), « de votre **par** » (part), « **pied
   nu** » (pieds nus), « elle **à** toujours aimé » (a), « et **s'est** lunettes » (ses).

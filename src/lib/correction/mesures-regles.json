@@ -2,8 +2,8 @@
   "date": "2026-12-22",
   "sources": {
     "corpus": {
-      "fautes": 631,
-      "correctes": 583
+      "fautes": 642,
+      "correctes": 593
     },
     "wikipedia": {
       "phrases": 51255
@@ -1094,6 +1094,46 @@
       "corpus": {
         "trouvees": 1,
         "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_accord_nom": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_accord_adjectif": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 4
+      }
+    },
+    "virgule_accord_attribut": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 3
+      }
+    },
+    "virgule_ppas_sans_accord": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
         "fausses": 0
       },
       "wikipedia": {

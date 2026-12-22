@@ -527,6 +527,72 @@
       "phrase": "C'est une bonne idée de ta par.",
       "fragment": "par",
       "correction": "part"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les adhérent du club votent demain.",
+      "fragment": "adhérent",
+      "correction": "adhérents"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il reste 30 chaise dans la salle.",
+      "fragment": "chaise",
+      "correction": "chaises"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Une dizaine de voiture bloquent la rue.",
+      "fragment": "voiture",
+      "correction": "voitures"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il refuse tout idée de départ.",
+      "fragment": "tout",
+      "correction": "toute"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Nous visitons une église construit en 1620.",
+      "fragment": "construit",
+      "correction": "construite"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il achète des outils fragile chez le voisin.",
+      "fragment": "fragile",
+      "correction": "fragiles"
+    },
+    {
+      "famille": "accord",
+      "phrase": "La revue qui était devenu célèbre a fermé.",
+      "fragment": "devenu",
+      "correction": "devenue"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Dans la cave où sont rangés les bouteilles, il fait froid.",
+      "fragment": "rangés",
+      "correction": "rangées"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les erreurs sont très difficile à éviter.",
+      "fragment": "difficile",
+      "correction": "difficiles"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Le comité a adoptée cette mesure.",
+      "fragment": "adoptée",
+      "correction": "adopté"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les ouvriers ont longtemps réclamées une hausse.",
+      "fragment": "réclamées",
+      "correction": "réclamé"
     }
   ],
   "correctes": [
@@ -625,6 +691,16 @@
     "Notre avis est bien entendu favorable.",
     "Il cherche un endroit où recharger son téléphone.",
     "Quoiqu'il pense à elle, il part.",
-    "Chaque jour, une tentative nouvelle est faite."
+    "Chaque jour, une tentative nouvelle est faite.",
+    "Une suite de logiciels libres créée par des enseignants.",
+    "Les ministères français et allemand se sont réunis.",
+    "Le paquet et les lettres seront conservés à l'abri.",
+    "Les robes brun foncé se vendent bien.",
+    "Le cas échéant la régularité est mesurée.",
+    "La ville où est né le peintre est belle.",
+    "Le 2 juillet la statue est bénie.",
+    "D'abord située en ville, la gare a été déplacée.",
+    "Une des filles qui sont venues chante.",
+    "Elle rend ses parents heureux."
   ]
 }

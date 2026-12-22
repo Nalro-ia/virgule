@@ -150,7 +150,7 @@ Les trois premiers corpus sont écrits pour le projet ; les corpus externes vien
 autre IA (Gemini). Les fautes manquées des corpus externes ont servi à écrire de nouvelles règles : ces chiffres
 ne sont donc plus une mesure à l'aveugle, et chaque nouveau corpus reste la meilleure
 façon de juger Virgule. Sur 1 500 vraies corrections de Wikipédia (mots existants mal
-employés, moitié jamais lue, retouches de style comprises), Virgule en signale 38 %. `npm run corpus` refait la mesure (`-- --externe3`,
+employés, moitié jamais lue, retouches de style comprises), Virgule en signale 39 %. `npm run corpus` refait la mesure (`-- --externe3`,
 `-- --grammalecte`, `-- --languagetool` avec un serveur local lancé).
 
 ## Documentation

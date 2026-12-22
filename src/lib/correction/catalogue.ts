@@ -226,6 +226,50 @@ REGLES_PHRASE.push(
     fiche: "negation",
     exemples: { fautes: ["Mon frère aime pas le poisson."], justes: ["Mon frère n'aime pas le poisson.", "Le soldat avance pas à pas.", "Le facteur est passé, pas le livreur."] },
   },
+  {
+    id: "virgule_accord_nom",
+    titre: "Pluriel du nom après « les », « des », « deux »… et « toute » devant un nom féminin",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "gn",
+    exemples: {
+      fautes: ["Les participant au conseil sont venus.", "Elle a 100 balle dans le chargeur.", "Une quinzaine de bâtiment de guerre partent.", "Il désigne tout personne qui travaille."],
+      justes: ["Je les porte souvent.", "Il écoute les baby boomers.", "Avant tout personne ne doit crier.", "Il les bat en les dominant nettement."],
+    },
+  },
+  {
+    id: "virgule_accord_adjectif",
+    titre: "Accord de l'adjectif ou du participe avec le nom juste avant (une ville située)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "gn",
+    exemples: {
+      fautes: ["Il s'est caché dans une maison construit en 1900.", "Contrairement à d'autres jeux conçu par ce studio, il est gratuit."],
+      justes: ["Un système de fichiers distribué est lent.", "Il quitte la ville accompagné de son frère.", "Les langues anglaise et française.", "Il porte des chaussures orange."],
+    },
+  },
+  {
+    id: "virgule_accord_attribut",
+    titre: "Accord après « être » dans une phrase complexe (une série qui était devenue)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-etre",
+    exemples: {
+      fautes: ["C'est une langue rare, qui est parlé par mille personnes.", "La plupart des mutations sont retrouvés dans le sang.", "La Loi sur la clarté est adopté par le Parlement."],
+      justes: ["Les filles et le garçon sont arrivés hier.", "La femme de l'homme qui est tombé hier.", "Le gouvernement est partie au traité."],
+    },
+  },
+  {
+    id: "virgule_ppas_sans_accord",
+    titre: "Participe accordé à tort avec « avoir » (il a redéfini cette notion)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-avoir",
+    exemples: {
+      fautes: ["Le juriste Hans Kelsen a redéfinie cette notion."],
+      justes: ["Il a redéfini cette notion.", "Les robes qu'elle a cousues la veille sont belles."],
+    },
+  },
 );
 
 const AUTRES: EntreeCatalogue[] = [
