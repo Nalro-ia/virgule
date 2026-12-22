@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-22",
   "sources": {
     "corpus": {
-      "fautes": 543,
-      "correctes": 487
+      "fautes": 604,
+      "correctes": 545
     },
     "wikipedia": {
       "phrases": 51255
@@ -52,8 +52,8 @@
     },
     "virgule_a_date": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -132,8 +132,8 @@
     },
     "virgule_faute_de": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -142,7 +142,7 @@
     },
     "virgule_pour_pas_que": {
       "corpus": {
-        "trouvees": 0,
+        "trouvees": 1,
         "corrigees": 0,
         "fausses": 0
       },
@@ -500,16 +500,6 @@
         "alertes": 0
       }
     },
-    "virgule_si_tot": {
-      "corpus": {
-        "trouvees": 1,
-        "corrigees": 1,
-        "fausses": 0
-      },
-      "wikipedia": {
-        "alertes": 0
-      }
-    },
     "virgule_beaucoup_de_temps": {
       "corpus": {
         "trouvees": 2,
@@ -582,8 +572,8 @@
     },
     "virgule_quantite_pluriel": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -592,8 +582,8 @@
     },
     "virgule_avoir_eut": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -602,8 +592,8 @@
     },
     "virgule_types_pluriel": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -612,8 +602,8 @@
     },
     "virgule_suivants": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -622,8 +612,8 @@
     },
     "virgule_age": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -632,8 +622,8 @@
     },
     "virgule_de_par": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -642,8 +632,8 @@
     },
     "virgule_evidemment": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -652,8 +642,8 @@
     },
     "virgule_un_certain": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -662,8 +652,8 @@
     },
     "virgule_a_lieu": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -672,8 +662,8 @@
     },
     "virgule_partir_de": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -682,8 +672,8 @@
     },
     "virgule_ppas_sujet_feminin": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 1,
+        "corrigees": 1,
         "fausses": 0
       },
       "wikipedia": {
@@ -692,8 +682,8 @@
     },
     "virgule_et_est_sujet": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 1,
+        "corrigees": 1,
         "fausses": 0
       },
       "wikipedia": {
@@ -702,8 +692,8 @@
     },
     "virgule_et_entre": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -712,8 +702,8 @@
     },
     "virgule_ou_choix": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -732,8 +722,8 @@
     },
     "virgule_toute_une": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -802,8 +792,8 @@
     },
     "virgule_sitot": {
       "corpus": {
-        "trouvees": 2,
-        "corrigees": 2,
+        "trouvees": 4,
+        "corrigees": 4,
         "fausses": 0
       },
       "wikipedia": {
@@ -872,8 +862,8 @@
     },
     "virgule_passe_simple_is": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -892,8 +882,8 @@
     },
     "virgule_verbe_et": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -902,8 +892,8 @@
     },
     "virgule_verbe_est": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 1,
+        "corrigees": 1,
         "fausses": 0
       },
       "wikipedia": {
@@ -922,8 +912,8 @@
     },
     "virgule_verbe_sont": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -932,8 +922,8 @@
     },
     "virgule_verbe_ont": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -952,8 +942,8 @@
     },
     "virgule_verbe_a_ete": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 1,
+        "corrigees": 1,
         "fausses": 0
       },
       "wikipedia": {
@@ -962,8 +952,8 @@
     },
     "virgule_verbe_ou": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 1,
+        "corrigees": 1,
         "fausses": 0
       },
       "wikipedia": {
@@ -972,8 +962,8 @@
     },
     "virgule_ces_ses": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -982,8 +972,8 @@
     },
     "virgule_ses_ces": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 1,
+        "corrigees": 1,
         "fausses": 0
       },
       "wikipedia": {
@@ -992,8 +982,8 @@
     },
     "virgule_accord_sujet": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 1,
+        "corrigees": 1,
         "fausses": 0
       },
       "wikipedia": {

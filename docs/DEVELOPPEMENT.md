@@ -144,6 +144,11 @@ Virgule rate sur des phrases que personne n'a vues en écrivant les règles. Cha
 a été vérifié, car l'IA s'y trompait souvent. Ajouter
 `--languagetool` mesure avec un serveur LanguageTool local.
 
+`regles.json` (`-- --regles`) surveille les règles que les autres corpus n'exerçaient
+pas : deux fautes par règle, et des phrases justes qui leur ressemblent. Comme il est
+écrit pour ces règles, il ne dit rien de la qualité générale. Une règle nouvelle qu'aucun
+corpus n'exerce y reçoit ses cas.
+
 **Chasse aux fausses alertes.** `outils/chasse.mjs` analyse de gros textes déjà relus
 (par exemple des articles de qualité de Wikipédia, au format `[{ "titre", "texte" }]`,
 gardés hors du dépôt) et classe tout ce qui y est signalé, règle par règle, avec des

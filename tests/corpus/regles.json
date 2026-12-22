@@ -1,0 +1,430 @@
+{
+  "description": "Corpus de surveillance des règles du catalogue qu'aucun autre corpus n'exerçait : deux fautes par règle, et des phrases justes qui ressemblent à la faute. Phrases écrites pour le projet, différentes des exemples du catalogue. Il surveille les règles : il ne mesure pas la qualité générale.",
+  "fautes": [
+    {
+      "famille": "homophone",
+      "phrase": "L'assemblée générale est reportée a vendredi.",
+      "fragment": "a",
+      "correction": "à"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le guichet reste fermé a midi.",
+      "fragment": "a",
+      "correction": "à"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Si le train est en retard, c'est la faute au conducteur.",
+      "fragment": "au",
+      "correction": "du"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Tout ce désordre, c'est la faute à ton frère.",
+      "fragment": "à",
+      "correction": "de"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Parle doucement pour pas que le bébé se réveille.",
+      "fragment": "pour pas que"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Quelques voiture étaient garées devant la mairie.",
+      "fragment": "voiture",
+      "correction": "voitures"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Le musée expose de nombreuses toile du peintre.",
+      "fragment": "toile",
+      "correction": "toiles"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Nous avons eut raison de partir en avance.",
+      "fragment": "eut",
+      "correction": "eu"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Ma grand-mère a toujours eut un jardin.",
+      "fragment": "eut",
+      "correction": "eu"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Le magasin vend trois sorte de farine.",
+      "fragment": "sorte",
+      "correction": "sortes"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il y a plusieurs façon de résoudre ce problème.",
+      "fragment": "façon",
+      "correction": "façons"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Merci de remplir les champs suivant :",
+      "fragment": "suivant",
+      "correction": "suivants"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les conditions suivante doivent être réunies.",
+      "fragment": "suivante",
+      "correction": "suivantes"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Elle a quitté l'école à l'age de quinze ans.",
+      "fragment": "age",
+      "correction": "âge"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Mon oncle approche de l'age requis pour la retraite.",
+      "fragment": "age",
+      "correction": "âge"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "De part son métier, elle voyage beaucoup.",
+      "fragment": "part",
+      "correction": "par"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Il est respecté de part ses connaissances.",
+      "fragment": "part",
+      "correction": "par"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Le chien a bien évidement mangé le gâteau.",
+      "fragment": "évidement",
+      "correction": "évidemment"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Évidement, personne n'avait pensé aux clés.",
+      "fragment": "Évidement",
+      "correction": "Évidemment"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il faut un certains courage pour plonger d'ici.",
+      "fragment": "certains",
+      "correction": "certain"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Elle garde une certaines distance avec ses voisins.",
+      "fragment": "certaines",
+      "correction": "certaine"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le concert à lieu dans la cour du château.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La remise des prix à lieu samedi soir.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "La piscine sera ouverte à partie de demain.",
+      "fragment": "partie",
+      "correction": "partir"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Les places sont en vente à partie de 12 euros.",
+      "fragment": "partie",
+      "correction": "partir"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La salle des fêtes a été repeint en juin.",
+      "fragment": "repeint",
+      "correction": "repeinte"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Cette route de montagne est fermé en hiver.",
+      "fragment": "fermé",
+      "correction": "fermée"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La fenêtre et ouverte depuis ce matin.",
+      "fragment": "et",
+      "correction": "est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Ce tableau et entièrement peint à la main.",
+      "fragment": "et",
+      "correction": "est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le magasin ferme entre 12 est 14 heures.",
+      "fragment": "est",
+      "correction": "et"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le train circule entre Lyon est Marseille.",
+      "fragment": "est",
+      "correction": "et"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Comptez 3 où 4 œufs selon la taille.",
+      "fragment": "où",
+      "correction": "ou"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Vous pouvez venir à pied où à vélo.",
+      "fragment": "où",
+      "correction": "ou"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Il a passé tout une nuit à réviser.",
+      "fragment": "tout",
+      "correction": "toute"
+    },
+    {
+      "famille": "accord",
+      "phrase": "C'est tout une histoire pour le faire manger.",
+      "fragment": "tout",
+      "correction": "toute"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Le facteur posa le colis, pris son vélo et repartit.",
+      "fragment": "pris",
+      "correction": "prit"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Elle ferma la porte et mis ses gants.",
+      "fragment": "mis",
+      "correction": "mit"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le nouveau directeur de l'école et très gentil avec les élèves.",
+      "fragment": "et",
+      "correction": "est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La cuisine de ma tante et toujours propre.",
+      "fragment": "et",
+      "correction": "est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le restaurant propose une carte courte est originale.",
+      "fragment": "est",
+      "correction": "et"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il range ses livres, ses cahiers est ses crayons.",
+      "fragment": "est",
+      "correction": "et"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Elle a oublié sont parapluie dans le bus.",
+      "fragment": "sont",
+      "correction": "son"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le garçon cherche sont ballon dans le jardin.",
+      "fragment": "sont",
+      "correction": "son"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le soir, ont mange dehors quand il fait beau.",
+      "fragment": "ont",
+      "correction": "on"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Dans ce village, ont parle encore le breton.",
+      "fragment": "ont",
+      "correction": "on"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le pont à finalement été détruit pendant la guerre.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La lettre à sans doute été perdue.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Vous pouvez payer par chèque où carte bancaire.",
+      "fragment": "où",
+      "correction": "ou"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il faut choisir entre le thé où le café.",
+      "fragment": "où",
+      "correction": "ou"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Cette blessure réduit ces chances de victoire.",
+      "fragment": "ces",
+      "correction": "ses"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le cinéma parlant en était à ces débuts.",
+      "fragment": "ces",
+      "correction": "ses"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il faudra qu'on en parle un de ses jours.",
+      "fragment": "ses",
+      "correction": "ces"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Passe à la maison un de ses soirs.",
+      "fragment": "ses",
+      "correction": "ces"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La maison de mes grands-parents, près du lac, est vendu depuis hier.",
+      "fragment": "vendu",
+      "correction": "vendue"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les fenêtres du deuxième étage doivent être changés avant l'hiver.",
+      "fragment": "changés",
+      "correction": "changées"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Je ne savais pas que tu devais te lever sitôt.",
+      "fragment": "sitôt",
+      "correction": "si tôt"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Le boulanger ouvre sitôt le matin pour les ouvriers.",
+      "fragment": "sitôt",
+      "correction": "si tôt"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il cherche partout sont chapeau.",
+      "fragment": "sont",
+      "correction": "son"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Il ne voulait pas abîmer davantage sont manteau.",
+      "fragment": "sont",
+      "correction": "son"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "La pluie tombe, mais ont distingue la côte.",
+      "fragment": "ont",
+      "correction": "on"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Le musée est petit, mais ont trouve des merveilles.",
+      "fragment": "ont",
+      "correction": "on"
+    }
+  ],
+  "correctes": [
+    "L'association a vendredi un rendez-vous important.",
+    "Le restaurant fermé a rouvert mardi.",
+    "Personne n'est en faute, au contraire.",
+    "Il a fait une faute à la dernière ligne.",
+    "Il viendra dans quelque temps.",
+    "De nombreux petits villages ont disparu.",
+    "Quelques minutes suffisent.",
+    "Quand il eut raison, tout le monde se tut.",
+    "Je connais ce type de problème.",
+    "Deux familles d'accueil ont répondu.",
+    "Les enfants suivant leur mère traversent la rue.",
+    "Les touristes, suivant le guide, montent la colline.",
+    "Les images de synthèse sont belles.",
+    "L'agent de police arrive.",
+    "Une grande part de ses revenus vient de là.",
+    "Il vient de part et d'autre de la rivière.",
+    "L'évidement du bois demande un outil spécial.",
+    "Certaines personnes préfèrent le train.",
+    "Il a un certain âge.",
+    "Il n'y a pas lieu de s'inquiéter.",
+    "Elle a mis du miel au lieu de sucre.",
+    "Il a été pris à partie de manière violente.",
+    "Une partie de cartes les attend.",
+    "La plupart des routes sont fermées.",
+    "La porte et la fenêtre sont ouvertes.",
+    "Mon frère et ami d'enfance est venu.",
+    "La différence entre Lyon et Marseille est grande.",
+    "C'est le jour où 4 personnes sont arrivées.",
+    "Il aime le pays où à chaque printemps les cerisiers fleurissent.",
+    "Il a tout, une voiture et une maison.",
+    "C'est avant tout une question de confiance.",
+    "Il se leva, puis les autres l'imitèrent.",
+    "Elle recula, surprise par le bruit.",
+    "Je fermai la porte et mis mes gants.",
+    "Le professeur et très bon musicien viendra demain.",
+    "Le directeur et la secrétaire sont absents.",
+    "Le vent d'est et la pluie arrivent.",
+    "Le gâteau est moelleux et original.",
+    "Les ballons sont dans le jardin.",
+    "Le son du violon est doux.",
+    "Ils ont mangé dehors.",
+    "Les villageois ont parlé breton.",
+    "Il pense à l'été dernier.",
+    "La ville où elle travaille est loin.",
+    "Voici le café où Pierre écrit.",
+    "Ces chances ne se présentent qu'une fois.",
+    "Ces débuts sont prometteurs.",
+    "Ses jours de repos sont le lundi et le mardi.",
+    "Il a compté ses jours de congé.",
+    "La maison de mes grands-parents, près du lac, est vendue.",
+    "Le toit de la maison a été réparé.",
+    "Les voisins de ma sœur sont partis.",
+    "Il est rentré sitôt la nuit tombée.",
+    "Il est sorti sitôt habillé.",
+    "On ne le reverra pas de sitôt.",
+    "Nous partirons sitôt le matin levé.",
+    "Les manteaux sont abîmés davantage.",
+    "Les gardes sont fatigués, mais ont trouvé la clé."
+  ]
+}

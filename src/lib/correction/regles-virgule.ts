@@ -801,17 +801,6 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     exemples: { fautes: ["Quoi qu'il soit très fatigué, il travaille."], justes: ["Quoiqu'il soit très fatigué, il travaille.", "Quoi qu'il en soit, je viens.", "Quoi qu'il fasse, il échoue."] },
   },
   {
-    id: "virgule_si_tot",
-    titre: "« sitôt » pour « si tôt » (de si bonne heure)",
-    fiche: "paronymes",
-    famille: "orthographe",
-    motif: new RegExp(`${DEBUT_MOT}(?<f>sitôt) (?=(?:le|ce) (?:matin|soir)${FIN_MOT})`, "dgiu"),
-    message: "Confusion : « si tôt » (de si bonne heure) s'écrit en deux mots ; « sitôt » veut dire « aussitôt ».",
-    suggerer: (f) => [memeCasse(f, "si tôt")],
-    confiance: "haute",
-    exemples: { fautes: ["Je ne pensais pas te croiser sitôt le matin."], justes: ["Je ne pensais pas te croiser si tôt le matin.", "Sitôt arrivé, il a appelé."] },
-  },
-  {
     id: "virgule_beaucoup_de_temps",
     titre: "Accord après « beaucoup de » + singulier",
     fiche: "conj-sujet",
@@ -1268,18 +1257,31 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     exemples: { fautes: ["Quel que habile qu'il soit, il échoue."], justes: ["Quelque habile qu'il soit, il échoue.", "Quel que soit ton choix.", "Quelle que soit l'heure qu'il est."] },
   },
   {
+    // « Sitôt » est juste devant un participe ou un nom (sitôt arrivé, sitôt le repas fini) :
+    // on ne signale que ce qui suit « si tôt » (fin de phrase, lieu, moment).
     id: "virgule_sitot",
-    titre: "« sitôt » pour « si tôt » après un verbe",
+    titre: "« sitôt » pour « si tôt » (de si bonne heure)",
     fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
-      `(?<![Dd]e )(?<=\\p{L}(?:er|ir|re|é|i|u) )(?<f>sitôt)(?!\\s+(?:que|après|arrivée?s?|partie?s?|sortie?s?|rentrée?s?|dit|fait|levée?s?)${FIN_MOT})${FIN_MOT}`,
+      `(?<![Dd]e )(?:(?<=\\p{L}(?:er|ir|re|é|i|u) )(?<f>sitôt)(?=\\s*(?:[.,;:!?)»]|$)|\\s+(?:à|au|aux|en|dans|chez|pour|aujourd|demain|hier)${FIN_MOT})|(?<=\\p{L} )(?<g>sitôt)(?= (?:le|ce) (?:matin|soir)(?:\\s*(?:[.,;:!?)»]|$)| (?:à|au|aux|en|dans|devant|chez|pour|sur|et|mais)${FIN_MOT})))`,
       "dgu",
     ),
-    message: "Confusion : après un verbe, « si tôt » (de si bonne heure) s'écrit en deux mots ; « sitôt » veut dire « aussitôt » (sitôt arrivé).",
+    message: "Confusion : « si tôt » (de si bonne heure) s'écrit en deux mots ; « sitôt » veut dire « aussitôt » (sitôt arrivé).",
     suggerer: () => ["si tôt"],
     confiance: "moyenne",
-    exemples: { fautes: ["Je ne pensais pas te voir arriver sitôt à la gare."], justes: ["Je ne pensais pas te voir arriver si tôt.", "Il ne reviendra pas de sitôt.", "Sitôt arrivé, il a appelé."] },
+    exemples: {
+      fautes: ["Je ne pensais pas te voir arriver sitôt à la gare.", "Je ne pensais pas te croiser sitôt le matin.", "Il part sitôt le matin."],
+      justes: [
+        "Je ne pensais pas te voir arriver si tôt.",
+        "Il ne reviendra pas de sitôt.",
+        "Sitôt arrivé, il a appelé.",
+        "Il est parti sitôt le repas fini.",
+        "Sitôt le matin venu, il part.",
+        "Il faut partir sitôt le soir venu.",
+        "Il se mit à manger sitôt réveillé.",
+      ],
+    },
   },
   {
     id: "virgule_imperatif_s",
@@ -1368,14 +1370,14 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     // personne), le suivant est aussi à la 3e personne (prit, mit, sortit). Un complément
     // doit suivre, pour laisser passer le participe (« il recula, pris de panique »).
     motif: new RegExp(
-      `(?:${DEBUT_MOT}(?:(?:[Ii]l|[Ee]lle|[Oo]n|[Ss]e|[Ll]ui|[Ll]eur|[Yy]|[Ee]n) |[Ss]['’])|\\p{Lu}\\p{Ll}+ )(?!(?:déjà|voilà|cela|celà|holà)${FIN_MOT})\\p{L}{2,}a(?:,| et| puis|, puis|, et) (?<f>(?!(?:puis|depuis|mais|jamais|parfois|toutefois|autrefois|quelquefois|désormais|assis|gris|avis|souris|Paris)${FIN_MOT})\\p{Ll}+is) (?=(?:son|sa|ses|le|la|les|l['’]|un|une|des|du|leur|leurs|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|notre|votre|nos|vos)${FIN_MOT})`,
+      `(?:${DEBUT_MOT}(?:(?:[Ii]l|[Ee]lle|[Oo]n|[Ss]e|[Ll]ui|[Ll]eur|[Yy]|[Ee]n) |[Ss]['’])|\\p{Lu}\\p{Ll}+ |(?:[Ll]e|[Ll]a|[Uu]n|[Uu]ne|[Ss]on|[Ss]a|[Mm]on|[Mm]a|[Cc]e|[Cc]ette) \\p{Ll}+ |[Ll]['’]\\p{Ll}+ )(?!(?:déjà|voilà|cela|celà|holà)${FIN_MOT})\\p{L}{2,}a(?: (?:(?:le|la|les|un|une|des|son|sa|ses|leur|leurs) |l['’])\\p{L}+)?(?:,| et| puis|, puis|, et) (?<f>(?!(?:puis|depuis|mais|jamais|parfois|toutefois|autrefois|quelquefois|désormais|assis|gris|avis|souris|Paris)${FIN_MOT})\\p{Ll}+is) (?=(?:son|sa|ses|le|la|les|l['’]|un|une|des|du|leur|leurs|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|notre|votre|nos|vos)${FIN_MOT})`,
       "dgu",
     ),
     message: "Passé simple : à la 3e personne, ce verbe se termine par -t (il prit, il mit, il sortit). « Pris », « mis » sont la 1re ou la 2e personne (je pris, tu pris).",
     suggerer: (f) => [f.replace(/s$/u, "t")],
     confiance: "moyenne",
     exemples: {
-      fautes: ["Julien se leva, pris son téléphone et se dirigea vers le garage.", "Elle entra et mis son manteau.", "Il s'approcha, saisis la poignée et tira."],
+      fautes: ["Julien se leva, pris son téléphone et se dirigea vers le garage.", "Elle entra et mis son manteau.", "Il s'approcha, saisis la poignée et tira.", "Le voisin entra et pris la parole.", "Elle posa son sac et mis la table."],
       justes: [
         "Julien se leva, prit son téléphone et se dirigea vers le garage.",
         "Il recula, pris de panique.",
@@ -1384,6 +1386,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
         "Elle sourit, mais la porte resta close.",
         "Il a pris son téléphone.",
         "Tu te levas, pris ton sac.",
+        "Il ferma la porte, pris d'un doute.",
+        "Il compara les prix et les avis.",
       ],
     },
   },

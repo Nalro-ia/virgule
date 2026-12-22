@@ -47,6 +47,12 @@ test("corpus externe n° 3 (sans LanguageTool)", () => {
   assert.ok(r.tauxFaussesAlertes <= 0.02, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
 });
 
+test("corpus de surveillance des règles", () => {
+  const r = mesurer("toutes", "regles");
+  assert.ok(r.tauxDetection >= 0.87, `détection ${r.tauxDetection} < 0.87`);
+  assert.equal(r.faussesAlertes.length, 0, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
+});
+
 test("typographie courante : ni exposants ni espaces insécables exigés", async () => {
   const { createRequire } = await import("node:module");
   const { charger } = createRequire(import.meta.url)("../outils/grammalecte-node.cjs");

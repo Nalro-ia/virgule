@@ -10,7 +10,7 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 ## [Non publié]
 
 ### Ajouté
-- Catalogue des règles ([docs/REGLES.md](docs/REGLES.md)) : les 103 règles écrites pour
+- Catalogue des règles ([docs/REGLES.md](docs/REGLES.md)) : les 102 règles écrites pour
   Virgule, rangées par fiche du guide, chacune avec un exemple et sa précision mesurée
   seule (corpus du dépôt et 51 000 phrases de Wikipédia). Un test refuse une règle sans
   fiche, sans exemples ou sans mesure.
@@ -52,6 +52,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   (`think: false`) : sans cela, leurs réponses étaient très lentes, voire vides.
 
 ### Corrigé
+- « sitôt » juste devant un nom ou un participe (« parti sitôt le repas fini », « Sitôt le
+  matin venu ») n'est plus changé en « si tôt ». Les deux règles qui s'en chargeaient n'en
+  font plus qu'une.
+- « Le facteur posa le colis, pris son vélo » → « prit » : la règle du passé simple accepte
+  un sujet nom et un complément.
 - Deux fausses alertes trouvées en mesurant les règles sur Wikipédia : « une place où
   s'asseoir » (le relatif « où » suivi d'un infinitif à pronom) et « l'infime fraction… a été
   multipliée » (le nom principal est « fraction », pas l'adjectif « infime »).

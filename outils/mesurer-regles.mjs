@@ -8,7 +8,8 @@
 //   chaque règle (« fausses »).
 // - Wikipédia (option, hors du dépôt) : un fichier JSON [{ texte }] de phrases supposées
 //   justes ; on compte les alertes de chaque règle. Une alerte n'est pas forcément
-//   fausse (Wikipédia a des fautes) : `--voir` les affiche pour les relire.
+//   fausse (Wikipédia a des fautes) : `--voir` les affiche pour les relire. Les phrases
+//   sont réparties sur plusieurs fils (la moitié des cœurs, chacun avec son moteur).
 //
 // Écrit src/lib/correction/mesures-regles.json. Les sources statistiques (n-grammes,
 // modèle) demandent leurs données : elles gardent la mesure faite à part (voir
@@ -16,7 +17,9 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 
 import { CATALOGUE, MESURES_REGLES } from "../src/lib/correction/catalogue.ts";
 import { analyserReglesVirgule } from "../src/lib/correction/regles-virgule.ts";
@@ -25,7 +28,7 @@ import { REGLAGES_STYLE_PAR_DEFAUT, analyserStyle } from "../src/lib/correction/
 const require = createRequire(import.meta.url);
 const { charger } = require("./grammalecte-node.cjs");
 
-const CORPUS = ["reference", "validation", "difficile", "externe", "externe-2", "externe-3"];
+const CORPUS = ["reference", "validation", "difficile", "externe", "externe-2", "externe-3", "regles"];
 const SORTIE = fileURLToPath(new URL("../src/lib/correction/mesures-regles.json", import.meta.url));
 
 const args = process.argv.slice(2);
@@ -43,6 +46,38 @@ const ids = new Set(CATALOGUE.map((e) => e.id));
 function signalements(phrase) {
   const phraseRegles = JSON.parse(JSON.stringify(moteur.analyser(phrase))).filter((e) => ids.has(e.regle));
   return [...analyserReglesVirgule(phrase), ...phraseRegles, ...analyserStyle(phrase, REGLAGES_STYLE_PAR_DEFAUT)];
+}
+
+// Fil de travail : analyse son lot de phrases et rend les alertes, rien d'autre.
+if (!isMainThread) {
+  const alertes = [];
+  for (const [rang, phrase] of workerData.phrases) {
+    for (const s of signalements(phrase)) {
+      if (s.regle === "virgule_repetition") continue; // le style n'est pas une faute
+      alertes.push({ rang, regle: s.regle, extrait: `${phrase.slice(0, s.debut)}[[${phrase.slice(s.debut, s.fin)}]]${phrase.slice(s.fin)}` });
+    }
+  }
+  parentPort.postMessage(alertes);
+  process.exit(0);
+}
+
+/** Alertes de toutes les phrases, réparties sur plusieurs fils, dans l'ordre des phrases. */
+async function alertesEnParallele(phrases) {
+  const fils = Math.max(1, Math.floor(availableParallelism() / 2));
+  const lots = Array.from({ length: fils }, () => []);
+  phrases.forEach((p, i) => lots[i % fils].push([i, p]));
+  const resultats = await Promise.all(
+    lots.map(
+      (lot) =>
+        new Promise((resoudre, rejeter) => {
+          const fil = new Worker(new URL(import.meta.url), { workerData: { phrases: lot } });
+          fil.once("message", resoudre);
+          fil.once("error", rejeter);
+          fil.once("exit", (code) => code && rejeter(new Error(`Un fil d'analyse s'est arrêté (code ${code}).`)));
+        }),
+    ),
+  );
+  return resultats.flat().sort((a, b) => a.rang - b.rang);
 }
 
 const mesures = {};
@@ -80,22 +115,16 @@ for (const nom of CORPUS) {
 let wikipedia = null;
 const fichierWiki = option("--wikipedia");
 if (fichierWiki) {
-  let phrases = 0;
   for (const e of CATALOGUE) mesures[e.id].wikipedia = { alertes: 0 };
-  fin: for (const article of JSON.parse(readFileSync(fichierWiki, "utf8"))) {
-    for (const paragraphe of article.texte.split(/\n+/)) {
-      for (const phrase of paragraphe.split(/(?<=[.!?])\s+/)) {
-        if (phrases >= max) break fin;
-        phrases++;
-        for (const s of signalements(phrase)) {
-          if (s.regle === "virgule_repetition") continue; // le style n'est pas une faute
-          mesures[s.regle].wikipedia.alertes++;
-          if (voir) console.log(`${s.regle} | ${phrase.slice(0, s.debut)}[[${phrase.slice(s.debut, s.fin)}]]${phrase.slice(s.fin)}`);
-        }
-      }
-    }
+  const phrases = JSON.parse(readFileSync(fichierWiki, "utf8"))
+    .flatMap((article) => article.texte.split(/\n+/))
+    .flatMap((paragraphe) => paragraphe.split(/(?<=[.!?])\s+/))
+    .slice(0, max);
+  for (const a of await alertesEnParallele(phrases)) {
+    mesures[a.regle].wikipedia.alertes++;
+    if (voir) console.log(`${a.regle} | ${a.extrait}`);
   }
-  wikipedia = { phrases };
+  wikipedia = { phrases: phrases.length };
 }
 
 // Sources statistiques : mesure faite à part, reportée.

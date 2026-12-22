@@ -7,8 +7,8 @@ identifiant, un exemple de faute, et sa précision mesurée seule (sans les autr
 La liste de référence est `src/lib/correction/catalogue.ts` ; un test refuse une règle
 sans fiche, sans exemples ou sans mesure.
 
-Mesure du 2026-12-19 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
-- **Corpus** : les 543 fautes et 487 phrases correctes de `tests/corpus`.
+Mesure du 2026-12-22 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
+- **Corpus** : les 604 fautes et 545 phrases correctes de `tests/corpus`.
   « Trouvées » : la règle touche la faute ; « bien corrigées » : sa suggestion donne la phrase
   attendue ; « fausses » : alertes sur les phrases correctes.
 - **Wikipédia** : alertes sur 51 255 phrases d'articles (hors du dépôt).
@@ -16,7 +16,7 @@ Mesure du 2026-12-19 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
   avec `--voir`.
 
 Moteurs :
-- **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 88 règles.
+- **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 87 règles.
 - **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 11 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
@@ -28,40 +28,40 @@ Moteurs :
 |---|---|---|---|---|---|
 | « a » pour « à » après une salutation `virgule_a_tous` | regles | Bonjour a tous et bienvenue. | 2 (2 bien corrigées) | 0 | 0 |
 | « a » pour « à » dans une locution (à cause de, à vélo…) `virgule_a_locution` | regles | Il est venu a cause de toi. | 2 (2 bien corrigées) | 0 | 1 |
-| « a » pour « à » devant une date ou une heure `virgule_a_date` | regles | La réunion est déplacée a jeudi. | 0 | 0 | 0 |
+| « a » pour « à » devant une date ou une heure `virgule_a_date` | regles | La réunion est déplacée a jeudi. | 2 (2 bien corrigées) | 0 | 0 |
 | « a » pour « à » après un verbe de mouvement `virgule_a_mouvement` | regles | Il est parti a la plage. | 1 (1 bien corrigée) | 0 | 0 |
-| « à lieu » pour « a lieu » `virgule_a_lieu` | regles | La commémoration à lieu le 10e jour. | 0 | 0 | 0 |
+| « à lieu » pour « a lieu » `virgule_a_lieu` | regles | La commémoration à lieu le 10e jour. | 2 (2 bien corrigées) | 0 | 0 |
 | « a » pour « à » quand la phrase a déjà son verbe `virgule_verbe_a` | phrase | Détroit termine la saison de manière catastrophique a la dernière place. | 1 (1 bien corrigée) | 0 | 2 |
-| « à été » pour « a été » `virgule_verbe_a_ete` | phrase | La série de Boston à en effet été interrompue en 1967. | 0 | 0 | 0 |
+| « à été » pour « a été » `virgule_verbe_a_ete` | phrase | La série de Boston à en effet été interrompue en 1967. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## ou ou où
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « ou » pour « où » (lieu, moment, question) `virgule_ou_relatif` | regles | Dis-moi ou tu vas. | 4 (4 bien corrigées) | 0 | 0 |
-| « où » pour « ou » (choix) `virgule_ou_choix` | regles | Entre 1898 et 1905 où 1906. | 0 | 0 | 0 |
+| « où » pour « ou » (choix) `virgule_ou_choix` | regles | Entre 1898 et 1905 où 1906. | 2 (2 bien corrigées) | 0 | 0 |
 | « ou » pour « où » dans une locution (dans la mesure où…) `virgule_ou_lieu` | regles | Dans la mesure ou un des thèmes est la liberté. | 1 (1 bien corrigée) | 0 | 0 |
-| « où » pour « ou » quand aucun verbe ne suit `virgule_verbe_ou` | phrase | Les édits doivent être appliqués par le maire où majordome du palais. | 0 | 0 | 0 |
+| « où » pour « ou » quand aucun verbe ne suit `virgule_verbe_ou` | phrase | Les édits doivent être appliqués par le maire où majordome du palais. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## on ou ont
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
-| « ont » pour « on » devant un verbe conjugué `virgule_verbe_ont` | phrase | La ville ne compte aucune exploitation, mais ont dénombre 250 agriculteurs. | 0 | 0 | 0 |
+| « ont » pour « on » devant un verbe conjugué `virgule_verbe_ont` | phrase | La ville ne compte aucune exploitation, mais ont dénombre 250 agriculteurs. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## son ou sont
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « son » pour « sont » devant un participe `virgule_verbe_son` | phrase | Les deux sarcophages son photographiés et ouverts sur place. | 1 (1 bien corrigée) | 0 | 0 |
-| « sont » pour « son » devant un nom `virgule_verbe_sont` | phrase | Il ne pouvait endommager davantage sont genou. | 0 | 0 | 0 |
+| « sont » pour « son » devant un nom `virgule_verbe_sont` | phrase | Il ne pouvait endommager davantage sont genou. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## ces, ses, c'est, s'est
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
-| « ces » pour « ses » dans les tournures figées (ses chances, à ses débuts) `virgule_ces_ses` | phrase | Le joueur augmentera ces chances de succès. | 0 | 0 | 0 |
-| « ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers) `virgule_ses_ces` | phrase | On se reverra un de ses jours. | 0 | 0 | 0 |
+| « ces » pour « ses » dans les tournures figées (ses chances, à ses débuts) `virgule_ces_ses` | phrase | Le joueur augmentera ces chances de succès. | 2 (2 bien corrigées) | 0 | 0 |
+| « ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers) `virgule_ses_ces` | phrase | On se reverra un de ses jours. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## ce ou se
 
@@ -86,17 +86,17 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « tout » pour « toutes » devant un adjectif féminin `virgule_toutes_feminin` | regles | Les filles sont tout contentes. | 1 (1 bien corrigée) | 0 | 0 |
-| « tout une » pour « toute une » `virgule_toute_une` | regles | C'est tout une page qui se tourne. | 0 | 0 | 0 |
+| « tout une » pour « toute une » `virgule_toute_une` | regles | C'est tout une page qui se tourne. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## Accord dans le groupe nominal
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | Accord de « tel » (de tels agissements) `virgule_de_tel` | regles | De tel agissements nuisent. | 2 (2 bien corrigées) | 0 | 0 |
-| Pluriel après « de nombreux », « quelques » `virgule_quantite_pluriel` | regles | De nombreux mouvement sont dérivés. | 0 | 0 | 2 |
-| Pluriel après un nombre ou « plusieurs » `virgule_types_pluriel` | regles | La conductivité est liée à deux type de comportement. | 0 | 0 | 0 |
-| Accord de « suivant » adjectif `virgule_suivants` | regles | Les algorithmes suivant sont utilisés. | 0 | 0 | 0 |
-| « un certains » pour « un certain » `virgule_un_certain` | regles | Un titre utilisé dans un certains nombre d'Églises. | 0 | 0 | 0 |
+| Pluriel après « de nombreux », « quelques » `virgule_quantite_pluriel` | regles | De nombreux mouvement sont dérivés. | 2 (2 bien corrigées) | 0 | 2 |
+| Pluriel après un nombre ou « plusieurs » `virgule_types_pluriel` | regles | La conductivité est liée à deux type de comportement. | 2 (2 bien corrigées) | 0 | 0 |
+| Accord de « suivant » adjectif `virgule_suivants` | regles | Les algorithmes suivant sont utilisés. | 2 (2 bien corrigées) | 0 | 0 |
+| « un certains » pour « un certain » `virgule_un_certain` | regles | Un titre utilisé dans un certains nombre d'Églises. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## Accord du verbe avec son sujet
 
@@ -111,10 +111,10 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « et » pour « est » après un pronom sujet `virgule_et_est` | regles | Elle et repartie aussitôt. | 1 (1 bien corrigée) | 0 | 0 |
-| « et » pour « est » après un nom sujet `virgule_et_est_sujet` | regles | La mission et profondément liée à la foi. | 0 | 0 | 0 |
-| « est » pour « et » dans « entre… et… » `virgule_et_entre` | regles | Son altitude varie entre 320 est 790 mètres. | 0 | 0 | 0 |
-| « et » pour « est » quand la phrase n'a pas d'autre verbe `virgule_verbe_et` | phrase | Le paracétamol et stable dans l'eau, mais sa stabilité diminue. | 0 | 0 | 0 |
-| « est » pour « et » quand la proposition a déjà son verbe `virgule_verbe_est` | phrase | Plusieurs pays, notamment les États-Unis, les Pays-Bas, l'Allemagne est le Royaume-Uni. | 0 | 0 | 0 |
+| « et » pour « est » après un nom sujet `virgule_et_est_sujet` | regles | La mission et profondément liée à la foi. | 1 (1 bien corrigée) | 0 | 0 |
+| « est » pour « et » dans « entre… et… » `virgule_et_entre` | regles | Son altitude varie entre 320 est 790 mètres. | 2 (2 bien corrigées) | 0 | 0 |
+| « et » pour « est » quand la phrase n'a pas d'autre verbe `virgule_verbe_et` | phrase | Le paracétamol et stable dans l'eau, mais sa stabilité diminue. | 2 (2 bien corrigées) | 0 | 0 |
+| « est » pour « et » quand la proposition a déjà son verbe `virgule_verbe_est` | phrase | Plusieurs pays, notamment les États-Unis, les Pays-Bas, l'Allemagne est le Royaume-Uni. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## plutôt ou plus tôt
 
@@ -168,14 +168,13 @@ Moteurs :
 | « philtre » pour « filtre » `virgule_filtre` | regles | Nettoie le philtre de la machine. | 2 (2 bien corrigées) | 0 | 0 |
 | « filtre » pour « philtre » `virgule_philtre` | regles | Elle lui fit boire un filtre d'amour. | 1 (1 bien corrigée) | 0 | 0 |
 | « quoi que » pour « quoique » (bien que) `virgule_quoique` | regles | Quoi qu'il soit très fatigué, il travaille. | 2 (2 bien corrigées) | 0 | 0 |
-| « sitôt » pour « si tôt » (de si bonne heure) `virgule_si_tot` | regles | Je ne pensais pas te croiser sitôt le matin. | 1 (1 bien corrigée) | 0 | 0 |
-| « de part » pour « de par » `virgule_de_par` | regles | De part son principe, le train est rapide. | 0 | 0 | 0 |
-| « à partie de » pour « à partir de » `virgule_partir_de` | regles | Des bambous plantés à partie de 1855. | 0 | 0 | 0 |
+| « de part » pour « de par » `virgule_de_par` | regles | De part son principe, le train est rapide. | 2 (2 bien corrigées) | 0 | 0 |
+| « à partie de » pour « à partir de » `virgule_partir_de` | regles | Des bambous plantés à partie de 1855. | 2 (2 bien corrigées) | 0 | 0 |
 | « prêt de » pour « près de » `virgule_pret_pres` | regles | La pharmacie est tout prêt de la gare. | 2 (2 bien corrigées) | 0 | 0 |
 | « cours » pour « cour » `virgule_cour_cours` | regles | Ils jouent dans la cours. | 4 (4 bien corrigées) | 0 | 0 |
 | « censé » et « sensé » `virgule_sense` | regles | Votre analyse est tout à fait censée. | 3 (3 bien corrigées) | 0 | 0 |
 | « quoique » pour « quoi que » (quelle que soit la chose) `virgule_quoi_que` | regles | Quoique vous décidiez en réunion, prévenez-moi. | 1 (1 bien corrigée) | 0 | 0 |
-| « sitôt » pour « si tôt » après un verbe `virgule_sitot` | regles | Je ne pensais pas te voir arriver sitôt à la gare. | 2 (2 bien corrigées) | 0 | 0 |
+| « sitôt » pour « si tôt » (de si bonne heure) `virgule_sitot` | regles | Je ne pensais pas te voir arriver sitôt à la gare. | 4 (4 bien corrigées) | 0 | 0 |
 
 ## Couleurs composées, nu, possible, ci-joint
 
@@ -206,8 +205,8 @@ Moteurs :
 |---|---|---|---|---|---|
 | « prisent » pour « prises » `virgule_prisent` | regles | Les décisions prisent hier. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord avec « … et moi sommes » `virgule_et_moi_sommes` | regles | Mes amis et moi sommes allé au concert. | 1 (1 bien corrigée) | 0 | 0 |
-| Accord du participe avec un sujet féminin (a été créée) `virgule_ppas_sujet_feminin` | regles | La Coupe de Croatie de football a été créé en 1941. | 0 | 0 | 1 |
-| Accord du participe avec un sujet éloigné du verbe être `virgule_accord_sujet` | phrase | La même année, une nouvelle équipe de hockey est implanté à Montréal. | 0 | 0 | 10 |
+| Accord du participe avec un sujet féminin (a été créée) `virgule_ppas_sujet_feminin` | regles | La Coupe de Croatie de football a été créé en 1941. | 1 (1 bien corrigée) | 0 | 1 |
+| Accord du participe avec un sujet éloigné du verbe être `virgule_accord_sujet` | phrase | La même année, une nouvelle équipe de hockey est implanté à Montréal. | 1 (1 bien corrigée) | 0 | 10 |
 
 ## Participe passé avec avoir
 
@@ -216,7 +215,7 @@ Moteurs :
 | Accord après « combien de » (as-tu lues) `virgule_combien_ppas` | regles | Combien de pages as-tu lu hier ? | 1 (1 bien corrigée) | 0 | 0 |
 | Participe invariable sans complément direct (les heures dormi) `virgule_invariables_avoir` | regles | Les trois heures qu'il a dormies. | 4 (4 bien corrigées) | 0 | 0 |
 | Participe invariable après « en » `virgule_en_ppas` | regles | Des erreurs, il en a commises plusieurs. | 4 (4 bien corrigées) | 0 | 0 |
-| « avoir eut » pour « avoir eu » `virgule_avoir_eut` | regles | Des jeux qui n'auraient pas eut la possibilité. | 0 | 0 | 0 |
+| « avoir eut » pour « avoir eu » `virgule_avoir_eut` | regles | Des jeux qui n'auraient pas eut la possibilité. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord avec le complément placé avant (que j'ai relues) `virgule_cod_avant_pluriel` | regles | Les conventions que j'ai relu ce matin. | 5 (5 bien corrigées) | 0 | 0 |
 
 ## Participe passé (-é) ou infinitif (-er)
@@ -252,8 +251,8 @@ Moteurs :
 |---|---|---|---|---|---|
 | « s'en rappeler de » pour « se rappeler » `virgule_en_rappeler_de` | regles | Je m'en rappelle de cette histoire. | 2 (1 bien corrigée) | 0 | 0 |
 | « pallier à » pour « pallier » `virgule_pallier_a` | regles | Il faut pallier à ce problème. | 5 (2 bien corrigées) | 0 | 0 |
-| « la faute à » pour « la faute de » `virgule_faute_de` | regles | C'est la faute à Paul. | 0 | 0 | 0 |
-| « pour pas que » pour « pour que… ne… pas » `virgule_pour_pas_que` | regles | Pour pas que tu partes. | 0 | 0 | 0 |
+| « la faute à » pour « la faute de » `virgule_faute_de` | regles | C'est la faute à Paul. | 2 (2 bien corrigées) | 0 | 0 |
+| « pour pas que » pour « pour que… ne… pas » `virgule_pour_pas_que` | regles | Pour pas que tu partes. | 1 (0 bien corrigée) | 0 | 0 |
 | « se rappeler de » pour « se rappeler » `virgule_rappeler_de` | regles | Je me rappelle très bien de la signature. | 3 (3 bien corrigées) | 0 | 0 |
 | « serais gré » pour « saurais gré » `virgule_saurais_gre` | regles | Je vous serais gré de répondre. | 2 (2 bien corrigées) | 0 | 0 |
 
@@ -285,7 +284,7 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
-| Passé simple en -is pour -it (il prit) `virgule_passe_simple_is` | regles | Julien se leva, pris son téléphone et se dirigea vers le garage. | 0 | 0 | 0 |
+| Passé simple en -is pour -it (il prit) `virgule_passe_simple_is` | regles | Julien se leva, pris son téléphone et se dirigea vers le garage. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## Pléonasme
 
@@ -305,8 +304,8 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | Mot rare pris pour un mot courant (encor → encore) `virgule_mots_rares` | regles | Je n'ai pas encor reçu le colis. | 3 (3 bien corrigées) | 0 | 0 |
-| « age » pour « âge » `virgule_age` | regles | Il termina sa carrière à l'age de 43 ans. | 0 | 0 | 0 |
-| « évidement » pour « évidemment » `virgule_evidemment` | regles | Il joue de l'alto bien évidement. | 0 | 0 | 0 |
+| « age » pour « âge » `virgule_age` | regles | Il termina sa carrière à l'age de 43 ans. | 2 (2 bien corrigées) | 0 | 0 |
+| « évidement » pour « évidemment » `virgule_evidemment` | regles | Il joue de l'alto bien évidement. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## Sources statistiques (fiche selon le mot signalé)
 
@@ -317,10 +316,3 @@ Moteurs :
 
 - `ngrammes` : WiCoPaCo (partie test) : 20 fautes de plus sur 1 045 mots existants ; 4 alertes sur 2 500 phrases de Wikipédia, dont 3 vraies fautes.
 - `modele_homophones` : WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes.
-
-## Règles qu'aucun corpus ne met à l'épreuve
-
-Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
-Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
-
-`virgule_a_date`, `virgule_faute_de`, `virgule_pour_pas_que`, `virgule_quantite_pluriel`, `virgule_avoir_eut`, `virgule_types_pluriel`, `virgule_suivants`, `virgule_age`, `virgule_de_par`, `virgule_evidemment`, `virgule_un_certain`, `virgule_a_lieu`, `virgule_partir_de`, `virgule_ppas_sujet_feminin`, `virgule_et_est_sujet`, `virgule_et_entre`, `virgule_ou_choix`, `virgule_toute_une`, `virgule_passe_simple_is`, `virgule_verbe_et`, `virgule_verbe_est`, `virgule_verbe_sont`, `virgule_verbe_ont`, `virgule_verbe_a_ete`, `virgule_verbe_ou`, `virgule_ces_ses`, `virgule_ses_ces`, `virgule_accord_sujet`.
