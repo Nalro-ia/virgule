@@ -9,6 +9,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.5.0] — 2026-12-22
+
 ### Ajouté
 - Dictionnaire hors ligne (option, 32 Mo) : clic droit sur un mot → « Définition », ou
   onglet Outils. 358 000 mots avec définitions, exemples, prononciation, étymologie,
@@ -451,7 +453,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.4.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/Nalro-IA/virgule/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Nalro-IA/virgule/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/Nalro-IA/virgule/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/Nalro-IA/virgule/compare/v1.2.0...v1.3.0

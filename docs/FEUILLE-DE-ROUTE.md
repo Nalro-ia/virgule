@@ -16,7 +16,7 @@ utilisateurs et les contributions.
 
 ## Jusqu'à la version 1.0
 
-Toutes ces étapes sont faites. Version actuelle : **1.4.0** (17 décembre 2026).
+Toutes ces étapes sont faites. Version actuelle : **1.5.0** (22 décembre 2026).
 
 | Version | Thème | Contenu principal |
 |---|---|---|
