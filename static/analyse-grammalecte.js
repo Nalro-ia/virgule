@@ -26,6 +26,9 @@ var VirguleGrammalecte = (function () {
       // Espaces en trop (doubles espaces, espace en début de ligne) : désactivé par
       // défaut dans l'extension Firefox, car le HTML des pages en est plein ; utile ici.
       ["esp", true],
+      // « Je sais pas » → « je ne sais pas » : éteint par défaut dans Grammalecte, mais
+      // Virgule corrige de l'écrit, où « ne » est obligatoire.
+      ["neg", true],
     ]);
   }
 
@@ -48,6 +51,40 @@ var VirguleGrammalecte = (function () {
     gc_engine.setOptions(options(reglages));
   }
 
+  /**
+   * « La maison qu'il a décidé de vendre » : « que » est complément de l'infinitif, pas
+   * d'accord. « Le livre de ma sœur que j'ai lu » : l'accord se fait peut-être avec « livre ».
+   */
+  function codDouteux(texte, debut, fin) {
+    const infinitif = /^ (?:de |d['’]|à )(?:(?:ne |me |te |se |le |la |les |lui |leur |nous |vous |y |en |[mtsl]['’]))*(\p{L}+)/u.exec(texte.slice(fin));
+    if (infinitif && natures(infinitif[1]).some((d) => /infinitif/.test(d))) return true;
+    const double = /(\p{L}+) (?:de (?:la |l['’]|ma |ta |sa |mon |ton |son |mes |tes |ses |notre |votre |leurs? |nos |vos |cet?t?e? |ces )|du |des )\p{L}+(?: \p{L}+)? (?:que |qu['’])[^,.;:!?]*$/u.exec(texte.slice(0, debut));
+    const gn = double && genreNombreNom(double[1]);
+    return Boolean(gn && [...accordsParticipe(texte.slice(debut, fin))].some((x) => (!gn.g || x[0] === gn.g) && (!gn.n || x[1] === gn.n)));
+  }
+
+  // Verbes en h aspiré : « il ne hurle pas », mais « il n'habite pas ».
+  const H_ASPIRE = /^(?:hai|hur|heurt|hauss|hiss|harc|hant|hoch|hach|hâ|hal[eè]t)/i;
+
+  /**
+   * Remet d'aplomb les suggestions de Grammalecte pour un « ne » oublié : « J'ai pas » donne
+   * « Je n'ai » (et non « J'n'ai »), « C'est pas » donne « Ce n' ». `null` : rien à signaler
+   * (« il avance pas à pas »).
+   */
+  function negationPropre(texte, debut, fin, suggestions) {
+    if (/^(?: ?\p{L}+)? pas à pas(?!\p{L})/u.test(texte.slice(fin))) return null;
+    const mot = texte.slice(debut, fin);
+    // « n'suis », « n'va » : « n' » seulement devant une voyelle ou un h.
+    let formes = suggestions.map((x) => x.replace(/[’]/g, "'").toLowerCase().replace(/^n'(?![aeiouyhàâéèêëîïôûœ])/u, "ne ").replace(/^ne (?=h)/u, (n) => (H_ASPIRE.test(x.replace(/^n(?:e |['’])/u, "")) ? n : "n'")));
+    const elision = /(?:^|[^\p{L}])(j)['’]$/iu.exec(texte.slice(0, debut));
+    if (elision) {
+      debut -= 2;
+      formes = formes.map((x) => "je " + x);
+      return { debut, suggestions: formes.map((x) => (elision[1] === "J" ? "J" + x.slice(1) : x)) };
+    }
+    return { debut, suggestions: formes.map((x) => (/^\p{Lu}/u.test(mot) ? x[0].toUpperCase() + x.slice(1) : x)) };
+  }
+
   // Un sujet placé après le participe (« est nommé un président »), pas « une première fois ».
   const SUJET_APRES = /^ (?:un|une|des) (?!(?:\p{L}+ )?fois(?!\p{L}))/u;
 
@@ -61,6 +98,12 @@ var VirguleGrammalecte = (function () {
     for (const e of gc_engine.parse(texte, "FR", false, null, false)) {
       // « deux cent un visiteurs » : « un » fait partie d'un nombre, le nom reste au pluriel.
       if (/^g3__gn_un_/.test(e.sRuleId) && /(?:vingt|trente|quarante|cinquante|soixante|cent|mille)(?:-| et | )un[e]?\s+$/i.test(texte.slice(0, e.nStart))) continue;
+      if (/^g2__neg_/.test(e.sRuleId)) {
+        const n = negationPropre(texte, e.nStart, e.nEnd, e.aSuggestions || []);
+        if (n) erreurs.push({ debut: n.debut, fin: e.nEnd, type: e.sType, regle: e.sRuleId, message: "Négation : à l'écrit, « ne » est obligatoire avec « pas », « jamais », « rien » (je ne sais pas).", suggestions: n.suggestions, lien: e.URL || "" });
+        continue;
+      }
+      if (/COD_que_avoir/.test(e.sRuleId) && codDouteux(texte, e.nStart, e.nEnd)) continue;
       if (/^gv1__ppas_sujet_être_accord/.test(e.sRuleId)) {
         const apres = texte.slice(e.nEnd);
         // « Le Canada est partie à la convention » : « être partie à », sans accord.
@@ -96,6 +139,8 @@ var VirguleGrammalecte = (function () {
     for (const e of correcteur.parseParagraph(texte)) {
       // « place Bellecour », « chez Dupont » : nom propre inconnu du dictionnaire.
       if (/^\p{Lu}/u.test(e.sValue) && /(?:^|\s)(?:place|rue|avenue|boulevard|quai|cours|impasse|allée|chemin|gare|pont|parc|square|lycée|collège|hôpital|musée|château|église|chez|M\.|Mme|monsieur|madame|famille)\s+$/iu.test(texte.slice(0, e.nStart))) continue;
+      // « open space » : seul « open » est dans le dictionnaire.
+      if (/^spaces?$/i.test(e.sValue) && /(?:^|[^\p{L}])open[ -]$/iu.test(texte.slice(0, e.nStart))) continue;
       // Un mot déjà signalé par la grammaire n'est pas signalé une seconde fois.
       if (erreurs.some((g) => g.debut < e.nEnd && g.fin > e.nStart)) continue;
       const suggestions = [];
@@ -126,6 +171,8 @@ var VirguleGrammalecte = (function () {
     for (const e of accordsSujet(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
     // Homophones tranchés par le verbe de la phrase (et/est, a/à, son/sont, où/ou…).
     for (const e of homophonesVerbe(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
+    // Subjonctif, accords avec « avoir », négation : ce que la phrase entière permet de voir.
+    for (const e of accordsEtModes(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
     return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
   }
 
@@ -181,7 +228,7 @@ var VirguleGrammalecte = (function () {
   /** Forme du participe accordée en `gn` (« fs »…), si elle existe ; sinon null. */
   function accorderParticipe(mot, gn) {
     const base = mot.replace(/(?:es|e|s)$/, (f) => (/[éiu]$/.test(mot.slice(0, -f.length)) || f === "s" || f === "es" || f === "e" ? "" : f));
-    const candidats = [base, base + "e", base + "s", base + "es", mot.replace(/e?s$/, "") + (gn[0] === "f" ? "e" : "") + (gn[1] === "p" ? "s" : "")];
+    const candidats = [base, base + "e", base + "s", base + "es", mot + "e", mot + "es", mot.replace(/e?s$/, "") + (gn[0] === "f" ? "e" : "") + (gn[1] === "p" ? "s" : "")];
     for (const c of candidats) if (c && c !== mot && accordsParticipe(c).has(gn)) return c;
     return null;
   }
@@ -200,7 +247,9 @@ var VirguleGrammalecte = (function () {
     for (let i = 0; i < jetons.length; i++) {
       // 1. Le participe : précédé de « être » (est, sont…, a été, peut être), et d'adverbes.
       const p = bas(i);
-      if (!/[ée]s?$|[iu]e?s?$|[st]e?s?$/.test(p) || p === "été") continue;
+      // « La situation est tel que… » : « tel que » s'accorde comme un participe.
+      const tel = /^tel(?:le)?s?$/.test(p) && /^qu(?:e|')$/.test(bas(i + 1));
+      if (!tel && (!/[ée]s?$|[iu]e?s?$|[st]e?s?$/.test(p) || p === "été")) continue;
       let k = i - 1;
       while (k >= 0 && ADVERBES.has(bas(k)) && i - k <= 3) k--;
       let v = k;
@@ -212,11 +261,13 @@ var VirguleGrammalecte = (function () {
         v--;
       } else continue;
       const verbePluriel = ETRE_PLURIEL.test(bas(v - (bas(v) === "été" || bas(v) === "être" ? 1 : 0))) || /^(?:sont|étaient|furent|seront|seraient|soient)$/.test(bas(v));
-      const accords = accordsParticipe(jetons[i].t);
+      const accords = tel ? new Set([(/^telle/.test(p) ? "f" : "m") + (/s$/.test(p) ? "p" : "s")]) : accordsParticipe(jetons[i].t);
       if (!accords.size) continue;
+      // « est, bien entendu, insuffisante » : locution, pas un participe.
+      if (p === "entendu" && bas(i - 1) === "bien") continue;
       // Ce mot doit être seulement un participe ou un adjectif (pas un nom : « est sorti »
       // reste ambigu avec « la sortie »). Exception : un nom masculin singulier (« vendu »).
-      const lectures = natures(jetons[i].t);
+      const lectures = tel ? [] : natures(jetons[i].t);
       if (lectures.some((d) => /^verbe/.test(d) || (/^nom/.test(d) && !/masculin singulier/.test(d)))) continue;
       // « L'année suivante est nommé un nouveau président » : le sujet suit le verbe.
       if (SUJET_APRES.test(texte.slice(jetons[i].fin)) || (lectures.some((d) => /^nom/.test(d)) && DETERMINANTS[bas(i + 1)] && !/^\d/.test(bas(i + 2)))) continue;
@@ -226,6 +277,7 @@ var VirguleGrammalecte = (function () {
       const fin = j;
       let debut = -1;
       let ok = true;
+      let inciseLieu = false;
       for (; j >= 0; j--) {
         const t = bas(j);
         if (t === ")") {
@@ -249,8 +301,15 @@ var VirguleGrammalecte = (function () {
           // (« Le matin, dans la cuisine, est posée une table »).
           const lieu = /^(?:près|loin|dans|sur|sous|devant|derrière|face|chez|au|à|en)$/.test(ouvre) && !DETERMINANTS[bas(i + 1)];
           if (c > 0 && bas(c) === "," && c < j - 1 && (nette || lieu) && /\p{Ll}/u.test(bas(c - 1)) && natures(jetons[c - 1].t).some((d) => /^nom|adjectif/.test(d))) {
+            if (inciseLieu) ok = false;
+            if (!nette) inciseLieu = true;
             j = c;
             continue;
+          }
+          // Deux incises de suite (« le bras nu, à gauche, ») : trop complexe.
+          if (inciseLieu) {
+            ok = false;
+            break;
           }
           // Virgule après un complément d'introduction (« En 1926, », « Cependant, ») : le
           // groupe sujet commence après. Sinon, la phrase est trop complexe : on se tait.
@@ -295,6 +354,11 @@ var VirguleGrammalecte = (function () {
           ok = false;
           break;
         }
+        // « dont la quille a été posée en 1975 doit être muni » : un autre verbe est passé.
+        if ((FORMES_AVOIR.has(t) || FORMES_ETRE.has(t)) && !DETERMINANTS[bas(j - 1)] && !PREPOSITIONS.has(bas(j - 1))) {
+          ok = false;
+          break;
+        }
         // Un verbe conjugué (et rien d'autre) met fin au groupe sujet : ce n'est pas lui.
         if (n.every((d) => /^verbe/.test(d) && !/infinitif|participe/.test(d))) {
           ok = false;
@@ -311,7 +375,8 @@ var VirguleGrammalecte = (function () {
       let d = debut;
       if (/^(?:seul|seule|seuls|seules|tout|toute|tous|toutes)$/.test(bas(d)) && DETERMINANTS[bas(d + 1)]) d++;
       const det = DETERMINANTS[bas(d)];
-      if (!det) continue;
+      // « chaque jour une tentative est faite » : le premier nom n'est pas le sujet.
+      if (!det || bas(d) === "chaque") continue;
       let h = d + 1;
       // Adjectifs placés avant le nom (« une nouvelle équipe », « la première partie »).
       // Aussi un mot à la fois nom et adjectif suivi d'un nom (« l'infime fraction »).
@@ -331,7 +396,7 @@ var VirguleGrammalecte = (function () {
       if (det.length === 2 && det[0] !== g) continue;
       const voulu = g + n;
       if (accords.has(voulu)) continue;
-      const bonne = accorderParticipe(jetons[i].t, voulu);
+      const bonne = tel ? { ms: "tel", fs: "telle", mp: "tels", fp: "telles" }[voulu] : accorderParticipe(jetons[i].t, voulu);
       if (!bonne) continue;
       const libelle = { ms: "masculin singulier", fs: "féminin singulier", mp: "masculin pluriel", fp: "féminin pluriel" }[voulu];
       erreurs.push({
@@ -428,7 +493,7 @@ var VirguleGrammalecte = (function () {
       if (J[i].t === "son" && !ARTICLES.has(J[i - 1]?.b) && !PREPOSITIONS.has(J[i - 1]?.b) && !/^(?:du|beau|bon|grand|petit|seul|même|premier|dernier|nouveau|vrai|meilleur)$/.test(J[i - 1]?.b ?? "")) {
         // Un mot seulement pluriel (« photographiés », « présents ») : jamais après le possessif.
         const pluriel = /^\p{Ll}/u.test(suivant.t) && ns.length > 0 && ns.every((d) => /pluriel/.test(d) && !/invariable|^verbe|nom propre/.test(d));
-        const outil = /^(?:le|la|les|un|une|des|à|dans|pour|sur|par|en)$/.test(suivant.b) || (adverbeSeul(suivant.t) && !/^(?:plus|moins|très|si|aussi|trop|tout|bien|assez|fort|peu|beaucoup|tant|autant)$/.test(suivant.b));
+        const outil = /^(?:le|la|les|un|une|des|à|dans|pour|sur|par|en)$/.test(suivant.b) || (adverbeSeul(suivant.t) && !/^(?:plus|moins|très|si|aussi|trop|tout|bien|assez|fort|peu|beaucoup|tant|autant|presque|là)$/.test(suivant.b));
         // Devant un participe pluriel, « son » n'est jamais possessif ; devant un outil, il peut
         // être le nom « son » (« Meilleur son pour… ») : pas après un adjectif.
         if (pluriel || (outil && !adjectifAvant)) signaler(J[i], "sont", "virgule_verbe_son", "Confusion : devant un participe, un adjectif ou un complément, c'est le verbe être « sont » (« ils sont »), pas le possessif « son ».");
@@ -438,11 +503,19 @@ var VirguleGrammalecte = (function () {
       // Le mot d'avant doit être un verbe ou un adverbe : après un nom, « sont » a un sujet.
       const avantSont = J[i - 1] ? natures(J[i - 1].t) : [];
       const verbeAvant = avantSont.length > 0 && (avantSont.every((d) => /^verbe/.test(d)) || avantSont.every((d) => /adverbe/.test(d)));
-      if (J[i].t === "sont" && verbeAvant && !CLITIQUES.has(J[i - 1]?.b)) {
+      if (J[i].t === "sont" && (verbeAvant || J[i - 1]?.b === "et") && !CLITIQUES.has(J[i - 1]?.b)) {
         const nomSing = ns.length > 0 && ns.every((d) => /^nom,/.test(d) && /(?:masculin|épicène) singulier/.test(d));
         const attribut = /^(?:légion|partie|témoin|maître|monnaie|membre|source|fonction|cause|objet|matière|gage|sujet|propriété|nombre|signe|preuve|fruit|lieu|chose|leader|champion|vainqueur|premier|dernier)$/.test(suivant.b);
         if (nomSing && !attribut && !/^(?:de|d'|du|des)$/.test(J[i + 2]?.b ?? "") && /^\p{Ll}/u.test(suivant.t)) {
           signaler(J[i], "son", "virgule_verbe_sont", "Confusion : devant un nom, c'est le possessif « son » (« son genou »), pas le verbe « sont ».");
+        }
+      }
+
+      // « ses clés et s'est lunettes » → ses : « s'est » devant un nom seulement pluriel.
+      if (J[i].b === "s'" && suivant.b === "est" && J[i + 2]) {
+        const n2 = natures(J[i + 2].t);
+        if (/^\p{Ll}/u.test(J[i + 2].t) && n2.length > 0 && n2.every((d) => /^nom, (?!adjectif)/.test(d) && /pluriel/.test(d))) {
+          erreurs.push({ debut: J[i].debut, fin: suivant.fin, type: "conf", regle: "virgule_verbe_sest", message: "Confusion : devant un nom pluriel, c'est le possessif « ses » (« ses lunettes »), pas « s'est ».", suggestions: [J[i].t === "S'" ? "Ses" : "ses"], lien: "" });
         }
       }
 
@@ -477,6 +550,10 @@ var VirguleGrammalecte = (function () {
         if (/^(?:en effet|en fait|en partie|en outre|sans doute|sans cesse|de nouveau|à nouveau|bien sûr)$/.test(locution)) k += 2;
         while (k < J.length && k - i <= 3 && adverbeSeul(J[k].t)) k++;
         if (k > i + 1 && J[k]?.b === "été") signaler(J[i], "a", "virgule_verbe_a_ete", "Confusion : devant « été », c'est l'auxiliaire avoir « a » (« a été »), pas la préposition « à ».");
+        // « Elle à toujours aimé », « Il à perdu » : un pronom sujet en tête de proposition, puis un participe.
+        const participeSeul = J[k] && natures(J[k].t).some((d) => /^participe passé/.test(d)) && !natures(J[k].t).some((d) => /^nom|infinitif/.test(d) && !/masculin singulier/.test(d));
+        const tete = i === 1 || /^(?:,|et|mais|car|que|qu'|quand|si|puis|où|donc|lorsqu'|puisqu')$/.test(J[i - 2]?.b ?? "") || FIN_PHRASE.test(J[i - 2]?.b ?? "");
+        if (/^(?:il|elle|on)$/.test(J[i - 1]?.b ?? "") && tete && participeSeul && J[k].b !== "été") signaler(J[i], "a", "virgule_verbe_a_ete", "Confusion : entre le sujet et un participe, c'est l'auxiliaire avoir « a » (« elle a aimé »), pas la préposition « à ».");
       }
 
       // 6. « Le paracétamol et stable » → est : aucune autre lecture possible de la phrase.
@@ -504,9 +581,9 @@ var VirguleGrammalecte = (function () {
         const nomAvant = na.length > 0 && na.every((d) => /^nom,(?! adjectif)/.test(d) || (conjugue(d) && ARTICLES.has(J[i - 2]?.b)));
         const lectureEnPlus = (d) => k > i + 1 && ((nomPur(d) && (participe || nomAvant)) || (conjugue(d) && nomAvant));
         const attributSeul = /^\p{Ll}/u.test(w?.t ?? "") && nw.length > 0 && nw.some(lu) && nw.every((d) => lu(d) || lectureEnPlus(d));
-        const avantOk = avant && (na.some((d) => /^nom/.test(d)) || (!na.length && /^\p{Lu}/u.test(avant.t))) && !na.some((d) => /participe/.test(d)) && !(na.every((d) => /adjectif/.test(d)) && !participe);
+        const avantOk = avant && (na.some((d) => /^nom/.test(d)) || (!na.length && /^\p{Lu}/u.test(avant.t))) && !na.some((d) => /participe/.test(d)) && !(na.every((d) => /adjectif/.test(d)) && !participe) && !(k === i + 1 && na.some((d) => /adjectif/.test(d)));
         // Un fragment entre guillemets (« un petit homme bossu et ratatiné ») n'est pas une phrase.
-        const debutSujet = !/^[«"“]$/.test(J[a - 1]?.b ?? "") && ARTICLES.has(J[a].b) || (/^\p{Lu}/u.test(J[a].t) && !natures(J[a].t).length);
+        const debutSujet = !/^[«"“]$/.test(J[a - 1]?.b ?? "") && ARTICLES.has(J[a].b) && !/^(?:au|aux|du)$/.test(J[a].b) || (/^\p{Lu}/u.test(J[a].t) && !natures(J[a].t).length);
         // Un participe dans le sujet (« dominée par les locaux et concrétisée ») : coordination.
         const participeAvant = J.slice(a, i).some((x, r) => !ARTICLES.has(J[a + r - 1]?.b) && natures(x.t).some((d) => /^participe passé/.test(d)));
         // « celle-ci et cependant retirée », « ce qui y et instauré » : sujet pronom, sans doute possible.
@@ -643,14 +720,235 @@ var VirguleGrammalecte = (function () {
         const avantInfinitif = J[i - 1] && natures(J[i - 1].t).some((d) => /infinitif/.test(d));
         // Après une préposition, le verbe peut venir après une virgule : toute la phrase compte.
         const [, finPhrase] = bornes(i);
-        const zz = PREPOSITIONS.has(suivant.b) || adverbeSeul(suivant.t) ? finPhrase : z;
+        const zz = finPhrase;
+        // Un mot inconnu (« où se couline l'Aisne ») peut être un verbe : on se tait.
+        const inconnu = J.slice(i + 1, zz + 1).some((x) => /^\p{Ll}/u.test(x.t) && x.b !== "où" && !natures(x.t).length && !/'$/.test(x.b));
         // « on ne sait où exactement » : un adverbe seul après « où », c'est l'interrogatif.
         if (z === i + 1 && adverbeSeul(suivant.t)) z = -1;
-        if (z >= i + 1 && aucunVerbe(i + 1, zz, -1) && (!infinitif || avantInfinitif) && J[i - 1] && !FIN_PHRASE.test(J[i - 1].b) && J[i - 1].b !== ",") {
+        if (z >= i + 1 && !inconnu && aucunVerbe(i + 1, zz, -1) && (!infinitif || (avantInfinitif && !/^(?:savoir|voir|trouver|demander|indiquer|dire|choisir|chercher|décider|comprendre|montrer|expliquer|deviner)$/.test(J[i - 1].b))) && J[i - 1] && !FIN_PHRASE.test(J[i - 1].b) && J[i - 1].b !== ",") {
           // Le relatif « où » aurait un verbe après lui ; ici, rien : c'est l'alternative « ou ».
-          if (!J.slice(i + 1, z + 1).some((x) => /^(?:il|elle|ils|elles|on|je|tu|nous|vous)$/.test(x.b))) {
+          if (!J.slice(i + 1, z + 1).some((x) => /^(?:il|elle|ils|elles|on|je|j'|tu|nous|vous)$/.test(x.b))) {
             signaler(J[i], "ou", "virgule_verbe_ou", "Confusion : aucun verbe ne suit ; pour une alternative, c'est « ou » sans accent (« le maire ou le majordome »).");
           }
+        }
+      }
+    }
+    return erreurs;
+  }
+
+  // ── Accords avec « avoir », subjonctif, négation ────────────────────────────
+
+  const AVOIR = new Set("ai as a avons avez ont avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait aurions auriez auraient".split(" "));
+  // « Il est important que », « c'est dommage que » : le subjonctif est obligatoire.
+  const IMPERSONNEL_SUBJ = /^(?:temps|important|nécessaire|possible|impossible|normal|dommage|rare|urgent|préférable|indispensable|essentiel|étonnant|regrettable|utile|inutile|triste|honteux|inadmissible|inacceptable|primordial|crucial|souhaitable|bizarre|étrange|anormal|scandaleux)$/;
+  const SENTIMENT_SUBJ = /^(?:contente?s?|heureux|heureuses?|tristes?|ravie?s?|désolée?s?|fiers?|fières?|surprise?s?|étonnée?s?|déçue?s?|furieux|furieuses?|soulagée?s?)$/;
+  const ORDRE_SUBJ = /^(?:ordonn|exig|command|réclam|souhait|désir|interdi|refus|suppli)/;
+  const PERSONNES = { je: ":1s", "j'": ":1s", tu: ":2s", il: ":3s", elle: ":3s", on: ":3s", nous: ":1p", vous: ":2p", ils: ":3p", elles: ":3p" };
+  const LIBELLES = { ms: "masculin singulier", fs: "féminin singulier", mp: "masculin pluriel", fp: "féminin pluriel" };
+  // Un nom de temps en tête de phrase n'est pas un complément repris par « l' ».
+  const TEMPS = /^(?:fois|nuit|semaine|année|journée|matinée|soirée|veille|minute|heure|seconde|époque|saison|période|après-midi)$/;
+  // « L'idée que Paul a volé… » : « que » n'y est pas un pronom relatif.
+  const NOMS_COMPLETIVE = /^(?:idées?|preuves?|certitude|impression|hypothèse|nouvelle|crainte|peur|possibilité|conviction|rumeur|théorie|thèse|condition|fois|manière|façon|date|époque|période|durée|assurance|sensation|croyance|chance|confirmation|information|annonce|affirmation|probabilité|promesse|supposition|garantie|heures?|minutes?|secondes?|semaines?|années?|nuits?|journées?|jours|mois|ans|euros|kilos|tonnes|mètres|kilomètres|francs|dollars|litres|grammes)$/;
+  const PATIENT = /^(?:abattre|construire|démolir|détruire|bâtir|couper|planter|fabriquer|condamner|restaurer|réparer)$/;
+  const INTRANSITIF = /^(?:éclore|venir|partir|arriver|tomber|naître|mourir|entrer|sortir|courir|grandir|pousser|rire|pleurer|dormir|marcher|crier)$/;
+  const ARTISTES = /(?:istes?|euses?|eurs?|rices?|iens?|iennes?|enfants?|filles?|garçons?|femmes?|hommes?)$/;
+  const transitif = (mot) => correcteur.getMorph(mot.toLowerCase()).some((x) => /:V\d_.t/.test(x) && /:Q/.test(x));
+  const estInfinitif = (j) => Boolean(j) && natures(j.t).some((d) => /infinitif/.test(d));
+  const nomPossible = (mot) => natures(mot).some((d) => /^nom/.test(d));
+
+  function accordsEtModes(texte) {
+    const erreurs = [];
+    const J = jetonsDe(texte);
+    const signaler = (j, forme, type, regle, message) => erreurs.push({ debut: j.debut, fin: j.fin, type, regle, message, suggestions: Array.isArray(forme) ? forme : [forme], lien: "" });
+    const debutProposition = (i) => i === 0 || FIN_PHRASE.test(J[i - 1].b) || J[i - 1].b === ",";
+    const passeAdverbes = (k) => {
+      while (J[k] && (ADVERBES.has(J[k].b) || adverbeSeul(J[k].t))) k++;
+      return k;
+    };
+    /** Groupe « déterminant (adjectif) nom (adjectif) » commençant en `d` : nom, accord, fin. */
+    const groupe = (d) => {
+      const det = DETERMINANTS[J[d]?.b];
+      if (!det) return null;
+      let h = d + 1;
+      while (J[h + 1] && natures(J[h].t).some((x) => /adjectif|numéral|nombre/.test(x)) && /^\p{Ll}/u.test(J[h + 1].t) && nomPossible(J[h + 1].t) && !natures(J[h + 1].t).every((x) => /adjectif/.test(x)) && natures(J[h].t).every((x) => !/^nom, (?!adjectif)/.test(x) || ANTEPOSES.test(J[h].b))) h++;
+      if (!J[h] || !/^\p{Ll}/u.test(J[h].t) || !nomPossible(J[h].t) || COLLECTIFS.test(J[h].b) || /^gens$/.test(J[h].b)) return null;
+      const gn = genreNombreNom(J[h].t);
+      if (!gn) return null;
+      const g = gn.g ?? (det.length === 2 ? det[0] : null);
+      const n = det.endsWith("p") ? (gn.n === "s" ? null : "p") : gn.n === "p" ? null : "s";
+      if (!n || (!g && n !== "p") || (det.length === 2 && det[0] !== g)) return null;
+      let fin = h;
+      if (J[fin + 1] && natures(J[fin + 1].t).length && natures(J[fin + 1].t).every((x) => /adjectif/.test(x))) fin++;
+      // « les pianistes » : le nom ne dit pas s'il est masculin ou féminin (« xp »).
+      return { nom: J[h].t, gn: (g ?? "x") + n, fin, seul: fin === h };
+    };
+
+    const conforme = (accords, gn) => (gn[0] === "x" ? accords.has("mp") || accords.has("fp") : accords.has(gn));
+    /** Formes accordées du participe ; les deux genres quand le nom ne tranche pas. */
+    const accorder = (mot, gn) => {
+      const formes = (gn[0] === "x" ? ["mp", "fp"] : [gn]).map((x) => accorderParticipe(mot, x)).filter(Boolean);
+      return formes.length ? formes : null;
+    };
+    const libelle = (gn) => LIBELLES[gn] ?? "pluriel";
+
+    for (let i = 0; i < J.length; i++) {
+      const b = J[i].b;
+
+      // 1. Subjonctif : « il est temps que tu pars » → partes, « exigea que l'on punit » → punît.
+      if (/^qu(?:e|')$/.test(b) && i >= 1) {
+        const m1 = J[i - 1].b;
+        let e = i - 2;
+        while (e > 0 && (ADVERBES.has(J[e].b) || adverbeSeul(J[e].t))) e--;
+        const avantEtre = J[e - 1]?.b ?? "";
+        const etre = /^(?:est|était|serait|sera|suis|es|sommes|êtes|sont|étais|étaient|serais)$/.test(J[e]?.b ?? "");
+        const impersonnel = etre && IMPERSONNEL_SUBJ.test(m1) && /^(?:il|c'|ce)$/.test(avantEtre);
+        const sentiment = etre && SENTIMENT_SUBJ.test(m1);
+        const peur = m1 === "peur" && AVOIR.has(J[i - 2]?.b);
+        const ordre = ORDRE_SUBJ.test(m1) && natures(J[i - 1].t).some(conjugue);
+        if (impersonnel || sentiment || peur || ordre) {
+          // Le sujet de la subordonnée : un pronom, « l'on » ou un groupe nominal court.
+          let k = i + 1;
+          let personne = null;
+          if (J[k]?.b === "l'" && J[k + 1]?.b === "on") k++;
+          if (PERSONNES[J[k]?.b]) personne = PERSONNES[J[k++].b];
+          else {
+            const s = groupe(k);
+            if (s) {
+              personne = s.gn[1] === "p" ? ":3p" : ":3s";
+              k = s.fin + 1;
+            }
+          }
+          while (J[k] && /^(?:ne|n'|me|m'|te|t'|se|s'|nous|vous|le|la|l'|les|lui|leur|y|en)$/.test(J[k].b)) k++;
+          const v = J[k];
+          const nv = v ? natures(v.t) : [];
+          const finies = nv.filter(conjugue);
+          const temps = ordre ? /présent|futur|passé simple/ : /présent|futur/;
+          if (personne && finies.length && finies.every((d) => !/subjonctif/.test(d)) && finies.some((d) => temps.test(d) && !/impératif/.test(d)) && !(ordre && !finies.some((d) => /passé simple/.test(d)))) {
+            const verbe = infinitifs(v.t)[0];
+            const formes = [];
+            if (verbe && ordre && conj.hasConj(verbe, ":Sq", personne)) formes.push(conj.getConj(verbe, ":Sq", personne));
+            if (verbe && conj.hasConj(verbe, ":Sp", personne)) formes.push(conj.getConj(verbe, ":Sp", personne));
+            const bonnes = formes.filter((x) => x && x !== v.b);
+            if (bonnes.length) signaler(v, bonnes, "vmode", "virgule_subjonctif", `Subjonctif : après « ${m1} que », le verbe se met au subjonctif (il faut que tu partes).`);
+          }
+        }
+      }
+
+      // 2. « La lettre que tu m'as envoyé » → envoyée : le complément est placé avant « avoir ».
+      const presente = /^(?:voici|voilà)$/.test(J[i - 1]?.b ?? "") || (/^(?:est|sont)$/.test(J[i - 1]?.b ?? "") && /^(?:c'|ce)$/.test(J[i - 2]?.b ?? ""));
+      if (DETERMINANTS[b] && (debutProposition(i) || presente)) {
+        const g = groupe(i);
+        if (g && /^qu(?:e|')$/.test(J[g.fin + 1]?.b ?? "") && !NOMS_COMPLETIVE.test(g.nom.toLowerCase())) {
+          let k = g.fin + 2;
+          const debutSujet = k;
+          let net = true;
+          while (J[k] && !AVOIR.has(J[k].b) && k - debutSujet <= 6) {
+            if (J[k].b === "," || FIN_PHRASE.test(J[k].b) || SUBORDONNANTS.has(J[k].b) || J[k].b === "y" || verbeSur(J, k)) net = false;
+            k++;
+          }
+          if (net && k > debutSujet && AVOIR.has(J[k]?.b)) {
+            const p = passeAdverbes(k + 1);
+            const pp = J[p];
+            const accords = pp ? accordsParticipe(pp.t) : new Set();
+            const suite = J[p + 1];
+            if (/^(?:entendu|vu|regardé|écouté|senti)e?s?$/.test(pp?.b ?? "") && estInfinitif(suite)) {
+              // 3. « Les chanteuses que j'ai entendu chanter » : accord si le nom fait l'action
+              // de l'infinitif ; « les arbres que l'on a vu abattre » : pas d'accord s'il la subit.
+              const cod = J[p + 2] && (ARTICLES.has(J[p + 2].b) || nomPossible(J[p + 2].t) && !verbeSur(J, p + 2) && !PREPOSITIONS.has(J[p + 2].b) && !adverbeSeul(J[p + 2].t));
+              const agent = INTRANSITIF.test(suite.b) || (/^(?:jouer|chanter|parler|danser)$/.test(suite.b) && ARTISTES.test(g.nom));
+              const base = pp.b.replace(/e?s?$/, "").replace(/(regard|écout)$/, "$1é");
+              const invariable = pp.b.replace(/(?<=[éui])e?s?$/, "");
+              if (agent && !conforme(accords, g.gn)) {
+                const bonne = accorder(pp.t, g.gn);
+                if (bonne) signaler(pp, bonne, "ppas", "virgule_ppas_infinitif", `Accord : « ${g.nom} » fait l'action de « ${suite.b} » et est placé avant ; le participe s'accorde (${libelle(g.gn)}).`);
+              } else if (PATIENT.test(suite.b) && !cod && !accords.has("ms") && base) {
+                signaler(pp, invariable, "ppas", "virgule_ppas_infinitif", `« ${g.nom} » subit l'action de « ${suite.b} » : le participe reste invariable (les arbres que j'ai vu abattre).`);
+              }
+            } else if (accords.size && !conforme(accords, g.gn) && pp.b !== "été" && transitif(pp.t) && !/^(?:fait|laissé|dû|pu|voulu|su|cru|pensé|dit|fallu|coûté|pesé|valu|duré|vécu|couru|marché|dormi)(?:e?s?)$/.test(pp.b)) {
+              // Rien qui puisse être un autre complément, ni un infinitif dont « que » dépendrait.
+              const infinitifPlusLoin = suite && (estInfinitif(suite) || (/^(?:à|de|d')$/.test(suite.b) && (estInfinitif(J[p + 2]) || estInfinitif(J[p + 3]))));
+              const autre = suite && (ARTICLES.has(suite.b) && !/^(?:au|aux|du|des|ce|cet|cette)$/.test(suite.b) || /^qu(?:e|')$/.test(suite.b));
+              const bonne = !infinitifPlusLoin && !autre ? accorder(pp.t, g.gn) : null;
+              if (bonne) signaler(pp, bonne, "ppas", "virgule_ppas_que", `Accord : « ${g.nom} », repris par « que », est placé avant « avoir » ; le participe s'accorde avec lui (${libelle(g.gn)}).`);
+            }
+          }
+        }
+
+        // 4. « Sa candidature, le jury l'a retenu » → retenue : « l' » reprend le nom en tête.
+        if (g && g.seul && g.gn === "fs" && (i === 0 || FIN_PHRASE.test(J[i - 1].b)) && J[g.fin + 1]?.b === "," && !TEMPS.test(g.nom.toLowerCase())) {
+          let k = g.fin + 2;
+          while (J[k] && !(J[k].b === "l'" && AVOIR.has(J[k + 1]?.b)) && J[k].b !== "," && !FIN_PHRASE.test(J[k].b) && !verbeSur(J, k)) k++;
+          if (k > g.fin + 2 && J[k]?.b === "l'" && AVOIR.has(J[k + 1]?.b)) {
+            const p = passeAdverbes(k + 2);
+            const pp = J[p];
+            const accords = pp ? accordsParticipe(pp.t) : new Set();
+            const suite = J[p + 1];
+            if (accords.has("ms") && !accords.has("fs") && transitif(pp.t) && suite?.b !== "," && !estInfinitif(suite) && !(/^(?:à|de|d')$/.test(suite?.b ?? "") && estInfinitif(J[p + 2])) && !/^qu(?:e|')$/.test(suite?.b ?? "") && !/^(?:dit|su|cru|pensé|voulu|fait|laissé|promis|juré|reconnu|avoué|pu|dû)$/.test(pp.b)) {
+              const bonne = accorderParticipe(pp.t, "fs");
+              if (bonne) signaler(pp, bonne, "ppas", "virgule_ppas_que", `Accord : « l' » reprend « ${g.nom} » et est placé avant « avoir » ; le participe s'accorde (féminin singulier).`);
+            }
+          }
+        }
+
+        // 5. « Les lettres qu'il a écrites ont été retrouvés » : le sujet est avant la relative.
+        if (g && debutProposition(i) && /^(?:que|qu'|qui|dont)$/.test(J[g.fin + 1]?.b ?? "")) {
+          let k = g.fin + 2;
+          let verbes = 0;
+          let net = true;
+          for (; J[k] && net; k++) {
+            const w = J[k].b;
+            if (w === "," || FIN_PHRASE.test(w) || SUBORDONNANTS.has(w)) net = false;
+            else if (verbePossible(J, k)) {
+              if (verbes === 1) break;
+              verbes = 1;
+              // Un temps composé (« a écrites », « se sont écrites ») compte pour un seul verbe.
+              if (AVOIR.has(w) || FORMES_ETRE.has(w)) {
+                let q = passeAdverbes(k + 1);
+                if (J[q]?.b === "été") q = passeAdverbes(q + 1);
+                if (J[q] && accordsParticipe(J[q].t).size) k = q;
+              }
+            }
+          }
+          let v = k;
+          if (net && verbes === 1 && J[v]) {
+            const verbe = J[v].b;
+            const pluriel = ETRE_PLURIEL.test(verbe);
+            v = passeAdverbes(v + 1);
+            let ok = FORMES_ETRE.has(verbe);
+            if (FORMES_AVOIR.has(verbe) && J[v]?.b === "été") ok = true;
+            if (MODAUX.has(verbe) && J[v]?.b === "être") ok = true;
+            if (ok && /^(?:été|être)$/.test(J[v]?.b ?? "")) v = passeAdverbes(v + 1);
+            const pp = J[v];
+            const lectures = pp ? natures(pp.t) : [];
+            const accords = pp ? accordsParticipe(pp.t) : new Set();
+            if (ok && accords.size && !conforme(accords, g.gn) && pluriel === (g.gn[1] === "p") && !lectures.some((d) => /^verbe/.test(d) || (/^nom/.test(d) && !/masculin singulier/.test(d))) && !SUJET_APRES.test(texte.slice(pp.fin))) {
+              const bonne = accorder(pp.t, g.gn);
+              if (bonne) signaler(pp, bonne, "ppas", "virgule_accord_sujet", `Accord avec le sujet « ${g.nom} » (${libelle(g.gn)}) : après le verbe être, le participe s'accorde avec le sujet.`);
+            }
+          }
+        }
+      }
+
+      // 6. « Je les ai vu hier » → vus ou vues (sauf devant un infinitif : « je les ai vu partir »).
+      if (b === "les" && AVOIR.has(J[i + 1]?.b) && !(J[i - 1] && PREPOSITIONS.has(J[i - 1].b))) {
+        const p = passeAdverbes(i + 2);
+        const pp = J[p];
+        if (/^(?:vu|entendu|lu|écouté|regardé)$/.test(pp?.b ?? "")) {
+          let infinitif = false;
+          for (let k = p + 1; J[k] && k <= p + 5 && !FIN_PHRASE.test(J[k].b); k++) if (estInfinitif(J[k])) infinitif = true;
+          if (!infinitif) signaler(pp, [pp.t + "s", pp.t + "es"], "ppas", "virgule_ppas_que", "Accord : « les » est placé avant « avoir » ; le participe s'accorde (vus, ou vues si « les » reprend un nom féminin).");
+        }
+      }
+
+      // 7. « Mon frère aime pas », « les enfants dorment pas » : « ne » oublié après un nom sujet.
+      if ((b === "pas" || (b === "plus" && /^(?:rien|jamais|aucun|aucune|personne)$/.test(J[i + 1]?.b ?? ""))) && i >= 2 && !(J[i + 1]?.b === "à" && J[i + 2]?.b === "pas") && J[i + 1]?.b !== "mal") {
+        const v = J[i - 1];
+        const nv = natures(v.t);
+        const sujet = J[i - 2];
+        const nomSujet = (/^\p{Ll}/u.test(sujet.t) && nomPossible(sujet.t) && ARTICLES.has(J[i - 3]?.b)) || (i === 2 && /^\p{Lu}/u.test(sujet.t) && !ARTICLES.has(sujet.b) && !/'$|^(?:me|te|se|y|en)$/.test(sujet.b) && !PERSONNES[sujet.b] && !natures(sujet.t).some(conjugue) && !SUBORDONNANTS.has(sujet.b));
+        const ne = J.slice(Math.max(0, i - 6), i).some((x) => /^n(?:e|'|i)$/.test(x.b) || x.b === "sans");
+        if (nomSujet && !ne && /^\p{Ll}/u.test(v.t) && (AVOIR.has(v.b) || FORMES_ETRE.has(v.b) || (nv.length > 0 && nv.every(conjugue))) && nv.some((d) => conjugue(d) && /3ᵉ p/.test(d))) {
+          signaler(v, (/^[aeiouyéèêàâîïôûh]/.test(v.b) && !H_ASPIRE.test(v.b) ? "n'" : "ne ") + v.t, "neg", "virgule_ne_sujet", "Négation : à l'écrit, « ne » est obligatoire avec « pas » (mon frère n'aime pas).");
         }
       }
     }

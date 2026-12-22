@@ -115,11 +115,11 @@ const REGLES_PHRASE: EntreeCatalogue[] = [
   },
   {
     id: "virgule_verbe_a_ete",
-    titre: "« à été » pour « a été »",
+    titre: "« à » pour « a » devant un participe (à été, elle à aimé)",
     famille: "grammaire",
     moteur: "phrase",
     fiche: "a-a",
-    exemples: { fautes: ["La série de Boston à en effet été interrompue en 1967."], justes: ["Il songe à sans cesse voyager.", "La série de Boston a en effet été interrompue en 1967.", "Il pense à l'été prochain."] },
+    exemples: { fautes: ["Elle à toujours aimé la mer.", "La série de Boston à en effet été interrompue en 1967."], justes: ["Elle à Paris, lui à Lyon.", "Il songe à sans cesse voyager.", "La série de Boston a en effet été interrompue en 1967.", "Il pense à l'été prochain."] },
   },
   {
     id: "virgule_verbe_ou",
@@ -175,6 +175,58 @@ const REGLES_PHRASE: EntreeCatalogue[] = [
     },
   },
 ];
+
+REGLES_PHRASE.push(
+  {
+    id: "virgule_verbe_sest",
+    titre: "« s'est » pour « ses » devant un nom pluriel",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: { fautes: ["Elle a oublié ses clés et s'est lunettes."], justes: ["Elle s'est lavée.", "Il s'est levé tôt."] },
+  },
+  {
+    id: "virgule_subjonctif",
+    titre: "Subjonctif oublié (il est temps que tu partes)",
+    famille: "conjugaison",
+    moteur: "phrase",
+    fiche: "subjonctif",
+    exemples: {
+      fautes: ["Il est temps que tu pars.", "Je suis content que tu es là.", "J'ai peur qu'il vient.", "Le roi exigea que l'on punit le coupable."],
+      justes: ["Il est temps que tu partes.", "Il est probable que tu viens demain.", "Je suis content parce que tu es là.", "C'est important ce que tu fais."],
+    },
+  },
+  {
+    id: "virgule_ppas_que",
+    titre: "Accord du participe avec le complément placé avant (la lettre que tu m'as envoyée)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-avoir",
+    exemples: {
+      fautes: ["La lettre que tu m'as envoyé est arrivée.", "Sa candidature, le jury l'a retenu sans hésiter.", "Je les ai vu hier."],
+      justes: ["La maison qu'il a fait construire est belle.", "L'idée que mon frère a volé une montre me choque.", "La nuit, le loup l'a mangé.", "Je les ai vu partir hier."],
+    },
+  },
+  {
+    id: "virgule_ppas_infinitif",
+    titre: "Accord du participe devant un infinitif (les acteurs que j'ai vus jouer)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-avoir",
+    exemples: {
+      fautes: ["Les fleurs que j'ai vu éclore sentent bon.", "Les arbres que l'on a vus abattre étaient malades."],
+      justes: ["Les fleurs que j'ai vues éclore sentent bon.", "Les arbres que j'ai vu abattre étaient malades.", "Les chansons que j'ai entendu chanter sont belles."],
+    },
+  },
+  {
+    id: "virgule_ne_sujet",
+    titre: "« ne » oublié après un nom sujet (mon frère n'aime pas)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "negation",
+    exemples: { fautes: ["Mon frère aime pas le poisson."], justes: ["Mon frère n'aime pas le poisson.", "Le soldat avance pas à pas.", "Le facteur est passé, pas le livreur."] },
+  },
+);
 
 const AUTRES: EntreeCatalogue[] = [
   {

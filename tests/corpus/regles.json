@@ -425,6 +425,108 @@
       "phrase": "La porte de ma chambre et toujours fermée.",
       "fragment": "et",
       "correction": "est"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je sais pas quoi faire.",
+      "fragment": "sais",
+      "correction": "ne sais"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "J'ai pas compris la consigne.",
+      "fragment": "J'ai",
+      "correction": "Je n'ai"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Mes voisins dorment pas la nuit.",
+      "fragment": "dorment",
+      "correction": "ne dorment"
+    },
+    {
+      "famille": "homophone",
+      "phrase": "Je peux plus avancer.",
+      "fragment": "Je peux",
+      "correction": "Je ne peux"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il est important que nous partons à l'heure.",
+      "fragment": "partons",
+      "correction": "partions"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "C'est dommage que tu es malade.",
+      "fragment": "es",
+      "correction": "sois"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Demain, je serais absent toute la journée.",
+      "fragment": "serais",
+      "correction": "serai"
+    },
+    {
+      "famille": "conjugaison",
+      "phrase": "Il a promis qu'il partirait dès que le bus arrivera.",
+      "fragment": "arrivera",
+      "correction": "arriverait"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Voici les photos que mon frère a pris.",
+      "fragment": "pris",
+      "correction": "prises"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Cette maison, mon père l'a construit seul.",
+      "fragment": "construit",
+      "correction": "construite"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les pianistes que j'ai entendu jouer étaient brillants.",
+      "fragment": "entendu",
+      "correction": "entendus"
+    },
+    {
+      "famille": "participe",
+      "phrase": "Les dix kilos que ce sac a pesés m'ont fatigué.",
+      "fragment": "pesés",
+      "correction": "pesé"
+    },
+    {
+      "famille": "participe",
+      "phrase": "La décision qu'ils ont prise est contesté.",
+      "fragment": "contesté",
+      "correction": "contestée"
+    },
+    {
+      "famille": "accord",
+      "phrase": "La chaleur est tel que nous restons dedans.",
+      "fragment": "tel",
+      "correction": "telle"
+    },
+    {
+      "famille": "accord",
+      "phrase": "Les gamins jouent pied nu dans la cour.",
+      "fragment": "pied nu",
+      "correction": "pieds nus"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "Le montant du par le client est élevé.",
+      "fragment": "du",
+      "correction": "dû"
+    },
+    {
+      "famille": "orthographe",
+      "phrase": "C'est une bonne idée de ta par.",
+      "fragment": "par",
+      "correction": "part"
     }
   ],
   "correctes": [
@@ -501,6 +603,28 @@
     "Sa sœur, à Paris, est professeur.",
     "La même année est construit un pont.",
     "Le Canada est partie à la convention.",
-    "Le peintre de la chapelle et toujours fidèle ami arrive demain."
+    "Le peintre de la chapelle et toujours fidèle ami arrive demain.",
+    "La maison qu'il a décidé de vendre est vide.",
+    "Le film qu'il a promis de voir sort demain.",
+    "La preuve que Paul a menti est là.",
+    "Les enfants que j'ai entendus rire sont petits.",
+    "Cette fois, le chien l'a mordu.",
+    "Ma sœur, son mari l'a quittée.",
+    "Le garçon que j'aime est parti.",
+    "La ville dont il vient est détruite.",
+    "Il est probable que tu viens demain.",
+    "Tu dois plus travailler que lui.",
+    "Il veut plus cher.",
+    "C'est pas à pas qu'on avance.",
+    "Demain, je serais heureux de te voir.",
+    "À ta place, je le ferais demain.",
+    "Il disait qu'il partirait quand elle entra.",
+    "Nous travaillons dans un open space.",
+    "Il fuyait ces dîners où tout le monde, par habitude, était triste.",
+    "Un homme froid et distant, venu de loin.",
+    "Notre avis est bien entendu favorable.",
+    "Il cherche un endroit où recharger son téléphone.",
+    "Quoiqu'il pense à elle, il part.",
+    "Chaque jour, une tentative nouvelle est faite."
   ]
 }

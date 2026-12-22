@@ -37,13 +37,13 @@ test("corpus externe écrit par Gemini (sans LanguageTool)", () => {
 
 test("corpus externe n° 2, niveau expert (sans LanguageTool)", () => {
   const r = mesurer("toutes", "externe2");
-  assert.ok(r.tauxDetection >= 0.85, `détection ${r.tauxDetection} < 0.85`);
+  assert.ok(r.tauxDetection >= 0.95, `détection ${r.tauxDetection} < 0.95`);
   assert.ok(r.tauxFaussesAlertes <= 0.02, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
 });
 
 test("corpus externe n° 3 (sans LanguageTool)", () => {
   const r = mesurer("toutes", "externe3");
-  assert.ok(r.tauxDetection >= 0.85, `détection ${r.tauxDetection} < 0.85`);
+  assert.ok(r.tauxDetection >= 0.95, `détection ${r.tauxDetection} < 0.95`);
   assert.ok(r.tauxFaussesAlertes <= 0.02, `fausses alertes : ${r.faussesAlertes.map((f) => f.phrase).join(" | ")}`);
 });
 
@@ -138,4 +138,16 @@ test("homophones tranchés par le verbe de la phrase", async () => {
     "On trouvera les formules définissant ces distances.",
     "Ses derniers jours furent calmes.",
   ]) assert.deepEqual(verbe(juste), [], juste);
+});
+
+test("négation : suggestions prêtes à l'emploi", async () => {
+  const { createRequire } = await import("node:module");
+  const { moteur } = createRequire(import.meta.url)("../outils/grammalecte-node.cjs").charger();
+  const corrige = (t) => moteur.analyser(t).reduceRight((x, e) => x.slice(0, e.debut) + e.suggestions[0] + x.slice(e.fin), t);
+  assert.equal(corrige("J'ai pas compris."), "Je n'ai pas compris.");
+  assert.equal(corrige("C'est pas grave."), "Ce n'est pas grave.");
+  assert.equal(corrige("Je suis pas là."), "Je ne suis pas là.");
+  assert.equal(corrige("Il habite pas ici."), "Il n'habite pas ici.");
+  assert.equal(corrige("Il hurle pas."), "Il ne hurle pas.");
+  assert.equal(corrige("Il avance pas à pas."), "Il avance pas à pas.");
 });

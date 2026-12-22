@@ -8,7 +8,7 @@ La liste de référence est `src/lib/correction/catalogue.ts` ; un test refuse u
 sans fiche, sans exemples ou sans mesure.
 
 Mesure du 2026-12-22 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
-- **Corpus** : les 614 fautes et 561 phrases correctes de `tests/corpus`.
+- **Corpus** : les 631 fautes et 583 phrases correctes de `tests/corpus`.
   « Trouvées » : la règle touche la faute ; « bien corrigées » : sa suggestion donne la phrase
   attendue ; « fausses » : alertes sur les phrases correctes.
 - **Wikipédia** : alertes sur 51 255 phrases d'articles (hors du dépôt).
@@ -16,8 +16,8 @@ Mesure du 2026-12-22 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
   avec `--voir`.
 
 Moteurs :
-- **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 87 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 11 règles.
+- **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 93 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 16 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle des homophones (option)** (`src/lib/correction/homophones-modele.ts`) : 1 règle.
@@ -32,7 +32,7 @@ Moteurs :
 | « a » pour « à » après un verbe de mouvement `virgule_a_mouvement` | regles | Il est parti a la plage. | 1 (1 bien corrigée) | 0 | 0 |
 | « à lieu » pour « a lieu » `virgule_a_lieu` | regles | La commémoration à lieu le 10e jour. | 2 (2 bien corrigées) | 0 | 0 |
 | « a » pour « à » quand la phrase a déjà son verbe `virgule_verbe_a` | phrase | Détroit termine la saison de manière catastrophique a la dernière place. | 1 (1 bien corrigée) | 0 | 2 |
-| « à été » pour « a été » `virgule_verbe_a_ete` | phrase | La série de Boston à en effet été interrompue en 1967. | 3 (3 bien corrigées) | 0 | 0 |
+| « à » pour « a » devant un participe (à été, elle à aimé) `virgule_verbe_a_ete` | phrase | Elle à toujours aimé la mer. | 4 (4 bien corrigées) | 0 | 0 |
 
 ## ou ou où
 
@@ -54,7 +54,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « son » pour « sont » devant un participe `virgule_verbe_son` | phrase | Les deux sarcophages son photographiés et ouverts sur place. | 1 (1 bien corrigée) | 0 | 0 |
-| « sont » pour « son » devant un nom `virgule_verbe_sont` | phrase | Il ne pouvait endommager davantage sont genou. | 2 (2 bien corrigées) | 0 | 0 |
+| « sont » pour « son » devant un nom `virgule_verbe_sont` | phrase | Il ne pouvait endommager davantage sont genou. | 3 (3 bien corrigées) | 0 | 0 |
 
 ## ces, ses, c'est, s'est
 
@@ -62,6 +62,7 @@ Moteurs :
 |---|---|---|---|---|---|
 | « ces » pour « ses » dans les tournures figées (ses chances, à ses débuts) `virgule_ces_ses` | phrase | Le joueur augmentera ces chances de succès. | 2 (2 bien corrigées) | 0 | 0 |
 | « ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers) `virgule_ses_ces` | phrase | On se reverra un de ses jours. | 3 (3 bien corrigées) | 0 | 0 |
+| « s'est » pour « ses » devant un nom pluriel `virgule_verbe_sest` | phrase | Elle a oublié ses clés et s'est lunettes. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## ce ou se
 
@@ -102,6 +103,7 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
+| Accord avec « la foule des… » (s'avançait) `virgule_foule` | regles | La foule des badauds s'avançaient lentement. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord après « beaucoup de » + singulier `virgule_beaucoup_de_temps` | regles | Beaucoup de temps ont été perdus. | 2 (1 bien corrigée) | 0 | 0 |
 | Accord après « la plupart des » `virgule_la_plupart` | regles | La plupart des invités est arrivé. | 4 (3 bien corrigées) | 0 | 0 |
 | Accord avec un sujet placé après le verbe `virgule_inversion_pluriel` | regles | Dans ce village subsiste encore quelques ateliers. | 2 (2 bien corrigées) | 0 | 0 |
@@ -134,6 +136,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | Concordance des temps (s'il viendra → viendrait) `virgule_concordance` | regles | Nous nous demandions s'il viendra. | 8 (8 bien corrigées) | 0 | 0 |
+| Concordance des temps (il viendrait quand il aura → aurait) `virgule_concordance_quand` | regles | Il a promis qu'il appellerait quand il arrivera. | 2 (2 bien corrigées) | 0 | 0 |
 | Conditionnel après « si » (si j'aurais) `virgule_si_conditionnel` | regles | Si j'aurais su, je serais venu. | 5 (5 bien corrigées) | 0 | 1 |
 | Futur pour conditionnel après « si » + passé `virgule_si_futur` | regles | Si tu m'avais prévenu, je t'aurai accompagné. | 2 (2 bien corrigées) | 0 | 0 |
 
@@ -141,7 +144,8 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
-| « ne » oublié dans la négation `virgule_ne_oublie` | regles | Depuis, on a plus le temps de déjeuner. | 2 (2 bien corrigées) | 0 | 0 |
+| « ne » oublié dans la négation `virgule_ne_oublie` | regles | Y a pas de lait. | 5 (5 bien corrigées) | 0 | 0 |
+| « ne » oublié après un nom sujet (mon frère n'aime pas) `virgule_ne_sujet` | phrase | Mon frère aime pas le poisson. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## Écrire les nombres
 
@@ -173,7 +177,7 @@ Moteurs :
 | « prêt de » pour « près de » `virgule_pret_pres` | regles | La pharmacie est tout prêt de la gare. | 2 (2 bien corrigées) | 0 | 0 |
 | « cours » pour « cour » `virgule_cour_cours` | regles | Ils jouent dans la cours. | 4 (4 bien corrigées) | 0 | 0 |
 | « censé » et « sensé » `virgule_sense` | regles | Votre analyse est tout à fait censée. | 3 (3 bien corrigées) | 0 | 0 |
-| « quoique » pour « quoi que » (quelle que soit la chose) `virgule_quoi_que` | regles | Quoique vous décidiez en réunion, prévenez-moi. | 1 (1 bien corrigée) | 0 | 0 |
+| « quoique » pour « quoi que » (quelle que soit la chose) `virgule_quoi_que` | regles | Quoique vous décidiez en réunion, prévenez-moi. | 2 (2 bien corrigées) | 0 | 0 |
 | « sitôt » pour « si tôt » (de si bonne heure) `virgule_sitot` | regles | Je ne pensais pas te voir arriver sitôt à la gare. | 4 (4 bien corrigées) | 0 | 0 |
 
 ## Couleurs composées, nu, possible, ci-joint
@@ -198,6 +202,9 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | Formes inventées (vous faisez, ils croivent…) `virgule_barbarismes` | regles | Vous faisez trop de bruit. | 13 (13 bien corrigées) | 0 | 1 |
+| « du par » pour « dû par » `virgule_du_par` | regles | Le montant du par le client est élevé. | 2 (2 bien corrigées) | 0 | 0 |
+| « pied nu » pour « pieds nus » `virgule_pieds_nus` | regles | Les gamins jouent pied nu dans la cour. | 3 (3 bien corrigées) | 0 | 0 |
+| « de votre par » pour « de votre part » `virgule_de_ma_part` | regles | Une réponse favorable de votre par. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## Participe passé avec être
 
@@ -206,17 +213,19 @@ Moteurs :
 | « prisent » pour « prises » `virgule_prisent` | regles | Les décisions prisent hier. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord avec « … et moi sommes » `virgule_et_moi_sommes` | regles | Mes amis et moi sommes allé au concert. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord du participe avec un sujet féminin (a été créée) `virgule_ppas_sujet_feminin` | regles | La Coupe de Croatie de football a été créé en 1941. | 1 (1 bien corrigée) | 0 | 1 |
-| Accord du participe avec un sujet éloigné du verbe être `virgule_accord_sujet` | phrase | La même année, une nouvelle équipe de hockey est implanté à Montréal. | 3 (3 bien corrigées) | 0 | 11 |
+| Accord du participe avec un sujet éloigné du verbe être `virgule_accord_sujet` | phrase | La même année, une nouvelle équipe de hockey est implanté à Montréal. | 8 (8 bien corrigées) | 0 | 11 |
 
 ## Participe passé avec avoir
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
-| Accord après « combien de » (as-tu lues) `virgule_combien_ppas` | regles | Combien de pages as-tu lu hier ? | 1 (1 bien corrigée) | 0 | 0 |
-| Participe invariable sans complément direct (les heures dormi) `virgule_invariables_avoir` | regles | Les trois heures qu'il a dormies. | 4 (4 bien corrigées) | 0 | 0 |
+| Accord après « combien de » (as-tu lues) `virgule_combien_ppas` | regles | Combien de pages as-tu lu hier ? | 2 (2 bien corrigées) | 0 | 0 |
+| Participe invariable sans complément direct (les heures dormi) `virgule_invariables_avoir` | regles | Les cent euros que ce manteau a coûtés. | 9 (9 bien corrigées) | 0 | 0 |
 | Participe invariable après « en » `virgule_en_ppas` | regles | Des erreurs, il en a commises plusieurs. | 4 (4 bien corrigées) | 0 | 0 |
 | « avoir eut » pour « avoir eu » `virgule_avoir_eut` | regles | Des jeux qui n'auraient pas eut la possibilité. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord avec le complément placé avant (que j'ai relues) `virgule_cod_avant_pluriel` | regles | Les conventions que j'ai relu ce matin. | 5 (5 bien corrigées) | 0 | 0 |
+| Accord du participe avec le complément placé avant (la lettre que tu m'as envoyée) `virgule_ppas_que` | phrase | La lettre que tu m'as envoyé est arrivée. | 9 (9 bien corrigées) | 0 | 0 |
+| Accord du participe devant un infinitif (les acteurs que j'ai vus jouer) `virgule_ppas_infinitif` | phrase | Les fleurs que j'ai vu éclore sentent bon. | 7 (7 bien corrigées) | 0 | 0 |
 
 ## Participe passé (-é) ou infinitif (-er)
 
@@ -238,6 +247,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « je voudrai » pour « je voudrais » (politesse) `virgule_conditionnel_politesse` | regles | Je voudrai un café, s'il vous plaît. | 3 (3 bien corrigées) | 0 | 0 |
+| « demain, je serais » pour « je serai » `virgule_demain_futur` | regles | Demain, je serais absent toute la journée. | 3 (3 bien corrigées) | 0 | 0 |
 
 ## Chez ou à
 
@@ -273,6 +283,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | Indicatif après « bien que » (subjonctif attendu) `virgule_bien_que_indicatif` | regles | Bien qu'il fait nuit, ils cherchent. | 5 (5 bien corrigées) | 0 | 0 |
+| Subjonctif oublié (il est temps que tu partes) `virgule_subjonctif` | phrase | Il est temps que tu pars. | 5 (5 bien corrigées) | 0 | 0 |
 
 ## L'impératif : donne, donnes-en
 

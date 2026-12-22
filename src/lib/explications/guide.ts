@@ -161,8 +161,8 @@ export const GUIDE: FicheGuide[] = [
     id: "negation",
     titre: "Ne pas oublier « ne »",
     regle: "À l'écrit, une négation a deux parties : « ne » (ou « n' ») et « pas, plus, rien, jamais, personne ». À l'oral, on oublie souvent « ne ».",
-    correct: ["On n'a plus le temps.", "On ne supporte plus ce bruit."],
-    fautif: ["On a plus le temps.", "On supporte plus ce bruit."],
+    correct: ["Je ne sais pas.", "On n'a plus le temps.", "Ce n'est pas grave."],
+    fautif: ["Je sais pas.", "On a plus le temps.", "C'est pas grave."],
     astuce: "Avec « on », le « n' » s'entend mal devant une voyelle : « on n'a » se prononce comme « on a ». Écris-le quand la phrase est négative.",
   },
   {
@@ -361,6 +361,7 @@ const PAR_ID = new Map(GUIDE.map((f) => [f.id, f]));
 
 /** Correspondances règle de Grammalecte (ou mot signalé) → fiche, de la plus précise à la plus générale. */
 const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
+  { fiche: "negation", regle: /neg_ne_manquant/ },
   // Homophones repérés par le mot fautif, quelle que soit la règle.
   { fiche: "a-a", extrait: /^[aà]$/i },
   { fiche: "ou-ou", extrait: /^o[uù]$/i },

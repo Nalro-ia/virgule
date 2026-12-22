@@ -2,8 +2,8 @@
   "date": "2026-12-22",
   "sources": {
     "corpus": {
-      "fautes": 614,
-      "correctes": 561
+      "fautes": 631,
+      "correctes": 583
     },
     "wikipedia": {
       "phrases": 51255
@@ -302,8 +302,8 @@
     },
     "virgule_combien_ppas": {
       "corpus": {
-        "trouvees": 1,
-        "corrigees": 1,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -321,6 +321,66 @@
       }
     },
     "virgule_ne_oublie": {
+      "corpus": {
+        "trouvees": 5,
+        "corrigees": 5,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_du_par": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pieds_nus": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_de_ma_part": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_demain_futur": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_concordance_quand": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_foule": {
       "corpus": {
         "trouvees": 2,
         "corrigees": 2,
@@ -392,8 +452,8 @@
     },
     "virgule_invariables_avoir": {
       "corpus": {
-        "trouvees": 4,
-        "corrigees": 4,
+        "trouvees": 9,
+        "corrigees": 9,
         "fausses": 0
       },
       "wikipedia": {
@@ -772,8 +832,8 @@
     },
     "virgule_quoi_que": {
       "corpus": {
-        "trouvees": 1,
-        "corrigees": 1,
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {
@@ -912,8 +972,8 @@
     },
     "virgule_verbe_sont": {
       "corpus": {
-        "trouvees": 2,
-        "corrigees": 2,
+        "trouvees": 3,
+        "corrigees": 3,
         "fausses": 0
       },
       "wikipedia": {
@@ -942,8 +1002,8 @@
     },
     "virgule_verbe_a_ete": {
       "corpus": {
-        "trouvees": 3,
-        "corrigees": 3,
+        "trouvees": 4,
+        "corrigees": 4,
         "fausses": 0
       },
       "wikipedia": {
@@ -982,12 +1042,62 @@
     },
     "virgule_accord_sujet": {
       "corpus": {
-        "trouvees": 3,
-        "corrigees": 3,
+        "trouvees": 8,
+        "corrigees": 8,
         "fausses": 0
       },
       "wikipedia": {
         "alertes": 11
+      }
+    },
+    "virgule_verbe_sest": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_subjonctif": {
+      "corpus": {
+        "trouvees": 5,
+        "corrigees": 5,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ppas_que": {
+      "corpus": {
+        "trouvees": 9,
+        "corrigees": 9,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ppas_infinitif": {
+      "corpus": {
+        "trouvees": 7,
+        "corrigees": 7,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ne_sujet": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
       }
     },
     "virgule_repetition": {

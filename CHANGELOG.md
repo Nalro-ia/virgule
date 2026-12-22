@@ -9,13 +9,30 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+- « ne » oublié dans la négation : « je sais pas » (je ne sais pas), « c'est pas grave »,
+  « mon frère aime pas », « on peut plus avancer », « y a pas de lait ».
+- Subjonctif : « il est temps que tu **pars** » (partes), « je suis content que tu **es** là »
+  (sois), « j'ai peur qu'il **vient** », « exigea que l'on **punit** » (punît).
+- Accord du participe avec un complément placé avant : « la lettre que tu m'as
+  **envoyé** », « sa candidature, le jury l'a **retenu** », « je les ai **vu** hier », « les
+  pianistes que j'ai **entendu** jouer » ; et invariable après un prix ou un poids (« les
+  cent euros que cela a coûté »).
+- Accord avec un sujet suivi d'une relative (« la décision qu'ils ont prise est
+  **contesté** ») et accord de « tel que » (« la situation est **tel** que »).
+- « Demain, je **serais** absent » (serai), « il partirait dès que le bus **arrivera** »
+  (arriverait), « le montant **du** par le client » (dû), « de votre **par** » (part), « **pied
+  nu** » (pieds nus), « elle **à** toujours aimé » (a), « et **s'est** lunettes » (ses).
+
 ### Corrigé
 - Fautes qui passaient à travers : « Ce tableau **et** entièrement peint » (est), « La
   lettre **à** sans doute été perdue » (a), « par chèque **où** carte bancaire » et « entre
   le thé **où** le café » (ou), « un de **ses** soirs » (ces), « La maison…, près du lac, est
   **vendu** » (vendue).
 - Fausses alertes retirées : « un de ses jours de congé », « La même année est construit un
-  pont » (le sujet suit le verbe), « Le Canada est partie à la convention ».
+  pont » (le sujet suit le verbe), « Le Canada est partie à la convention », « la maison qu'il a
+  décidé de vendre », « le livre de ma sœur que j'ai lu », « open space », et plusieurs
+  « où » justes que Virgule voulait changer en « ou » dans des textes littéraires.
 
 ## [1.5.0] — 2026-12-22
 

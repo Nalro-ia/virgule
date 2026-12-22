@@ -133,25 +133,24 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 
 ## Qualité mesurée
 
-Mesures de la version 1.3.1 sur six corpus de phrases vérifiées une à une, avec les
-réglages par défaut, puis avec LanguageTool en option. « Bonne suggestion » : la
+Mesures du 22 décembre 2026 (prochaine version) sur six corpus de phrases vérifiées une à une, avec les
+réglages par défaut. « Bonne suggestion » : la
 correction attendue est parmi les trois premières proposées.
 
-| Corpus | Fautes / phrases justes | Fautes détectées | Avec LanguageTool | Grammalecte seul | Bonne suggestion | Fausses alertes |
-|---|---|---|---|---|---|---|
-| [Référence](tests/corpus/reference.json) | 64 / 32 | **98 %** | 98 % | 80 % | 94 % | **0** |
-| [Validation](tests/corpus/validation.json) | 20 / 30 | **100 %** | 100 % | 30 % | 100 % | **0** |
-| [Pièges courants](tests/corpus/difficile.json) | 166 / 84 | **92 %** | 99 % | 83 % | 99 % | **0** |
-| [Externe n° 1](tests/corpus/externe.json) | 51 / 122 | **71 %** | 90 % | 37 % | 100 % | 1 |
-| [Externe n° 2](tests/corpus/externe-2.json) (expert) | 120 / 110 | **89 %** | 91 % | 52 % | 96 % | 1 |
-| [Externe n° 3](tests/corpus/externe-3.json) (expert) | 122 / 109 | **90 %** | 91 % | 50 % | 94 % | 1 |
+| Corpus | Fautes / phrases justes | Fautes détectées | Grammalecte seul | Bonne suggestion | Fausses alertes |
+|---|---|---|---|---|---|
+| [Référence](tests/corpus/reference.json) | 64 / 32 | **98 %** | 80 % | 94 % | **0** |
+| [Validation](tests/corpus/validation.json) | 20 / 30 | **100 %** | 30 % | 100 % | **0** |
+| [Pièges courants](tests/corpus/difficile.json) | 166 / 84 | **98 %** | 83 % | 99 % | **0** |
+| [Externe n° 1](tests/corpus/externe.json) | 51 / 122 | **92 %** | 37 % | 100 % | **0** |
+| [Externe n° 2](tests/corpus/externe-2.json) (expert) | 120 / 110 | **98 %** | 52 % | 97 % | **0** |
+| [Externe n° 3](tests/corpus/externe-3.json) (expert) | 122 / 109 | **99 %** | 50 % | 94 % | **0** |
 
 Les trois premiers corpus sont écrits pour le projet ; les corpus externes viennent d'une
-autre IA (Gemini). LanguageTool n'ajoute aucune fausse alerte ; la seule restante est
-l'anglicisme « open space ». Les
-fautes manquées des corpus externes ont servi à écrire de nouvelles règles : ces chiffres
+autre IA (Gemini). Les fautes manquées des corpus externes ont servi à écrire de nouvelles règles : ces chiffres
 ne sont donc plus une mesure à l'aveugle, et chaque nouveau corpus reste la meilleure
-façon de juger Virgule. `npm run corpus` refait la mesure (`-- --externe3`,
+façon de juger Virgule. Sur 1 500 vraies corrections de Wikipédia (mots existants mal
+employés, moitié jamais lue, retouches de style comprises), Virgule en signale 38 %. `npm run corpus` refait la mesure (`-- --externe3`,
 `-- --grammalecte`, `-- --languagetool` avec un serveur local lancé).
 
 ## Documentation

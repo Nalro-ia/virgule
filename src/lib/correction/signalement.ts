@@ -63,7 +63,7 @@ const FAMILLE_PAR_TYPE: Record<string, Famille> = {
   pleo: "style",
   redon1: "style",
   redon2: "style",
-  neg: "style",
+  neg: "grammaire",
   eleu: "style",
 };
 

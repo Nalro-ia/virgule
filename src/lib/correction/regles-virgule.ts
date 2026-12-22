@@ -34,6 +34,9 @@ const FIN_MOT = "(?![\\p{L}\\p{N}'’-])";
 const DEBUT_MOT = "(?<![\\p{L}\\p{N}'’-])";
 const ETRE = "(?:sont|étaient|seraient|soient|furent|est|était|serait|soit|fut|sommes|étions|serions|êtes|étiez|seriez|suis|étais|serais|es)";
 
+/** Verbes dont le conditionnel est une politesse ou un souhait, même avec « demain ». */
+const NON_FUTUR = "(?!(?:aime|voud|pour|dev|préfére|souhaite|di|fau|sau)rais)";
+
 /** Participes passés des verbes pronominaux dont le pronom est complément indirect : toujours invariables. */
 const INVARIABLES = "parlé|téléphoné|souri|nui|plu|déplu|complu|menti|ressemblé|succédé|suffi|répondu|survécu|succombé";
 
@@ -518,7 +521,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     fiche: "ppas-avoir",
     famille: "grammaire",
     motif: new RegExp(
-      `(?<![àÀ] |[Pp]our |[Aa]vec |[Cc]hez |[Dd]e |[Ss]ur )${DEBUT_MOT}combien (?:de |d['’])(?!(?:fois|temps|heures|minutes|secondes|jours|ans|années|mois|semaines|euros|kilos|kilomètres|mètres|litres|degrés)${FIN_MOT})\\p{L}+s (?:as-tu|a-t-il|a-t-elle|a-t-on|avez-vous|avons-nous|ont-ils|ont-elles) (?<f>(?!(?:dormi|couru|marché|vécu|pesé|coûté|valu|duré|nagé|roulé|attendu|voyagé)${FIN_MOT})[a-zàâçéèêëîïôûù]+(?:é|i|u|t))${FIN_MOT}(?!\\s+(?!hier${FIN_MOT})\\p{L}+(?:er|ir|re)${FIN_MOT})`,
+      `(?<![àÀ] |[Pp]our |[Aa]vec |[Cc]hez |[Dd]e |[Ss]ur )${DEBUT_MOT}combien (?:de |d['’])(?!(?:fois|temps|heures|minutes|secondes|jours|ans|années|mois|semaines|euros|kilos|degrés)${FIN_MOT})\\p{L}+s (?:as-tu|a-t-il|a-t-elle|a-t-on|avez-vous|avons-nous|ont-ils|ont-elles) (?<f>(?!(?:dormi|couru|marché|vécu|pesé|coûté|valu|duré|nagé|roulé|attendu|voyagé)${FIN_MOT})[a-zàâçéèêëîïôûù]+(?:é|i|u|t))${FIN_MOT}(?!\\s+(?!hier${FIN_MOT})\\p{L}+(?:er|ir|re)${FIN_MOT})`,
       "dgiu",
     ),
     message: "Accord : avec « combien de » placé avant le verbe avoir, le participe passé s'accorde avec ce nom (combien de pages as-tu lues).",
@@ -556,19 +559,100 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     fiche: "negation",
     famille: "grammaire",
     motif: new RegExp(
-      `${DEBUT_MOT}(?<f>on (?:a|avait|aura)(?= plus (?:le temps|envie|besoin|le droit|le choix|rien|personne|jamais|aucun|aucune)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}que${FIN_MOT}))|on \\p{L}+(?:e|t)(?= plus (?:ce|cet|cette|ces|rien|personne|jamais|aucun|aucune|du tout)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}que${FIN_MOT})))`,
+      `(?:(?<=(?:^|[.!?…]\\s+|\\n))(?<g>[Yy] a)(?= pas (?:de|d['’]|un|une|le|la|les|que)${FIN_MOT})|${DEBUT_MOT}(?<h>(?:(?:je|tu|il|elle|on|ils|elles|nous|vous) |j['’])(?:(?:peux|peut|pouvons|pouvez|peuvent|veux|veut|voulons|voulez|veulent|dois|doit|devons|devez|doivent)(?= plus (?!(?:cher|fier|léger|amer|entier|familier|régulier|particulier|singulier|grossier|étranger|noir)${FIN_MOT})(?:\\p{L}+(?:er|ir|oir)|faire|dire|prendre|attendre|vivre|croire|boire|mettre|lire|écrire|comprendre|rendre|entendre|suivre|être|perdre|vendre|répondre)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}(?:que|qu['’])))|(?:sais|sait|savons|savez|savent|comprends|comprend|comprenons|comprennent|vois|voit)(?= plus (?:quoi|où|comment|pourquoi|qui|quand|combien|rien)${FIN_MOT})|(?!plus${FIN_MOT})\\p{L}*(?:e|es|s|t|d|x|ons|ez|a|ai)(?= plus (?:rien|jamais|personne|aucun|aucune|du tout)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}(?:que|qu['’])))))|${DEBUT_MOT}(?<f>on (?:a|avait|aura)(?= plus (?:le temps|envie|besoin|le droit|le choix|rien|personne|jamais|aucun|aucune)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}que${FIN_MOT}))|on \\p{L}+(?:e|t)(?= plus (?:ce|cet|cette|ces|rien|personne|jamais|aucun|aucune|du tout)${FIN_MOT}(?![^.!?\\n]*${DEBUT_MOT}que${FIN_MOT}))))`,
       "dgiu",
     ),
     message: "Négation : à l'écrit, « ne » est obligatoire avec « plus », « rien », « jamais » (on n'a plus le temps).",
     suggerer: (f) => {
-      const [on, verbe] = f.trim().split(" ");
+      if (/^y a$/iu.test(f)) return [memeCasse(f, "il n'y a")];
+      const [on, verbe] = f.trim().replace(/^([jJ])['’]/u, "$1e ").split(" ");
       return [`${on} ${/^[aeiouyéèêh]/iu.test(verbe) ? "n'" : "ne "}${verbe}`];
     },
     confiance: "moyenne",
     exemples: {
-      fautes: ["Depuis, on a plus le temps de déjeuner.", "À la longue, on supporte plus ce bruit."],
-      justes: ["On n'a plus le temps.", "On a plus de temps qu'avant.", "On voit plus clair.", "On a plus envie de jouer que de dormir.", "On mange plus le soir."],
+      fautes: ["Y a pas de lait.", "Je peux plus avancer.", "J'ai plus rien à dire.", "On sait plus quoi faire.", "Depuis, on a plus le temps de déjeuner.", "À la longue, on supporte plus ce bruit."],
+      justes: ["Il veut plus cher.", "Tu en sais plus que moi.", "Il parle plus que jamais.", "On n'a plus le temps.", "On a plus de temps qu'avant.", "On voit plus clair.", "On a plus envie de jouer que de dormir.", "On mange plus le soir."],
     },
+  },
+  {
+    id: "virgule_du_par",
+    titre: "« du par » pour « dû par »",
+    fiche: "formes-fautives",
+    famille: "orthographe",
+    motif: new RegExp(`(?<=\\p{L} )(?<f>du)(?= (?:par (?:le|la|les|l['’]|un|une|mon|ton|son|notre|votre|leur|ce|cet|cette)|à (?:un|une|des))${FIN_MOT.replace("'’", "")})`, "dgu"),
+    message: "« dû », participe de « devoir », prend un accent circonflexe au masculin singulier (le montant dû par le client).",
+    suggerer: () => ["dû"],
+    confiance: "haute",
+    exemples: { fautes: ["Le montant du par le client est élevé.", "Un retard du à une panne."], justes: ["Le montant dû par le client.", "La clé du parking.", "Il revient du parc."] },
+  },
+  {
+    id: "virgule_pieds_nus",
+    titre: "« pied nu » pour « pieds nus »",
+    fiche: "formes-fautives",
+    famille: "grammaire",
+    motif: new RegExp(`${DEBUT_MOT}(?:marche|marcher|marchait|marchaient|marchent|marchant|court|courir|courait|couraient|courent|courant|joue|jouer|jouait|jouaient|jouent|danse|danser|dansait|dansaient|dansent|sort|sortir|sortait|vit|vivait|vivent|va|vais|vont|allait|allaient|est|était|sont|étaient|suis|reste|restait|resté|restée) (?<f>pied nu)${FIN_MOT}`, "dgiu"),
+    message: "On marche « pieds nus » (au pluriel, avec accord) ou « nu-pieds » (invariable).",
+    suggerer: () => ["pieds nus", "nu-pieds"],
+    confiance: "haute",
+    exemples: { fautes: ["Les gamins jouent pied nu dans la cour."], justes: ["Ils jouent pieds nus.", "Il montre un pied nu.", "Il marche nu-pieds."] },
+  },
+  {
+    id: "virgule_de_ma_part",
+    titre: "« de votre par » pour « de votre part »",
+    fiche: "formes-fautives",
+    famille: "orthographe",
+    motif: new RegExp(`${DEBUT_MOT}(?:de (?:ma|ta|sa|notre|votre|leur|quelle)|nulle|quelque|autre) (?<f>par)(?=\\s*(?:[.,;:!?)]|$))`, "dgiu"),
+    message: "Confusion : « de votre part », « nulle part », « quelque part » s'écrivent avec un t.",
+    suggerer: () => ["part"],
+    confiance: "haute",
+    exemples: { fautes: ["Une réponse favorable de votre par.", "Je ne vais nulle par."], justes: ["Une réponse de votre part.", "Il est passé par là."] },
+  },
+  {
+    id: "virgule_demain_futur",
+    titre: "« demain, je serais » pour « je serai »",
+    fiche: "conditionnel-politesse",
+    famille: "conjugaison",
+    // Un fait prévu, à la 1re personne : le futur. On se tait dès qu'une condition, un souhait
+    // ou un discours rapporté peut justifier le conditionnel.
+    motif: new RegExp(
+      `(?<![^.!?\\n]*${DEBUT_MOT}(?:[Ss]i|[Ss]['’]ils?|[Ss]inon|[Ss]ans|[Aa]vec|que|qu['’](?:il|elle|on)|place|cas|sans quoi|autrement|à condition)${FIN_MOT.replace("'’", "")}[^.!?\\n]*)(?:(?:^|(?<=[.!?…]\\s+|\\n))(?:[Dd]emain|[Aa]près-demain|[Ll]a semaine prochaine|[Ll]e mois prochain|[Ll]['’]année prochaine|[Ll]['’]an prochain)(?: matin| soir| midi)?,? je (?:[mt]['’]|(?:ne|me|te|le|la|les|vous|lui|leur) ){0,2}(?<f>${NON_FUTUR}\\p{L}+rais)(?! (?:ravie?|heureux|heureuse|contente?|curieux|curieuse|d['’]accord|partante?|disposée?|tentée?|bien|mieux|plutôt|volontiers|peut-être)${FIN_MOT})|${DEBUT_MOT}[Jj]e (?:[mt]['’]|(?:ne|me|te|le|la|les|vous|lui|leur) ){1,2}(?<f2>${NON_FUTUR}\\p{L}+rais) (?=(?:demain|après-demain|la semaine prochaine|le mois prochain)(?: matin| soir| midi)?(?:,? (?:sans faute|promis|c['’]est promis))?\\s*(?:[.!]|$)))(?![^.!?\\n]*${DEBUT_MOT}(?:si|s['’]il|mais)${FIN_MOT})`,
+      "dgu",
+    ),
+    message: "Futur ou conditionnel ? Un fait prévu se met au futur : « je serai » (sans s). « Je serais » exprime une condition ou un souhait.",
+    suggerer: (f) => [f.slice(0, -1)],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Demain, je serais absent toute la journée.", "Je vous rappellerais demain matin.", "Je n'ai pas eu le temps, mais je le ferais demain."],
+      justes: ["Demain, je serai absent.", "Demain, je serais ravi de vous voir.", "Demain, je voudrais dormir.", "Si je pouvais, je le ferais demain.", "À ta place, je le ferais demain."],
+    },
+  },
+  {
+    id: "virgule_concordance_quand",
+    titre: "Concordance des temps (il viendrait quand il aura → aurait)",
+    fiche: "concordance",
+    famille: "conjugaison",
+    motif: new RegExp(
+      `${DEBUT_MOT}(?:qu['’](?:il|elle|on|ils|elles)|que (?:je|tu|nous|vous)) (?:[mtls]['’]|(?:me|te|se|le|la|les|lui|leur|nous|vous) )?\\p{L}{2,}r(?:ais|ait|ions|iez|aient) (?:[^\\s,.;:!?]+ ){0,3}?(?:quand |lorsque |lorsqu['’]|dès que |dès qu['’]|aussitôt que |aussitôt qu['’]|une fois que |une fois qu['’])(?:je |j['’]|tu |il |elle |on |nous |vous |ils |elles |(?:le|la|les|ce|cet|cette|ces|mon|ma|mes|son|sa|ses|leur|leurs) \\p{L}+ |l['’]\\p{L}+ )(?<f>(?!(?:\\p{L}*(?:entr|montr|contr|marr|clar|ssur|spir|dmir|mpar|épar|istr|ustr|éra?)|tir|retir|attir|étir|jur|dur|livr|pleur|demeur|mesur|gar|ador|vir|figur|procur)a${FIN_MOT})\\p{L}+(?:ras|ra|rons|rez|ront))${FIN_MOT}`,
+      "dgu",
+    ),
+    message: "Concordance des temps : dans un récit au passé, le futur devient conditionnel des deux côtés (il viendrait dès qu'il aurait fini).",
+    suggerer: (f) => [f.replace(/ras$/u, "rais").replace(/ra$/u, "rait").replace(/rons$/u, "rions").replace(/rez$/u, "riez").replace(/ront$/u, "raient")],
+    confiance: "moyenne",
+    exemples: {
+      fautes: ["Il a promis qu'il appellerait quand il arrivera."],
+      justes: ["Il a promis qu'il appellerait quand il arriverait.", "Il dit qu'il appellera quand il arrivera."],
+    },
+  },
+  {
+    id: "virgule_foule",
+    titre: "Accord avec « la foule des… » (s'avançait)",
+    fiche: "conj-sujet",
+    famille: "conjugaison",
+    motif: new RegExp(`${DEBUT_MOT}[Ll]a foule (?:des |de |d['’])\\p{L}+s (?:s['’]|se )?(?<f>\\p{L}+aient)${FIN_MOT}`, "dgu"),
+    message: "Accord : après « la foule des… », le verbe s'accorde avec « la foule », au singulier.",
+    suggerer: (f) => [f.replace(/aient$/u, "ait")],
+    confiance: "moyenne",
+    exemples: { fautes: ["La foule des badauds s'avançaient lentement."], justes: ["La foule des badauds s'avançait.", "Une foule de badauds s'avançaient."] },
   },
   {
     id: "virgule_vingt_mille",
@@ -658,13 +742,13 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     fiche: "ppas-avoir",
     famille: "grammaire",
     motif: new RegExp(
-      `(?<![\\p{L}\\p{N}-])(?:a|ai|as|avons|avez|ont|avait|avaient|avais|aura|auront) (?<f>(?:duré|dormi|régné|existé|souri|nui|menti|suffi|toussé|éternué|ri)(?:e|s|es)|plu(?:e|es))${FIN_MOT}`,
+      `(?<![\\p{L}\\p{N}-])(?:a|ai|as|avons|avez|ont|avait|avaient|avais|aura|auront) (?<f>(?:duré|dormi|régné|existé|souri|nui|menti|suffi|toussé|éternué|ri)(?:e|s|es)|plu(?:e|es))${FIN_MOT}|(?<=${DEBUT_MOT}(?:euros|francs|dollars|centimes|kilos|kilogrammes|grammes|tonnes) (?:que |qu['’])(?:[^\\s,.;:!?]+ ){1,6}(?:a|ai|as|avons|avez|ont|avait|avaient|aura|auront) )(?<f2>(?:coûté|pesé|valu)(?:e|s|es))${FIN_MOT}`,
       "dgiu",
     ),
-    message: "Ce verbe n'a jamais de complément direct : son participe passé ne s'accorde pas (les heures qu'il a dormi).",
+    message: "Une durée, un prix ou un poids n'est pas un complément direct : le participe passé ne s'accorde pas (les heures qu'il a dormi, les cent euros que cela a coûté).",
     suggerer: (f) => [f.replace(/(?:e|s|es)$/u, "")],
     confiance: "haute",
-    exemples: { fautes: ["Les trois heures qu'il a dormies.", "Les vingt minutes qu'a durées la réunion."], justes: ["Les trois heures qu'il a dormi.", "Il a plus de temps.", "Il a souri."] },
+    exemples: { fautes: ["Les cent euros que ce manteau a coûtés.", "Les trois heures qu'il a dormies.", "Les vingt minutes qu'a durées la réunion."], justes: ["Les efforts que ce travail m'a coûtés.", "Les valises qu'il a pesées.", "Les trois heures qu'il a dormi.", "Il a plus de temps.", "Il a souri."] },
   },
   {
     id: "virgule_en_ppas",
@@ -1237,7 +1321,7 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     fiche: "paronymes",
     famille: "orthographe",
     motif: new RegExp(
-      `${DEBUT_MOT}(?<f>quoique?|quoiqu['’]) ?(?=(?:je |j['’]|tu |il |elle |on |nous |vous |ils |elles )(?:(?:me|te|nous|vous|lui|leur|se) )?(?:dises|disiez|dise|disions|disent|fasses|fassiez|fasse|fassions|fassent|décidiez|décides|décide|décidions|décident|pensiez|penses|pense|pensent|choisissiez|choisisses|choisisse|choisissent|veuilles|vouliez|arrive|advienne|fasse)(?=\\s*[,.;]|\\s+(?:en|à|demain|aujourd['’]hui|maintenant|là|ici|ensuite|plus tard)${FIN_MOT}))`,
+      `${DEBUT_MOT}(?<f>quoique?|quoiqu['’]) ?(?=(?:je |j['’]|tu |il |elle |on |nous |vous |ils |elles )(?:(?:me|te|nous|vous|lui|leur|se) )?(?:dises|disiez|dise|disions|disent|fasses|fassiez|fasse|fassions|fassent|décidiez|décides|décide|décidions|décident|pensiez|penses|pense|pensent|choisissiez|choisisses|choisisse|choisissent|veuilles|vouliez|arrive|advienne|fasse)(?=\\s*[,.;]|\\s+(?:en|(?<!pens\\p{L}+\\s)à|pour|de (?:lui|moi|toi|nous|vous|cela|ça)|demain|aujourd['’]hui|maintenant|là|ici|ensuite|plus tard)${FIN_MOT}))`,
       "dgiu",
     ),
     message: "Confusion : « quoi que » en deux mots veut dire « quelle que soit la chose que » (quoi que tu dises) ; « quoique » veut dire « bien que ».",
