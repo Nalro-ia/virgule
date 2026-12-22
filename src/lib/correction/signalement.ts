@@ -82,14 +82,29 @@ const RANG_CONFIANCE: Record<Confiance, number> = { basse: 0, moyenne: 1, haute:
 /** Une règle générique (mot inconnu du dictionnaire) cède la place à une règle précise. */
 const generique = (s: Signalement) => s.regle === "ortho";
 
+/** Qui vote : la mémoire statistique est un avis indépendant des règles de LanguageTool. */
+const votants = (s: Signalement) => (s.regle === "ngrammes" ? ["ngrammes"] : s.sources);
+
+/** La première correction de l'un figure-t-elle parmi celles de l'autre, une fois appliquées au texte ? */
+function memeCorrection(a: Signalement, b: Signalement, texte: string): boolean {
+  const debut = Math.min(a.debut, b.debut);
+  const fin = Math.max(a.fin, b.fin);
+  const resultats = (s: Signalement) => s.suggestions.map((x) => texte.slice(debut, s.debut) + x + texte.slice(s.fin, fin));
+  const ra = resultats(a);
+  const rb = resultats(b);
+  return ra.length > 0 && rb.length > 0 && (rb.includes(ra[0]) || ra.includes(rb[0]));
+}
+
 /**
  * Rassemble les signalements de plusieurs sources.
  *
  * - Même passage, ou passages qui se chevauchent venant de **sources différentes** : une
- *   seule fiche, sur l'union des passages. (Deux signalements d'une même source qui se
- *   chevauchent restent séparés : la source les a voulus distincts.)
+ *   seule fiche, sur l'union des passages. Deux signalements d'une même source qui se
+ *   chevauchent restent séparés (la source les a voulus distincts), sauf s'ils mènent à la
+ *   même correction : « deux manière » → « deux manières » et « manière » → « manières ».
  * - Les suggestions sont comparées par le texte qu'elles produisent sur l'union : deux
- *   sources qui mènent au même résultat votent pour la même correction. Celle qui a le
+ *   sources qui mènent au même résultat votent pour la même correction (une voix par
+ *   source, la mémoire statistique comptant à part de LanguageTool). Celle qui a le
  *   plus de voix passe en tête ; à égalité, celles de la règle principale d'abord. Une
  *   suggestion `prioritaire` passe avant tout.
  * - Règle principale (message, famille) : une règle précise plutôt que « mot inconnu »,
@@ -105,7 +120,8 @@ export function fusionner(listes: Signalement[][], texte?: string): Signalement[
   tous.sort((a, b) => a.s.debut - b.s.debut || a.s.fin - b.s.fin);
 
   // Groupes (signalements triés par position) : un signalement rejoint le groupe ouvert s'il a le même passage qu'un membre,
-  // ou s'il le chevauche et vient d'une autre source qu'eux tous.
+  // ou s'il le chevauche et vient d'une autre source qu'eux tous, propose la même
+  // correction que l'un d'eux, ou n'a rien à proposer sur un passage déjà corrigé.
   const groupes: (typeof tous)[] = [];
   for (const e of tous) {
     const g = groupes[groupes.length - 1];
@@ -114,7 +130,13 @@ export function fusionner(listes: Signalement[][], texte?: string): Signalement[
       const compatible = g.every((m) => (m.s.famille === "style") === (e.s.famille === "style"));
       const memePassage = compatible && g.some((m) => m.s.debut === e.s.debut && m.s.fin === e.s.fin);
       const finGroupe = Math.max(...g.map((m) => m.s.fin));
-      const chevauche = compatible && texte !== undefined && e.s.debut < finGroupe && g.every((m) => !m.s.sources.some((x) => e.s.sources.includes(x)));
+      const chevauche =
+        compatible &&
+        texte !== undefined &&
+        e.s.debut < finGroupe &&
+        (g.every((m) => !m.s.sources.some((x) => e.s.sources.includes(x))) ||
+          g.some((m) => memeCorrection(m.s, e.s, texte)) ||
+          (!e.s.suggestions.length && e.s.fin <= finGroupe && g.some((m) => m.s.suggestions.length > 0)));
       if (memePassage || chevauche) {
         g.push(e);
         continue;
@@ -136,23 +158,23 @@ export function fusionner(listes: Signalement[][], texte?: string): Signalement[
     const ordonnes = [principal, ...g.map((m) => m.s).filter((x) => x !== principal)];
 
     // Votes sur le texte produit par chaque suggestion, étendu à l'union des passages.
-    const votes = new Map<string, { voix: number; rang: number }>();
+    const votes = new Map<string, { voix: Set<string>; rang: number }>();
     let rang = 0;
     for (const m of ordonnes) {
       const avant = texte !== undefined ? texte.slice(debut, m.debut) : "";
       const apres = texte !== undefined ? texte.slice(m.fin, fin) : "";
       for (const x of new Set(m.suggestions)) {
         const resultat = avant + x + apres;
-        const v = votes.get(resultat);
-        if (v) v.voix++;
-        else votes.set(resultat, { voix: 1, rang: rang++ });
+        const v = votes.get(resultat) ?? { voix: new Set<string>(), rang: rang++ };
+        for (const qui of votants(m)) v.voix.add(qui);
+        votes.set(resultat, v);
       }
     }
     const prioritaires = new Set(
       ordonnes.flatMap((m) => (m.prioritaire && texte !== undefined ? [texte.slice(debut, m.debut) + m.prioritaire + texte.slice(m.fin, fin)] : [])),
     );
     const enTete = (x: string) => Number(prioritaires.has(x));
-    const classees = [...votes.entries()].sort((a, b) => enTete(b[0]) - enTete(a[0]) || b[1].voix - a[1].voix || a[1].rang - b[1].rang);
+    const classees = [...votes.entries()].sort((a, b) => enTete(b[0]) - enTete(a[0]) || b[1].voix.size - a[1].voix.size || a[1].rang - b[1].rang);
     const sources: Source[] = [];
     // Sources dans l'ordre habituel (Grammalecte d'abord).
     for (const m of [...g].sort((a, b) => a.rangSource - b.rangSource)) for (const x of m.s.sources) if (!sources.includes(x)) sources.push(x);
@@ -163,7 +185,7 @@ export function fusionner(listes: Signalement[][], texte?: string): Signalement[
       fin,
       sources,
       suggestions: classees.map(([x]) => x),
-      confiance: classees[0]?.[1].voix >= 2 ? "haute" : plusHaute,
+      confiance: classees[0]?.[1].voix.size >= 2 ? "haute" : plusHaute,
     };
   });
 }

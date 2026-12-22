@@ -150,7 +150,8 @@ nouvelles, écrites après les règles) mesurent la détection et les fausses al
 `npm run corpus`, `-- --validation`, `-- --grammalecte`.
 
 La **fusion** (`fusionner` dans `signalement.ts`) réunit en une fiche les passages
-identiques, ou qui se chevauchent entre sources différentes ; elle compare les
+identiques, ou qui se chevauchent entre sources différentes (ou dans une même source,
+s'ils mènent à la même correction) ; elle compare les
 corrections par le texte qu'elles produisent (deux sources d'accord : confiance haute),
 préfère une règle précise à « mot inconnu », et laisse le style à part.
 

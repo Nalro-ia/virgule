@@ -60,6 +60,64 @@ test("la fusion réunit des passages qui se chevauchent et compare les résultat
   assert.equal(r.confiance, "haute");
 });
 
+test("la fusion réunit deux signalements d'une même source qui mènent à la même correction", () => {
+  const texte = "Il parle de deux manière.";
+  const lt = sig(12, 24, { regle: "lt_D_N", famille: "grammaire", sources: ["languagetool"], suggestions: ["deux manières"] });
+  const ng = sig(17, 24, { regle: "ngrammes", famille: "grammaire", sources: ["languagetool"], suggestions: ["manières"] });
+  const mo = sig(17, 24, { regle: "modele_accords", famille: "grammaire", sources: ["modele"], suggestions: ["manières"] });
+  for (const listes of [[[lt, ng], []], [[lt, ng], [mo]]]) {
+    const r = fusionner(listes, texte);
+    assert.equal(r.length, 1);
+    assert.deepEqual([r[0].debut, r[0].fin], [12, 24]);
+    assert.deepEqual(r[0].suggestions, ["deux manières"]);
+    assert.equal(r[0].confiance, "haute", "règle et mémoire statistique : deux avis indépendants");
+  }
+});
+
+test("la fusion garde séparées deux corrections différentes d'une même source", () => {
+  const texte = "Il parle de deux manière.";
+  const a = sig(12, 24, { regle: "lt_A", famille: "grammaire", sources: ["languagetool"], suggestions: ["deux manières"] });
+  const b = sig(17, 24, { regle: "lt_B", famille: "grammaire", sources: ["languagetool"], suggestions: ["manier"] });
+  assert.equal(fusionner([[a, b]], texte).length, 2);
+});
+
+test("deux corrections aussi bien soutenues : une seule fiche, jamais appliquée d'office", () => {
+  const texte = "On parle de leurs apparence.";
+  const base = { famille: "grammaire" as const, confiance: "haute" as const };
+  const r = fusionner(
+    [
+      [sig(12, 17, { ...base, regle: "g1", suggestions: ["leur"] }), sig(18, 27, { ...base, regle: "g2", suggestions: ["apparences"] })],
+      [sig(12, 27, { ...base, regle: "lt", sources: ["languagetool"], suggestions: ["leurs apparences", "leur apparence"] })],
+    ],
+    texte,
+  );
+  assert.equal(r.length, 1);
+  assert.deepEqual([...r[0].suggestions].sort(), ["leur apparence", "leurs apparences"]);
+  assert.equal(evidentes(r).length, 0, "à l'utilisateur de choisir");
+});
+
+test("un signalement sans suggestion rejoint la fiche qui corrige déjà le passage", () => {
+  const texte = "Il dort, mais se matin il court.";
+  const r = fusionner(
+    [
+      [sig(14, 16, { regle: "g1", famille: "grammaire", suggestions: ["ce"] }), sig(17, 22, { regle: "g2", famille: "grammaire" })],
+      [sig(14, 22, { regle: "lt", famille: "grammaire", sources: ["languagetool"], suggestions: ["ce matin"] })],
+    ],
+    texte,
+  );
+  assert.equal(r.length, 1);
+  assert.deepEqual(r[0].suggestions, ["ce matin"]);
+});
+
+test("deux règles d'une même source ne comptent que pour une voix", () => {
+  const texte = "Il parle de deux manière.";
+  const a = sig(12, 24, { regle: "lt_A", famille: "grammaire", sources: ["languagetool"], suggestions: ["deux manières"] });
+  const b = sig(17, 24, { regle: "lt_B", famille: "grammaire", sources: ["languagetool"], suggestions: ["manières"] });
+  const r = fusionner([[a, b]], texte);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].confiance, "moyenne");
+});
+
 test("la fusion préfère une règle précise à « mot inconnu »", () => {
   const texte = "Elles se sont succédées.";
   const g = sig(14, 23, { suggestions: ["succèdes", "succédez"] });
