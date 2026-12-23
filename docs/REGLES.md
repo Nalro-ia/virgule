@@ -17,7 +17,7 @@ Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
 
 Moteurs :
 - **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 102 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 42 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 57 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts et accords-modele.ts`) : 3 règles.
@@ -34,6 +34,7 @@ Moteurs :
 | « à lieu » pour « a lieu » `virgule_a_lieu` | regles | La commémoration à lieu le 10e jour. | 2 (2 bien corrigées) | 0 | 0 |
 | « a » pour « à » quand la phrase a déjà son verbe `virgule_verbe_a` | phrase | Détroit termine la saison de manière catastrophique a la dernière place. | 1 (1 bien corrigée) | 0 | 2 |
 | « à » pour « a » devant un participe (à été, elle à aimé) `virgule_verbe_a_ete` | phrase | Elle à toujours aimé la mer. | 4 (4 bien corrigées) | 0 | 0 |
+| « bravo a l'équipe », « quant a moi » `virgule_a_locution_2` | phrase | Bravo a l'équipe. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## ou ou où
 
@@ -50,8 +51,10 @@ Moteurs :
 |---|---|---|---|---|---|
 | « ont » pour « on » devant un verbe conjugué `virgule_verbe_ont` | phrase | La ville ne compte aucune exploitation, mais ont dénombre 250 agriculteurs. | 2 (2 bien corrigées) | 0 | 0 |
 | « mes parents mon dit » pour « m'ont dit » `virgule_mon_m_ont` | phrase | Mes parents mon dit non. | 0 | 0 | 0 |
+| « Léa ma prêté un stylo », « je rends m'a lettre » `virgule_ma_participe` | phrase | Léa ma prêté un stylo. | 0 | 0 | 0 |
+| « les personnages son bien écrits » `virgule_son_sont` | phrase | Les personnages son bien écrits. | 2 (2 bien corrigées) | 0 | 0 |
 | « il on dit » pour « ils ont dit » `virgule_il_on` | phrase | Il on dit qu'il pleuvrait demain. | 0 | 0 | 0 |
-| « les guides nous on expliqué » pour « ont » `virgule_on_ont` | phrase | Les guides nous on expliqué l'histoire. | 2 (2 bien corrigées) | 0 | 0 |
+| « les guides nous on expliqué » pour « ont » `virgule_on_ont` | phrase | Les guides nous on expliqué l'histoire. | 3 (3 bien corrigées) | 0 | 0 |
 
 ## son ou sont
 
@@ -70,6 +73,11 @@ Moteurs :
 | « s'est » pour « ses » devant un nom pluriel `virgule_verbe_sest` | phrase | Elle a oublié ses clés et s'est lunettes. | 1 (1 bien corrigée) | 0 | 0 |
 | Lettres seules des messages (« c trop bien », « g faim », « on c pas vu ») `virgule_lettre_seule` | phrase | C trop bien. | 0 | 0 | 0 |
 | « je ne c'est pas » pour « je ne sais pas » `virgule_je_sais` | phrase | Je ne c'est pas comment faire. | 0 | 0 | 0 |
+| « mai » pour « mais », « dan » pour « dans » `virgule_mai_dan` | phrase | Un peu stressant, mai ça va. | 1 (1 bien corrigée) | 0 | 0 |
+| « on ce rejoint », « j'adore se groupe » `virgule_ce_se` | phrase | On ce rejoint devant la gare. | 2 (2 bien corrigées) | 0 | 0 |
+| « répondre à mais questions » `virgule_mes_mais` | phrase | Il a répondu à mais questions. | 0 | 0 | 0 |
+| « quant tu veux », « qu'en j'aurai fini » `virgule_quant_quand` | phrase | Je te tiens au courant quant j'aurai fini. | 2 (2 bien corrigées) | 0 | 0 |
+| « s'est une bonne idée » `virgule_sest_cest` | phrase | S'est l'heure de partir. | 0 | 0 | 0 |
 | « ses dommage », « ces trop bien » pour « c'est » `virgule_ses_cest` | phrase | Cette appli consomme trop, ses dommage. | 0 | 0 | 0 |
 | « elle ses trompée » pour « s'est » `virgule_ses_sest` | phrase | Elle ses vite rendu compte que le colis était perdu. | 1 (1 bien corrigée) | 0 | 0 |
 
@@ -119,6 +127,10 @@ Moteurs :
 | Deux adjectifs reliés par « et » (« une voiture blanche et cher ») `virgule_adjectifs_et` | phrase | Il a une voiture blanche et cher. | 0 | 0 | 0 |
 | « elle est trop petit » : adjectif après un pronom `virgule_pronom_adjectif` | phrase | J'aime la voiture, mais elle est trop gris. | 0 | 0 | 0 |
 | « il parle du camion vendue hier » `virgule_nom_suivi` | phrase | Il parle du camion vendue hier par Paul. | 0 | 0 | 1 |
+| « tout le mondes », « la formations » `virgule_nom_singulier` | phrase | Salut tout le mondes. | 0 | 0 | 6 |
+| « touts », « supers contents » `virgule_touts` | phrase | Merci à touts les participants. | 0 | 0 | 0 |
+| « 10 minute », « les photo », « beaucoup de chose » `virgule_nombre_pluriel` | phrase | J'arrive dans 10 minute. | 2 (2 bien corrigées) | 0 | 2 |
+| « ça faite longtemps », « la mise à jours », « en retards » `virgule_locutions` | phrase | Ça faite longtemps. | 0 | 0 | 0 |
 | Pluriel du nom après « les », « des », « deux »… et « toute » devant un nom féminin `virgule_accord_nom` | phrase | Les participant au conseil sont venus. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord de l'adjectif ou du participe avec le nom juste avant (une ville située) `virgule_accord_adjectif` | phrase | Il s'est caché dans une maison construit en 1900. | 1 (1 bien corrigée) | 0 | 4 |
 | Accord que le modèle de langue juge improbable dans la phrase `modele_accords` | modele | Ce problème peut se résoudre de deux manière. | voir note | voir note | voir note |
@@ -249,6 +261,7 @@ Moteurs :
 | Accord du participe avec un sujet éloigné du verbe être `virgule_accord_sujet` | phrase | La même année, une nouvelle équipe de hockey est implanté à Montréal. | 8 (8 bien corrigées) | 0 | 11 |
 | « les voisines se sont trompé » `virgule_ppas_pronominal` | phrase | Les voisines se sont trompé ce matin. | 0 | 0 | 0 |
 | « les voitures qui sont réparé » `virgule_ppas_qui` | phrase | C'est la voiture qui est réparés depuis hier. | 1 (1 bien corrigée) | 0 | 0 |
+| « je suis trop fatiguer » `virgule_etre_infinitif` | phrase | Je suis trop fatiguer pour sortir. | 0 | 0 | 0 |
 | Accord après « être » dans une phrase complexe (une série qui était devenue) `virgule_accord_attribut` | phrase | C'est une langue rare, qui est parlé par mille personnes. | 1 (1 bien corrigée) | 0 | 3 |
 
 ## Participe passé avec avoir
@@ -262,6 +275,7 @@ Moteurs :
 | Accord avec le complément placé avant (que j'ai relues) `virgule_cod_avant_pluriel` | regles | Les conventions que j'ai relu ce matin. | 5 (5 bien corrigées) | 0 | 0 |
 | « il nous a invité » : accord avec « nous » `virgule_ppas_nous` | phrase | Elle nous a invité à dîner. | 0 | 0 | 0 |
 | « mes camions, je les ai ouverte » `virgule_ppas_reprise` | phrase | Mes jardins, je les ai ouvertes hier. | 1 (1 bien corrigée) | 0 | 0 |
+| « mamie a adorée les photos » `virgule_ppas_sans_cod` | phrase | Mamie a adorée les photos. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord du participe avec le complément placé avant (la lettre que tu m'as envoyée) `virgule_ppas_que` | phrase | La lettre que tu m'as envoyé est arrivée. | 9 (9 bien corrigées) | 0 | 0 |
 | Accord du participe devant un infinitif (les acteurs que j'ai vus jouer) `virgule_ppas_infinitif` | phrase | Les fleurs que j'ai vu éclore sentent bon. | 7 (7 bien corrigées) | 0 | 0 |
 | Participe accordé à tort avec « avoir » (il a redéfini cette notion) `virgule_ppas_sans_accord` | phrase | Le juriste Hans Kelsen a redéfinie cette notion. | 1 (1 bien corrigée) | 0 | 0 |
@@ -271,6 +285,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | Infinitif après « été » (a été envoyer) `virgule_ete_infinitif` | regles | Le dossier a été envoyer au client. | 1 (1 bien corrigée) | 0 | 0 |
+| « facile à préparé », « je vais tout recopié » `virgule_infinitif_attendu` | phrase | Vous pouvez commencer à préparé le dossier. | 4 (4 bien corrigées) | 0 | 0 |
 | Infinitif après « avoir » et un adverbe (a tout ranger) `virgule_avoir_infinitif` | phrase | On a tout ranger dans le garage. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## Participe passé des verbes pronominaux
@@ -378,4 +393,4 @@ Moteurs :
 Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
 Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
 
-`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_pronom_adjectif`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.
+`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_pronom_adjectif`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_nom_singulier`, `virgule_touts`, `virgule_ma_participe`, `virgule_mes_mais`, `virgule_sest_cest`, `virgule_etre_infinitif`, `virgule_locutions`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.

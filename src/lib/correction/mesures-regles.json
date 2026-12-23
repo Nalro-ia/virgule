@@ -1310,6 +1310,156 @@
         "alertes": 1
       }
     },
+    "virgule_infinitif_attendu": {
+      "corpus": {
+        "trouvees": 4,
+        "corrigees": 4,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ppas_sans_cod": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_nom_singulier": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 6
+      }
+    },
+    "virgule_mai_dan": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_touts": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ma_participe": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_son_sont": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ce_se": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_mes_mais": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_a_locution_2": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_quant_quand": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_sest_cest": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_nombre_pluriel": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 2
+      }
+    },
+    "virgule_etre_infinitif": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_locutions": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
     "virgule_la_l_as": {
       "corpus": {
         "trouvees": 0,
@@ -1362,8 +1512,8 @@
     },
     "virgule_on_ont": {
       "corpus": {
-        "trouvees": 2,
-        "corrigees": 2,
+        "trouvees": 3,
+        "corrigees": 3,
         "fausses": 0
       },
       "wikipedia": {

@@ -36,6 +36,9 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 - Verbe et sujet : « le chat des voisins mangent », « c'est eux qui range », « les enfants lui parle »,
   « il le rangé », « vous m'avait dit » (avez)… Une faute claire (« Jai pas dormis ») n'empêche plus
   de voir la suivante dans la même phrase.
+- Fautes du quotidien : « facile à préparé », « mon fils a commencer », « tout le mondes », « la mise à
+  jours », « 10 minute », « beaucoup de chose », « un peu stressant, mai ça va », « Léa ma prêté »,
+  « on ce rejoint », « quant tu veux », « S'est l'heure ».
 - Accords : « une voiture blanche et cher », « tout la maison », « les voisines se sont trompé », « mes
   camions, je les ai vendue », « les voitures qui sont réparé », « du camion vendue hier », « le voisin a
   réparer le portail ».
