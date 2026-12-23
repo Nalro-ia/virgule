@@ -28,6 +28,8 @@ pub struct Reglages {
     pub regles_ignorees: Vec<String>,
     /// Signale aussi l'apostrophe droite et les espaces insécables manquantes.
     pub typographie_stricte: bool,
+    /// Accepte les tournures parlées (« j'ai pas ») et les abréviations des messages.
+    pub langage_familier: bool,
     /// Minutes d'inactivité, fenêtre fermée, avant de libérer la mémoire du moteur
     /// (0 = jamais).
     pub liberation_memoire_minutes: u32,
@@ -138,6 +140,7 @@ impl Default for Reglages {
             raccourci: RACCOURCI_PAR_DEFAUT.into(),
             regles_ignorees: Vec::new(),
             typographie_stricte: false,
+            langage_familier: false,
             liberation_memoire_minutes: 10,
             ia: ReglagesIa::default(),
             assistant_vu: false,

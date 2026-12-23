@@ -51,7 +51,8 @@ et la clé d'API ne passe jamais par la fenêtre).
    jamais vus sont envoyés au fil d'analyse ; les autres viennent du cache.
 3. **Signalements.** Les erreurs brutes de Grammalecte deviennent des signalements au
    format commun (`Signalement`, dans `signalement.ts`) : famille, suggestions triées,
-   sources, confiance. La fusion réunit les signalements de plusieurs sources.
+   sources, confiance. La fusion réunit les signalements de plusieurs sources, après avoir
+   écarté les mots courants et ce qui sort du registre choisi (`registre.ts`).
 4. **Filtres.** Dictionnaire personnel, règles désactivées et fautes ignorées retirent
    ce que l'utilisateur ne veut pas voir.
 5. **Affichage.** L'éditeur souligne les fautes et surligne en vert ce qui a changé

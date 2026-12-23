@@ -133,6 +133,10 @@
   );
   const modifie = $derived(origine !== "" && texte !== origine);
   const modifications = $derived(plagesModifiees(origine, texte));
+  const registre = $derived({
+    familier: configuration.reglages.langage_familier,
+    typographieStricte: configuration.reglages.typographie_stricte,
+  });
   const active = $derived(activeCle === null ? null : visibles.findIndex((s) => cleFiche(s) === activeCle));
   const peutAnnuler = $derived.by(() => {
     void versionHistorique; // l'historique n'est pas réactif : ce compteur signale ses changements
@@ -176,11 +180,11 @@
     );
   });
 
-  // Réglages de style ou de LanguageTool modifiés : nouvelle analyse (les sources gardent
+  // Réglages de style, de registre ou de LanguageTool modifiés : nouvelle analyse (les sources gardent
   // leurs résultats en cache).
   let styleConnu = "";
   $effect(() => {
-    const style = JSON.stringify([configuration.reglages.style, configuration.reglages.languagetool, configuration.reglages.modele_homophones]);
+    const style = JSON.stringify([configuration.reglages.style, configuration.reglages.languagetool, configuration.reglages.modele_homophones, configuration.reglages.langage_familier]);
     if (styleConnu && style !== styleConnu) {
       erreurLTSignalee = false;
       erreurModeleSignalee = false;
@@ -218,7 +222,7 @@
       const regles = analyserReglesVirgule(instantane, configuration.reglesIgnorees);
       const style = analyserStyle(instantane, configuration.reglages.style);
       // Ordre des sources : il départage les règles à confiance égale (Grammalecte d'abord).
-      signalements = fusionner([r.signalements, regles, style], instantane);
+      signalements = fusionner([r.signalements, regles, style], instantane, registre);
       if (r.nouveaux) dureeAnalyse = r.duree;
       // Sources plus lentes (LanguageTool, modèle de langue) : leurs signalements
       // s'ajoutent quand ils arrivent.
@@ -226,7 +230,7 @@
       let duModele: Signalement[] = [];
       const refondre = () => {
         if (instantane !== texte) return;
-        signalements = fusionner([r.signalements, regles, deLT, duModele, style], instantane);
+        signalements = fusionner([r.signalements, regles, deLT, duModele, style], instantane, registre);
       };
       if (configuration.reglages.modele_homophones && dansTauri) {
         const garder = (m: Signalement[]) => m.filter((s) => !configuration.reglesIgnorees.has(s.regle));
@@ -685,7 +689,7 @@
         listes.push(await accords.analyser(texteRecu, { perime: () => Date.now() > limite }).catch(() => []));
       }
     }
-    const signalements = filtrer(fusionner(listes, texteRecu), texteRecu, {
+    const signalements = filtrer(fusionner(listes, texteRecu, registre), texteRecu, {
       dictionnaire: configuration.motsConnus,
       reglesIgnorees: configuration.reglesIgnorees,
       occurrencesIgnorees: new Set(),

@@ -349,6 +349,18 @@
         </section>
       {:else if section === "correction"}
         <section>
+          <h3>Langage familier</h3>
+          <label class="case">
+            <input
+              type="checkbox"
+              checked={r.langage_familier}
+              onchange={(e) => modifier(() => configuration.modifier({ langage_familier: e.currentTarget.checked }))}
+            />
+            Accepter « j'ai pas », « t'as vu » et les abréviations des messages (tkt, bcp, mdr…)
+          </label>
+          <p class="aide">Pour discuter entre proches. À laisser éteint pour un courriel ou un devoir ; les vraies fautes restent signalées.</p>
+        </section>
+        <section>
           <h3>Typographie stricte</h3>
           <label class="case">
             <input
@@ -356,7 +368,7 @@
               checked={r.typographie_stricte}
               onchange={(e) => modifier(() => configuration.modifier({ typographie_stricte: e.currentTarget.checked }))}
             />
-            Signaler aussi l'apostrophe droite (') et les espaces insécables manquantes
+            Signaler aussi l'apostrophe droite ('), les espaces insécables, la virgule devant « mais » et l'écriture des heures (18 h 30)
           </label>
           <p class="aide">Utile pour un texte destiné à l'impression ; inutile dans un message courant.</p>
         </section>

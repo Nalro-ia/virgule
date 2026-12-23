@@ -72,6 +72,9 @@ export const REGLES_LT_DESACTIVEES = [
   "FRENCH_WHITESPACE", // espaces insécables : seulement en typographie stricte
   "APOS_TYP", // apostrophe typographique : idem
   "FR_SPELLING_RULE", // orthographe : Grammalecte et le dictionnaire personnel s'en chargent
+  "EXPLOSER", // « les prix ont explosé » : sens courant, admis par les dictionnaires
+  "VOIR_REGARDER", // « voir le match » : juste
+  "PLACE_ADJ", // « des personnages très différents » : ordre des mots, affaire de goût
   "J_AIMERAI", // « je souhaiterai » : signale aussi le futur juste ; la règle Virgule, plus étroite, s'en charge
 ];
 
@@ -89,6 +92,8 @@ export function ecarterFaussesAlertesLT(signalements: Signalement[], texte: stri
         const [aux, participe = ""] = texte.slice(s.debut, s.fin).replace(/[.,;!?]+$/u, "").split(/\s+/u);
         if (/^(?:a|ai|as|avons|avez|ont|avait|avaient)$/iu.test(aux) && !VERBES_ETRE.test(participe)) return false;
       }
+      // « super fluide » : « super » adverbe, en deux mots.
+      if (s.regle === "lt_PREFIXES_NON_SEPARES") return !/^(?:super|hyper|ultra|méga|extra)\s/iu.test(texte.slice(s.debut, s.fin));
       // « leurs efforts mêmes » : après le nom, « même » est adjectif et s'accorde.
       if (s.regle === "lt_CONFUSION_MEMES_MEME") return !/(?:^|\s)(?:les|des|ces|leurs|mes|tes|ses|nos|vos)\s+\p{L}+[sx]\s+$/iu.test(texte.slice(0, s.debut));
       // « ce sont de véritables chefs-d'œuvre » : « ce sont » devant un pluriel est juste.

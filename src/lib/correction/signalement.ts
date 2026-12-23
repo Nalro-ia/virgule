@@ -4,6 +4,8 @@
 // produit des signalements dans ce format. La fusion les rassemble : un même passage
 // signalé par plusieurs sources ne donne qu'une fiche.
 
+import { type Registre, horsRegistre } from "./registre.ts";
+
 export type Famille = "orthographe" | "grammaire" | "conjugaison" | "typographie" | "style";
 export type Source = "grammalecte" | "virgule" | "languagetool" | "ia" | "modele";
 /** « haute » : sûre au point d'être appliquée d'office si elle est seule. */
@@ -114,9 +116,13 @@ function memeCorrection(a: Signalement, b: Signalement, texte: string): boolean 
  *
  * `texte` sert à comparer les corrections de passages différents ; sans lui, seuls les
  * passages identiques sont réunis.
+ *
+ * Avant tout, les mots courants et les remarques étrangères au `registre` choisi
+ * (registre.ts) sont écartés.
  */
-export function fusionner(listes: Signalement[][], texte?: string): Signalement[] {
-  const tous = listes.flatMap((liste, rangSource) => liste.map((s) => ({ s, rangSource })));
+export function fusionner(listes: Signalement[][], texte?: string, registre: Registre = {}): Signalement[] {
+  const garder = (s: Signalement) => texte === undefined || !horsRegistre(s, texte, registre);
+  const tous = listes.flatMap((liste, rangSource) => liste.filter(garder).map((s) => ({ s, rangSource })));
   tous.sort((a, b) => a.s.debut - b.s.debut || a.s.fin - b.s.fin);
 
   // Groupes (signalements triés par position) : un signalement rejoint le groupe ouvert s'il a le même passage qu'un membre,

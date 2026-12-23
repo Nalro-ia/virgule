@@ -15,6 +15,17 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   confond (« un disque, **enregistrer** à Londres », « crée » et « créé », « sortit » et
   « sorti »). Toujours signalés « à vérifier », jamais corrigés d'office.
 
+- Réglage « Langage familier » (éteint par défaut) : accepte « j'ai pas », « t'as vu » et les
+  abréviations des messages (tkt, bcp, mdr…). Les vraies fautes restent signalées.
+
+### Modifié
+- Mots de tous les jours reconnus : dispo, notif, stp, slides, checker, Teams, Excel…
+- Virgule devant « mais » et heures « 18 h 30 » : signalées seulement en typographie stricte.
+- LanguageTool : trois remarques de goût retirées (« les prix ont explosé », « voir le
+  match », « des personnages très différents »).
+- Première mesure sur le langage courant : textes justes signalés à tort divisés par deux
+  (40 → 20 sur 217), 6 avec le langage familier.
+
 ### Documentation
 - README : graphique de progression depuis la version 0.2, mesure sur 3 000 vraies fautes, et
   consigne pour fournir des textes du langage courant.

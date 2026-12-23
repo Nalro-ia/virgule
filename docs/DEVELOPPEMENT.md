@@ -223,6 +223,23 @@ fois Java avec l'outil `NGramStats` de LanguageTool pour toutes les suites d'un 
 <dossier LanguageTool> <dossier ngrams-fr/fr> [--exemples]`. Test sur les vraies
 données : `LT_ESSAI=<dossier LanguageTool> cargo test -- --ignored ngrammes_vraies_donnees`.
 
+**Langage courant.** 481 textes de Gemini et ChatGPT (messages, forums, travail, école),
+347 fautes, 217 textes justes, hors du dépôt. Les textes de rang impair sont la moitié
+aveugle : jamais lus, seulement comptés. Mesures du 23 décembre 2026 (modèle de langue activé) :
+
+| | Trouvées / bien corrigées | Justes signalés à tort | dont moitié aveugle (97) |
+|---|---|---|---|
+| Première note, avant toute règle | 80 % / 70 % | 40 / 217 | 16 |
+| Avec `registre.ts` | 80 % / 70 % | 20 / 217 | 9 |
+| … et « langage familier » | 78 % / 69 % | 6 / 217 | 3 |
+| Avec LanguageTool, première note | 92 % / 87 % | 61 / 217 | 24 |
+| Avec LanguageTool et `registre.ts` | 92 % / 87 % | 29 / 217 | 14 |
+| … et « langage familier » | 89 % / 84 % | 9 / 217 | 6 |
+
+Pour ajouter un mot : `src/lib/correction/registre.ts` (noms, verbes en -er, marques, ou
+abréviations réservées au langage familier). Écarter un mot trop proche d'une faute
+courante (« meme » pour « même », « feat » pour « fait »).
+
 **Progression entre versions.** Le graphique du README vient de `docs/progression.json`,
 dessiné par `node outils/graphique-progression.mjs`. Chaque version étiquetée a été mesurée
 sur les mêmes textes : les 543 fautes et 487 phrases justes des six corpus (style compris),

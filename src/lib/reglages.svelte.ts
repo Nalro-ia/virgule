@@ -17,6 +17,8 @@ export interface Reglages {
   raccourci: string;
   regles_ignorees: string[];
   typographie_stricte: boolean;
+  /** Accepte les tournures parlées (« j'ai pas ») et les abréviations des messages. */
+  langage_familier: boolean;
   liberation_memoire_minutes: number;
   ia: ReglagesIa;
   assistant_vu: boolean;
@@ -58,6 +60,7 @@ export const REGLAGES_PAR_DEFAUT: Reglages = {
   raccourci: "Ctrl+Alt+R",
   regles_ignorees: [],
   typographie_stricte: false,
+  langage_familier: false,
   liberation_memoire_minutes: 10,
   ia: REGLAGES_IA_PAR_DEFAUT,
   assistant_vu: false,
