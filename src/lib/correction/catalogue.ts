@@ -15,7 +15,7 @@ import MESURES from "./mesures-regles.json" with { type: "json" };
 export type Moteur = "regles" | "phrase" | "style" | "statistique" | "modele";
 
 export const MOTEURS: Record<Moteur, { nom: string; fichier: string }> = {
-  regles: { nom: "Règles à motif", fichier: "src/lib/correction/regles-virgule.ts et tournures.ts" },
+  regles: { nom: "Règles à motif", fichier: "src/lib/correction/regles-virgule.ts, tournures.ts et homophones.ts" },
   phrase: { nom: "Analyse de la phrase (verbe, sujet)", fichier: "static/analyse-grammalecte.js" },
   style: { nom: "Style", fichier: "src/lib/correction/style.ts" },
   statistique: { nom: "Mémoire statistique (option)", fichier: "src/lib/correction/ngrammes.ts" },

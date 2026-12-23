@@ -1,41 +1,8 @@
-// Tournures fautives et mots pris l'un pour l'autre : listes finies, rangées par famille.
-//
-// Chaque cas est un motif et sa correction. Pour en ajouter un : une ligne dans la bonne
-// liste, un exemple fautif et, s'il existe, un exemple juste qui lui ressemble.
-// - Le motif est une expression régulière ; l'apostrophe droite accepte aussi la courbe,
-//   les majuscules sont ignorées et le motif commence et finit à un bord de mot.
-// - Tout le passage trouvé est remplacé : le contexte va dans (?<=…) ou (?=…).
-// - « $1 » reprend un groupe ; « | » sépare plusieurs suggestions, la plus probable d'abord.
-// - Un motif ne traverse jamais un saut de ligne : les résultats sont gardés par paragraphe.
+// Tournures fautives, expressions figées et mots pris l'un pour l'autre.
+// Comment ajouter un cas : voir l'en-tête de listes.ts.
 
-import type { RegleVirgule } from "./regles-virgule.ts";
+import { AVOIR, DET, DEVANT_VERBE, FIN, SUJET, liste, type RegleListe } from "./listes.ts";
 
-type Par = string | ((m: RegExpExecArray) => string);
-
-export interface CasTournure {
-  motif: RegExp;
-  suggerer: (m: RegExpExecArray) => string[];
-}
-
-export type RegleTournure = RegleVirgule & { cas: CasTournure[] };
-
-function liste(regle: Pick<RegleVirgule, "id" | "titre" | "fiche" | "famille" | "message" | "confiance" | "exemples">, cas: [string, Par][]): RegleTournure {
-  const compiles = cas.map(([motif, par]): CasTournure => ({
-    motif: new RegExp(`(?<![\\p{L}\\p{N}-])(?:${motif.replaceAll("'", "['’]")})(?:(?<=[\\s'’])|(?![\\p{L}\\p{N}'’-]))`, "dgiu"),
-    suggerer: (m) => (typeof par === "string" ? par.replace(/\$(\d)/g, (_, n) => m[Number(n)] ?? "") : par(m)).split("|"),
-  }));
-  return { ...regle, motif: compiles[0].motif, suggerer: () => [], cas: compiles };
-}
-
-// ── Morceaux communs ────────────────────────────────────────────────────────
-
-const DET = "(?:le|la|les|un|une|des|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs)";
-const SUJET = "(?:je|tu|il|elle|on|nous|vous|ils|elles)";
-/** Sujet et pronoms devant le verbe : « je t' », « j' », « tu m' », « on ». */
-const DEVANT_VERBE = `(?:j'|${SUJET} )(?:ne |n')?(?:(?:me|te|se|lui|leur|nous|vous|en) |[mts]')?`;
-const AVOIR = "(?:ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient|aurai|auras|aura|aurons|aurez|auront|aurais|aurait|auraient|aie|ait)";
-/** Fin de la proposition : rien ne complète plus le verbe. */
-const FIN = "(?= *(?:[.,;:!?…)»]|$)| (?:est|était|sera|serait|sont|étaient|et|mais|depuis|hier|ce matin|ce soir|passe|coûte|se trouve|arrive|fonctionne|marche|n'|ne|a|ont)(?![\\p{L}]))";
 /** Noms suivis d'un « que » complétif ou de temps : « l'idée que », « la fois que ». */
 const COMPLETIVES =
   "(?:idée|preuve|certitude|impression|hypothèse|nouvelle|crainte|peur|possibilité|conviction|rumeur|théorie|thèse|condition|fois|sensation|croyance|chance|confirmation|information|annonce|affirmation|probabilité|promesse|supposition|garantie|vérité|fait|signe|moment|jour|jours|soir|matin|nuit|heure|heures|minute|minutes|seconde|secondes|semaine|semaines|mois|an|ans|an(?:née|nées)|temps|instant|époque|été|hiver|printemps|automne|week-end|dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi|raison|avis|espoir|souhait|vœu|malheur|bonheur|miracle|hasard|honte|dommage|problème|message|façon|manière|sorte|point|cas|risque)";
@@ -62,7 +29,7 @@ const PARTICIPE: Record<string, string> = {
 /** « que » → « dont », « qu' » → « dont » suivi d'une espace. */
 const dont = (m: RegExpExecArray) => (/['’]$/.test(m[0]) ? "dont " : "dont");
 
-export const REGLES_TOURNURES: RegleTournure[] = [
+export const REGLES_TOURNURES: RegleListe[] = [
   liste(
     {
       id: "virgule_que_dont",
@@ -469,54 +436,3 @@ export const REGLES_TOURNURES: RegleTournure[] = [
     ],
   ),
 ];
-
-/** Résultats par paragraphe : seul un paragraphe modifié est relu. */
-const MEMOIRE = new Map<string, Trouvaille[]>();
-const MEMOIRE_MAX = 2000;
-
-interface Trouvaille {
-  regle: RegleTournure;
-  debut: number;
-  fin: number;
-  suggestions: string[];
-}
-
-/** Texte comparé sans la casse ni la forme de l'apostrophe. */
-const neutre = (x: string) => x.toLowerCase().replaceAll("’", "'");
-
-function lireParagraphe(p: string): Trouvaille[] {
-  const deja = MEMOIRE.get(p);
-  if (deja) return deja;
-  const res: Trouvaille[] = [];
-  for (const regle of REGLES_TOURNURES) {
-    for (const cas of regle.cas) {
-      cas.motif.lastIndex = 0;
-      for (let m = cas.motif.exec(p); m; m = cas.motif.exec(p)) {
-        if (!m[0]) {
-          cas.motif.lastIndex++;
-          continue;
-        }
-        const debut = m.index;
-        const fin = debut + m[0].length;
-        // Deux cas d'une même règle sur le même passage : le premier de la liste l'emporte.
-        if (res.some((r) => r.regle === regle && r.debut < fin && r.fin > debut)) continue;
-        const suggestions = cas.suggerer(m).filter((x) => neutre(x) !== neutre(m![0]));
-        if (suggestions.length) res.push({ regle, debut, fin, suggestions });
-      }
-    }
-  }
-  if (MEMOIRE.size >= MEMOIRE_MAX) MEMOIRE.clear();
-  MEMOIRE.set(p, res);
-  return res;
-}
-
-/** Tournures fautives du texte entier. */
-export function trouverTournures(texte: string): Trouvaille[] {
-  const res: Trouvaille[] = [];
-  let depart = 0;
-  for (const p of texte.split("\n")) {
-    if (p.trim()) for (const t of lireParagraphe(p)) res.push({ ...t, debut: t.debut + depart, fin: t.fin + depart });
-    depart += p.length + 1;
-  }
-  return res;
-}

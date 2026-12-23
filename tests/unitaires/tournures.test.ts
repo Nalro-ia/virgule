@@ -70,3 +70,7 @@ test("« une bonne fois », « ma fois préférée » : « foi » reste une simp
   assert.equal(prudent("Ma fois préférée, c'était l'été dernier."), true);
   assert.equal(prudent("Il est de mauvaise fois."), false);
 });
+
+test("« hors nous étions absents » : le verbe reste juste", () => {
+  assert.ok(!premieres("Il est venu, hors nous étions absents.").some((x: string) => x.startsWith("étions")));
+});

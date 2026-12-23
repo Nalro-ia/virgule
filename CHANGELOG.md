@@ -17,6 +17,10 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   recouvré, fatiguant et fatigant, « en négligent », balade et ballade, repère et repaire…
 - Expressions : « pas le tant », « coup de point », « à sa fin », « d'or et déjà », « hors paire »,
   « rien avoir avec », « de mauvaise augure », « au dépend de », « une fois pour toute »…
+- Homophones : donc et dont, voir et voire, faim et fin, mer, mère et maire, temps et tant,
+  plutôt et plus tôt, sans et sens, cou et coup, cœur et chœur, poing et point, champ et chant,
+  seau, saut et sceau, pain et pin, air et aire, tente et tante, balai et ballet, hors et or…
+- Mots coupés en deux par erreur : « par fois », « sur tout », « bien tôt », « près que ».
 
 ### Corrigé
 - « Corriger l'évident » abîmait certaines phrases. Il attend maintenant l'avis de toutes les

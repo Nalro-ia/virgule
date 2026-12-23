@@ -16,7 +16,7 @@ Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
   avec `--voir`.
 
 Moteurs :
-- **Règles à motif** (`src/lib/correction/regles-virgule.ts et tournures.ts`) : 118 règles.
+- **Règles à motif** (`src/lib/correction/regles-virgule.ts, tournures.ts et homophones.ts`) : 137 règles.
 - **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 64 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
@@ -32,6 +32,7 @@ Moteurs :
 | « a » pour « à » après un verbe de mouvement `virgule_a_mouvement` | regles | Il est parti a la plage. | 1 (1 bien corrigée) | 0 | 0 |
 | « à bien été » pour « a bien été » `virgule_a_adverbe_participe` | regles | Le matériel à bien été réceptionné. | 3 (3 bien corrigées) | 0 | 0 |
 | « à lieu » pour « a lieu » `virgule_a_lieu` | regles | La commémoration à lieu le 10e jour. | 2 (2 bien corrigées) | 0 | 0 |
+| « elle là dit » pour « l'a dit » `virgule_la_participe` | regles | Elle là dit. | 0 | 0 | 0 |
 | « a » pour « à » quand la phrase a déjà son verbe `virgule_verbe_a` | phrase | Détroit termine la saison de manière catastrophique a la dernière place. | 1 (1 bien corrigée) | 0 | 2 |
 | « à » pour « a » devant un participe (à été, elle à aimé) `virgule_verbe_a_ete` | phrase | Elle à toujours aimé la mer. | 4 (4 bien corrigées) | 0 | 0 |
 | « bravo a l'équipe », « quant a moi » `virgule_a_locution_2` | phrase | Bravo a l'équipe. | 1 (1 bien corrigée) | 0 | 0 |
@@ -169,6 +170,7 @@ Moteurs :
 |---|---|---|---|---|---|
 | « plutôt » pour « plus tôt » `virgule_plus_tot` | regles | Nous sommes partis plutôt que prévu. | 1 (1 bien corrigée) | 0 | 0 |
 | « il est plus tôt sympa » pour « plutôt » `virgule_plutot_2` | regles | Il est plus tôt sympa. | 0 | 0 | 0 |
+| « il est parti plutôt que d'habitude » pour « plus tôt » `virgule_plutot_que_prevu` | regles | Il est parti plutôt que d'habitude. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## voie ou voix
 
@@ -231,6 +233,15 @@ Moteurs :
 | « en négligent ce détail » pour « négligeant » `virgule_participe_present` | regles | En négligent ce détail, il a tout perdu. | 0 | 0 | 0 |
 | Mots pris l'un pour l'autre (effraction, différend, recouvré, balade) `virgule_paronymes` | regles | Il a fait une infraction pour entrer dans la maison. | 1 (1 bien corrigée) | 0 | 2 |
 | Le bon mot dans l'expression (coup de poing, tout compte fait, à jeun) `virgule_homophones_locutions` | regles | Je n'ai pas le tant de venir. | 0 | 0 | 0 |
+| « des jours, voir des semaines » pour « voire » `virgule_voire_2` | regles | C'est rare, voir même unique. | 0 | 0 | 0 |
+| « la faim du film », « à la faim du mois » pour « fin » `virgule_faim_fin` | regles | La fin lui donnait mal au ventre. | 0 | 0 | 0 |
+| « partir à la mère », « sa mer travaille » `virgule_mer_mere` | regles | Nous partons à la mère cet été. | 0 | 0 | 0 |
+| « je t'aime temps », « il fait beau tant » `virgule_tant_temps_2` | regles | Il est tant de partir. | 0 | 0 | 0 |
+| « les invités sont près à manger » pour « prêts à » `virgule_prets_a` | regles | Les invités sont près à manger. | 1 (1 bien corrigée) | 0 | 0 |
+| « partir sens dire au revoir », « ça n'a pas de sans » `virgule_sans_sens` | regles | Il s'en va sens dire au revoir. | 0 | 0 | 0 |
+| cou et coup, cœur et chœur, poing et point `virgule_corps` | regles | Il a une plaie au coup. | 0 | 0 | 1 |
+| Noms qui se prononcent pareil (seau et saut, pain et pin, champ et chant) `virgule_homophones_noms` | regles | Il a eu un amande de cent euros. | 0 | 0 | 0 |
+| Homophones à vérifier (le compte est bon, un seau d'eau) `virgule_homophones_doute` | regles | Le comte est bon. | 0 | 0 | 0 |
 | « je suis déjà près, on y va » `virgule_pret_pres_2` | phrase | Je suis déjà près, on y va. | 0 | 0 | 0 |
 
 ## Couleurs composées, nu, possible, ci-joint
@@ -243,6 +254,8 @@ Moteurs :
 | « ci-joint » invariable en tête de phrase `virgule_ci_joint` | regles | Ci-joints les pièces demandées. | 2 (2 bien corrigées) | 0 | 0 |
 | « et demi » pour « et demie » `virgule_demie` | regles | Il a attendu une heure et demi. | 5 (5 bien corrigées) | 0 | 0 |
 | « demie-heure » pour « demi-heure » `virgule_demi_trait` | regles | Une demie-heure de pause. | 3 (3 bien corrigées) | 0 | 0 |
+| « par fois », « sur tout », « bien tôt », « près que » en un seul mot `virgule_un_ou_deux_mots` | regles | Par fois je doute. | 0 | 0 | 0 |
+| « par ce que j'étais malade » pour « parce que » `virgule_parce_que` | regles | Je suis resté par ce que j'étais malade. | 0 | 0 | 0 |
 
 ## ni ou n'y
 
@@ -344,6 +357,12 @@ Moteurs :
 | « nous avons convenu à un prix » pour « d'un prix » `virgule_convenir_de` | regles | Nous avons convenu à un prix. | 0 | 0 | 0 |
 | « plus grand comme moi » pour « que moi » `virgule_plus_comme` | regles | Il est plus grand comme moi. | 0 | 0 | 0 |
 | « la façon donc il parle » pour « dont » `virgule_donc_dont` | regles | La façon donc il parle me gêne. | 0 | 0 | 0 |
+| « je suis malade dont je reste », « un ami donc je suis fier » `virgule_donc_ou_dont` | regles | Le livre donc je parle est épuisé. | 0 | 0 | 0 |
+| « Dont je suis resté » en début de phrase pour « donc » `virgule_dont_debut` | regles | Il pleuvait. Dont je suis resté chez moi. | 0 | 0 | 0 |
+| « trois enfants, donc deux filles » pour « dont » `virgule_donc_dont_nombre` | regles | Il a trois enfants, donc deux filles. | 0 | 0 | 0 |
+| « il faut si habituer » pour « s'y habituer » `virgule_sy_verbe` | regles | Si rendre à pied prend une heure. | 0 | 0 | 0 |
+| « je ne sais pas qu'elle robe mettre » pour « quelle » `virgule_quelle_nom` | regles | Je ne sais pas qu'elle robe mettre. | 1 (1 bien corrigée) | 0 | 0 |
+| « n'y ne dort », « n'y toi n'y moi » pour « ni » `virgule_ni_repete` | regles | Elle ne mange n'y ne dort. | 0 | 0 | 0 |
 
 ## Répétition
 
@@ -416,4 +435,4 @@ Moteurs :
 Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
 Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
 
-`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_que_dont`, `virgule_dont_que`, `virgule_relatif_double`, `virgule_interrogation_indirecte`, `virgule_verbe_preposition`, `virgule_lui_aider`, `virgule_sur_ville`, `virgule_convenir_de`, `virgule_plus_comme`, `virgule_adjectif_verbal`, `virgule_participe_present`, `virgule_homophones_locutions`, `virgule_plutot_2`, `virgule_donc_dont`, `virgule_locutions_figees`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_nom_singulier`, `virgule_touts`, `virgule_ma_participe`, `virgule_mes_mais`, `virgule_sest_cest`, `virgule_etre_infinitif`, `virgule_locutions`, `virgule_ses_cest_2`, `virgule_se_sont`, `virgule_de_le_infinitif`, `virgule_rez_de_chaussee`, `virgule_lettre_oubliee`, `virgule_lettre_en_trop`, `virgule_pret_pres_2`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.
+`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_que_dont`, `virgule_dont_que`, `virgule_relatif_double`, `virgule_interrogation_indirecte`, `virgule_verbe_preposition`, `virgule_lui_aider`, `virgule_sur_ville`, `virgule_convenir_de`, `virgule_plus_comme`, `virgule_adjectif_verbal`, `virgule_participe_present`, `virgule_homophones_locutions`, `virgule_plutot_2`, `virgule_donc_dont`, `virgule_locutions_figees`, `virgule_donc_ou_dont`, `virgule_dont_debut`, `virgule_donc_dont_nombre`, `virgule_voire_2`, `virgule_faim_fin`, `virgule_mer_mere`, `virgule_tant_temps_2`, `virgule_sans_sens`, `virgule_sy_verbe`, `virgule_ni_repete`, `virgule_la_participe`, `virgule_un_ou_deux_mots`, `virgule_parce_que`, `virgule_corps`, `virgule_homophones_noms`, `virgule_homophones_doute`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_nom_singulier`, `virgule_touts`, `virgule_ma_participe`, `virgule_mes_mais`, `virgule_sest_cest`, `virgule_etre_infinitif`, `virgule_locutions`, `virgule_ses_cest_2`, `virgule_se_sont`, `virgule_de_le_infinitif`, `virgule_rez_de_chaussee`, `virgule_lettre_oubliee`, `virgule_lettre_en_trop`, `virgule_pret_pres_2`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.

@@ -5,7 +5,9 @@
 // donnent pour chaque règle des phrases fautives ET des phrases justes proches.
 
 import type { Confiance, Famille, Signalement } from "./signalement.ts";
-import { REGLES_TOURNURES, trouverTournures } from "./tournures.ts";
+import { REGLES_HOMOPHONES } from "./homophones.ts";
+import { chercheur } from "./listes.ts";
+import { REGLES_TOURNURES } from "./tournures.ts";
 
 export interface RegleVirgule {
   id: string;
@@ -1616,6 +1618,8 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
   },
 ];
 
+const chercherListes = chercheur([...REGLES_TOURNURES, ...REGLES_HOMOPHONES]);
+
 /** Signalements des règles Virgule sur un texte. `ignorees` : identifiants désactivés. */
 export function analyserReglesVirgule(texte: string, ignorees: Set<string> = new Set()): Signalement[] {
   const res: Signalement[] = [];
@@ -1643,8 +1647,8 @@ export function analyserReglesVirgule(texte: string, ignorees: Set<string> = new
       });
     }
   }
-  // Listes de tournures : corrections figées, elles restent en tête face aux autres sources.
-  for (const { regle: r, debut, fin, suggestions } of trouverTournures(texte)) {
+  // Listes de tournures et d'homophones : corrections figées, elles restent en tête face aux autres sources.
+  for (const { regle: r, debut, fin, suggestions } of chercherListes(texte)) {
     if (ignorees.has(r.id)) continue;
     const proposees = suggestions.map((x) => memeCasse(texte.slice(debut, fin), x));
     res.push({ debut, fin, famille: r.famille, regle: r.id, message: r.message, suggestions: proposees, lien: "", sources: ["virgule"], confiance: r.confiance, prioritaire: proposees[0] });
@@ -1652,5 +1656,5 @@ export function analyserReglesVirgule(texte: string, ignorees: Set<string> = new
   return res.sort((a, b) => a.debut - b.debut);
 }
 
-/** Toutes les règles à motif : celles de ce fichier et les listes de tournures.ts. */
-export const TOUTES_REGLES: RegleVirgule[] = [...REGLES_VIRGULE, ...REGLES_TOURNURES];
+/** Toutes les règles à motif : celles de ce fichier et les listes de tournures.ts et homophones.ts. */
+export const TOUTES_REGLES: RegleVirgule[] = [...REGLES_VIRGULE, ...REGLES_TOURNURES, ...REGLES_HOMOPHONES];
