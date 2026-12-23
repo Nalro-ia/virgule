@@ -7,9 +7,9 @@
 // réécrit rien : il ne fait que choisir entre deux mots qui se prononcent pareil, ce qui ne
 // peut pas changer le sens de la phrase voulu par l'auteur.
 //
-// Seuils mesurés le 19 décembre 2026 (docs/DEVELOPPEMENT.md) : sur 37 757 homophones bien
-// écrits de Wikipédia, 2 fausses alertes ; sur les vraies fautes de WiCoPaCo, Virgule passe
-// de 37 % à 66 %.
+// Seuils mesurés le 23 décembre 2026 (docs/DEVELOPPEMENT.md) sur le langage courant et sur
+// Wikipédia. Les textes courts et pleins d'autres fautes donnent des écarts plus faibles :
+// un seuil de 5 en laissait passer plus de la moitié.
 
 import type { Signalement } from "./signalement.ts";
 
@@ -21,6 +21,9 @@ const PAIRES: [string, string][] = [
   ["son", "sont"],
   ["on", "ont"],
   ["ce", "se"],
+  ["la", "là"],
+  ["sa", "ça"],
+  ["quand", "quant"],
 ];
 const AUTRE = new Map<string, string>();
 for (const [x, y] of PAIRES) {
@@ -28,10 +31,18 @@ for (const [x, y] of PAIRES) {
   AUTRE.set(y, x);
 }
 
-/** Écart minimal, en logarithme naturel (5 ≈ 150 fois plus probable). */
-export const SEUIL = 5;
-/** « ces » et « ses » sont souvent justes tous les deux : il faut un écart plus net. */
-const SEUILS_PROPRES: Record<string, number> = { ces: 6, ses: 6 };
+/** Écart minimal, en logarithme naturel (2,5 ≈ 12 fois plus probable). */
+export const SEUIL = 2.5;
+/** « ces » et « ses » sont souvent justes tous les deux ; « ça » et « là » s'écrivent rarement par erreur. */
+const SEUILS_PROPRES: Record<string, number> = { ces: 3.2, ses: 6, ça: 5, là: 7, ou: 2 };
+
+/**
+ * « la » est partout : on n'interroge le modèle que là où « là » est possible, c'est-à-dire
+ * devant une ponctuation, un pronom sujet ou un petit mot qui ne suit jamais un article.
+ */
+const LA_POSSIBLE = /^\s*(?:$|[.,;:!?…)»\n]|(?:je|tu|il|elle|on|nous|vous|ils|elles|ce|cette|ces|pour|depuis|dans|où|à|avec|et|mais|maintenant|demain|ce soir|aujourd'hui|c['’]|j['’]|t['’]|qu['’]|que)(?![\p{L}]))/iu;
+/** Locutions latines : « a priori », « a contrario ». */
+const LATIN = /^\s+(?:priori|posteriori|fortiori|contrario|minima|maxima|cappella|capella)(?!\p{L})/iu;
 
 /** Contexte gardé de chaque côté du mot (le modèle n'en lit pas plus). */
 const CONTEXTE = 600;
@@ -73,6 +84,9 @@ export function occurrences(texte: string): Occurrence[] {
     if (/^\p{Lu}/u.test(ecrit) && /[\p{L}\p{N},;]\s*$/u.test(avantMot)) continue;
     // Lettre d'énumération : « a) », « (a) ».
     if (/^\s*[)\]]/.test(texte.slice(fin, fin + 2))) continue;
+    const suite = texte.slice(fin, fin + 20);
+    if (/^la$/i.test(ecrit) && !LA_POSSIBLE.test(suite)) continue;
+    if (/^a$/i.test(ecrit) && LATIN.test(suite)) continue;
     const debutParagraphe = avantMot.lastIndexOf("\n") + 1;
     const apresMot = texte.slice(fin, fin + CONTEXTE);
     const finParagraphe = apresMot.indexOf("\n");

@@ -16,8 +16,8 @@ Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
   avec `--voir`.
 
 Moteurs :
-- **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 100 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 24 règles.
+- **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 102 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 28 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts et accords-modele.ts`) : 3 règles.
@@ -49,6 +49,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « ont » pour « on » devant un verbe conjugué `virgule_verbe_ont` | phrase | La ville ne compte aucune exploitation, mais ont dénombre 250 agriculteurs. | 2 (2 bien corrigées) | 0 | 0 |
+| « il on dit » pour « ils ont dit » `virgule_il_on` | phrase | Il on dit qu'il pleuvrait demain. | 0 | 0 | 0 |
 | « les guides nous on expliqué » pour « ont » `virgule_on_ont` | phrase | Les guides nous on expliqué l'histoire. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## son ou sont
@@ -66,6 +67,8 @@ Moteurs :
 | « ces » pour « ses » dans les tournures figées (ses chances, à ses débuts) `virgule_ces_ses` | phrase | Le joueur augmentera ces chances de succès. | 2 (2 bien corrigées) | 0 | 0 |
 | « ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers) `virgule_ses_ces` | phrase | On se reverra un de ses jours. | 3 (3 bien corrigées) | 0 | 0 |
 | « s'est » pour « ses » devant un nom pluriel `virgule_verbe_sest` | phrase | Elle a oublié ses clés et s'est lunettes. | 1 (1 bien corrigée) | 0 | 0 |
+| « ses dommage », « ces trop bien » pour « c'est » `virgule_ses_cest` | phrase | Cette appli consomme trop, ses dommage. | 0 | 0 | 0 |
+| « elle ses trompée » pour « s'est » `virgule_ses_sest` | phrase | Elle ses vite rendu compte que le colis était perdu. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## ce ou se
 
@@ -78,6 +81,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « elle ma dit » pour « elle m'a dit » `virgule_ma_m_a` | phrase | Elle ma dit qu'elle viendrait. | 2 (2 bien corrigées) | 0 | 0 |
+| « tu la reçu » pour « tu l'as reçu » `virgule_la_l_as` | phrase | Je t'ai envoyé le fichier, tu la reçu ? | 0 | 0 | 0 |
 | « sa fait » pour « ça fait » `virgule_sa_ca` | phrase | Sa fait trois fois que je demande. | 3 (3 bien corrigées) | 0 | 0 |
 
 ## quand, quant, qu'en
@@ -180,6 +184,7 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
+| « la fin du moi » pour « la fin du mois » `virgule_fin_du_mois` | regles | Je dois rendre ma lettre avant la fin du moi. | 0 | 0 | 0 |
 | « prés du » pour « près du » `virgule_pres_accent` | regles | Les résultats sont affichés prés du bureau. | 2 (2 bien corrigées) | 0 | 0 |
 | « mûr » pour « mur » `virgule_mur` | regles | Le vieux mûr de pierre menace. | 2 (2 bien corrigées) | 0 | 0 |
 | « cour » pour « court » `virgule_court` | regles | Le chemin le plus cour passe ici. | 2 (2 bien corrigées) | 0 | 0 |
@@ -305,6 +310,7 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
+| « il faut qu'on se voit » pour « voie » `virgule_faut_subjonctif` | regles | Il faut qu'on se voit cette semaine. | 0 | 0 | 1 |
 | Indicatif après « bien que » (subjonctif attendu) `virgule_bien_que_indicatif` | regles | Bien qu'il fait nuit, ils cherchent. | 5 (5 bien corrigées) | 0 | 0 |
 | Subjonctif oublié (il est temps que tu partes) `virgule_subjonctif` | phrase | Il est temps que tu pars. | 5 (5 bien corrigées) | 0 | 0 |
 
@@ -350,5 +356,12 @@ Moteurs :
 | Forme du verbe que le modèle de langue juge improbable dans la phrase `modele_verbes` | modele | Les ouvriers, venus de loin, travaille la nuit. | voir note | voir note | voir note |
 
 - `ngrammes` : WiCoPaCo (partie test) : 20 fautes de plus sur 1 045 mots existants ; 4 alertes sur 2 500 phrases de Wikipédia, dont 3 vraies fautes.
-- `modele_homophones` : WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes.
+- `modele_homophones` : WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes. Seuil abaissé de 5 à 2,5 (23 décembre 2026) : langage courant, 94 → 194 fautes trouvées sur 230 ; sur 7 688 homophones de Wikipédia, les nouvelles alertes portent surtout sur ces/ses, gardés à un seuil plus haut.
 - `modele_verbes` : WiCoPaCo (1 500 vraies fautes jamais lues) : 34 fautes de plus, dont 28 avec la correction attendue ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 900 phrases de Wikipédia jamais utilisées : 4 alertes, dont 1 vraie faute.
+
+## Règles qu'aucun corpus ne met à l'épreuve
+
+Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
+Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
+
+`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.

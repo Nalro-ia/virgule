@@ -242,6 +242,24 @@ Moitié aveugle seule, sans LanguageTool : 80 % / 67 % au départ, 81 % / 73 % a
 tournures ; la moitié lue passe de 80 % / 74 % à 90 % / 89 %. Le vrai progrès est le premier.
 Aucune alerte des nouvelles règles sur 51 255 phrases de Wikipédia.
 
+**Deuxième corpus** (Copilot, Mistral, Perplexity, Qwen : 849 textes, 759 fautes, 300 textes sans
+faute ; même partage dev/aveugle). Mesuré avant d'écrire la moindre règle d'après ces textes, puis
+après. Virgule + modèle, trouvées / bien corrigées :
+
+| | Deuxième corpus | dont moitié aveugle | Justes signalés |
+|---|---|---|---|
+| Avant le travail sur le langage courant | 83 % / 75 % | 82 % / 74 % | 63 / 300 |
+| Règles tirées du premier corpus | 83 % / 77 % | 82 % / 76 % | 40 / 300 |
+| Seuils du modèle et règles générales | 88 % / 83 % | 86 % / 81 % | 40 / 300 |
+| … avec « langage familier » | 87 % / 82 % | 85 % / 80 % | 20 / 300 |
+
+Moitié aveugle du premier corpus : 81 % / 73 % → 87 % / 79 %. Leçon : une règle écrite d'après une
+phrase se transfère peu ; un réglage du modèle ou un défaut de logique corrigé, beaucoup. Exemple :
+`formeProposee` se taisait quand deux formes avaient le même écart d'accord (« signé », « signée ») ;
+corrigé, WiCoPaCo gagne 16 vraies corrections et Wikipédia aucune alerte.
+Piste abandonnée : accorder l'adjectif après « de » + nom pluriel (« de trucs important ») : 46 fausses
+alertes sur Wikipédia (« une boucle de cheveux enlevée »), invisibles dans les petits corpus.
+
 **Vitesse.** Chaque ajout se mesure aussi en temps, sur le même PC, avant et après (moteur et
 règles, sans modèle ni LanguageTool). 23 décembre 2026 : texte court jamais vu 4,4 → 3,8 ms ;
 pendant la frappe (un paragraphe réanalysé tous les trois mots) 13 → 8 ms, au pire 43 → 28 ms.
@@ -270,12 +288,20 @@ démarre même sans le modèle. Le modèle, `tokenizer.json` et `onnxruntime.dll
 paquet PyPI officiel) sont téléchargés à la demande dans
 `%LOCALAPPDATA%\io.github.nalro-ia.virgule\modeles\camembert-base`, empreintes SHA-256
 vérifiées. Le mot est masqué et on compare `log P(variante) − log P(écrit)` ; seuil 5
-(6 pour ces/ses), voir `src/lib/correction/homophones-modele.ts`. Mesures de décembre
+(6 pour ces/ses) jusqu'au 23 décembre 2026, 2,5 depuis (voir plus bas), dans `src/lib/correction/homophones-modele.ts`. Mesures de décembre
 2026 : banc graine 11, et/est 100 %, son/sont 100 %, a/à 95 %, ce/se 96 %, ou/où 80 %,
 ces/ses 16 à 36 %, 0 fausse alerte ; 7 765 homophones de LanguageTool : 31 alertes, toutes
 de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes ;
 WiCoPaCo (310 vraies fautes) : 37 % → 66 %. Environ 40 ms par homophone. Test sur le vrai
 modèle : `MODELE_ESSAI=<dossier> cargo test -- --ignored modele_vrai`.
+
+Seuil abaissé à 2,5 le 23 décembre 2026 (ces 3,2 ; ses 6 ; ou 2 ; ça 5 ; là 7), et trois paires
+de plus : la/là (seulement là où « là » est possible, pour ne pas interroger le modèle à chaque
+article), sa/ça, quand/quant. Dans un message court et plein d'autres fautes, l'écart est plus
+faible que dans un article. Mesures : langage courant (deux corpus), 94 → 194 fautes trouvées sur
+230, dont 51 → 101 sur 116 dans les moitiés aveugles ; 7 688 homophones de Wikipédia, tous seuils
+à 2,5 : 18 alertes, dont 12 sur ces/ses (d'où leurs seuils plus hauts) et 4 vraies fautes ; 648
+homophones des phrases justes de `tests/corpus` : aucune alerte.
 
 **Accords vérifiés par le modèle.** Même modèle, commande `modele_accords`. Le moteur
 Grammalecte donne les noms, adjectifs et participes de chaque phrase avec leurs autres

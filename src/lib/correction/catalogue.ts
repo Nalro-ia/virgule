@@ -208,6 +208,50 @@ REGLES_PHRASE.push(
     },
   },
   {
+    id: "virgule_la_l_as",
+    titre: "« tu la reçu » pour « tu l'as reçu »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "sa-ca",
+    exemples: {
+      fautes: ["Je t'ai envoyé le fichier, tu la reçu ?", "Tu la fini, ton livre ?"],
+      justes: ["Tu l'as reçu ?", "Tu la vois ?", "Tu la finis demain."],
+    },
+  },
+  {
+    id: "virgule_ses_cest",
+    titre: "« ses dommage », « ces trop bien » pour « c'est »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: {
+      fautes: ["Cette appli consomme trop, ses dommage.", "Ces trop bien ce que tu as fait !", "On ne dort plus, ses insupportable."],
+      justes: ["C'est dommage.", "Ces derniers jours sont longs.", "Ses plus belles photos sont là.", "Ces très beaux arbres."],
+    },
+  },
+  {
+    id: "virgule_ses_sest",
+    titre: "« elle ses trompée » pour « s'est »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: {
+      fautes: ["Elle ses vite rendu compte que le colis était perdu."],
+      justes: ["Elle s'est rendu compte.", "Elle range ses affaires."],
+    },
+  },
+  {
+    id: "virgule_il_on",
+    titre: "« il on dit » pour « ils ont dit »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "on-ont",
+    exemples: {
+      fautes: ["Il on dit qu'il pleuvrait demain.", "Il on oublié le pain."],
+      justes: ["Ils ont dit oui.", "Chez lui on dit oui.", "Il a dit qu'on verrait."],
+    },
+  },
+  {
     id: "virgule_sa_ca",
     titre: "« sa fait » pour « ça fait »",
     famille: "grammaire",

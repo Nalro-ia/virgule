@@ -35,8 +35,16 @@ test("signalé seulement si l'autre forme est nettement plus probable", () => {
   assert.deepEqual([s.debut, s.fin, s.suggestions, s.sources, s.regle], [15, 17, ["est"], ["modele"], "modele_homophones"]);
   // ces/ses : seuil plus haut, les deux sont souvent justes.
   const [ces] = occurrences("Il augmente ces chances.");
-  assert.equal(signaler(ces, 5.5), null);
-  assert.ok(signaler(ces, 6.5));
+  assert.equal(signaler(ces, 3), null);
+  assert.ok(signaler(ces, 3.5));
+  const [ses] = occurrences("Il aime ses chances.");
+  assert.equal(signaler(ses, 5.5), null);
+});
+
+test("« la » n'est vérifié que là où « là » est possible, « a priori » jamais", () => {
+  assert.deepEqual(occurrences("La maison de la voisine, la belle.").map((x) => x.ecrit), []);
+  assert.deepEqual(occurrences("Viens la. Tu vois la je dors.").map((x) => x.autre), ["là", "là"]);
+  assert.deepEqual(occurrences("Rien a priori.").map((x) => x.ecrit), []);
 });
 
 test("le modèle n'est interrogé qu'une fois par passage", async () => {

@@ -140,7 +140,7 @@ var VirguleGrammalecte = (function () {
     // croit voir à côté (« mon dite », « on explique »).
     for (const e of tournures(texte)) {
       const voisines = erreurs.filter((g) => g.debut < e.fin + (e.portee || 0) && g.fin > e.debut);
-      if (voisines.some((g) => !/gn_ma_ta_sa|conj_on_|conf_on_|conf_il_non_verbe|conf_déterminant_fem_sing_verbe/.test(g.regle))) continue;
+      if (voisines.some((g) => !/gn_ma_ta_sa|gn_det_epi_plur|conj_tu_|conj_on_|conf_on_|conf_il_non_verbe|conf_déterminant_fem_sing_verbe/.test(g.regle))) continue;
       for (const g of voisines) erreurs.splice(erreurs.indexOf(g), 1);
       delete e.portee;
       erreurs.push(e);
@@ -175,7 +175,12 @@ var VirguleGrammalecte = (function () {
     for (const e of accordsEtModes(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
     for (const e of accordsAttribut(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
     // Accords dans le groupe du nom : « les participant », « une ville situé ».
-    for (const e of accordsGroupe(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
+    // (« ses dommage » → « c'est dommage » : pas de pluriel à corriger en plus.)
+    const sansNom = erreurs.filter((g) => g.regle === "virgule_ses_cest" || g.regle === "virgule_ses_sest");
+    for (const e of accordsGroupe(texte)) {
+      if (erreurs.some((g) => g.debut < e.fin && g.fin > e.debut) || sansNom.some((g) => /^\s+$/.test(texte.slice(g.fin, e.debut)))) continue;
+      erreurs.push(e);
+    }
     return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
   }
 
@@ -273,6 +278,10 @@ var VirguleGrammalecte = (function () {
   function mieuxSuggerer(texte, debut, fin, regle, suggestions) {
     const mot = texte.slice(debut, fin);
     // « elle serai », « ça éviterai » : « serait » se prononce pareil, il passe avant « sera ».
+    // « tu devrai » → « devrais », pour la même raison.
+    if (/conj_tu/.test(regle) && /rai$/.test(mot) && suggestions.length && correcteur.isValid(mot + "s")) {
+      return [mot + "s", ...suggestions.filter((x) => x !== mot + "s" && x !== mot + "t")];
+    }
     if (/conj_/.test(regle) && /rai$/.test(mot) && suggestions.length && correcteur.isValid(mot + "t")) {
       return [mot + "t", ...suggestions.filter((x) => x !== mot + "t")];
     }
@@ -311,13 +320,43 @@ var VirguleGrammalecte = (function () {
     for (let i = 0; i < J.length; i++) {
       const t = b(i);
       // « Elle ma dit » → m'a : après un sujet, « ma » n'est pas un possessif.
-      if ((t === "ma" || t === "ta") && /^(?:il|elle|on|ça|cela|qui)$/.test(b(i - 1)) && accordsParticipe(J[i + 1]?.t ?? "").size) {
+      if ((t === "ma" || t === "ta") && /^(?:il|elle|on|ça|sa|cela|qui|personne|rien)$/.test(b(i - 1)) && accordsParticipe(J[i + 1]?.t ?? "").size) {
         signaler(i, `${t[0]}'a`, "conf", "virgule_ma_m_a", `Confusion : après « ${J[i - 1].t} », il faut le verbe avoir : « ${t[0]}'a » (elle m'a dit).`, 1 + b(i + 1).length);
         continue;
+      }
+      // « Tu la reçu ? » → l'as : après un sujet, « la » suivi d'un participe seul est « l'a ».
+      if (t === "la" && b(i - 1) === "tu" && participeSur(i + 1)) {
+        signaler(i, "l'as", "conf", "virgule_la_l_as", "Confusion : devant un participe passé, il faut le verbe avoir : « l'as » (tu l'as reçu).", 1 + b(i + 1).length);
+        continue;
+      }
+      if (t === "ces" || t === "ses") {
+        const adv = /^(?:très|trop|pas|bien|vraiment|super|vite|plutôt|assez|tellement|déjà|mal)$/;
+        let k = i + 1;
+        while (k - i <= 2 && adv.test(b(k))) k++;
+        // « Elle ses vite rendu compte » → s'est.
+        if (/^(?:il|elle|on|ça|cela)$/.test(b(i - 1)) && participeSur(k)) {
+          signaler(i, "s'est", "conf", "virgule_ses_sest", `Confusion : après « ${J[i - 1].t} », il faut « s'est » (elle s'est trompée).`, J[k].fin - J[i].fin);
+          continue;
+        }
+        // « Ces trop bien », « ses dommage. » → c'est : en tête de proposition, sans nom pluriel derrière.
+        const tete = i === 0 || FIN_PHRASE.test(b(i - 1)) || /^(?:,|que|qu'|car|mais|et|parce)$/.test(b(i - 1));
+        const n = J[k] ? natures(J[k].t) : [];
+        const seul = !J[k + 1] || FIN_PHRASE.test(b(k + 1)) || /^(?:,|de|d'|que|qu'|ce|mais|et|pour|quand|si)$/.test(b(k + 1));
+        const singulier = n.length > 0 && n.every((d) => !conjugue(d)) && n.some((d) => ADJ.test(d) || /participe passé/.test(d)) && n.every((d) => !/pluriel|invariable/.test(d)) && !/[sxz]$/.test(b(k));
+        if (tete && ((k > i + 1 && (singulier || /^(?:bien|mal)$/.test(b(k - 1))) && seul) || (k === i + 1 && seul && (b(k) === "dommage" || (singulier && n.every((d) => !NOM.test(d))))))) {
+          signaler(i, "c'est", "conf", "virgule_ses_cest", "Confusion : il n'y a pas de nom au pluriel après ce mot ; on écrit « c'est » (cela est).", J[k].fin - J[i].fin);
+          continue;
+        }
       }
       // « Sa fait trois fois » → Ça.
       if (t === "sa" && VERBE_APRES_CA.test(b(i + 1)) && (i === 0 || FIN_PHRASE.test(b(i - 1)) || /^(?:,|que|qu'|si|quand|mais|comme|et|car)$/.test(b(i - 1)))) {
         signaler(i, "ça", "conf", "virgule_sa_ca", "Confusion : devant un verbe, on écrit « ça » (cela) : « ça fait longtemps ».", 1 + b(i + 1).length);
+        continue;
+      }
+      // « Il on dit » → Ils ont.
+      if (t === "on" && /^ils?$/.test(b(i - 1)) && (participeSur(i + 1) || /^(?:dit|fait|mis|pris)$/.test(b(i + 1)))) {
+        const forme = /^\p{Lu}/u.test(J[i - 1].t) ? "Ils ont" : "ils ont";
+        erreurs.push({ debut: J[i - 1].debut, fin: J[i].fin, type: "conf", regle: "virgule_il_on", message: "Confusion : après « ils », il faut le verbe avoir, « ont » (ils ont dit).", suggestions: [forme], lien: "", portee: 1 + b(i + 1).length });
         continue;
       }
       // « Les guides nous on expliqué » → ont.

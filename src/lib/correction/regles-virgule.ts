@@ -683,16 +683,39 @@ export const REGLES_VIRGULE: RegleVirgule[] = [
     famille: "grammaire",
     // Un sujet déjà exprimé, sans autre proposition entre lui et le verbe.
     motif: new RegExp(
-      `(?:^|(?<=[.!?…]\\s+|\\n|, ))(?:[Ll]es?|[Ll]a|[Ll]['’]|[Mm]on|[Mm]a|[Mm]es|[Tt]on|[Tt]a|[Tt]es|[Ss]on|[Ss]a|[Ss]es|[Nn]otre|[Vv]otre|[Cc]ette|[Cc]et|[Tt]out|[Çç]a)(?:(?!${DEBUT_MOT}(?:que|qui|car|mais|et|donc|parce|si|quand|comme|dont|où)${FIN_MOT})[\\p{L}\\p{N} '’-])*? ?(?<f>[cC]['’]) ?(?:est|était) (?:très |super |plutôt |assez |vraiment |hyper |pas |trop )?(?:(?:bien|mal) )?(?:passée?s?|déroulée?s?)${FIN_MOT}`,
+      `(?:^|(?<=[.!?…]\\s+|\\n|, ))(?:[Ll]es?|[Ll]a|[Ll]['’]|[Mm]on|[Mm]a|[Mm]es|[Tt]on|[Tt]a|[Tt]es|[Ss]on|[Ss]a|[Ss]es|[Nn]otre|[Vv]otre|[Cc]ette|[Cc]et|[Tt]out|[Çç]a)(?:(?!${DEBUT_MOT}(?:que|qui|car|mais|et|donc|parce|si|quand|comme|dont|où)${FIN_MOT})[\\p{L}\\p{N} '’-])*? ?(?<f>[cC]['’]) ?(?:est|était) (?:très |super |plutôt |assez |vraiment |hyper |pas |trop )?(?:(?:bien|mal) )?(?:passée?s?|déroulée?s?|améliorée?s?|dégradée?s?|aggravée?s?|blessée?s?|trompée?s?|endormie?s?|réveillée?s?|disputée?s?|inscrite?s?|excusée?s?|énervée?s?|retrouvée?s?|déchirée?s?|effondrée?s?|cassé (?:la|le|un|une)|arrêtée?s? (?:de|net|à|en)|mise?s? (?:à|en|au)|fait (?:mal|avoir|voler|arnaquer|opérer|gronder|renverser|un|une)|rendue?s? compte|aperçue?s?)${FIN_MOT}`,
       "dgu",
     ),
-    message: "Confusion : « se passer », « se dérouler » sont des verbes pronominaux ; on écrit « s'est » (la réunion s'est bien passée).",
+    message: "Confusion : avec un verbe comme « se passer », « se tromper », « se faire mal », on écrit « s'est » (la réunion s'est bien passée).",
     suggerer: () => ["s'"],
     confiance: "haute",
     exemples: {
-      fautes: ["Le point de ce matin c'est bien passé.", "Tout c'est bien passé.", "La réunion c'est très mal déroulée."],
-      justes: ["Tout s'est bien passé.", "C'est bien passé ?", "C'est du passé.", "Je crois que c'est bien passé."],
+      fautes: ["Le point de ce matin c'est bien passé.", "Tout c'est bien passé.", "La réunion c'est très mal déroulée.", "La situation c'est améliorée.", "Mon fils c'est fait mal en récréation."],
+      justes: ["Tout s'est bien passé.", "C'est bien passé ?", "C'est du passé.", "Le mieux, c'est fait maison.", "Le magasin c'est fermé le lundi.", "Je crois que c'est bien passé."],
     },
+  },
+  {
+    id: "virgule_faut_subjonctif",
+    titre: "« il faut qu'on se voit » pour « voie »",
+    fiche: "subjonctif",
+    famille: "conjugaison",
+    // Les formes du subjonctif qui se prononcent comme l'indicatif : le moteur ne les distingue pas.
+    motif: new RegExp(`${DEBUT_MOT}(?:faut|faudrait|faudra|fallait|aimerais|aimerait|voudrais|voudrait|veux|veut|préfère|avant|pour|afin|bien) qu(?:e |['’])(?:il|elle|on|je|tu|[jJ]['’])? ?(?:(?:ne|me|te|se|le|la|les|lui|y|en|nous|vous|leur) |[mtsl]['’]){0,2}(?<f>voit|vois|croit|crois)${FIN_MOT}`, "dgu"),
+    message: "Mode : « il faut que » demande le subjonctif (qu'on se voie, comme « qu'on le fasse »).",
+    suggerer: (f) => [f.replace(/t$/, "e").replace(/s$/, "es")],
+    confiance: "haute",
+    exemples: { fautes: ["Il faut qu'on se voit cette semaine.", "Je voudrais qu'il voit ce film."], justes: ["Il faut qu'on se voie.", "Je veux qu'il croie en lui.", "Il faut dire qu'il voit mal."] },
+  },
+  {
+    id: "virgule_fin_du_mois",
+    titre: "« la fin du moi » pour « la fin du mois »",
+    fiche: "paronymes",
+    famille: "orthographe",
+    motif: new RegExp(`(?:${DEBUT_MOT}(?:[Ff]in|[Dd]ébut|[Mm]ilieu) (?:du|de ce) |${DEBUT_MOT}(?:[Aa]u|[Cc]e|[Dd]u) (?=moi (?:de|d['’]) ?(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|dernier|prochain)))(?<f>moi)${FIN_MOT}`, "dgu"),
+    message: "Homophones : la période de trente jours s'écrit « mois », avec un s.",
+    suggerer: () => ["mois"],
+    confiance: "haute",
+    exemples: { fautes: ["Je dois rendre ma lettre avant la fin du moi.", "Il arrive au moi de juin."], justes: ["La fin du mois approche.", "Il pense à moi.", "Le culte du moi."] },
   },
   {
     id: "virgule_nous_somme",

@@ -72,6 +72,8 @@ const APRES_AVOIR_OU_PRONOMINAL = new RegExp(
 /** Sans article, singulier et pluriel sont souvent permis : « de », « à », « sans », liste… */
 const NOMBRE_LIBRE = new RegExp(`(?:(?<!${L})(?:de|en|à|sans|avec|sur|par|sous|pour|entre|après|et|ou)|,|d['’]|[«(\\[:;/])\\s*$`, "iu");
 const PERSONNE = new RegExp(`(?<!${L})(?:je|tu|nous|vous|on|me|te)(?!${L})|(?<!${L})[jmt]['’]`, "iu");
+/** Proposition qui a son propre sujet (« il est confortable et pas chère ») : aucun doute sur le genre. */
+const SUJET_CHOSE = new RegExp(`(?<!${L})(?:ils?|elles?|l['’]une?|l['’]autre)(?!${L})(?![^,;:]*(?<!${L})(?:je|tu|nous|vous|on|me|te)(?!${L}))(?![^,;:]*(?<!${L})[jmt]['’])[^,;:]*$`, "iu");
 /** « Camille est content(e) » : le genre d'un prénom ne se devine pas. */
 const NOM_PROPRE_ETRE = new RegExp(
   `(?<!${L})[A-ZÉÈÀ][\\p{L}\\p{N}_-]+\\s+(?:n['’])?(?:est|était|fut|sera|serait|a été|avait été|devient|reste|sont)\\s+(?:${L}+ment\\s+|${L}{2,5}\\s+)?$`,
@@ -101,8 +103,9 @@ export function formeProposee(phrase: string, c: Candidat, r: ReponseAccord | nu
   if (!r) return null;
   const meilleure = (k: 0 | 1) => r.formes.reduce((b, f, i) => (f[k] > r.formes[b][k] ? i : b), 0);
   const i = meilleure(0);
-  if (i !== meilleure(1)) return null;
   const [surMot, surAccord, part] = r.formes[i];
+  // Égalité permise : « signé » et « signée » ont le même écart d'accord face à « signer ».
+  if (surAccord < r.formes[meilleure(1)][1]) return null;
   if (verbal(c)) {
     // Bits 2 et 3 (participe, infinitif) absents des deux côtés : seul le nombre change.
     const nombre = !(((c.traits[0] | c.traits[i + 1]) >> 8) & 12);
@@ -113,7 +116,7 @@ export function formeProposee(phrase: string, c: Candidat, r: ReponseAccord | nu
   if (part < PART_MIN) return null;
   const avant = phrase.slice(0, c.debut);
   const nom = enNom(c.traits[0]) !== 0;
-  if (!(genres(c.traits[0]) & genres(c.traits[i + 1])) && (nom || PERSONNE.test(avant.slice(-60)) || NOM_PROPRE_ETRE.test(avant))) return null;
+  if (!(genres(c.traits[0]) & genres(c.traits[i + 1])) && (nom || (PERSONNE.test(avant.slice(-60)) && !SUJET_CHOSE.test(avant)) || NOM_PROPRE_ETRE.test(avant))) return null;
   const [seuilMot, seuilAccord] = nom && NOMBRE_LIBRE.test(avant) ? SEUIL_LIBRE : r.entier ? SEUIL_ENTIER : SEUIL_DECOUPE;
   return surMot >= seuilMot && surAccord >= seuilAccord ? c.mots[i + 1] : null;
 }

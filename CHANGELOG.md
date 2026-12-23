@@ -24,8 +24,15 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   guides nous on expliqué » (ont), « je confirme que je serais » (serai).
 - Accords : « il a mangé les pomme », « les justificatifs manquant », « les abonnements
   deviennent trop chère ».
+- Petits mots vérifiés par le modèle de langue : « la » et « là », « sa » et « ça », « quand » et
+  « quant » s'ajoutent à et/est, a/à, ou/où…
+- « tu la reçu » (l'as), « ses dommage » et « ces trop bien » (c'est), « elle ses rendu compte »
+  (s'est), « il on dit » (ils ont), « il faut qu'on se voit » (voie), « la fin du moi » (mois),
+  « la situation c'est améliorée » (s'est).
 
 ### Modifié
+- Modèle de langue : deux fois plus de petits mots confondus trouvés dans les messages courts, sans
+  fausse alerte de plus. Quand Grammalecte hésite, la forme choisie par le modèle passe devant.
 - Plus rapide : les mots déjà analysés et leurs suggestions sont gardés en mémoire. Pendant la
   frappe, une analyse passe d'environ 13 à 8 ms.
 - Meilleures suggestions : « elle serai » → serait, « les documents que tu as demander » →

@@ -66,7 +66,7 @@ const FAMILLE_PAR_TYPE: Record<string, Famille> = {
   redon1: "style",
   redon2: "style",
   neg: "grammaire",
-  eleu: "style",
+  eleu: "orthographe",
 };
 
 export function familleDuType(type: string): Famille {
@@ -180,7 +180,7 @@ export function fusionner(listes: Signalement[][], texte?: string, registre: Reg
       ordonnes.flatMap((m) => (m.prioritaire && texte !== undefined ? [texte.slice(debut, m.debut) + m.prioritaire + texte.slice(m.fin, fin)] : [])),
     );
     const enTete = (x: string) => Number(prioritaires.has(x));
-    const classees = [...votes.entries()].sort((a, b) => enTete(b[0]) - enTete(a[0]) || b[1].voix.size - a[1].voix.size || a[1].rang - b[1].rang);
+    const classees = [...votes.entries()].sort((a, b) => enTete(b[0]) - enTete(a[0]) || b[1].voix.size - a[1].voix.size || Number(b[1].voix.has("modele")) - Number(a[1].voix.has("modele")) || a[1].rang - b[1].rang);
     const sources: Source[] = [];
     // Sources dans l'ordre habituel (Grammalecte d'abord).
     for (const m of [...g].sort((a, b) => a.rangSource - b.rangSource)) for (const x of m.s.sources) if (!sources.includes(x)) sources.push(x);

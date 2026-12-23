@@ -43,7 +43,8 @@ export function versSignalement(e: ErreurBrute, paragraphe: string, decalage: nu
   return {
     debut: e.debut + decalage,
     fin: e.fin + decalage,
-    famille: familleDuType(e.type),
+    // « de Aya », « le Olympique » : devant un nom propre, l'élision est une affaire de goût.
+    famille: e.type === "eleu" && /^\s*\p{Lu}/u.test(paragraphe.slice(e.debut).replace(/^\S+/, "")) ? "style" : familleDuType(e.type),
     regle: e.regle,
     message: e.message,
     suggestions,
