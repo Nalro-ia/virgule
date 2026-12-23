@@ -285,6 +285,83 @@ REGLES_PHRASE.push(
     },
   },
   {
+    id: "virgule_tout",
+    titre: "« tout la maison », « tous les maisons »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "gn",
+    exemples: {
+      fautes: ["Il a nettoyé tout la maison.", "Il a vu toutes les camions."],
+      justes: ["Ils viennent tous le lundi.", "Tout la gêne en ce moment.", "On exportait avant tout la porcelaine.", "Nous sommes tous des fleurs.", "Elle est toute la journée dehors."],
+    },
+  },
+  {
+    id: "virgule_adjectifs_et",
+    titre: "Deux adjectifs reliés par « et » (« une voiture blanche et cher »)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "gn",
+    exemples: {
+      fautes: ["Il a une voiture blanche et cher.", "Il a des camions blancs et neuve."],
+      justes: ["Les langues française et anglaise.", "Une robe blanche et orange.", "Ils sont construits autour d'une cour centrale et composés de deux ailes."],
+    },
+  },
+  {
+    id: "virgule_pronom_adjectif",
+    titre: "« elle est trop petit » : adjectif après un pronom",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "gn",
+    exemples: {
+      fautes: ["J'aime la voiture, mais elle est trop gris.", "Ils sont trop grise."],
+      justes: ["Elle est trop grise.", "Il est vraiment content."],
+    },
+  },
+  {
+    id: "virgule_ppas_reprise",
+    titre: "« mes camions, je les ai ouverte »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-avoir",
+    exemples: {
+      fautes: ["Mes jardins, je les ai ouvertes hier.", "Mes voitures, je les ai réparés hier."],
+      justes: ["Ma sœur, je l'ai vue partir.", "Mes voitures, je les ai réparées hier."],
+    },
+  },
+  {
+    id: "virgule_ppas_pronominal",
+    titre: "« les voisines se sont trompé »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-etre",
+    exemples: {
+      fautes: ["Les voisines se sont trompé ce matin.", "La fille s'est perdu ce matin."],
+      justes: ["Les filles se sont cassé le bras.", "Les voisines se sont parlé hier.", "Les voisines se sont lavé les mains."],
+    },
+  },
+  {
+    id: "virgule_ppas_qui",
+    titre: "« les voitures qui sont réparé »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-etre",
+    exemples: {
+      fautes: ["C'est la voiture qui est réparés depuis hier.", "Ce sont les camions qui sont ouverte depuis hier."],
+      justes: ["Le père de la fille qui est parti hier.", "Un des garçons qui est venu hier."],
+    },
+  },
+  {
+    id: "virgule_nom_suivi",
+    titre: "« il parle du camion vendue hier »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "gn",
+    exemples: {
+      fautes: ["Il parle du camion vendue hier par Paul.", "Je trouve la maison trop important."],
+      justes: ["La maison du voisin vendue hier est grande.", "Une fille du village trop curieuse.", "Une fois arrivés sur place, ils mangent.", "Le principal musée du pays est fermé."],
+    },
+  },
+  {
     id: "virgule_la_l_as",
     titre: "« tu la reçu » pour « tu l'as reçu »",
     famille: "grammaire",

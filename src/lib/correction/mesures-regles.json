@@ -1240,6 +1240,76 @@
         "alertes": 0
       }
     },
+    "virgule_tout": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 1
+      }
+    },
+    "virgule_adjectifs_et": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pronom_adjectif": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ppas_reprise": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ppas_pronominal": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ppas_qui": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_nom_suivi": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 1
+      }
+    },
     "virgule_la_l_as": {
       "corpus": {
         "trouvees": 0,

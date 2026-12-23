@@ -17,7 +17,7 @@ Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
 
 Moteurs :
 - **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 102 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 35 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 42 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts et accords-modele.ts`) : 3 règles.
@@ -115,6 +115,10 @@ Moteurs :
 | Pluriel après un nombre ou « plusieurs » `virgule_types_pluriel` | regles | La conductivité est liée à deux type de comportement. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord de « suivant » adjectif `virgule_suivants` | regles | Les algorithmes suivant sont utilisés. | 2 (2 bien corrigées) | 0 | 0 |
 | « un certains » pour « un certain » `virgule_un_certain` | regles | Un titre utilisé dans un certains nombre d'Églises. | 2 (2 bien corrigées) | 0 | 0 |
+| « tout la maison », « tous les maisons » `virgule_tout` | phrase | Il a nettoyé tout la maison. | 0 | 0 | 1 |
+| Deux adjectifs reliés par « et » (« une voiture blanche et cher ») `virgule_adjectifs_et` | phrase | Il a une voiture blanche et cher. | 0 | 0 | 0 |
+| « elle est trop petit » : adjectif après un pronom `virgule_pronom_adjectif` | phrase | J'aime la voiture, mais elle est trop gris. | 0 | 0 | 0 |
+| « il parle du camion vendue hier » `virgule_nom_suivi` | phrase | Il parle du camion vendue hier par Paul. | 0 | 0 | 1 |
 | Pluriel du nom après « les », « des », « deux »… et « toute » devant un nom féminin `virgule_accord_nom` | phrase | Les participant au conseil sont venus. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord de l'adjectif ou du participe avec le nom juste avant (une ville située) `virgule_accord_adjectif` | phrase | Il s'est caché dans une maison construit en 1900. | 1 (1 bien corrigée) | 0 | 4 |
 | Accord que le modèle de langue juge improbable dans la phrase `modele_accords` | modele | Ce problème peut se résoudre de deux manière. | voir note | voir note | voir note |
@@ -243,6 +247,8 @@ Moteurs :
 | Accord avec « … et moi sommes » `virgule_et_moi_sommes` | regles | Mes amis et moi sommes allé au concert. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord du participe avec un sujet féminin (a été créée) `virgule_ppas_sujet_feminin` | regles | La Coupe de Croatie de football a été créé en 1941. | 1 (1 bien corrigée) | 0 | 1 |
 | Accord du participe avec un sujet éloigné du verbe être `virgule_accord_sujet` | phrase | La même année, une nouvelle équipe de hockey est implanté à Montréal. | 8 (8 bien corrigées) | 0 | 11 |
+| « les voisines se sont trompé » `virgule_ppas_pronominal` | phrase | Les voisines se sont trompé ce matin. | 0 | 0 | 0 |
+| « les voitures qui sont réparé » `virgule_ppas_qui` | phrase | C'est la voiture qui est réparés depuis hier. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord après « être » dans une phrase complexe (une série qui était devenue) `virgule_accord_attribut` | phrase | C'est une langue rare, qui est parlé par mille personnes. | 1 (1 bien corrigée) | 0 | 3 |
 
 ## Participe passé avec avoir
@@ -255,6 +261,7 @@ Moteurs :
 | « avoir eut » pour « avoir eu » `virgule_avoir_eut` | regles | Des jeux qui n'auraient pas eut la possibilité. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord avec le complément placé avant (que j'ai relues) `virgule_cod_avant_pluriel` | regles | Les conventions que j'ai relu ce matin. | 5 (5 bien corrigées) | 0 | 0 |
 | « il nous a invité » : accord avec « nous » `virgule_ppas_nous` | phrase | Elle nous a invité à dîner. | 0 | 0 | 0 |
+| « mes camions, je les ai ouverte » `virgule_ppas_reprise` | phrase | Mes jardins, je les ai ouvertes hier. | 1 (1 bien corrigée) | 0 | 0 |
 | Accord du participe avec le complément placé avant (la lettre que tu m'as envoyée) `virgule_ppas_que` | phrase | La lettre que tu m'as envoyé est arrivée. | 9 (9 bien corrigées) | 0 | 0 |
 | Accord du participe devant un infinitif (les acteurs que j'ai vus jouer) `virgule_ppas_infinitif` | phrase | Les fleurs que j'ai vu éclore sentent bon. | 7 (7 bien corrigées) | 0 | 0 |
 | Participe accordé à tort avec « avoir » (il a redéfini cette notion) `virgule_ppas_sans_accord` | phrase | Le juriste Hans Kelsen a redéfinie cette notion. | 1 (1 bien corrigée) | 0 | 0 |
@@ -371,4 +378,4 @@ Moteurs :
 Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
 Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
 
-`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.
+`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_pronom_adjectif`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.

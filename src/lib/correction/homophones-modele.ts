@@ -85,6 +85,8 @@ export function occurrences(texte: string): Occurrence[] {
     // Lettre d'énumération : « a) », « (a) ».
     if (/^\s*[)\]]/.test(texte.slice(fin, fin + 2))) continue;
     const suite = texte.slice(fin, fin + 20);
+    // « tu et en retard » : c'est « es », que propose la règle, et non « est ».
+    if (/^et$/i.test(ecrit) && /(?<!\p{L})tu $/iu.test(avantMot)) continue;
     if (/^la$/i.test(ecrit) && !LA_POSSIBLE.test(suite)) continue;
     if (/^a$/i.test(ecrit) && LATIN.test(suite)) continue;
     const debutParagraphe = avantMot.lastIndexOf("\n") + 1;

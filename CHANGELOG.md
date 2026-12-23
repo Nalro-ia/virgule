@@ -36,6 +36,9 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 - Verbe et sujet : « le chat des voisins mangent », « c'est eux qui range », « les enfants lui parle »,
   « il le rangé », « vous m'avait dit » (avez)… Une faute claire (« Jai pas dormis ») n'empêche plus
   de voir la suivante dans la même phrase.
+- Accords : « une voiture blanche et cher », « tout la maison », « les voisines se sont trompé », « mes
+  camions, je les ai vendue », « les voitures qui sont réparé », « du camion vendue hier », « le voisin a
+  réparer le portail ».
 - « T'a vu » (T'as), « tu et » (tu es), « je ne c'est pas » (sais), « mes parents mon dit » (m'ont),
   « il nous a invité » (invités), « très exigent » (exigeant).
 - Mots mal écrits : la bonne correction arrive bien plus souvent en première place, grâce à la
