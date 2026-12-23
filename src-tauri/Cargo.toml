@@ -1,6 +1,6 @@
 [package]
 name = "virgule"
-version = "1.7.0"
+version = "1.8.0"
 description = "Correcteur d'orthographe, de grammaire et de conjugaison français, local, avec IA"
 authors = ["Orlan"]
 license = "GPL-3.0-or-later"

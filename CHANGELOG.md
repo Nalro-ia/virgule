@@ -9,6 +9,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.8.0] — 2026-12-23
+
 ### Ajouté
 - Tournures fautives : « l'outil que j'ai besoin » (dont), « c'est de cela dont je parle » (que),
   « la raison pour laquelle que », « je sais pas c'est quoi », « remédier ce problème »,
@@ -579,7 +581,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.7.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/Nalro-IA/virgule/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Nalro-IA/virgule/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Nalro-IA/virgule/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Nalro-IA/virgule/compare/v1.4.0...v1.5.0

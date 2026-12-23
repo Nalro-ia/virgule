@@ -24,10 +24,10 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.7.0**, 23 décembre 2026 : les **fautes de tous les jours** et
-> l'**écriture des messages** (« jspr », « sa fait », « elle ma dit »), un réglage
-> **« Langage familier »**, de meilleures suggestions et les verbes vérifiés par le
-> **modèle de langue** (option). Voir le
+> **État : version 1.8.0**, 23 décembre 2026 : **« Corriger l'évident » attend toutes les
+> vérifications** et laisse de côté ce qui est douteux, les **tournures fautives**
+> (« l'outil que j'ai besoin »), les **mots pris l'un pour l'autre** (« entré par
+> infraction ») et bien plus d'**homophones** (donc/dont, voir/voire, tant/temps). Voir le
 > [journal des modifications](CHANGELOG.md) et la [feuille de route](docs/FEUILLE-DE-ROUTE.md)
 > pour la suite.
 >
@@ -136,10 +136,10 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/progression-sombre.svg">
-<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.7 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 46 % sur 1 500 mots mal employés dans Wikipédia">
+<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.8 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 46 % sur 1 500 mots mal employés dans Wikipédia">
 </picture>
 
-**En bref, pour la version 1.7.0 :**
+**En bref, pour la version 1.8.0 :**
 
 - **99,6 %** des mots mal tapés sont trouvés, et la bonne correction est parmi les trois
   premières 9 fois sur 10.
@@ -157,12 +157,28 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 |---|---|---|---|
 | Virgule 0.2 (moteur Grammalecte seul) | 99,6 % | 36 % | 68 % |
 | Virgule 1.6.0 + modèle de langue | 99,6 % | 43 % | 71 % |
-| Virgule 1.7.0 | 99,6 % | 39 % | 69 % |
-| **Virgule 1.7.0 + modèle de langue** | **99,6 %** | **46 %** | **73 %** |
+| Virgule 1.7.0 et 1.8.0 | 99,6 % | 39 % | 69 % |
+| **Virgule 1.7.0 et 1.8.0 + modèle de langue** | **99,6 %** | **46 %** | **73 %** |
 
 « Mal employé » : le mot existe, mais pas à sa place (« une ville situé »). Une partie de ces
 corrections sont des retouches de style (« fut » → « est ») et non des fautes : aucun
-correcteur ne peut y atteindre 100 %.
+correcteur ne peut y atteindre 100 %. Les règles ajoutées dans la 1.8.0 visent des tournures
+rares dans une encyclopédie : elles ne changent rien à cette mesure.
+
+### Corriger sans abîmer
+
+393 textes courts (481 fautes) et 117 textes justes, passés dans la vraie application avec le
+modèle de langue et LanguageTool, puis corrigés d'un clic avec « Corriger l'évident ».
+
+| | 1.7.0 | **1.8.0** |
+|---|---|---|
+| Textes abîmés par une mauvaise correction | 10 | **0** |
+| Textes justes modifiés à tort | 2 sur 117 | **0 sur 117** |
+| Textes devenus parfaits en un clic | 152 | **188** |
+| Fautes trouvées | 85 % | **90 %** |
+
+Ces textes ont servi à trouver les défauts corrigés dans la 1.8.0 : sur des textes jamais vus,
+il reste de rares erreurs et le gain est plus petit.
 
 ### Sur les messages de tous les jours
 
