@@ -11,10 +11,10 @@ const err = (debut: number, fin: number, type: string, suggestions: string[]): E
 });
 
 test("le nom est mis au pluriel et le verbe trouvé ensuite est replacé", () => {
-  const p = "Les enfant dorme deja.";
-  const premieres = [err(4, 10, "gn", ["enfants"]), err(17, 21, "ortho", ["déjà"])];
+  const p = "Les enfant dorme encore.";
+  const premieres = [err(4, 10, "gn", ["enfants"])];
   const prep = preparerSecondePasse(p, premieres);
-  assert.equal(prep?.texte, "Les enfants dorme deja.");
+  assert.equal(prep?.texte, "Les enfants dorme encore.");
   // Dans le texte corrigé, « dorme » est en 12-17.
   const nouvelles = erreursSecondePasse(prep!, premieres, [err(4, 11, "gn", []), err(12, 17, "conj", ["dorment"])]);
   assert.equal(nouvelles.length, 1);

@@ -219,6 +219,72 @@ REGLES_PHRASE.push(
     },
   },
   {
+    id: "virgule_verbe_sujet",
+    titre: "Le verbe et son sujet (« le chat des voisins mangent », « c'est eux qui range »)",
+    famille: "conjugaison",
+    moteur: "phrase",
+    fiche: "conj-sujet",
+    exemples: {
+      fautes: ["Le chat des voisins mangent le poisson.", "Ce sont eux qui range la salle.", "Les enfants lui parle souvent.", "Le directeur le rangé souvent.", "Le produit ne corresponds pas à la description."],
+      justes: ["Le chien et le chat des voisins mangent.", "C'est moi qui finis le travail.", "Vous aider est un plaisir.", "Un jour nous tournions une scène.", "Le directeur nommé la semaine dernière est parti.", "Une quinzaine de personnes sont venues.", "Les idées telles que la matière ne sont que des abstractions.", "Nous attendait une surprise."],
+    },
+  },
+  {
+    id: "virgule_tas",
+    titre: "« T'a vu ? » pour « T'as vu ? »",
+    famille: "conjugaison",
+    moteur: "phrase",
+    fiche: "conj-sujet",
+    exemples: {
+      fautes: ["T'a vu le dernier épisode ?", "T'a pas compris."],
+      justes: ["T'a-t-il répondu ?", "T'as vu ?"],
+    },
+  },
+  {
+    id: "virgule_tu_et",
+    titre: "« tu et » pour « tu es »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "et-est",
+    exemples: {
+      fautes: ["Tu et pas venue.", "Tu et en retard."],
+      justes: ["Tu es venue.", "Tu et moi, quelle équipe !"],
+    },
+  },
+  {
+    id: "virgule_je_sais",
+    titre: "« je ne c'est pas » pour « je ne sais pas »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: {
+      fautes: ["Je ne c'est pas comment faire."],
+      justes: ["Je ne sais pas comment faire.", "Je dis que c'est bon."],
+    },
+  },
+  {
+    id: "virgule_mon_m_ont",
+    titre: "« mes parents mon dit » pour « m'ont dit »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "on-ont",
+    exemples: {
+      fautes: ["Mes parents mon dit non."],
+      justes: ["Mes parents, mon frère et moi partons.", "Mes parents m'ont dit non."],
+    },
+  },
+  {
+    id: "virgule_ppas_nous",
+    titre: "« il nous a invité » : accord avec « nous »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-avoir",
+    exemples: {
+      fautes: ["Elle nous a invité à dîner."],
+      justes: ["Il nous a appelé un taxi.", "Elle nous a invités.", "Il nous a parlé hier."],
+    },
+  },
+  {
     id: "virgule_la_l_as",
     titre: "« tu la reçu » pour « tu l'as reçu »",
     famille: "grammaire",

@@ -1180,6 +1180,66 @@
         "alertes": 0
       }
     },
+    "virgule_verbe_sujet": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 5
+      }
+    },
+    "virgule_tas": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_tu_et": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_je_sais": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_mon_m_ont": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ppas_nous": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
     "virgule_la_l_as": {
       "corpus": {
         "trouvees": 0,

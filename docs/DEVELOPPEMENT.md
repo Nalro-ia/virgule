@@ -254,6 +254,8 @@ après. Virgule + modèle, trouvées / bien corrigées :
 | … avec « langage familier » | 87 % / 82 % | 85 % / 80 % | 20 / 300 |
 | Tri des suggestions et écriture des messages | 88 % / 85 % | 86 % / 82 % | 41 / 300 |
 | … avec « langage familier » | 87 % / 83 % | 85 % / 81 % | 20 / 300 |
+| Verbe et sujet, relecture après une faute claire | 89 % / 86 % | 86 % / 83 % | 41 / 300 |
+| … avec « langage familier » | 88 % / 85 % | 85 % / 82 % | 20 / 300 |
 
 Moitié aveugle du premier corpus : 81 % / 73 % → 87 % / 79 %. Leçon : une règle écrite d'après une
 phrase se transfère peu ; un réglage du modèle ou un défaut de logique corrigé, beaucoup. Exemple :
@@ -274,6 +276,11 @@ python -I outils/frequences.py lexique.tsv src/lib/correction/frequences.json
 
 Piste écartée : faire départager les suggestions par CamemBERT : 87,4 → 88,6 % seulement à l'aveugle,
 avec 30 bons choix cassés pour 40 gagnés, et environ 40 ms par mot.
+
+**Verbe et sujet** (`accordsVerbe`, `static/analyse-grammalecte.js`). Trous trouvés sans lire la moitié
+aveugle, avec un banc systématique : 25 sujets × 8 verbes × 5 tournures, chaque terminaison confondue
+à l'oreille (1 620 phrases). Bonne correction : 75 → 92 %, sans fausse alerte. La seconde passe
+(`seconde-passe.ts`) relit les phrases où une faute claire cachait la suite, et seulement elles.
 
 **Vitesse.** Chaque ajout se mesure aussi en temps, sur le même PC, avant et après (moteur et
 règles, sans modèle ni LanguageTool). 23 décembre 2026 : texte court jamais vu 4,4 → 3,8 ms ;

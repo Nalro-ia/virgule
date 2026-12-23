@@ -17,7 +17,7 @@ Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
 
 Moteurs :
 - **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 102 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 29 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 35 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts et accords-modele.ts`) : 3 règles.
@@ -49,6 +49,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « ont » pour « on » devant un verbe conjugué `virgule_verbe_ont` | phrase | La ville ne compte aucune exploitation, mais ont dénombre 250 agriculteurs. | 2 (2 bien corrigées) | 0 | 0 |
+| « mes parents mon dit » pour « m'ont dit » `virgule_mon_m_ont` | phrase | Mes parents mon dit non. | 0 | 0 | 0 |
 | « il on dit » pour « ils ont dit » `virgule_il_on` | phrase | Il on dit qu'il pleuvrait demain. | 0 | 0 | 0 |
 | « les guides nous on expliqué » pour « ont » `virgule_on_ont` | phrase | Les guides nous on expliqué l'histoire. | 2 (2 bien corrigées) | 0 | 0 |
 
@@ -68,6 +69,7 @@ Moteurs :
 | « ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers) `virgule_ses_ces` | phrase | On se reverra un de ses jours. | 3 (3 bien corrigées) | 0 | 0 |
 | « s'est » pour « ses » devant un nom pluriel `virgule_verbe_sest` | phrase | Elle a oublié ses clés et s'est lunettes. | 1 (1 bien corrigée) | 0 | 0 |
 | Lettres seules des messages (« c trop bien », « g faim », « on c pas vu ») `virgule_lettre_seule` | phrase | C trop bien. | 0 | 0 | 0 |
+| « je ne c'est pas » pour « je ne sais pas » `virgule_je_sais` | phrase | Je ne c'est pas comment faire. | 0 | 0 | 0 |
 | « ses dommage », « ces trop bien » pour « c'est » `virgule_ses_cest` | phrase | Cette appli consomme trop, ses dommage. | 0 | 0 | 0 |
 | « elle ses trompée » pour « s'est » `virgule_ses_sest` | phrase | Elle ses vite rendu compte que le colis était perdu. | 1 (1 bien corrigée) | 0 | 0 |
 
@@ -128,6 +130,8 @@ Moteurs :
 | Accord après « beaucoup de » + singulier `virgule_beaucoup_de_temps` | regles | Beaucoup de temps ont été perdus. | 2 (1 bien corrigée) | 0 | 0 |
 | Accord après « la plupart des » `virgule_la_plupart` | regles | La plupart des invités est arrivé. | 4 (3 bien corrigées) | 0 | 0 |
 | Accord avec un sujet placé après le verbe `virgule_inversion_pluriel` | regles | Dans ce village subsiste encore quelques ateliers. | 2 (2 bien corrigées) | 0 | 0 |
+| Le verbe et son sujet (« le chat des voisins mangent », « c'est eux qui range ») `virgule_verbe_sujet` | phrase | Le chat des voisins mangent le poisson. | 1 (1 bien corrigée) | 0 | 5 |
+| « T'a vu ? » pour « T'as vu ? » `virgule_tas` | phrase | T'a vu le dernier épisode ? | 0 | 0 | 0 |
 
 ## et ou est
 
@@ -139,6 +143,7 @@ Moteurs :
 | « est » pour « et » dans « entre… et… » `virgule_et_entre` | regles | Son altitude varie entre 320 est 790 mètres. | 2 (2 bien corrigées) | 0 | 0 |
 | « et » pour « est » quand la phrase n'a pas d'autre verbe `virgule_verbe_et` | phrase | Le paracétamol et stable dans l'eau, mais sa stabilité diminue. | 7 (7 bien corrigées) | 0 | 0 |
 | « est » pour « et » quand la proposition a déjà son verbe `virgule_verbe_est` | phrase | Plusieurs pays, notamment les États-Unis, les Pays-Bas, l'Allemagne est le Royaume-Uni. | 1 (1 bien corrigée) | 0 | 0 |
+| « tu et » pour « tu es » `virgule_tu_et` | phrase | Tu et pas venue. | 0 | 0 | 0 |
 
 ## plutôt ou plus tôt
 
@@ -249,6 +254,7 @@ Moteurs :
 | Participe invariable après « en » `virgule_en_ppas` | regles | Des erreurs, il en a commises plusieurs. | 4 (4 bien corrigées) | 0 | 0 |
 | « avoir eut » pour « avoir eu » `virgule_avoir_eut` | regles | Des jeux qui n'auraient pas eut la possibilité. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord avec le complément placé avant (que j'ai relues) `virgule_cod_avant_pluriel` | regles | Les conventions que j'ai relu ce matin. | 5 (5 bien corrigées) | 0 | 0 |
+| « il nous a invité » : accord avec « nous » `virgule_ppas_nous` | phrase | Elle nous a invité à dîner. | 0 | 0 | 0 |
 | Accord du participe avec le complément placé avant (la lettre que tu m'as envoyée) `virgule_ppas_que` | phrase | La lettre que tu m'as envoyé est arrivée. | 9 (9 bien corrigées) | 0 | 0 |
 | Accord du participe devant un infinitif (les acteurs que j'ai vus jouer) `virgule_ppas_infinitif` | phrase | Les fleurs que j'ai vu éclore sentent bon. | 7 (7 bien corrigées) | 0 | 0 |
 | Participe accordé à tort avec « avoir » (il a redéfini cette notion) `virgule_ppas_sans_accord` | phrase | Le juriste Hans Kelsen a redéfinie cette notion. | 1 (1 bien corrigée) | 0 | 0 |
@@ -365,4 +371,4 @@ Moteurs :
 Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
 Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
 
-`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.
+`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.

@@ -82,6 +82,7 @@ const NOM_PROPRE_ETRE = new RegExp(
 /** « Une foule de détails restai(en)t » : le verbe suit le nom collectif ou son complément. */
 const COLLECTIF =
   /(?<![\p{L}\p{N}])(?:foule|majorité|minorité|multitude|quantité|infinité|série|suite|ensemble|groupe|partie|moitié|tiers|quart|nombre|dizaine|douzaine|vingtaine|trentaine|centaine|milliers?|poignée|totalité|reste|sorte|type|espèce|équipe|bande|troupe|tas|flot|masse|couple|paire|pour cent|%)\s+(?:de|des|du|d['’])/iu;
+const DEGRE = new RegExp(`(?<!${L})(?:est|sont|était|étaient|et|mais)\\s+(?:pas|plus|moins|très|trop|si|assez|aussi)\\s+$`, "iu");
 const IGNORES = new Set(["partie", "aura", "auras", "auront"]);
 
 const enNom = (traits: number) => (traits >> 4) & 15;
@@ -115,7 +116,8 @@ export function formeProposee(phrase: string, c: Candidat, r: ReponseAccord | nu
   }
   if (part < PART_MIN) return null;
   const avant = phrase.slice(0, c.debut);
-  const nom = enNom(c.traits[0]) !== 0;
+  // « l'autre est moins chère » : après un adverbe de degré, c'est un adjectif et non le nom.
+  const nom = enNom(c.traits[0]) !== 0 && !((c.traits[0] & 15) && DEGRE.test(avant));
   if (!(genres(c.traits[0]) & genres(c.traits[i + 1])) && (nom || (PERSONNE.test(avant.slice(-60)) && !SUJET_CHOSE.test(avant)) || NOM_PROPRE_ETRE.test(avant))) return null;
   const [seuilMot, seuilAccord] = nom && NOMBRE_LIBRE.test(avant) ? SEUIL_LIBRE : r.entier ? SEUIL_ENTIER : SEUIL_DECOUPE;
   return surMot >= seuilMot && surAccord >= seuilAccord ? c.mots[i + 1] : null;

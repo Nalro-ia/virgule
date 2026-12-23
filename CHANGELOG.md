@@ -33,6 +33,11 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   « la situation c'est améliorée » (s'est).
 
 ### Modifié
+- Verbe et sujet : « le chat des voisins mangent », « c'est eux qui range », « les enfants lui parle »,
+  « il le rangé », « vous m'avait dit » (avez)… Une faute claire (« Jai pas dormis ») n'empêche plus
+  de voir la suivante dans la même phrase.
+- « T'a vu » (T'as), « tu et » (tu es), « je ne c'est pas » (sais), « mes parents mon dit » (m'ont),
+  « il nous a invité » (invités), « très exigent » (exigeant).
 - Mots mal écrits : la bonne correction arrive bien plus souvent en première place, grâce à la
   fréquence des mots (« duex » → deux, et non due) et au mot d'avant (« je vien » → viens). Accents,
   « œ » et apostrophes oubliés mieux retrouvés (« greve », « soeur », « lecole »).
