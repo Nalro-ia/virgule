@@ -18,7 +18,18 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 - Réglage « Langage familier » (éteint par défaut) : accepte « j'ai pas », « t'as vu » et les
   abréviations des messages (tkt, bcp, mdr…). Les vraies fautes restent signalées.
 
+- Fautes de tous les jours : « elle ma dit » (m'a), « sa fait » (ça), « es ce que » (est-ce),
+  « la réunion c'est bien passé » (s'est), « nous somme » (sommes), « prés du » (près),
+  « à bien été » (a), « on a tout ranger » (rangé), « avons choisis un » (choisi), « les
+  guides nous on expliqué » (ont), « je confirme que je serais » (serai).
+- Accords : « il a mangé les pomme », « les justificatifs manquant », « les abonnements
+  deviennent trop chère ».
+
 ### Modifié
+- Plus rapide : les mots déjà analysés et leurs suggestions sont gardés en mémoire. Pendant la
+  frappe, une analyse passe d'environ 13 à 8 ms.
+- Meilleures suggestions : « elle serai » → serait, « les documents que tu as demander » →
+  demandés. Une faute corrigée aide à voir la suivante (« elle c'est trompé » → s'est trompée).
 - Mots de tous les jours reconnus : dispo, notif, stp, slides, checker, Teams, Excel…
 - Virgule devant « mais » et heures « 18 h 30 » : signalées seulement en typographie stricte.
 - LanguageTool : trois remarques de goût retirées (« les prix ont explosé », « voir le

@@ -232,9 +232,21 @@ aveugle : jamais lus, seulement comptés. Mesures du 23 décembre 2026 (modèle 
 | Première note, avant toute règle | 80 % / 70 % | 40 / 217 | 16 |
 | Avec `registre.ts` | 80 % / 70 % | 20 / 217 | 9 |
 | … et « langage familier » | 78 % / 69 % | 6 / 217 | 3 |
+| … et les tournures courantes (`tournures`) | 85 % / 80 % | 20 / 217 | 9 |
 | Avec LanguageTool, première note | 92 % / 87 % | 61 / 217 | 24 |
 | Avec LanguageTool et `registre.ts` | 92 % / 87 % | 29 / 217 | 14 |
 | … et « langage familier » | 89 % / 84 % | 9 / 217 | 6 |
+| Avec LanguageTool et les tournures courantes | 93 % / 90 % | 29 / 217 | 14 |
+
+Moitié aveugle seule, sans LanguageTool : 80 % / 67 % au départ, 81 % / 73 % avec les
+tournures ; la moitié lue passe de 80 % / 74 % à 90 % / 89 %. Le vrai progrès est le premier.
+Aucune alerte des nouvelles règles sur 51 255 phrases de Wikipédia.
+
+**Vitesse.** Chaque ajout se mesure aussi en temps, sur le même PC, avant et après (moteur et
+règles, sans modèle ni LanguageTool). 23 décembre 2026 : texte court jamais vu 4,4 → 3,8 ms ;
+pendant la frappe (un paragraphe réanalysé tous les trois mots) 13 → 8 ms, au pire 43 → 28 ms.
+Le gain vient de `memoriser` (`static/analyse-grammalecte.js`) : natures des mots et suggestions
+des mots inconnus, 20 000 entrées au plus. Les tableaux rendus sont partagés : ne pas les modifier.
 
 Pour ajouter un mot : `src/lib/correction/registre.ts` (noms, verbes en -er, marques, ou
 abréviations réservées au langage familier). Écarter un mot trop proche d'une faute

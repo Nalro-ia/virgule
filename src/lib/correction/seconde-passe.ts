@@ -1,11 +1,12 @@
 // Seconde passe Grammalecte : on retouche provisoirement le paragraphe, on le réanalyse,
 // et on garde les nouvelles fautes de conjugaison et de mode, replacées dans le texte
-// d'origine. Deux retouches :
+// d'origine. Trois retouches :
 // - un nom pas accordé (« Les enfant dorme ») : Grammalecte ne voit pas le sujet au
 //   pluriel et laisse passer le verbe ; on met le nom au pluriel ;
 // - un « que » qui demande le subjonctif sans que Grammalecte le voie (« il faut que tu
 //   ailles le voir et que tu lui dis », « je ne crois pas qu'il peut ») : on glisse
-//   « il faut » devant, ce que Grammalecte sait vérifier.
+//   « il faut » devant, ce que Grammalecte sait vérifier ;
+// - « elle c'est trompé » : une fois « s'est » rétabli, le participe se vérifie.
 
 import type { ErreurBrute } from "./grammalecte.ts";
 
@@ -43,6 +44,11 @@ function positionsQueSubjonctif(paragraphe: string): number[] {
   return positions;
 }
 
+/** « c' » pris pour « s' » : même longueur, les positions ne bougent pas. */
+function cPourS(e: ErreurBrute, paragraphe: string): boolean {
+  return /^c['’]$/iu.test(paragraphe.slice(e.debut, e.fin)) && /^s['’]$/iu.test(e.suggestions[0] ?? "");
+}
+
 /** Prépare la seconde passe ; `null` s'il n'y a rien à retoucher. */
 export function preparerSecondePasse(paragraphe: string, erreurs: ErreurBrute[]): Preparation | null {
   const fixes = [
@@ -51,7 +57,9 @@ export function preparerSecondePasse(paragraphe: string, erreurs: ErreurBrute[])
       .filter((x): x is { position: number; ajout: string } => x.ajout !== null),
     ...positionsQueSubjonctif(paragraphe).map((position) => ({ position, ajout: "il faut " })),
   ].sort((a, b) => a.position - b.position);
-  if (!fixes.length) return null;
+  const cEnS = erreurs.filter((e) => cPourS(e, paragraphe));
+  for (const e of cEnS) paragraphe = `${paragraphe.slice(0, e.debut)}s${paragraphe.slice(e.debut + 1)}`;
+  if (!fixes.length && !cEnS.length) return null;
   let texte = "";
   let curseur = 0;
   const ajouts: Preparation["ajouts"] = [];
@@ -88,14 +96,14 @@ export function erreursSecondePasse(
 ): ErreurBrute[] {
   const nouvelles: ErreurBrute[] = [];
   for (const e of secondes) {
-    if (e.type !== "conj" && e.type !== "vmode") continue;
+    if (e.type !== "conj" && e.type !== "vmode" && e.type !== "ppas") continue;
     const debut = versOrigine(e.debut, preparation.ajouts);
     const fin = versOrigine(e.fin, preparation.ajouts);
     if (debut === null || fin === null || fin <= debut) continue;
     if (premieres.some((p) => p.debut < fin && debut < p.fin)) continue;
     // Futur ou conditionnel après une opinion niée (« je ne pense pas qu'il gagnera ») : admis.
     if (e.type === "vmode" && /r(?:ai|as|a|ons|ez|ont|ais|ait|ions|iez|aient)$/u.test(preparation.texte.slice(e.debut, e.fin))) continue;
-    nouvelles.push({ ...e, debut, fin, regle: `${e.regle}__seconde_passe` });
+    nouvelles.push({ ...e, debut, fin, regle: e.regle.startsWith("virgule_") ? e.regle : `${e.regle}__seconde_passe` });
   }
   return nouvelles;
 }

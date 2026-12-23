@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "sources": {
     "corpus": {
-      "fautes": 642,
-      "correctes": 593
+      "fautes": 666,
+      "correctes": 605
     },
     "wikipedia": {
       "phrases": 51255
@@ -22,7 +22,7 @@
     },
     "virgule_ou_relatif": {
       "corpus": {
-        "trouvees": 4,
+        "trouvees": 5,
         "corrigees": 4,
         "fausses": 0
       },
@@ -361,6 +361,76 @@
       }
     },
     "virgule_demain_futur": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_futur_promis": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_je_serais_date": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_est_ce_que": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_sest_passe": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_nous_somme": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pres_accent": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_a_adverbe_participe": {
       "corpus": {
         "trouvees": 3,
         "corrigees": 3,
@@ -1070,6 +1140,46 @@
         "alertes": 0
       }
     },
+    "virgule_ma_m_a": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_sa_ca": {
+      "corpus": {
+        "trouvees": 3,
+        "corrigees": 3,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_on_ont": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_avoir_infinitif": {
+      "corpus": {
+        "trouvees": 1,
+        "corrigees": 1,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
     "virgule_ppas_que": {
       "corpus": {
         "trouvees": 9,
@@ -1132,8 +1242,8 @@
     },
     "virgule_ppas_sans_accord": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 1,
+        "corrigees": 1,
         "fausses": 0
       },
       "wikipedia": {

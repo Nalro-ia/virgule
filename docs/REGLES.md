@@ -7,8 +7,8 @@ identifiant, un exemple de faute, et sa précision mesurée seule (sans les autr
 La liste de référence est `src/lib/correction/catalogue.ts` ; un test refuse une règle
 sans fiche, sans exemples ou sans mesure.
 
-Mesure du 2026-12-22 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
-- **Corpus** : les 642 fautes et 593 phrases correctes de `tests/corpus`.
+Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
+- **Corpus** : les 666 fautes et 605 phrases correctes de `tests/corpus`.
   « Trouvées » : la règle touche la faute ; « bien corrigées » : sa suggestion donne la phrase
   attendue ; « fausses » : alertes sur les phrases correctes.
 - **Wikipédia** : alertes sur 51 255 phrases d'articles (hors du dépôt).
@@ -16,8 +16,8 @@ Mesure du 2026-12-22 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
   avec `--voir`.
 
 Moteurs :
-- **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 93 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 20 règles.
+- **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 100 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 24 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts et accords-modele.ts`) : 3 règles.
@@ -30,6 +30,7 @@ Moteurs :
 | « a » pour « à » dans une locution (à cause de, à vélo…) `virgule_a_locution` | regles | Il est venu a cause de toi. | 2 (2 bien corrigées) | 0 | 1 |
 | « a » pour « à » devant une date ou une heure `virgule_a_date` | regles | La réunion est déplacée a jeudi. | 2 (2 bien corrigées) | 0 | 0 |
 | « a » pour « à » après un verbe de mouvement `virgule_a_mouvement` | regles | Il est parti a la plage. | 1 (1 bien corrigée) | 0 | 0 |
+| « à bien été » pour « a bien été » `virgule_a_adverbe_participe` | regles | Le matériel à bien été réceptionné. | 3 (3 bien corrigées) | 0 | 0 |
 | « à lieu » pour « a lieu » `virgule_a_lieu` | regles | La commémoration à lieu le 10e jour. | 2 (2 bien corrigées) | 0 | 0 |
 | « a » pour « à » quand la phrase a déjà son verbe `virgule_verbe_a` | phrase | Détroit termine la saison de manière catastrophique a la dernière place. | 1 (1 bien corrigée) | 0 | 2 |
 | « à » pour « a » devant un participe (à été, elle à aimé) `virgule_verbe_a_ete` | phrase | Elle à toujours aimé la mer. | 4 (4 bien corrigées) | 0 | 0 |
@@ -38,7 +39,7 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
-| « ou » pour « où » (lieu, moment, question) `virgule_ou_relatif` | regles | Dis-moi ou tu vas. | 4 (4 bien corrigées) | 0 | 0 |
+| « ou » pour « où » (lieu, moment, question) `virgule_ou_relatif` | regles | Dis-moi ou tu vas. | 5 (4 bien corrigées) | 0 | 0 |
 | « où » pour « ou » (choix) `virgule_ou_choix` | regles | Entre 1898 et 1905 où 1906. | 2 (2 bien corrigées) | 0 | 0 |
 | « ou » pour « où » dans une locution (dans la mesure où…) `virgule_ou_lieu` | regles | Dans la mesure ou un des thèmes est la liberté. | 1 (1 bien corrigée) | 0 | 0 |
 | « où » pour « ou » quand aucun verbe ne suit `virgule_verbe_ou` | phrase | Les édits doivent être appliqués par le maire où majordome du palais. | 4 (4 bien corrigées) | 0 | 0 |
@@ -48,6 +49,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « ont » pour « on » devant un verbe conjugué `virgule_verbe_ont` | phrase | La ville ne compte aucune exploitation, mais ont dénombre 250 agriculteurs. | 2 (2 bien corrigées) | 0 | 0 |
+| « les guides nous on expliqué » pour « ont » `virgule_on_ont` | phrase | Les guides nous on expliqué l'histoire. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## son ou sont
 
@@ -60,6 +62,7 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
+| « la réunion c'est bien passé » pour « s'est » `virgule_sest_passe` | regles | Le point de ce matin c'est bien passé. | 2 (2 bien corrigées) | 0 | 0 |
 | « ces » pour « ses » dans les tournures figées (ses chances, à ses débuts) `virgule_ces_ses` | phrase | Le joueur augmentera ces chances de succès. | 2 (2 bien corrigées) | 0 | 0 |
 | « ses » pour « ces » dans les tournures figées (un de ces jours, ces derniers) `virgule_ses_ces` | phrase | On se reverra un de ses jours. | 3 (3 bien corrigées) | 0 | 0 |
 | « s'est » pour « ses » devant un nom pluriel `virgule_verbe_sest` | phrase | Elle a oublié ses clés et s'est lunettes. | 1 (1 bien corrigée) | 0 | 0 |
@@ -69,6 +72,13 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « Se serait » pour « ce serait » `virgule_ce_serait` | regles | Se serait bien de se revoir. | 2 (2 bien corrigées) | 0 | 0 |
+
+## sa ou ça
+
+| Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
+|---|---|---|---|---|---|
+| « elle ma dit » pour « elle m'a dit » `virgule_ma_m_a` | phrase | Elle ma dit qu'elle viendrait. | 2 (2 bien corrigées) | 0 | 0 |
+| « sa fait » pour « ça fait » `virgule_sa_ca` | phrase | Sa fait trois fois que je demande. | 3 (3 bien corrigées) | 0 | 0 |
 
 ## quand, quant, qu'en
 
@@ -108,6 +118,7 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
+| « nous somme » pour « nous sommes » `virgule_nous_somme` | regles | Nous somme arrivés hier. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord avec « la foule des… » (s'avançait) `virgule_foule` | regles | La foule des badauds s'avançaient lentement. | 2 (2 bien corrigées) | 0 | 0 |
 | Accord après « beaucoup de » + singulier `virgule_beaucoup_de_temps` | regles | Beaucoup de temps ont été perdus. | 2 (1 bien corrigée) | 0 | 0 |
 | Accord après « la plupart des » `virgule_la_plupart` | regles | La plupart des invités est arrivé. | 4 (3 bien corrigées) | 0 | 0 |
@@ -118,6 +129,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « et » pour « est » après un pronom sujet `virgule_et_est` | regles | Elle et repartie aussitôt. | 1 (1 bien corrigée) | 0 | 0 |
+| « es ce que » pour « est-ce que » `virgule_est_ce_que` | regles | Bonjour, es ce que cette carte marche ? | 2 (2 bien corrigées) | 0 | 0 |
 | « et » pour « est » après un nom sujet `virgule_et_est_sujet` | regles | La mission et profondément liée à la foi. | 1 (1 bien corrigée) | 0 | 0 |
 | « est » pour « et » dans « entre… et… » `virgule_et_entre` | regles | Son altitude varie entre 320 est 790 mètres. | 2 (2 bien corrigées) | 0 | 0 |
 | « et » pour « est » quand la phrase n'a pas d'autre verbe `virgule_verbe_et` | phrase | Le paracétamol et stable dans l'eau, mais sa stabilité diminue. | 7 (7 bien corrigées) | 0 | 0 |
@@ -168,6 +180,7 @@ Moteurs :
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
+| « prés du » pour « près du » `virgule_pres_accent` | regles | Les résultats sont affichés prés du bureau. | 2 (2 bien corrigées) | 0 | 0 |
 | « mûr » pour « mur » `virgule_mur` | regles | Le vieux mûr de pierre menace. | 2 (2 bien corrigées) | 0 | 0 |
 | « cour » pour « court » `virgule_court` | regles | Le chemin le plus cour passe ici. | 2 (2 bien corrigées) | 0 | 0 |
 | « raisonner » pour « résonner » `virgule_resonner` | regles | Les cloches ont raisonné longtemps. | 2 (2 bien corrigées) | 0 | 0 |
@@ -232,13 +245,14 @@ Moteurs :
 | Accord avec le complément placé avant (que j'ai relues) `virgule_cod_avant_pluriel` | regles | Les conventions que j'ai relu ce matin. | 5 (5 bien corrigées) | 0 | 0 |
 | Accord du participe avec le complément placé avant (la lettre que tu m'as envoyée) `virgule_ppas_que` | phrase | La lettre que tu m'as envoyé est arrivée. | 9 (9 bien corrigées) | 0 | 0 |
 | Accord du participe devant un infinitif (les acteurs que j'ai vus jouer) `virgule_ppas_infinitif` | phrase | Les fleurs que j'ai vu éclore sentent bon. | 7 (7 bien corrigées) | 0 | 0 |
-| Participe accordé à tort avec « avoir » (il a redéfini cette notion) `virgule_ppas_sans_accord` | phrase | Le juriste Hans Kelsen a redéfinie cette notion. | 0 | 0 | 0 |
+| Participe accordé à tort avec « avoir » (il a redéfini cette notion) `virgule_ppas_sans_accord` | phrase | Le juriste Hans Kelsen a redéfinie cette notion. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## Participe passé (-é) ou infinitif (-er)
 
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | Infinitif après « été » (a été envoyer) `virgule_ete_infinitif` | regles | Le dossier a été envoyer au client. | 1 (1 bien corrigée) | 0 | 0 |
+| Infinitif après « avoir » et un adverbe (a tout ranger) `virgule_avoir_infinitif` | phrase | On a tout ranger dans le garage. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## Participe passé des verbes pronominaux
 
@@ -255,6 +269,8 @@ Moteurs :
 |---|---|---|---|---|---|
 | « je voudrai » pour « je voudrais » (politesse) `virgule_conditionnel_politesse` | regles | Je voudrai un café, s'il vous plaît. | 3 (3 bien corrigées) | 0 | 0 |
 | « demain, je serais » pour « je serai » `virgule_demain_futur` | regles | Demain, je serais absent toute la journée. | 3 (3 bien corrigées) | 0 | 0 |
+| « je confirme que je serais » pour « je serai » `virgule_futur_promis` | regles | Je vous confirme que je serais présent à la réunion. | 2 (2 bien corrigées) | 0 | 0 |
+| « je serais disponible mardi » pour « je serai » `virgule_je_serais_date` | regles | Je serais disponible mardi après-midi si cela vous convient. | 3 (3 bien corrigées) | 0 | 0 |
 
 ## Chez ou à
 
@@ -336,10 +352,3 @@ Moteurs :
 - `ngrammes` : WiCoPaCo (partie test) : 20 fautes de plus sur 1 045 mots existants ; 4 alertes sur 2 500 phrases de Wikipédia, dont 3 vraies fautes.
 - `modele_homophones` : WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes.
 - `modele_verbes` : WiCoPaCo (1 500 vraies fautes jamais lues) : 34 fautes de plus, dont 28 avec la correction attendue ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 900 phrases de Wikipédia jamais utilisées : 4 alertes, dont 1 vraie faute.
-
-## Règles qu'aucun corpus ne met à l'épreuve
-
-Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
-Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
-
-`virgule_ppas_sans_accord`.

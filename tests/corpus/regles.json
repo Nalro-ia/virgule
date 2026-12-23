@@ -593,6 +593,150 @@
       "phrase": "Les ouvriers ont longtemps réclamées une hausse.",
       "fragment": "réclamées",
       "correction": "réclamé"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Elle ma dit de passer demain.",
+      "fragment": "ma",
+      "correction": "m'a"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Il ta donné rendez-vous à midi.",
+      "fragment": "ta",
+      "correction": "t'a"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Sa fait longtemps qu'on ne s'est pas vus.",
+      "fragment": "Sa",
+      "correction": "Ça"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Je pense que sa va lui plaire.",
+      "fragment": "sa",
+      "correction": "ça"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Nos voisins nous on prêté leur échelle.",
+      "fragment": "on",
+      "correction": "ont"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Ses collègues lui on offert un livre.",
+      "fragment": "on",
+      "correction": "ont"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "J'ai tout ranger avant de partir.",
+      "fragment": "ranger",
+      "correction": "rangé"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "On a bien discuter hier soir.",
+      "fragment": "discuter",
+      "correction": "discuté"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Ma sœur et moi avons choisis un film.",
+      "fragment": "choisis",
+      "correction": "choisi"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Les élèves ont finis leur exercice.",
+      "fragment": "finis",
+      "correction": "fini"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Je te confirme que je serais à l'heure.",
+      "fragment": "serais",
+      "correction": "serai"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Je t'écris dès que j'aurais une réponse.",
+      "fragment": "aurais",
+      "correction": "aurai"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Je serais absent lundi et mardi.",
+      "fragment": "serais",
+      "correction": "serai"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Je serais joignable demain matin.",
+      "fragment": "serais",
+      "correction": "serai"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Bonjour, es ce que le magasin est ouvert ?",
+      "fragment": "es ce",
+      "correction": "est-ce"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Tu sais ou est ce qu'il habite ?",
+      "fragment": "ou est ce",
+      "correction": "où est-ce"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "L'entretien c'est bien passé.",
+      "fragment": "c'",
+      "correction": "s'"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "La soirée c'est très bien déroulée.",
+      "fragment": "c'",
+      "correction": "s'"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Nous somme en retard.",
+      "fragment": "somme",
+      "correction": "sommes"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Demain, nous somme invités chez Léa.",
+      "fragment": "somme",
+      "correction": "sommes"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "On s'est garés prés de la gare.",
+      "fragment": "prés",
+      "correction": "près"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Il habite tout prés du collège.",
+      "fragment": "prés",
+      "correction": "près"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Le colis à bien été livré.",
+      "fragment": "à",
+      "correction": "a"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Votre dossier à déjà été traité.",
+      "fragment": "à",
+      "correction": "a"
     }
   ],
   "correctes": [
@@ -701,6 +845,18 @@
     "Le 2 juillet la statue est bénie.",
     "D'abord située en ville, la gare a été déplacée.",
     "Une des filles qui sont venues chante.",
-    "Elle rend ses parents heureux."
+    "Elle rend ses parents heureux.",
+    "Sa voiture fait du bruit.",
+    "Elle voit ma tante demain.",
+    "Les soirs où on est fatigué, on dort.",
+    "Il y a tout à ranger.",
+    "Elles les ont choisis ce matin.",
+    "Je te promets que je viendrais si je pouvais.",
+    "Je serais absent lundi si je partais dimanche.",
+    "C'est ce que je voulais dire.",
+    "Je crois que c'est bien passé.",
+    "Il nous somme de répondre.",
+    "Les prés du village sont inondés.",
+    "Il cherche à bien faire."
   ]
 }

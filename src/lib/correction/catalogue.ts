@@ -197,6 +197,50 @@ REGLES_PHRASE.push(
     },
   },
   {
+    id: "virgule_ma_m_a",
+    titre: "« elle ma dit » pour « elle m'a dit »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "sa-ca",
+    exemples: {
+      fautes: ["Elle ma dit qu'elle viendrait.", "Il ta donné son numéro."],
+      justes: ["Elle m'a dit oui.", "C'est ma maison.", "Il voit ma dite collègue."],
+    },
+  },
+  {
+    id: "virgule_sa_ca",
+    titre: "« sa fait » pour « ça fait »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "sa-ca",
+    exemples: {
+      fautes: ["Sa fait trois fois que je demande.", "Je crois que sa va aller."],
+      justes: ["Ça fait longtemps.", "Sa voiture est belle.", "Sa marche est lente."],
+    },
+  },
+  {
+    id: "virgule_on_ont",
+    titre: "« les guides nous on expliqué » pour « ont »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "on-ont",
+    exemples: {
+      fautes: ["Les guides nous on expliqué l'histoire.", "Mes parents leur on donné la clé."],
+      justes: ["Les guides nous ont expliqué l'histoire.", "Les jours où on est fatigué.", "Les amis, on y va."],
+    },
+  },
+  {
+    id: "virgule_avoir_infinitif",
+    titre: "Infinitif après « avoir » et un adverbe (a tout ranger)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-infinitif",
+    exemples: {
+      fautes: ["On a tout ranger dans le garage.", "Tu sais où sont ranger les factures ?"],
+      justes: ["On a tout rangé.", "Il y a tout à ranger.", "Il a bien mangé."],
+    },
+  },
+  {
     id: "virgule_ppas_que",
     titre: "Accord du participe avec le complément placé avant (la lettre que tu m'as envoyée)",
     famille: "grammaire",
@@ -266,7 +310,7 @@ REGLES_PHRASE.push(
     moteur: "phrase",
     fiche: "ppas-avoir",
     exemples: {
-      fautes: ["Le juriste Hans Kelsen a redéfinie cette notion."],
+      fautes: ["Le juriste Hans Kelsen a redéfinie cette notion.", "Mes camarades et moi avons choisis un poème."],
       justes: ["Il a redéfini cette notion.", "Les robes qu'elle a cousues la veille sont belles."],
     },
   },
