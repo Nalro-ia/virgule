@@ -9,6 +9,9 @@ vite.config.ts.timestamp-*
 # Copie du moteur Grammalecte servie à l'interface (recréée par `npm run vendor`)
 /static/grammalecte/
 
+# Textes reçus pour de nouveaux corpus, avant vérification (docs/CORPUS-LANGAGE-COURANT.md)
+/nouveaux-corpus/
+
 # Fichiers propres à chaque poste
 .env
 .env.*

@@ -9,6 +9,16 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+- Verbes vérifiés par le modèle de langue (même option, sans nouveau téléchargement) :
+  singulier ou pluriel (« les ouvriers, venus de loin, **travaille** ») et formes que l'on
+  confond (« un disque, **enregistrer** à Londres », « crée » et « créé », « sortit » et
+  « sorti »). Toujours signalés « à vérifier », jamais corrigés d'office.
+
+### Documentation
+- README : graphique de progression depuis la version 0.2, mesure sur 3 000 vraies fautes, et
+  consigne pour fournir des textes du langage courant.
+
 ## [1.6.0] — 2026-12-23
 
 ### Ajouté

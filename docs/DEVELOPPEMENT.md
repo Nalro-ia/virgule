@@ -223,6 +223,17 @@ fois Java avec l'outil `NGramStats` de LanguageTool pour toutes les suites d'un 
 <dossier LanguageTool> <dossier ngrams-fr/fr> [--exemples]`. Test sur les vraies
 données : `LT_ESSAI=<dossier LanguageTool> cargo test -- --ignored ngrammes_vraies_donnees`.
 
+**Progression entre versions.** Le graphique du README vient de `docs/progression.json`,
+dessiné par `node outils/graphique-progression.mjs`. Chaque version étiquetée a été mesurée
+sur les mêmes textes : les 543 fautes et 487 phrases justes des six corpus (style compris),
+et 3 000 corrections de la moitié « test » de WiCoPaCo (1 500 mots inexistants, noms propres
+écartés, et 1 500 mots existants ; dans l'ensemble, les deux sortes sont à parts presque
+égales). « Modèle de langue » : homophones, plus accords dès la 1.6. Constat du 23 décembre
+2026 : les règles écrites à la main signalent 211 des 543 pièges, mais 12 des 1 500 mots mal
+employés. Les prochains progrès viendront donc surtout de textes réels, jamais vus
+([corpus du langage courant](CORPUS-LANGAGE-COURANT.md)). À chaque version : ajouter une ligne
+et redessiner.
+
 **Modèle des homophones.** `src-tauri/src/modele.rs` charge CamemBERT
 (`Xenova/camembert-base`, ONNX quantifié, 112 Mo) avec ONNX Runtime 1.32 chargé à
 l'exécution (`ort`, `load-dynamic`) : l'exécutable n'importe aucune DLL de plus et
@@ -253,6 +264,18 @@ les 593 phrases justes des corpus ; 800 phrases de Wikipédia neuves : 5 alertes
 vraies fautes. Environ 40 ms par mot vérifié sur un i7-6700K (80 ms si le PC est
 occupé), soit 8 à 18 s pour une page de 500 mots la première fois ; ensuite seules les phrases modifiées sont revues. Test sur
 le vrai modèle : `MODELE_ESSAI=<dossier> cargo test --release -- --ignored accords_vrais`.
+
+**Verbes vérifiés par le modèle.** Même commande et même double écart, avec les formes
+verbales (bits 8 à 11 des traits : 3ᵉ personne du singulier, du pluriel, participe passé,
+infinitif). `voisinsVerbe` (`static/analyse-grammalecte.js`) donne l'autre nombre au même
+temps et les formes du même verbe qui sonnent ou s'écrivent presque pareil. Un nom après
+un déterminant n'est pas interrogé. Seuils 2 et 1,5 (2,5 et 2,5 pour un mot découpé) ; pas
+de changement de nombre après un nom collectif (« une foule de détails restait »). Règle
+`modele_verbes`. Mesures du 23 décembre 2026 : WiCoPaCo à l'aveugle, 34 fautes de plus,
+aucune en commun avec les accords, soit 649 sur 1 500 (43 %) pour les deux ; 0 alerte sur
+les 593 phrases justes des corpus ; 900 phrases de Wikipédia neuves : 4 alertes dont 1
+vraie faute. Environ 3 verbes par phrase, 30 ms chacun (60 ms si le PC est occupé) ; quand
+un mot pose les deux questions, le passage du modèle sert deux fois.
 
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.

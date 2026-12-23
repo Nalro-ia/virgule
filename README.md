@@ -112,7 +112,7 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
   peut s'ajouter en option. Les sources sont fusionnées en une seule liste.
 - **Modèle de langue** (option, 131 Mo) : un petit modèle (CamemBERT) tranche les
   homophones (et/est, a/à, ou/où, son/sont, on/ont, ce/se, ces/ses) et vérifie les
-  accords en lisant toute la phrase. Il tourne sur ta machine, sans Internet une fois téléchargé.
+  accords et les verbes en lisant toute la phrase. Il tourne sur ta machine, sans Internet une fois téléchargé.
 - **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause,
   démarrage avec Windows.
 - **Thème clair ou sombre**, couleur d'accent et taille du texte au choix ; utilisable
@@ -133,9 +133,40 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 
 ## Qualité mesurée
 
-Mesures du 22 décembre 2026 (prochaine version) sur six corpus de phrases vérifiées une à une, avec les
-réglages par défaut. « Bonne suggestion » : la
-correction attendue est parmi les trois premières proposées.
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/progression-sombre.svg">
+<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.6 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 43 % sur 1 500 mots mal employés dans Wikipédia">
+</picture>
+
+**En bref, pour la version 1.6.0 :**
+
+- **99,6 %** des mots mal tapés sont trouvés, et la bonne correction est parmi les trois
+  premières 9 fois sur 10.
+- **98 %** de nos 543 pièges du français (accords, conjugaison, homophones, style) sont
+  trouvés, contre 62 % pour la première version mesurée.
+- **0 fausse alerte** sur les 487 phrases justes des mêmes corpus. Un bon correcteur doit
+  aussi savoir se taire.
+
+### Sur de vraies fautes
+
+3 000 corrections faites par des contributeurs de Wikipédia
+([WiCoPaCo](docs/DEVELOPPEMENT.md)), jamais lues pour écrire les règles. C'est la mesure la plus sévère, et celle que nous cherchons à faire monter.
+
+| | Mots mal tapés (1 500) | Mots mal employés (1 500) | Ensemble |
+|---|---|---|---|
+| Virgule 0.2 (moteur Grammalecte seul) | 99,6 % | 36 % | 68 % |
+| Virgule 1.6.0 | 99,6 % | 38 % | 69 % |
+| **Virgule 1.6.0 + modèle de langue** | **99,6 %** | **43 %** | **71 %** |
+| Prochaine version + modèle de langue | 99,6 % | 45 % | 72 % |
+
+« Mal employé » : le mot existe, mais pas à sa place (« une ville situé »). Une partie de ces
+corrections sont des retouches de style (« fut » → « est ») et non des fautes : aucun
+correcteur ne peut y atteindre 100 %.
+
+### Sur les pièges du français
+
+Six corpus de phrases vérifiées une à une, avec les réglages par défaut. « Bonne
+suggestion » : la correction attendue est parmi les trois premières proposées.
 
 | Corpus | Fautes / phrases justes | Fautes détectées | Grammalecte seul | Bonne suggestion | Fausses alertes |
 |---|---|---|---|---|---|
@@ -146,12 +177,14 @@ correction attendue est parmi les trois premières proposées.
 | [Externe n° 2](tests/corpus/externe-2.json) (expert) | 120 / 110 | **98 %** | 52 % | 97 % | **0** |
 | [Externe n° 3](tests/corpus/externe-3.json) (expert) | 122 / 109 | **99 %** | 50 % | 94 % | **0** |
 
-Les trois premiers corpus sont écrits pour le projet ; les corpus externes viennent d'une
-autre IA (Gemini). Les fautes manquées des corpus externes ont servi à écrire de nouvelles règles : ces chiffres
-ne sont donc plus une mesure à l'aveugle, et chaque nouveau corpus reste la meilleure
-façon de juger Virgule. Sur 1 500 vraies corrections de Wikipédia (mots existants mal
-employés, moitié jamais lue, retouches de style comprises), Virgule en signale 39 % (41 % avec les accords vérifiés par le modèle de langue). `npm run corpus` refait la mesure (`-- --externe3`,
-`-- --grammalecte`, `-- --languagetool` avec un serveur local lancé).
+Les trois premiers corpus sont écrits pour le projet ; les autres viennent d'une autre IA
+(Gemini). Leurs fautes manquées ont servi à écrire de nouvelles règles : ces chiffres
+montrent les progrès, mais ne sont plus une mesure à l'aveugle. Pour cela, il y a les vraies
+fautes ci-dessus. `npm run corpus` refait la mesure (`-- --externe3`, `-- --grammalecte`,
+`-- --languagetool` avec un serveur local lancé).
+
+**Aide-nous à progresser** : une faute que Virgule rate, une phrase juste qu'il signale à
+tort ? [Ouvre un ticket](https://github.com/Nalro-IA/virgule/issues) avec la phrase.
 
 ## Documentation
 
@@ -162,6 +195,7 @@ employés, moitié jamais lue, retouches de style comprises), Virgule en signale
 | [Guide de développement](docs/DEVELOPPEMENT.md) | installer, lancer, tester |
 | [Architecture](docs/ARCHITECTURE.md) | organisation du code |
 | [Versions](docs/VERSIONS.md) | Git, numéros de version, publication |
+| [Corpus du langage courant](docs/CORPUS-LANGAGE-COURANT.md) | fournir de nouveaux textes pour mesurer Virgule |
 | [Contribuer](CONTRIBUTING.md) | signaler un problème, proposer une modification |
 | [Journal des modifications](CHANGELOG.md) | ce qui change à chaque version |
 
