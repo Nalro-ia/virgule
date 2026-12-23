@@ -208,6 +208,17 @@ REGLES_PHRASE.push(
     },
   },
   {
+    id: "virgule_lettre_seule",
+    titre: "Lettres seules des messages (« c trop bien », « g faim », « on c pas vu »)",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: {
+      fautes: ["C trop bien.", "G faim.", "On c pas vu depuis longtemps.", "Je c pas."],
+      justes: ["Le plan C est prêt.", "La vitamine C, un allié.", "C est un langage de programmation.", "Prends 5 g un peu avant.", "Il a eu un C bien mérité.", "Voici A l'aire, C un coefficient et D la distance."],
+    },
+  },
+  {
     id: "virgule_la_l_as",
     titre: "« tu la reçu » pour « tu l'as reçu »",
     famille: "grammaire",

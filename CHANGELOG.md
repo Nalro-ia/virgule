@@ -26,11 +26,16 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   deviennent trop chère ».
 - Petits mots vérifiés par le modèle de langue : « la » et « là », « sa » et « ça », « quand » et
   « quant » s'ajoutent à et/est, a/à, ou/où…
+- Écriture des messages comprise : « jspr » (j'espère), « jsuis », « jveux », « jai », « slt », « tjrs »,
+  « pk », « ya », « c trop bien » (c'est), « g faim » (j'ai), « on c pas vu » (s'est)…
 - « tu la reçu » (l'as), « ses dommage » et « ces trop bien » (c'est), « elle ses rendu compte »
   (s'est), « il on dit » (ils ont), « il faut qu'on se voit » (voie), « la fin du moi » (mois),
   « la situation c'est améliorée » (s'est).
 
 ### Modifié
+- Mots mal écrits : la bonne correction arrive bien plus souvent en première place, grâce à la
+  fréquence des mots (« duex » → deux, et non due) et au mot d'avant (« je vien » → viens). Accents,
+  « œ » et apostrophes oubliés mieux retrouvés (« greve », « soeur », « lecole »).
 - Modèle de langue : deux fois plus de petits mots confondus trouvés dans les messages courts, sans
   fausse alerte de plus. Quand Grammalecte hésite, la forme choisie par le modèle passe devant.
 - Plus rapide : les mots déjà analysés et leurs suggestions sont gardés en mémoire. Pendant la

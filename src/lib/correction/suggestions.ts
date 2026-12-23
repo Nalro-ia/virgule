@@ -2,7 +2,32 @@
 //
 // Grammalecte propose des mots proches, mais pas toujours dans l'ordre le plus utile
 // (« vien » → « vie » avant « viens »). On les retrie selon une distance d'édition
-// pondérée par les fautes de frappe et d'orthographe les plus courantes en français.
+// pondérée par les fautes de frappe et d'orthographe les plus courantes en français, la
+// fréquence du mot (« duex » → « deux » avant « due ») et ce que demande le mot d'avant
+// (« je vien » → « viens » avant « vient »).
+
+import donnees from "./frequences.json" with { type: "json" };
+
+/** Poids de la fréquence, réglé sur 832 vraies fautes de Wikipédia (docs/DEVELOPPEMENT.md). */
+const POIDS_FREQUENCE = 0.08;
+/** Niveau d'un mot absent de la liste (moins d'une fois par million). */
+const NIVEAU_RARE = -2;
+/** Avance d'une suggestion que le mot d'avant réclame. */
+const AVANCE_CONTEXTE = 0.5;
+const COUT_LIGATURE = 0.1; // « soeur » → « sœur »
+const COUT_APOSTROPHE = 0.3; // « lecole » → « l'école »
+const MAX_SUGGESTIONS = 8;
+
+let niveaux: Map<string, number> | undefined;
+/** Fréquence d'un mot : 0 pour une fois par million, +2 chaque fois qu'elle est dix fois plus grande. */
+export function niveau(mot: string): number {
+  if (!niveaux) {
+    niveaux = new Map();
+    for (const [n, mots] of Object.entries(donnees.niveaux)) for (const m of mots.split(" ")) niveaux.set(m, Number(n));
+  }
+  const m = mot.toLowerCase().replace(/’/g, "'");
+  return niveaux.get(m) ?? niveaux.get(m.replace(/^\p{L}{1,6}'/u, "")) ?? NIVEAU_RARE;
+}
 
 const COUT_ACCENT = 0.3; // e ↔ é : la même lettre, accent oublié ou en trop
 const COUT_CASSE = 0.1; // a ↔ A
@@ -24,6 +49,7 @@ function coutSubstitution(a: string, b: string): number {
 }
 
 function coutAjoutRetrait(c: string, enFin: boolean, voisin?: string): number {
+  if (c === "'" || c === "’") return COUT_APOSTROPHE;
   if (voisin !== undefined && c === voisin && /[bcdfglmnprst]/u.test(c)) return COUT_DOUBLE;
   return enFin && FINALES_MUETTES.has(sansAccent(c).toLowerCase()) ? COUT_FINALE_MUETTE : 1;
 }
@@ -57,16 +83,20 @@ export function distance(source: string, cible: string): number {
 }
 
 /**
- * Trie les suggestions de la plus proche à la plus éloignée du mot fautif. Le tri est
- * stable : à distance égale, l'ordre de Grammalecte (qui tient compte de la fréquence
- * des mots) est conservé. Les suggestions en plusieurs mots passent après les autres.
+ * Trie les suggestions, la plus probable d'abord : ressemblance, fréquence du mot, et
+ * `favorables` (celles que le mot d'avant réclame). Le tri est stable : à note égale,
+ * l'ordre de Grammalecte est conservé. Les suggestions en plusieurs mots passent après
+ * les autres. Les plus éloignées sont abandonnées.
  */
-export function trierSuggestions(mot: string, suggestions: string[]): string[] {
+export function trierSuggestions(mot: string, suggestions: string[], favorables: string[] = []): string[] {
+  const ligature = /oe/iu.test(mot) ? mot.replace(/oe/gu, "œ").replace(/O[eE]/gu, "Œ") : null;
+  const ecart = (s: string) => Math.min(distance(mot, s), ligature && /œ/iu.test(s) ? COUT_LIGATURE + distance(ligature, s) : Infinity);
+  const attendues = new Set(favorables);
   const notees = suggestions.map((s, rang) => ({
     s,
     rang,
-    note: distance(mot, s) + (s.includes(" ") ? 1 : 0),
+    note: ecart(s) + (s.includes(" ") ? 1 : 0) - POIDS_FREQUENCE * niveau(s) - (attendues.has(s) ? AVANCE_CONTEXTE : 0),
   }));
   notees.sort((x, y) => x.note - y.note || x.rang - y.rang);
-  return notees.map((n) => n.s);
+  return notees.slice(0, MAX_SUGGESTIONS).map((n) => n.s);
 }

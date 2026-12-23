@@ -223,3 +223,5 @@ Le dictionnaire hors ligne, téléchargé à part, est tiré du
 [wiktextract](https://kaikki.org/frwiktionary/)) et de [Lexique 4](https://www.lexique.org)
 (B. New, C. Pallier et al.). Il est diffusé sous licence
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr), comme ses sources.
+La liste de fréquences qui trie les suggestions (`src/lib/correction/frequences.json`), tirée
+de Lexique 4, est sous la même licence.

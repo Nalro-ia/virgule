@@ -140,7 +140,7 @@ var VirguleGrammalecte = (function () {
     // croit voir à côté (« mon dite », « on explique »).
     for (const e of tournures(texte)) {
       const voisines = erreurs.filter((g) => g.debut < e.fin + (e.portee || 0) && g.fin > e.debut);
-      if (voisines.some((g) => !/gn_ma_ta_sa|gn_det_epi_plur|conj_tu_|conj_on_|conf_on_|conf_il_non_verbe|conf_déterminant_fem_sing_verbe/.test(g.regle))) continue;
+      if (voisines.some((g) => !/gn_ma_ta_sa|gn_det_epi_plur|conj_tu_|conj_on_|conf_on_|conf_il_non_verbe|conf_je_non_verbe|conf_déterminant_fem_sing_verbe/.test(g.regle))) continue;
       for (const g of voisines) erreurs.splice(erreurs.indexOf(g), 1);
       delete e.portee;
       erreurs.push(e);
@@ -153,17 +153,22 @@ var VirguleGrammalecte = (function () {
       // Un mot déjà signalé par la grammaire n'est pas signalé une seconde fois.
       if (erreurs.some((g) => g.debut < e.nEnd && g.fin > e.nStart)) continue;
       const suggestions = [...suggestionsOrtho(e.sValue)];
-      const passeSimple = passeSimpleInvente(e.sValue, suggestions, texte.slice(0, e.nStart));
+      const avant = texte.slice(0, e.nStart);
+      const passeSimple = passeSimpleInvente(e.sValue, suggestions, avant);
       if (passeSimple) suggestions.unshift(passeSimple);
+      const abrege = abreviation(e.sValue, avant);
+      if (abrege) suggestions.unshift(...abrege.filter((x) => !suggestions.includes(x)));
       erreurs.push({
         debut: e.nStart,
         fin: e.nEnd,
         type: "ortho",
         regle: "ortho",
         message: `Mot inconnu du dictionnaire : « ${e.sValue} ».`,
-        suggestions: suggestions.slice(0, MAX_SUGGESTIONS),
-        // Gardée en tête quand l'interface retrie les suggestions par ressemblance.
-        prioritaire: passeSimple || undefined,
+        // L'interface les trie (lettres, fréquence, contexte) et garde les premières.
+        suggestions,
+        // Gardée en tête après le tri.
+        prioritaire: abrege?.[0] || passeSimple || undefined,
+        favorables: favorables(avant, suggestions),
         lien: "",
       });
     }
@@ -241,6 +246,7 @@ var VirguleGrammalecte = (function () {
       // l'interface les retrie par distance. Jusqu'à 4 places leur sont réservées.
       const frappe = fautesDeFrappe(mot).filter((p) => !suggestions.includes(p)).slice(0, 4);
       if (frappe.length) suggestions.splice(MAX_SUGGESTIONS - frappe.length, Infinity, ...frappe);
+      suggestions.push(...variantes(mot).filter((p) => !suggestions.includes(p)));
       return suggestions;
     });
   }
@@ -319,6 +325,28 @@ var VirguleGrammalecte = (function () {
 
     for (let i = 0; i < J.length; i++) {
       const t = b(i);
+      // Lettres seules des messages : « c trop bien », « g faim », « on c pas vu », « je c pas ».
+      if ((t === "c" || t === "g" || t === "t") && !/^['’.)]/.test(texte.slice(J[i].fin))) {
+        const suite = b(i + 1);
+        // En pleine phrase, une majuscule est un symbole (« …, C un coefficient »).
+        const minuscule = /^\p{Ll}$/u.test(J[i].t);
+        const tete = i === 0 || FIN_PHRASE.test(b(i - 1)) || (minuscule && /^(?:,|que|qu'|car|mais|et|quand|si|pcq|psk|parce)$/.test(b(i - 1)));
+        let forme = null;
+        if (t === "c" && /^(?:on|il|elle)$/.test(b(i - 1))) {
+          let k = i + 1;
+          while (k - i <= 2 && (ENTRE_AVOIR_ET_PARTICIPE.test(b(k)) || ADVERBES.has(b(k)))) k++;
+          if (participeSur(k) || /^(?:vu|dit|fait|mis)$/.test(b(k))) forme = "s'est";
+        } else if (t === "c" && /^(?:je|tu)$/.test(b(i - 1)) && /^(?:pas|plus|même|rien|que|qu'|bien|tout)$/.test(suite)) forme = "sais";
+        else if (tete && /^\p{Ll}/u.test(J[i + 1]?.t ?? "")) {
+          if (t === "c" && /^(?:pas|trop|bien|un|une|quoi|qui|mon|ton|ma|ta|super|vraiment|très|tout|cool|bon|nul|chaud|mort|toujours|même|où|ça|ouf|quand|dommage|grave|abusé|juste|moi|toi|lui|elle)$/.test(suite)) forme = "c'est";
+          else if (t === "g" && (/^(?:pas|trop|bien|un|une|faim|soif|froid|chaud|envie|besoin|peur|mal|rien|tout|plus|déjà|même|sommeil|hâte)$/.test(suite) || participeSur(i + 1))) forme = "j'ai";
+          else if (t === "t" && /^(?:où|ou|qui|pas|trop|sûr|sur|là|la|prêt|prête|sérieux|sérieuse|malade|chez|au|en|dispo|libre|un|une)$/.test(suite)) forme = "t'es";
+        }
+        if (forme) {
+          signaler(i, forme, "conf", "virgule_lettre_seule", `Abréviation de message : « ${J[i].t} » se lit « ${forme} ».`, 1 + suite.length);
+          continue;
+        }
+      }
       // « Elle ma dit » → m'a : après un sujet, « ma » n'est pas un possessif.
       if ((t === "ma" || t === "ta") && /^(?:il|elle|on|ça|sa|cela|qui|personne|rien)$/.test(b(i - 1)) && accordsParticipe(J[i + 1]?.t ?? "").size) {
         signaler(i, `${t[0]}'a`, "conf", "virgule_ma_m_a", `Confusion : après « ${J[i - 1].t} », il faut le verbe avoir : « ${t[0]}'a » (elle m'a dit).`, 1 + b(i + 1).length);
@@ -1550,6 +1578,109 @@ var VirguleGrammalecte = (function () {
     for (let i = 0; i <= corps.length; i++) for (const l of LETTRES) essayer(corps.slice(0, i) + l + corps.slice(i));
     for (let i = 0; i < corps.length; i++) essayer(corps.slice(0, i) + corps.slice(i + 1));
     return [...vus].slice(0, 6).map((c) => tete + c);
+  }
+
+  const ACCENTS = { e: "éèê", a: "àâ", i: "îï", o: "ô", u: "ùû", c: "ç" };
+
+  /**
+   * Fautes d'orthographe (et non de frappe) : accents oubliés ou mal choisis (« greve »),
+   * « oe » pour « œ », apostrophe oubliée (« lecole »), finale qui sonne pareil (« vous
+   * aver », « je vait »), consonne doublée à tort avec une autre faute (« bizzard »).
+   */
+  function variantes(mot) {
+    const majuscule = /^\p{Lu}\p{Ll}/u.test(mot);
+    const m = majuscule ? mot[0].toLowerCase() + mot.slice(1) : mot;
+    if (!/^\p{Ll}{3,}$/u.test(m)) return [];
+    const vus = new Set();
+    const essayer = (c) => {
+      if (c !== m && !vus.has(c) && correcteur.isValid(c)) vus.add(c);
+    };
+    if (/oe/.test(m)) essayer(m.replace(/oe/g, "œ"));
+    // Accents : une ou deux lettres changées, à partir du mot sans aucun accent.
+    const nu = m.normalize("NFD").replace(/\p{M}/gu, "");
+    const nus = /oe/.test(nu) ? [nu, nu.replace(/oe/g, "œ")] : [nu];
+    for (const base of nus) {
+      essayer(base);
+      const lettres = [...base];
+      const places = lettres.flatMap((l, i) => [...(ACCENTS[l] ?? "")].map((x) => [i, x]));
+      const mettre = (liste) => liste.reduce((t, [i, x]) => t.with(i, x), lettres).join("");
+      for (const p of places) essayer(mettre([p]));
+      if (places.length <= 16) for (const p of places) for (const q of places) if (p[0] < q[0]) essayer(mettre([p, q]));
+    }
+    // Apostrophe oubliée.
+    const el = /^(jusqu|lorsqu|puisqu|quelqu|qu|[ldjmtsnc])([aeiouyhéèêàâîôœ].+)$/u.exec(m);
+    if (el) {
+      // « lecole » : l'accent manque souvent aussi.
+      const restes = correcteur.isValid(el[2]) ? [el[2]] : variantes(el[2]).filter((r) => !r.includes("'") && r.normalize("NFD").replace(/\p{M}/gu, "") === el[2].normalize("NFD").replace(/\p{M}/gu, ""));
+      // Le dictionnaire ne connaît que le mot sans son apostrophe : on vérifie ce qui la suit.
+      const convient = (d) => {
+        if (el[1] === "l" || el[1] === "d") return NOM.test(d) || ADJ.test(d) || (el[1] === "d" && /infinitif/.test(d));
+        if (el[1] === "j") return conjugue(d) && /1ʳᵉ p\. sg\./.test(d);
+        if (/^[tmsn]$/.test(el[1])) return conjugue(d);
+        return false; // « c' », « qu' », « jusqu' » : déjà proposés par le moteur
+      };
+      for (const r of restes) if (natures(r).some(convient)) vus.add(`${el[1]}'${r}`);
+    }
+    // Finales qui se prononcent pareil.
+    if (/er$/.test(m)) for (const f of ["ez", "é", "és", "ée"]) essayer(m.slice(0, -2) + f);
+    if (/[stdxz]$/.test(m)) for (const f of "stdxz") essayer(m.slice(0, -1) + f);
+    const simple = m.replace(/([bcdfglmnprstz])\1/u, "$1");
+    if (simple !== m) for (const f of ["", "e", "s", "t"]) essayer(simple.replace(/[dstxe]$/u, "") + f);
+    return [...vus].filter((c) => !/è$/.test(c)).slice(0, 12).map((c) => (majuscule ? c[0].toUpperCase() + c.slice(1) : c));
+  }
+
+  const PERSONNES_SUJET = { je: "1ʳᵉ p. sg.", "j'": "1ʳᵉ p. sg.", tu: "2ᵉ p. sg.", il: "3ᵉ p. sg.", elle: "3ᵉ p. sg.", on: "3ᵉ p. sg.", ça: "3ᵉ p. sg.", ils: "3ᵉ p. pl.", elles: "3ᵉ p. pl." };
+  const PRONOMS_COMPLEMENTS = /^(?:ne|n'|me|m'|te|t'|se|s'|le|la|l'|les|lui|leur|y|en|nous|vous)$/;
+
+  /** Suggestions que le mot d'avant réclame : la personne après « je », le nombre après « les ». */
+  function favorables(avant, suggestions) {
+    const J = jetonsDe(avant.slice(-80));
+    let k = J.length - 1;
+    if (k < 0 || !/[\s'’]$/.test(avant)) return undefined;
+    const b = J[k].b;
+    let garder = null;
+    let c = k;
+    while (c > 0 && PRONOMS_COMPLEMENTS.test(J[c].b)) c--;
+    const sujet = PERSONNES_SUJET[J[c].b] ?? (c === k || b === "nous" || b === "vous" ? { nous: "1ʳᵉ p. pl.", vous: "2ᵉ p. pl." }[b] : undefined);
+    if (sujet) garder = (d) => conjugue(d) && d.includes(sujet);
+    else if (/^(?:ai|as|a|avons|avez|ont|avait|avais|avaient|suis|es|est|sommes|êtes|sont|était|étaient|été)$/.test(b)) garder = (d) => /participe passé|adjectif/.test(d);
+    else if (DETERMINANTS[b] || DET_PLURIEL.test(b)) {
+      const gn = DETERMINANTS[b] ?? "p";
+      garder = (d) => (NOM.test(d) || ADJ.test(d)) && (/invariable/.test(d) || (/s/.test(gn) ? !/pluriel/.test(d) : !/singulier/.test(d))) && !(/^m/.test(gn) && /féminin/.test(d)) && !(/^f/.test(gn) && /masculin/.test(d));
+    }
+    if (!garder) return undefined;
+    const bons = suggestions.filter((s) => natures(s).some(garder));
+    return bons.length && bons.length < suggestions.length ? bons : undefined;
+  }
+
+  // Abréviations des messages. Avec le réglage « langage familier », elles sont acceptées
+  // (src/lib/correction/registre.ts) ; sinon, voici ce qu'elles veulent dire.
+  const ABREGES = {
+    slt: "salut", bjr: "bonjour", bsr: "bonsoir", cc: "coucou", dsl: "désolé", stp: "s'il te plaît", svp: "s'il vous plaît",
+    tkt: "ne t'inquiète pas", tqt: "ne t'inquiète pas", tjrs: "toujours", tjr: "toujours", tjs: "toujours", tjours: "toujours",
+    bcp: "beaucoup", bcq: "beaucoup", mtn: "maintenant", mnt: "maintenant", auj: "aujourd'hui", ajd: "aujourd'hui", dem: "demain", dmn: "demain",
+    pk: "pourquoi", pq: "pourquoi", prk: "pourquoi", pcq: "parce que", psk: "parce que", pck: "parce que", pcke: "parce que", paske: "parce que",
+    qqn: "quelqu'un", qqch: "quelque chose", qqchose: "quelque chose", qd: "quand", kan: "quand", tt: "tout", tte: "toute", tts: "toutes", ts: "tous",
+    ds: "dans", ac: "avec", avc: "avec", vs: "vous", ns: "nous", pr: "pour", ki: "qui", ke: "que", koi: "quoi", kel: "quel", kelle: "quelle",
+    grv: "grave", vrmt: "vraiment", vmt: "vraiment", jamé: "jamais", sé: "sais", rdv: "rendez-vous", msg: "message", bi1: "bien", rn: "rien",
+    jsp: "je ne sais pas", jspr: "j'espère", jpp: "je n'en peux plus", jtm: "je t'aime", jms: "jamais", dacc: "d'accord", dac: "d'accord",
+    chui: "je suis", chuis: "je suis", chuit: "je suis", ct: "c'était", cété: "c'était", cetait: "c'était", cetai: "c'était", cest: "c'est", sest: "s'est", ct1: "c'était un",
+    ya: "il y a", yavait: "il y avait", yaura: "il y aura", yen: "il y en", keske: "qu'est-ce que", kesk: "qu'est-ce que", eske: "est-ce que", esque: "est-ce que", esk: "est-ce que",
+  };
+  const APRES_J = { te: "je te", me: "je me", le: "je le", la: "je la", les: "je les", ne: "je ne", lui: "je lui", vous: "je vous", se: "je me" };
+
+  /** Ce que veut dire une abréviation de message (« jspr », « jsuis », « tkt »), ou null. */
+  function abreviation(mot) {
+    const m = mot.toLowerCase().replace(/’/g, "'");
+    const casse = (x) => (/^\p{Lu}/u.test(mot) ? x[0].toUpperCase() + x.slice(1) : x);
+    if (Object.hasOwn(ABREGES, m)) return [casse(ABREGES[m])];
+    // « jsuis », « jveux », « j'pourrais » → je suis ; « jarrive » → j'arrive.
+    const j = /^j'?(\p{Ll}{2,})$/u.exec(m);
+    if (!j) return null;
+    const reste = j[1];
+    if (Object.hasOwn(APRES_J, reste)) return [casse(APRES_J[reste])];
+    if (!natures(reste).some((d) => conjugue(d) && /1ʳᵉ p\. sg\./.test(d))) return null;
+    return [casse(/^[aeiouyhéèêàâîôœ]/u.test(reste) ? `j'${reste}` : `je ${reste}`)];
   }
 
   // Terminaisons du passé simple des verbes en -er, avec la personne qu'elles désignent.

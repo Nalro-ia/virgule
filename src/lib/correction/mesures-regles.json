@@ -1170,6 +1170,16 @@
         "alertes": 0
       }
     },
+    "virgule_lettre_seule": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
     "virgule_la_l_as": {
       "corpus": {
         "trouvees": 0,

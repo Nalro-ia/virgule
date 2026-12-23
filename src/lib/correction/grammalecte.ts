@@ -19,6 +19,8 @@ export interface ErreurBrute {
   suggestions: string[];
   /** Suggestion à garder en tête malgré le tri (passé simple reconstitué). */
   prioritaire?: string;
+  /** Suggestions que le mot d'avant réclame (« je » : la 1re personne). */
+  favorables?: string[];
   lien: string;
 }
 
@@ -38,7 +40,7 @@ function harmoniserApostrophes(suggestions: string[], paragraphe: string): strin
 /** Convertit une erreur d'un paragraphe en signalement, décalé à sa place dans le texte. */
 export function versSignalement(e: ErreurBrute, paragraphe: string, decalage: number): Signalement {
   const proposees = harmoniserApostrophes(e.suggestions, paragraphe);
-  let suggestions = e.type === "ortho" ? trierSuggestions(paragraphe.slice(e.debut, e.fin), proposees) : proposees;
+  let suggestions = e.type === "ortho" ? trierSuggestions(paragraphe.slice(e.debut, e.fin), proposees, e.favorables && harmoniserApostrophes(e.favorables, paragraphe)) : proposees;
   if (e.prioritaire) suggestions = [e.prioritaire, ...suggestions.filter((x) => x !== e.prioritaire)];
   return {
     debut: e.debut + decalage,

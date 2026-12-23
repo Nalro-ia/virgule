@@ -252,6 +252,8 @@ après. Virgule + modèle, trouvées / bien corrigées :
 | Règles tirées du premier corpus | 83 % / 77 % | 82 % / 76 % | 40 / 300 |
 | Seuils du modèle et règles générales | 88 % / 83 % | 86 % / 81 % | 40 / 300 |
 | … avec « langage familier » | 87 % / 82 % | 85 % / 80 % | 20 / 300 |
+| Tri des suggestions et écriture des messages | 88 % / 85 % | 86 % / 82 % | 41 / 300 |
+| … avec « langage familier » | 87 % / 83 % | 85 % / 81 % | 20 / 300 |
 
 Moitié aveugle du premier corpus : 81 % / 73 % → 87 % / 79 %. Leçon : une règle écrite d'après une
 phrase se transfère peu ; un réglage du modèle ou un défaut de logique corrigé, beaucoup. Exemple :
@@ -259,6 +261,19 @@ phrase se transfère peu ; un réglage du modèle ou un défaut de logique corri
 corrigé, WiCoPaCo gagne 16 vraies corrections et Wikipédia aucune alerte.
 Piste abandonnée : accorder l'adjectif après « de » + nom pluriel (« de trucs important ») : 46 fausses
 alertes sur Wikipédia (« une boucle de cheveux enlevée »), invisibles dans les petits corpus.
+
+**Tri des suggestions** (`suggestions.ts`). Note d'une suggestion = distance entre les lettres, moins
+0,08 × niveau de fréquence, moins 0,5 si le mot d'avant la réclame (`favorables`, calculé par
+`static/analyse-grammalecte.js`). Réglé sur 832 vraies fautes de WiCoPaCo, vérifié sur 834 autres
+jamais lues : bonne correction en première place 79 → 87 %, dans les trois premières 92 → 94 %.
+Les fréquences (`frequences.json`, 20 780 mots, CC BY-SA 4.0) se régénèrent ainsi :
+
+```bash
+python -I outils/frequences.py lexique.tsv src/lib/correction/frequences.json
+```
+
+Piste écartée : faire départager les suggestions par CamemBERT : 87,4 → 88,6 % seulement à l'aveugle,
+avec 30 bons choix cassés pour 40 gagnés, et environ 40 ms par mot.
 
 **Vitesse.** Chaque ajout se mesure aussi en temps, sur le même PC, avant et après (moteur et
 règles, sans modèle ni LanguageTool). 23 décembre 2026 : texte court jamais vu 4,4 → 3,8 ms ;

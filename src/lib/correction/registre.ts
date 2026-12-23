@@ -119,6 +119,8 @@ const REGLES_PRESENTATION = /^(?:g0__virg_virgules_manquantes__|lt_(?:VIRG_NON_T
 /** Faux signalement pour ce registre ? */
 export function horsRegistre(s: Signalement, texte: string, { familier = false, typographieStricte = false }: Registre): boolean {
   if (s.regle === "ortho") return motCourant(texte.slice(s.debut, s.fin), familier);
+  // « c trop bien », « g faim » : abréviations, comme « tkt ». (« on c pas vu » reste une faute.)
+  if (familier && s.regle === "virgule_lettre_seule" && /^(?:c['’]est|j['’]ai|t['’]es)$/iu.test(s.suggestions[0] ?? "")) return true;
   if (!typographieStricte && REGLES_PRESENTATION.test(s.regle)) return true;
   return familier && REGLES_FAMILIERES.test(s.regle);
 }
