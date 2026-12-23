@@ -9,6 +9,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.7.0] — 2026-12-23
+
 ### Ajouté
 - Verbes vérifiés par le modèle de langue (même option, sans nouveau téléchargement) :
   singulier ou pluriel (« les ouvriers, venus de loin, **travaille** ») et formes que l'on
@@ -40,6 +42,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   jours », « 10 minute », « beaucoup de chose », « un peu stressant, mai ça va », « Léa ma prêté »,
   « on ce rejoint », « quant tu veux », « S'est l'heure », « Ces vraiment gentil », « Mais voisins »,
   « Tas vu », « à l'heur », « Suit à votre lettre », « déjà près, on y va ».
+- Quand « Ces vraiment gentil » devient « C'est », Virgule ne propose plus en même temps
+  « gentils ».
 - Accords : « une voiture blanche et cher », « tout la maison », « les voisines se sont trompé », « mes
   camions, je les ai vendue », « les voitures qui sont réparé », « du camion vendue hier », « le voisin a
   réparer le portail ».
@@ -547,7 +551,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.6.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/Nalro-IA/virgule/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Nalro-IA/virgule/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/Nalro-IA/virgule/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Nalro-IA/virgule/compare/v1.3.1...v1.4.0

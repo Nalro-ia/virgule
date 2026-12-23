@@ -24,9 +24,10 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.6.0**, 23 décembre 2026 : bien plus de fautes d'**accord**
-> trouvées, la **négation** (« je sais pas ») et le **subjonctif**, des accords vérifiés
-> par le **modèle de langue** (option) et moins de fausses alertes. Voir le
+> **État : version 1.7.0**, 23 décembre 2026 : les **fautes de tous les jours** et
+> l'**écriture des messages** (« jspr », « sa fait », « elle ma dit »), un réglage
+> **« Langage familier »**, de meilleures suggestions et les verbes vérifiés par le
+> **modèle de langue** (option). Voir le
 > [journal des modifications](CHANGELOG.md) et la [feuille de route](docs/FEUILLE-DE-ROUTE.md)
 > pour la suite.
 >
@@ -135,10 +136,10 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/progression-sombre.svg">
-<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.6 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 43 % sur 1 500 mots mal employés dans Wikipédia">
+<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.7 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 46 % sur 1 500 mots mal employés dans Wikipédia">
 </picture>
 
-**En bref, pour la version 1.6.0 :**
+**En bref, pour la version 1.7.0 :**
 
 - **99,6 %** des mots mal tapés sont trouvés, et la bonne correction est parmi les trois
   premières 9 fois sur 10.
@@ -155,13 +156,28 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 | | Mots mal tapés (1 500) | Mots mal employés (1 500) | Ensemble |
 |---|---|---|---|
 | Virgule 0.2 (moteur Grammalecte seul) | 99,6 % | 36 % | 68 % |
-| Virgule 1.6.0 | 99,6 % | 38 % | 69 % |
-| **Virgule 1.6.0 + modèle de langue** | **99,6 %** | **43 %** | **71 %** |
-| Prochaine version + modèle de langue | 99,6 % | 45 % | 72 % |
+| Virgule 1.6.0 + modèle de langue | 99,6 % | 43 % | 71 % |
+| Virgule 1.7.0 | 99,6 % | 39 % | 69 % |
+| **Virgule 1.7.0 + modèle de langue** | **99,6 %** | **46 %** | **73 %** |
 
 « Mal employé » : le mot existe, mais pas à sa place (« une ville situé »). Une partie de ces
 corrections sont des retouches de style (« fut » → « est ») et non des fautes : aucun
 correcteur ne peut y atteindre 100 %.
+
+### Sur les messages de tous les jours
+
+1 106 fautes dans des SMS, courriels, avis et devoirs écrits par six IA à notre demande
+([consigne](docs/CORPUS-LANGAGE-COURANT.md)). La moitié n'est jamais lue pour écrire les
+règles : c'est elle qui est donnée ici, avec le modèle de langue et le réglage
+« Langage familier ».
+
+| Moitié jamais lue | Fautes trouvées | Bien corrigées |
+|---|---|---|
+| Premier corpus (190 fautes) | 88 % | 82 % |
+| Second corpus (373 fautes) | 87 % | 84 % |
+
+Il reste des textes justes signalés à tort dans ce langage : 6 sur 155 dans la moitié
+jamais lue du second corpus.
 
 ### Sur les pièges du français
 
