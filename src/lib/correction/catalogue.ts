@@ -9,13 +9,13 @@
 // deux sources statistiques (mémoire des n-grammes, modèle de langue) y figurent.
 
 import type { Famille } from "./signalement.ts";
-import { REGLES_VIRGULE } from "./regles-virgule.ts";
+import { TOUTES_REGLES } from "./regles-virgule.ts";
 import MESURES from "./mesures-regles.json" with { type: "json" };
 
 export type Moteur = "regles" | "phrase" | "style" | "statistique" | "modele";
 
 export const MOTEURS: Record<Moteur, { nom: string; fichier: string }> = {
-  regles: { nom: "Règles à motif", fichier: "src/lib/correction/regles-virgule.ts" },
+  regles: { nom: "Règles à motif", fichier: "src/lib/correction/regles-virgule.ts et tournures.ts" },
   phrase: { nom: "Analyse de la phrase (verbe, sujet)", fichier: "static/analyse-grammalecte.js" },
   style: { nom: "Style", fichier: "src/lib/correction/style.ts" },
   statistique: { nom: "Mémoire statistique (option)", fichier: "src/lib/correction/ngrammes.ts" },
@@ -811,7 +811,7 @@ const AUTRES: EntreeCatalogue[] = [
 ];
 
 export const CATALOGUE: EntreeCatalogue[] = [
-  ...REGLES_VIRGULE.map((r): EntreeCatalogue => ({ id: r.id, titre: r.titre, famille: r.famille, moteur: "regles", fiche: r.fiche, exemples: r.exemples })),
+  ...TOUTES_REGLES.map((r): EntreeCatalogue => ({ id: r.id, titre: r.titre, famille: r.famille, moteur: "regles", fiche: r.fiche, exemples: r.exemples })),
   ...REGLES_PHRASE,
   ...AUTRES,
 ];

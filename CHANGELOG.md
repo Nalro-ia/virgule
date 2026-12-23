@@ -9,11 +9,21 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+- Tournures fautives : « l'outil que j'ai besoin » (dont), « c'est de cela dont je parle » (que),
+  « la raison pour laquelle que », « je sais pas c'est quoi », « remédier ce problème »,
+  « ressembler son père », « je lui ai aidé », « convenu à un prix », « plus grand comme moi ».
+- Mots pris l'un pour l'autre : infraction et effraction, différent et différend, recouvert et
+  recouvré, fatiguant et fatigant, « en négligent », balade et ballade, repère et repaire…
+- Expressions : « pas le tant », « coup de point », « à sa fin », « d'or et déjà », « hors paire »,
+  « rien avoir avec », « de mauvaise augure », « au dépend de », « une fois pour toute »…
+
 ### Corrigé
 - « Corriger l'évident » abîmait certaines phrases. Il attend maintenant l'avis de toutes les
   sources avant chaque passage et ne touche plus à un mot sur lequel elles ont hésité.
   Quand plusieurs corrections existent, il applique la première seulement si deux sources sont
   d'accord, et uniquement en grammaire et en conjugaison.
+- « Une bonne fois », « ma fois préférée » : « foi » n'est plus appliqué d'office.
 - « Lucas a bien récupérer » ne devient plus « Lucas à bien récupéré ».
 - Corrections fausses : « elle c'est trompée » (s'est trompée), « elles c'est perdues » (se sont),
   « je vous serez reconnaissant » (serais ou serai, au choix), « tu es faim » (as), « il ni a plus »

@@ -63,3 +63,10 @@ test("« une chose a bien vérifier » : dans le doute, aucune des deux correcti
   const e = lire("Il reste une chose a bien vérifier.");
   assert.deepEqual(e.map((x: { prudent?: boolean }) => x.prudent), [true, true]);
 });
+
+test("« une bonne fois », « ma fois préférée » : « foi » reste une simple proposition", () => {
+  const prudent = (t: string) => lire(t).find((x: { suggestions: string[] }) => x.suggestions[0] === "foi")?.prudent ?? false;
+  assert.equal(prudent("Il faut avoir une bonne fois le courage de partir."), true);
+  assert.equal(prudent("Ma fois préférée, c'était l'été dernier."), true);
+  assert.equal(prudent("Il est de mauvaise fois."), false);
+});

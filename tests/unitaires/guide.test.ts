@@ -42,8 +42,8 @@ test("chaque règle courante trouve la bonne fiche", () => {
 });
 
 test("chaque règle Virgule a sa fiche", async () => {
-  const { REGLES_VIRGULE } = await import("../../src/lib/correction/regles-virgule.ts");
-  for (const r of REGLES_VIRGULE) assert.ok(explication({ regle: r.id }, "x"), r.id);
+  const { TOUTES_REGLES } = await import("../../src/lib/correction/regles-virgule.ts");
+  for (const r of TOUTES_REGLES) assert.ok(explication({ regle: r.id }, "x"), r.id);
   assert.equal(explication({ regle: "virgule_repetition" }, "jardin")?.id, "repetition");
 });
 

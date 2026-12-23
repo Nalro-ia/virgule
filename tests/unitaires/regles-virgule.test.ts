@@ -5,11 +5,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { REGLES_VIRGULE, analyserReglesVirgule } from "../../src/lib/correction/regles-virgule.ts";
+import { TOUTES_REGLES, analyserReglesVirgule } from "../../src/lib/correction/regles-virgule.ts";
 
 const corpus = JSON.parse(readFileSync(new URL("../corpus/reference.json", import.meta.url), "utf8"));
 
-for (const r of REGLES_VIRGULE) {
+for (const r of TOUTES_REGLES) {
   test(`règle ${r.id}`, () => {
     for (const p of r.exemples.fautes) {
       const s = analyserReglesVirgule(p).filter((x) => x.regle === r.id);

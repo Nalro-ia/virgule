@@ -280,6 +280,11 @@ var VirguleGrammalecte = (function () {
     }
     // « Mon fisse » : un verbe à la place du nom, plusieurs noms possibles. La correction devinée n'est pas sûre.
     for (const g of liste) if (/^g2__conf_déterminant_.*_verbe/.test(g.regle)) g.prudent = true;
+    // « une bonne fois », « ma fois préférée » : « foi » n'est sûr qu'après « de bonne / mauvaise » ou dans « ma foi, oui ».
+    for (const g of liste) {
+      if (!/conf_foi_fois_foie/.test(g.regle) || texte.slice(g.debut, g.fin) !== "fois") continue;
+      if (!/(?:de (?:bonne|mauvaise)|digne de) $/i.test(texte.slice(0, g.debut)) && !/^(?:,| (?:oui|non|vrai|bien|très|assez|plutôt)(?!\p{L}))/u.test(texte.slice(g.fin))) g.prudent = true;
+    }
     // « je serez » : « serai » ou « serais », les autres sources n'y voient qu'une des deux formes.
     for (const g of liste) {
       if (!/conj_je/.test(g.regle) || !/rez$/.test(texte.slice(g.debut, g.fin)) || g.suggestions.length !== 2) continue;
