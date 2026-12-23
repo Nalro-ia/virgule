@@ -122,7 +122,11 @@ function memeCorrection(a: Signalement, b: Signalement, texte: string): boolean 
  */
 export function fusionner(listes: Signalement[][], texte?: string, registre: Registre = {}): Signalement[] {
   const garder = (s: Signalement) => texte === undefined || !horsRegistre(s, texte, registre);
-  const tous = listes.flatMap((liste, rangSource) => liste.filter(garder).map((s) => ({ s, rangSource })));
+  // « Ces pas normal » → « C'est » : l'accord au pluriel réclamé par une autre source (« normaux ») n'a plus lieu d'être.
+  const cest = texte === undefined ? [] : listes.flat().filter((s) => /^virgule_ses_(?:cest(?:_2)?|sest)$/.test(s.regle));
+  const perime = (s: Signalement) =>
+    /^lt_AGREEMENT/.test(s.regle) && cest.some((c) => s.debut > c.fin && /^(?:\s+\p{L}+){0,3}\s+$/u.test(texte!.slice(c.fin, s.debut)));
+  const tous = listes.flatMap((liste, rangSource) => liste.filter((s) => garder(s) && !perime(s)).map((s) => ({ s, rangSource })));
   tous.sort((a, b) => a.s.debut - b.s.debut || a.s.fin - b.s.fin);
 
   // Groupes (signalements triés par position) : un signalement rejoint le groupe ouvert s'il a le même passage qu'un membre,

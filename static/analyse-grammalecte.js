@@ -204,9 +204,14 @@ var VirguleGrammalecte = (function () {
     for (const e of accordsAttribut(texte)) if (!erreurs.some((g) => g.debut < e.fin && g.fin > e.debut)) erreurs.push(e);
     // Accords dans le groupe du nom : « les participant », « une ville situé ».
     // (« ses dommage » → « c'est dommage » : pas de pluriel à corriger en plus.)
-    const sansNom = erreurs.filter((g) => g.regle === "virgule_ses_cest" || g.regle === "virgule_ses_sest");
+    const sansNom = erreurs.filter((g) => /^virgule_ses_(?:cest(?:_2)?|sest)$/.test(g.regle));
+    // « Ces vraiment gentil » → « C'est » : « gentil » n'a plus à passer au pluriel.
+    for (const x of sansNom) {
+      const g = erreurs.find((y) => y.debut > x.fin && /^g3__gn_(?:ces_aux|det_epi)_plur/.test(y.regle));
+      if (g && /^(?:\s+\p{L}+){0,3}\s+$/u.test(texte.slice(x.fin, g.debut))) erreurs.splice(erreurs.indexOf(g), 1);
+    }
     for (const e of accordsGroupe(texte)) {
-      if (erreurs.some((g) => g.debut < e.fin && g.fin > e.debut) || sansNom.some((g) => /^\s+$/.test(texte.slice(g.fin, e.debut)))) continue;
+      if (erreurs.some((g) => g.debut < e.fin && g.fin > e.debut) || sansNom.some((g) => /^(?:\s+\p{L}+){0,3}\s+$/u.test(texte.slice(g.fin, e.debut)))) continue;
       erreurs.push(e);
     }
     return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
@@ -1451,7 +1456,7 @@ var VirguleGrammalecte = (function () {
           let k = i + 1;
           while (ENTRE_AVOIR_ET_PARTICIPE.test(b(k)) || /^vite$/.test(b(k))) k++;
           if (participe(k)) signaler(i, "s'est", "conf", "virgule_ses_cest_2", "« s'est » : le verbe se conjugue avec « être » (elle s'est rendu compte).");
-        } else if (ouvre && seul && !(nomSans(i + 1) && !/^dommage$/.test(s) && !nat(i + 1).some((d) => /adjectif/.test(d))) && !(nat(i + 1).some((d) => NOM.test(d)) && nat(i + 2).some((d) => ADJ.test(d) && !/adverbe/.test(d)) && !/^(?:bon|pas|bien|cool|noté)$/.test(s))) signaler(i, "c'est", "conf", "virgule_ses_cest_2", "« c'est » = « cela est » (c'est important).");
+        } else if (ouvre && seul && !(nomSans(i + 1) && !/^dommage$/.test(s) && !nat(i + 1).some((d) => /adjectif/.test(d))) && !(nat(i + 1).some((d) => NOM.test(d)) && nat(i + 2).some((d) => ADJ.test(d) && !/adverbe/.test(d)) && !/^(?:bon|pas|bien|cool|noté)$/.test(s)) && !(nat(i + 1).some((d) => ADJ.test(d)) && nat(i + 2).length && nat(i + 2).every((d) => /^nom/.test(d)) && !/^(?:bon|mauvais|pas|bien|cool|noté|vraiment|dommage)$/.test(s))) signaler(i, "c'est", "conf", "virgule_ses_cest_2", "« c'est » = « cela est » (c'est important).");
       }
 
       // « facile à préparé », « je vais tout recopié », « commencer à préparez ».

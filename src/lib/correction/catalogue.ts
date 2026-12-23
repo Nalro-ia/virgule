@@ -534,7 +534,7 @@ REGLES_PHRASE.push(
     fiche: "ces-ses-cest",
     exemples: {
       fautes: ["Ces vraiment trop gentil.", "Franchement, ses n'importe quoi.", "Elle ces vite rendu compte du problème."],
-      justes: ["Ces très bons amis sont partis.", "Il aime ses enfants, ses trois petits chats et ses amis."],
+      justes: ["Ces très bons amis sont partis.", "Il aime ses enfants, ses trois petits chats et ses amis.", "Ces gentils garçons sont là."],
     },
   },
   {

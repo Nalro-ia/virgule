@@ -225,3 +225,12 @@ test("la fusion garde en tête une suggestion prioritaire", () => {
   );
   assert.equal(s.suggestions[0], "répondit");
 });
+
+test("« ces » devenu « c'est » : le pluriel réclamé ensuite par LanguageTool disparaît", () => {
+  const texte = "Ces pas normal du tout. Ces enfant normal.";
+  const cest = sig(0, 3, { famille: "grammaire", regle: "virgule_ses_cest_2", suggestions: ["C'est"] });
+  const accord = (debut: number) =>
+    sig(debut, debut + 6, { famille: "grammaire", regle: "lt_AGREEMENT_POSTPONED_ADJ", suggestions: ["normaux"], sources: ["languagetool"] });
+  const r = fusionner([[cest], [accord(8), accord(35)]], texte);
+  assert.deepEqual(r.map((s) => s.debut), [0, 35]);
+});
