@@ -214,7 +214,79 @@ var VirguleGrammalecte = (function () {
       if (erreurs.some((g) => g.debut < e.fin && g.fin > e.debut) || sansNom.some((g) => /^(?:\s+\p{L}+){0,3}\s+$/u.test(texte.slice(g.fin, e.debut)))) continue;
       erreurs.push(e);
     }
-    return erreurs.sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+    return sansPieges(texte, erreurs).sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+  }
+
+  /**
+   * Alertes justes dans l'idée, mais dont la correction abîmerait la phrase : « elle c'est
+   * trompée » (le participe est juste, c'est « c'est » qui est faux), « ni lui ni elle ne sera
+   * élu », « de le conservé » (le verbe est à l'infinitif), « rez de chaussé »…
+   */
+  function sansPieges(texte, erreurs) {
+    let liste = erreurs;
+    const remplacer = (debut, fin, forme, type, regle, message, portee = fin, depart = debut) => {
+      liste = liste.filter((g) => g.debut >= portee || g.fin <= depart);
+      liste.push({ debut, fin, type, regle, message, suggestions: [].concat(forme), lien: "" });
+    };
+    liste = liste.filter((g) => {
+      const avant = texte.slice(0, g.debut);
+      // Le participe s'accorde avec le sujet, pas avec « c' ».
+      if (/^gv1__ppas_3sg_mas_verbe_état/.test(g.regle)) {
+        const m = /(\p{L}+) c['’](?:est|était) (?:\p{L}+ )?$/iu.exec(avant);
+        if (m && (/^elles?$/i.test(m[1]) || PRONOMINAL_ACCORDE.test(texte.slice(g.debut, g.fin)) || /^(?:pass|déroul)ée?s?$/.test(texte.slice(g.debut, g.fin)))) return false;
+      }
+      // « Ni lui ni elle ne sera élu », « lui ou elle sera choisi ».
+      if (/^gv1__ppas_3sg_fem_verbe_état/.test(g.regle) && /(?:^|[^\p{L}])(?:ni|ou|et) elle (?:ne |n['’])?\p{L}+ (?:\p{L}+ )?$/iu.test(avant)) return false;
+      return true;
+    });
+    for (const m of texte.matchAll(/(?<![\p{L}])(ils|elles|elle|il|on) (c['’])(est|était) ((?:pas |bien |mal |encore |déjà |vraiment |trop )?)(\p{Ll}+)/giu)) {
+      if (!PRONOMINAL_ACCORDE.test(m[5]) && !/^(?:pass|déroul)ée?s?$/.test(m[5])) continue;
+      const debut = m.index + m[1].length + 1;
+      const finEtre = debut + m[2].length + m[3].length;
+      const pluriel = /s$/i.test(m[1]);
+      const debutParticipe = m.index + m[0].length - m[5].length;
+      if (pluriel) {
+        const forme = `se ${m[3] === "est" ? "sont" : "étaient"}`;
+        const accorde = /s$/.test(m[5]) && (/^elles$/i.test(m[1]) === /es$/.test(m[5]));
+        remplacer(debut, finEtre, forme, "conf", "virgule_se_sont", `Confusion : avec « ${m[1]} », on écrit « ${forme} » (elles se sont trompées).`, accorde ? m.index + m[0].length : debutParticipe, m.index);
+      } else if (!liste.some((g) => g.debut < debut + m[2].length && g.fin > debut)) {
+        remplacer(debut, debut + m[2].length, m[2].replace("c", "s").replace("C", "S"), "conf", "virgule_se_sont", "Confusion : avec un verbe comme « se tromper », on écrit « s'est » (elle s'est trompée).");
+      }
+    }
+    // « Merci de le conservé » → conserver ; « de le blessé » reste « du blessé ».
+    for (const g of liste.filter((x) => /^g2__conf_de_vconj/.test(x.regle) && /^de l(?:e|es|a|eur)$/i.test(texte.slice(x.debut, x.fin)))) {
+      const m = /^ (\p{Ll}+é)(e?s?)(?![\p{L}])/u.exec(texte.slice(g.fin));
+      const infinitif = m && m[1].slice(0, -1) + "er";
+      if (!m || !natures(infinitif).some((d) => /infinitif/.test(d)) || natures(m[1] + m[2]).some((d) => NOM.test(d))) continue;
+      const debut = g.fin + 1;
+      remplacer(debut, debut + m[1].length + m[2].length, infinitif, "infi", "virgule_de_le_infinitif", `Infinitif : après « ${texte.slice(g.debut, g.fin)} », le verbe est à l'infinitif (« ${infinitif} »).`, debut + m[0].length - 1, g.debut);
+    }
+    for (const m of texte.matchAll(/(?<![\p{L}])(rez)[- ]de[- ]chauss(?:ée?|er|ez)s?(?![\p{L}])/giu)) {
+      if (/^rez-de-chaussée$/i.test(m[0])) continue;
+      remplacer(m.index, m.index + m[0].length, `${m[1]}-de-chaussée`, "ortho", "virgule_rez_de_chaussee", "On écrit « rez-de-chaussée », avec deux traits d'union.");
+    }
+    // « Lucas a bien récupérer » : « à bien récupérer » ou « a bien récupéré », jamais les deux à la fois.
+    for (const g of liste.filter((x) => texte.slice(x.debut, x.fin) === "a" && x.suggestions[0] === "à")) {
+      const verbe = liste.find((x) => x.debut > g.fin && /ppas_avoir/.test(x.regle) && /er$/.test(texte.slice(x.debut, x.fin)) && /^ (?:\p{L}+ ){0,2}$/u.test(texte.slice(g.fin, x.debut)));
+      if (!verbe) continue;
+      if (/conf_à_a_après_verbes/.test(g.regle)) {
+        liste = liste.filter((x) => x !== verbe); // « il commence à bien manger »
+        continue;
+      }
+      const proposition = texte.slice(0, g.debut).split(/[.!?;:,]|(?<![\p{L}])(?:que |qu['’]|si |quand |et |mais |car )/iu).pop();
+      const dejaUnVerbe = (proposition.match(/\p{L}+/gu) || []).some((m) => natures(m).some(conjugue) && !natures(m).some((d) => /grammatical/.test(d)));
+      if (dejaUnVerbe) g.prudent = verbe.prudent = true; // « il reste une chose à bien vérifier »
+      else liste = liste.filter((x) => x !== g);
+    }
+    // « Mon fisse » : un verbe à la place du nom, plusieurs noms possibles. La correction devinée n'est pas sûre.
+    for (const g of liste) if (/^g2__conf_déterminant_.*_verbe/.test(g.regle)) g.prudent = true;
+    // « je serez » : « serai » ou « serais », les autres sources n'y voient qu'une des deux formes.
+    for (const g of liste) {
+      if (!/conj_je/.test(g.regle) || !/rez$/.test(texte.slice(g.debut, g.fin)) || g.suggestions.length !== 2) continue;
+      g.prudent = true;
+      g.prioritaire = g.suggestions[0];
+    }
+    return liste;
   }
 
   // ── Accord du participe avec le sujet du verbe être ─────────────────────────
@@ -255,6 +327,7 @@ var VirguleGrammalecte = (function () {
   }
   const NATURES = new Map();
   const SUGGESTIONS = new Map();
+  const LONGUEUR_MAX_SUGGESTIONS = 30;
 
   /** Lectures d'un mot dans le dictionnaire (tableau partagé : ne pas le modifier). */
   function natures(mot) {
@@ -263,6 +336,8 @@ var VirguleGrammalecte = (function () {
 
   /** Suggestions pour un mot inconnu : la partie la plus lente de l'analyse. */
   function suggestionsOrtho(mot) {
+    // Aucun mot français n'est si long : chercher des voisins bloquerait l'analyse 3 secondes.
+    if (mot.length > LONGUEUR_MAX_SUGGESTIONS) return [];
     return memoriser(SUGGESTIONS, mot, () => {
       const suggestions = [];
       for (const lot of correcteur.suggest(mot, MAX_SUGGESTIONS)) {
@@ -311,6 +386,35 @@ var VirguleGrammalecte = (function () {
   /** Améliore ou réordonne les suggestions de Grammalecte quand la phrase dit laquelle est la bonne. */
   function mieuxSuggerer(texte, debut, fin, regle, suggestions) {
     const mot = texte.slice(debut, fin);
+    const avantMot = texte.slice(0, debut);
+    // « je vous serez reconnaissant » : « serai » et « serais » s'entendent pareil, à l'utilisateur de choisir.
+    if (/conj_je/.test(regle) && /rez$/.test(mot) && suggestions.length) {
+      const deux = [mot.slice(0, -2) + "ai", mot.slice(0, -2) + "ais"].filter((x) => correcteur.isValid(x));
+      if (/^ (?:très |vraiment |infiniment )?(?:reconnaissante?|gré|obligée?)(?![\p{L}])/u.test(texte.slice(fin))) deux.reverse();
+      if (deux.length === 2) return deux;
+    }
+    // « tu es faim » → « as » : la personne du sujet choisit la forme d'« avoir ».
+    if (/conf_ait_est_faim/.test(regle)) {
+      const sujet = /(?:^|[^\p{L}])(je|j['’]|tu|il|elle|on|ils|elles) ?(?:n['’]|ne )?$/iu.exec(avantMot)?.[1].toLowerCase();
+      const forme = sujet && (sujet[0] === "j" ? "ai" : sujet === "tu" ? "as" : /^(?:ils|elles)$/.test(sujet) ? "ont" : "a");
+      if (forme && forme !== mot) return [forme];
+    }
+    // « il ni a plus » → « n'y », « il sans moque » → « s'en » : jamais « nie » ni « sent ».
+    if (/conf_(?:il|je|tu|on|ils)_non_verbe/.test(regle)) {
+      const suite = texte.slice(fin);
+      if (/^ni$/i.test(mot) && /^ (?:a|avait|aura|aurait|ait|est|était|va|vais|vas|vont|ont|ai|as|arrive\p{L}*|pense\p{L}*|crois|croit|comprend\p{L}*|connai\p{L}*|vo(?:is|it))(?![\p{L}])/u.test(suite)) return ["n'y"];
+      if (/^sans$/i.test(mot)) {
+        const m = /^ (\p{Ll}+)/u.exec(suite);
+        if (m && natures(m[1]).some(conjugue)) return ["s'en"];
+      }
+    }
+    // « La porte et le volet sont ouverte » : un nom masculin suffit pour accorder au masculin pluriel.
+    if (/ppas_être_accord_plur/.test(regle)) {
+      const m = /(?:^|[^\p{L}])(\p{L}+)(?: | l['’])?(\p{L}+) et (?:(\p{L}+) |l['’])(\p{L}+) \p{L}+ $/u.exec(avantMot);
+      const noms = m ? [genreNombreNom(m[2])?.g, genreNombreNom(m[4])?.g] : [];
+      const forme = noms.includes("m") && accorderParticipe(mot, "mp");
+      if (forme) return [forme];
+    }
     // « elle serai », « ça éviterai » : « serait » se prononce pareil, il passe avant « sera ».
     // « tu devrai » → « devrais », pour la même raison.
     if (/conj_tu/.test(regle) && /rai$/.test(mot) && suggestions.length && correcteur.isValid(mot + "s")) {

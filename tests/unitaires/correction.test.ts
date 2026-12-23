@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 
 import { fusionner, familleDuType, type Signalement } from "../../src/lib/correction/signalement.ts";
 import { distance, trierSuggestions } from "../../src/lib/correction/suggestions.ts";
-import { appliquer, evidentes } from "../../src/lib/correction/corrections.ts";
+import { appliquer, decaler, evidentes, hesitations } from "../../src/lib/correction/corrections.ts";
 import { filtrer, dansDictionnaire, cleOccurrence } from "../../src/lib/correction/filtres.ts";
 import { plagesModifiees } from "../../src/lib/correction/differences.ts";
 import { Historique } from "../../src/lib/correction/historique.ts";
@@ -171,6 +171,40 @@ test("une correction n'est évidente que seule, sûre et isolée", () => {
   assert.deepEqual(evidentes([isolee, choix, voisinA, voisinB]), [isolee]);
 });
 
+test("plusieurs suggestions, mais deux sources d'accord sur la première : applicable d'office", () => {
+  const t = "Il a mit la table.";
+  const g = sig(5, 8, { suggestions: ["mis", "mise"], famille: "conjugaison" });
+  const l = sig(5, 8, { famille: "conjugaison", suggestions: ["mis"], sources: ["languagetool"], regle: "lt_X" });
+  assert.equal(evidentes(fusionner([[g], [l]], t)).length, 1);
+  assert.equal(evidentes(fusionner([[g]], t)).length, 0, "une seule source hésite");
+  const rivale = { ...l, suggestions: ["mis", "mise"] };
+  assert.equal(evidentes(fusionner([[g], [rivale]], t)).length, 0, "deux corrections à égalité");
+  const inconnu = { famille: "orthographe" as const };
+  assert.equal(evidentes(fusionner([[{ ...g, ...inconnu }], [{ ...l, ...inconnu }]], t)).length, 0, "mot inconnu : correction devinée");
+  assert.equal(evidentes(fusionner([[{ ...g, prudent: true }], [l]], t)).length, 0, "correction devinée");
+});
+
+test("un passage où les sources ont hésité garde sa place d'une passe à l'autre", () => {
+  const texte = "ils sons las et chaussé";
+  const sure = sig(4, 8, { suggestions: ["sont"], confiance: "haute" });
+  const choix = sig(16, 23, { suggestions: ["chaussée", "chausser"], confiance: "haute" });
+  const incertaine = sig(9, 12, { suggestions: ["là"], confiance: "moyenne" });
+  assert.deepEqual(hesitations([sure, choix, incertaine]), [{ debut: 16, fin: 23 }, { debut: 9, fin: 12 }]);
+  const corrections = [{ debut: 0, fin: 3, par: "elles" }];
+  const [p] = decaler([{ debut: 16, fin: 23 }], corrections);
+  assert.equal(appliquer(texte, corrections).slice(p.debut, p.fin), "chaussé");
+});
+
+test("un nom propre inconnu ou une correction devinée ne sont jamais corrigés d'office", () => {
+  const e = (t: string, mot: string, type: string, par: string, plus = {}) => {
+    const debut = t.indexOf(mot);
+    return versSignalement({ debut, fin: debut + mot.length, type, regle: type, message: "", suggestions: [par], lien: "", ...plus }, t, 0);
+  };
+  assert.equal(e("J'ai visité Reykjavik en mai.", "Reykjavik", "ortho", "Reykjavík").confiance, "moyenne");
+  assert.equal(e("Hopital fermé.", "Hopital", "ortho", "Hôpital").confiance, "haute");
+  assert.equal(e("Mon fisse dort.", "fisse", "conf", "fait", { prudent: true }).confiance, "moyenne");
+});
+
 test("le dictionnaire personnel accepte la majuscule initiale", () => {
   const dico = new Set(["tauri", "SvelteKit"]);
   assert.ok(dansDictionnaire("tauri", dico));
@@ -233,4 +267,11 @@ test("« ces » devenu « c'est » : le pluriel réclamé ensuite par LanguageTo
     sig(debut, debut + 6, { famille: "grammaire", regle: "lt_AGREEMENT_POSTPONED_ADJ", suggestions: ["normaux"], sources: ["languagetool"] });
   const r = fusionner([[cest], [accord(8), accord(35)]], texte);
   assert.deepEqual(r.map((s) => s.debut), [0, 35]);
+});
+
+test("apostrophe droite ou courbe : une seule et même correction", () => {
+  const a = sig(5, 7, { suggestions: ["s’"], confiance: "haute" });
+  const b = sig(5, 7, { suggestions: ["s'"], sources: ["languagetool"], regle: "lt_CE_SE" });
+  assert.deepEqual(fusionner([[a], [b]], "Elle c’est lavée.")[0].suggestions, ["s’"]);
+  assert.deepEqual(fusionner([[b]], "Elle c'est lavée.")[0].suggestions, ["s'"]);
 });

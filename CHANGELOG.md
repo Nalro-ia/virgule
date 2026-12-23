@@ -9,6 +9,20 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Corrigé
+- « Corriger l'évident » abîmait certaines phrases. Il attend maintenant l'avis de toutes les
+  sources avant chaque passage et ne touche plus à un mot sur lequel elles ont hésité.
+  Quand plusieurs corrections existent, il applique la première seulement si deux sources sont
+  d'accord, et uniquement en grammaire et en conjugaison.
+- « Lucas a bien récupérer » ne devient plus « Lucas à bien récupéré ».
+- Corrections fausses : « elle c'est trompée » (s'est trompée), « elles c'est perdues » (se sont),
+  « je vous serez reconnaissant » (serais ou serai, au choix), « tu es faim » (as), « il ni a plus »
+  (n'y), « il sans moque » (s'en), « de le conservé » (conserver), « rez de chaussé »
+  (rez-de-chaussée), « la porte et le volet sont ouverte » (ouverts), et « ni lui ni elle ne sera
+  élu », qui est juste.
+- « Aucune faute détectée » ne s'affiche plus tant que l'analyse n'est pas finie.
+- Un mot de plus de 30 lettres ne bloque plus l'analyse pendant 3 secondes.
+
 ## [1.7.0] — 2026-12-23
 
 ### Ajouté

@@ -22,6 +22,8 @@ export interface ErreurBrute {
   /** Suggestions que le mot d'avant réclame (« je » : la 1re personne). */
   favorables?: string[];
   lien: string;
+  /** Faute certaine, correction devinée : jamais appliquée d'office. */
+  prudent?: boolean;
 }
 
 export interface ReglagesMoteur {
@@ -41,6 +43,8 @@ function harmoniserApostrophes(suggestions: string[], paragraphe: string): strin
 export function versSignalement(e: ErreurBrute, paragraphe: string, decalage: number): Signalement {
   const proposees = harmoniserApostrophes(e.suggestions, paragraphe);
   let suggestions = e.type === "ortho" ? trierSuggestions(paragraphe.slice(e.debut, e.fin), proposees, e.favorables && harmoniserApostrophes(e.favorables, paragraphe)) : proposees;
+  // « Reykjavik » → « Reykjavík » : en pleine phrase, un nom propre inconnu n'est pas une faute sûre.
+  const nomPropre = e.type === "ortho" && /^\p{Lu}\p{Ll}/u.test(paragraphe.slice(e.debut, e.fin)) && /[\p{L},'’] ?$/u.test(paragraphe.slice(0, e.debut));
   if (e.prioritaire) suggestions = [e.prioritaire, ...suggestions.filter((x) => x !== e.prioritaire)];
   return {
     debut: e.debut + decalage,
@@ -52,8 +56,9 @@ export function versSignalement(e: ErreurBrute, paragraphe: string, decalage: nu
     suggestions,
     lien: e.lien,
     sources: ["grammalecte"],
-    confiance: confiance(1, suggestions.length),
+    confiance: e.prudent || nomPropre ? "moyenne" : confiance(1, suggestions.length),
     ...(e.prioritaire ? { prioritaire: e.prioritaire } : {}),
+    ...(e.prudent ? { prudent: true } : {}),
   };
 }
 

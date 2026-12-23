@@ -17,7 +17,7 @@ Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
 
 Moteurs :
 - **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 102 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 61 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 64 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts et accords-modele.ts`) : 3 règles.
@@ -79,6 +79,7 @@ Moteurs :
 | « quant tu veux », « qu'en j'aurai fini » `virgule_quant_quand` | phrase | Je te tiens au courant quant j'aurai fini. | 2 (2 bien corrigées) | 0 | 0 |
 | « s'est une bonne idée » `virgule_sest_cest` | phrase | S'est l'heure de partir. | 0 | 0 | 0 |
 | « ces bon », « ses n'importe quoi », « elle ces trompée » `virgule_ses_cest_2` | phrase | Ces vraiment trop gentil. | 0 | 0 | 0 |
+| « elles c'est perdues » pour « se sont » `virgule_se_sont` | phrase | Elles c'est perdues en route. | 0 | 0 | 0 |
 | « ses dommage », « ces trop bien » pour « c'est » `virgule_ses_cest` | phrase | Cette appli consomme trop, ses dommage. | 0 | 0 | 0 |
 | « elle ses trompée » pour « s'est » `virgule_ses_sest` | phrase | Elle ses vite rendu compte que le colis était perdu. | 1 (1 bien corrigée) | 0 | 0 |
 
@@ -290,6 +291,7 @@ Moteurs :
 |---|---|---|---|---|---|
 | Infinitif après « été » (a été envoyer) `virgule_ete_infinitif` | regles | Le dossier a été envoyer au client. | 1 (1 bien corrigée) | 0 | 0 |
 | « facile à préparé », « je vais tout recopié » `virgule_infinitif_attendu` | phrase | Vous pouvez commencer à préparé le dossier. | 4 (4 bien corrigées) | 0 | 0 |
+| « de le conservé » pour « conserver » `virgule_de_le_infinitif` | phrase | Merci de le conservé. | 0 | 0 | 0 |
 | Infinitif après « avoir » et un adverbe (a tout ranger) `virgule_avoir_infinitif` | phrase | On a tout ranger dans le garage. | 1 (1 bien corrigée) | 0 | 0 |
 
 ## Participe passé des verbes pronominaux
@@ -379,6 +381,7 @@ Moteurs :
 | Mot rare pris pour un mot courant (encor → encore) `virgule_mots_rares` | regles | Je n'ai pas encor reçu le colis. | 3 (3 bien corrigées) | 0 | 0 |
 | « age » pour « âge » `virgule_age` | regles | Il termina sa carrière à l'age de 43 ans. | 2 (2 bien corrigées) | 0 | 0 |
 | « évidement » pour « évidemment » `virgule_evidemment` | regles | Il joue de l'alto bien évidement. | 2 (2 bien corrigées) | 0 | 0 |
+| « rez de chaussé » `virgule_rez_de_chaussee` | phrase | Il habite au rez de chaussé. | 0 | 0 | 0 |
 
 ## Sources statistiques (fiche selon le mot signalé)
 
@@ -397,4 +400,4 @@ Moteurs :
 Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
 Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
 
-`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_nom_singulier`, `virgule_touts`, `virgule_ma_participe`, `virgule_mes_mais`, `virgule_sest_cest`, `virgule_etre_infinitif`, `virgule_locutions`, `virgule_ses_cest_2`, `virgule_lettre_oubliee`, `virgule_lettre_en_trop`, `virgule_pret_pres_2`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.
+`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_nom_singulier`, `virgule_touts`, `virgule_ma_participe`, `virgule_mes_mais`, `virgule_sest_cest`, `virgule_etre_infinitif`, `virgule_locutions`, `virgule_ses_cest_2`, `virgule_se_sont`, `virgule_de_le_infinitif`, `virgule_rez_de_chaussee`, `virgule_lettre_oubliee`, `virgule_lettre_en_trop`, `virgule_pret_pres_2`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.

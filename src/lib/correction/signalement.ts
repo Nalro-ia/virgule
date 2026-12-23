@@ -31,6 +31,14 @@ export interface Signalement {
    * tête à la fusion, même si les autres sources votent pour une autre.
    */
   prioritaire?: string;
+  /**
+   * Deux sources au moins votent pour la première suggestion, une seule au plus pour chaque
+   * autre. Réservé à la grammaire et à la conjugaison, à nombre de mots égal : devant un mot
+   * inconnu, les sources devinent et se trompent ensemble (« rapel » → « rappe »).
+   */
+  accord?: boolean;
+  /** Faute certaine, correction devinée : jamais appliquée d'office. */
+  prudent?: boolean;
 }
 
 export const FAMILLES: { cle: Famille; libelle: string }[] = [
@@ -97,6 +105,12 @@ function memeCorrection(a: Signalement, b: Signalement, texte: string): boolean 
   return ra.length > 0 && rb.length > 0 && (rb.includes(ra[0]) || ra.includes(rb[0]));
 }
 
+/** « elle c’est » : « s' » et « s’ » sont la même correction, écrite avec l'apostrophe du texte. */
+function memeApostrophe(s: Signalement, texte?: string): Signalement {
+  if (texte === undefined || !texte.includes("’") || texte.slice(s.debut, s.fin).includes("'") || !s.suggestions.some((x) => x.includes("'"))) return s;
+  return { ...s, suggestions: [...new Set(s.suggestions.map((x) => x.replaceAll("'", "’")))] };
+}
+
 /**
  * Rassemble les signalements de plusieurs sources.
  *
@@ -126,7 +140,7 @@ export function fusionner(listes: Signalement[][], texte?: string, registre: Reg
   const cest = texte === undefined ? [] : listes.flat().filter((s) => /^virgule_ses_(?:cest(?:_2)?|sest)$/.test(s.regle));
   const perime = (s: Signalement) =>
     /^lt_AGREEMENT/.test(s.regle) && cest.some((c) => s.debut > c.fin && /^(?:\s+\p{L}+){0,3}\s+$/u.test(texte!.slice(c.fin, s.debut)));
-  const tous = listes.flatMap((liste, rangSource) => liste.filter((s) => garder(s) && !perime(s)).map((s) => ({ s, rangSource })));
+  const tous = listes.flatMap((liste, rangSource) => liste.filter((s) => garder(s) && !perime(s)).map((s) => ({ s: memeApostrophe(s, texte), rangSource })));
   tous.sort((a, b) => a.s.debut - b.s.debut || a.s.fin - b.s.fin);
 
   // Groupes (signalements triés par position) : un signalement rejoint le groupe ouvert s'il a le même passage qu'un membre,
@@ -189,8 +203,18 @@ export function fusionner(listes: Signalement[][], texte?: string, registre: Reg
     // Sources dans l'ordre habituel (Grammalecte d'abord).
     for (const m of [...g].sort((a, b) => a.rangSource - b.rangSource)) for (const x of m.s.sources) if (!sources.includes(x)) sources.push(x);
     const plusHaute = ordonnes.reduce<Confiance>((c, m) => (RANG_CONFIANCE[m.confiance] > RANG_CONFIANCE[c] ? m.confiance : c), "basse");
+    const prudent = g.some((m) => m.s.prudent);
+    const mots = (x: string) => x.trim().split(/[\s'’]+/).length;
+    const accord =
+      texte !== undefined &&
+      g.every((m) => m.s.famille === "grammaire" || m.s.famille === "conjugaison") &&
+      classees[0]?.[1].voix.size >= 2 &&
+      !classees.slice(1).some(([, v]) => v.voix.size >= 2) &&
+      mots(classees[0][0]) === mots(texte.slice(debut, fin));
     return {
       ...principal,
+      ...(accord ? { accord } : {}),
+      ...(prudent ? { prudent } : {}),
       debut,
       fin,
       sources,

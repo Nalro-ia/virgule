@@ -18,7 +18,7 @@
   import { configuration, dansTauri } from "$lib/reglages.svelte.ts";
   import { SourceGrammalecte } from "$lib/correction/grammalecte.ts";
   import { FAMILLES, fusionner, type Famille, type Signalement } from "$lib/correction/signalement.ts";
-  import { appliquer, evidentes } from "$lib/correction/corrections.ts";
+  import { appliquer, decaler, evidentes, hesitations, type Passage } from "$lib/correction/corrections.ts";
   import { cleOccurrence, filtrer } from "$lib/correction/filtres.ts";
   import { appliquerModifications, modifications as listerModifications, plagesModifiees, type Modification } from "$lib/correction/differences.ts";
   import { Historique } from "$lib/correction/historique.ts";
@@ -49,6 +49,9 @@
 
   const MAX_FICHES = 80;
   const DELAI_ANALYSE_MS = 250;
+  /** Attente la plus longue des vérifications lentes avant chaque passe de « Corriger l'évident ». */
+  const ATTENTE_EVIDENT_MS = 2000;
+  const DELAI_ATTENTE_MS = 200;
   const MAX_PASSES_EVIDENT = 5;
 
   const grammalecte = new SourceGrammalecte();
@@ -72,6 +75,12 @@
   let activeCle = $state<string | null>(null);
   let etatMoteur = $state<EtatMoteur>("chargement");
   let dureeAnalyse = $state(0);
+  /** Ce que l'analyse attend encore : on n'annonce « aucune faute » qu'une fois tout terminé. */
+  let enAttente = $state<"rien" | "moteur" | "verification">("rien");
+  let minuterieAttente: ReturnType<typeof setTimeout> | undefined;
+  let numeroAnalyse = 0;
+  /** Se termine quand LanguageTool et le modèle de langue ont répondu (ou échoué). */
+  let sourcesLentes: Promise<unknown> = Promise.resolve();
   let version = $state("");
   let enPause = $state(false);
   let reglagesOuverts = $state(false);
@@ -199,7 +208,31 @@
     minuterieAnnonce = setTimeout(() => (annonce = ""), 4000);
   }
 
+  /** Affiche l'attente après un court délai, pour ne pas clignoter à chaque lettre. */
+  function attendre(quoi: typeof enAttente) {
+    clearTimeout(minuterieAttente);
+    if (quoi === "rien" || enAttente !== "rien") enAttente = quoi;
+    else minuterieAttente = setTimeout(() => (enAttente = quoi), DELAI_ATTENTE_MS);
+  }
+
   async function analyser() {
+    const numero = ++numeroAnalyse;
+    sourcesLentes = Promise.resolve();
+    attendre("moteur");
+    const lentes: Promise<unknown>[] = [];
+    try {
+      await analyserSources(lentes);
+    } finally {
+      if (numero === numeroAnalyse) {
+        sourcesLentes = Promise.allSettled(lentes);
+        attendre(lentes.length ? "verification" : "rien");
+        sourcesLentes.then(() => numero === numeroAnalyse && attendre("rien"));
+      }
+    }
+  }
+
+  /** Lance toutes les sources ; les plus lentes sont ajoutées à `lentes` sans être attendues. */
+  async function analyserSources(lentes: Promise<unknown>[]) {
     const instantane = texte;
     if (!instantane.trim()) {
       signalements = [];
@@ -234,7 +267,7 @@
       };
       if (configuration.reglages.modele_homophones && dansTauri) {
         const garder = (m: Signalement[]) => m.filter((s) => !configuration.reglesIgnorees.has(s.regle));
-        modele
+        lentes.push(modele
           .analyser(instantane)
           .then(async (homophones) => {
             duModele = garder(homophones);
@@ -257,13 +290,13 @@
                 action: { libelle: "Réglages", faire: () => (reglagesOuverts = true) },
               };
             }
-          });
+          }));
       }
       const lt = configuration.reglages.languagetool;
       if (lt.actif) {
         // LanguageTool est plus lent : ses signalements s'ajoutent quand ils arrivent.
         if (etatLT !== "pret") etatLT = "attente";
-        languagetool
+        lentes.push(languagetool
           .analyser(instantane, lt, configuration.reglages.typographie_stricte)
           .then((lts) => {
             etatLT = "pret";
@@ -281,7 +314,7 @@
                 action: { libelle: "Réglages", faire: () => (reglagesOuverts = true) },
               };
             }
-          });
+          }));
       } else etatLT = "inactif";
       if (filtre && compte[filtre] === 0) filtre = null;
     } catch (e) {
@@ -368,16 +401,20 @@
     let total = 0;
     if (nbEvidentes) fixerOrigine();
     historique.memoriser({ texte, curseur: editeur.curseur() });
-    // Plusieurs passes : une correction peut en révéler une autre.
+    // Plusieurs passes : une correction peut en révéler une autre. Un passage où les sources
+    // ont hésité une fois reste à l'utilisateur, même si une passe suivante n'hésite plus.
+    let douteux: Passage[] = [];
     for (let passe = 0; passe < MAX_PASSES_EVIDENT; passe++) {
-      const lot = evidentes(visibles);
+      const attendu = texte;
+      await Promise.race([sourcesLentes, new Promise((r) => setTimeout(r, ATTENTE_EVIDENT_MS))]);
+      if (texte !== attendu) break; // l'utilisateur a repris la main
+      douteux = [...douteux, ...hesitations(visibles)];
+      const lot = evidentes(visibles).filter((s) => !douteux.some((p) => p.debut < s.fin && p.fin > s.debut));
       if (!lot.length) break;
       total += lot.length;
-      await changerTexte(
-        appliquer(texte, lot.map((s) => ({ debut: s.debut, fin: s.fin, par: s.suggestions[0] }))),
-        undefined,
-        false,
-      );
+      const corrections = lot.map((s) => ({ debut: s.debut, fin: s.fin, par: s.suggestions[0] }));
+      douteux = decaler(douteux, corrections);
+      await changerTexte(appliquer(texte, corrections), undefined, false);
     }
     annoncer(total ? `${total} correction${total > 1 ? "s" : ""} appliquée${total > 1 ? "s" : ""}.` : "Rien d'évident à corriger.");
   }
@@ -1009,6 +1046,8 @@
           <p class="vide">Les fautes détectées s'afficheront ici.</p>
         {:else if texteEtranger}
           <p class="vide">Texte en {nomLangue(texteEtranger)} : la correction française ne s'applique pas.</p>
+        {:else if visibles.length === 0 && enAttente !== "rien"}
+          <p class="vide" role="status">{enAttente === "moteur" ? "Analyse en cours…" : "Rien pour l'instant, dernières vérifications…"}</p>
         {:else if etatMoteur === "pret" && visibles.length === 0}
           <div class="vide ok">
             <div class="coche">✓</div>

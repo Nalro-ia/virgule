@@ -538,6 +538,39 @@ REGLES_PHRASE.push(
     },
   },
   {
+    id: "virgule_se_sont",
+    titre: "« elles c'est perdues » pour « se sont »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: {
+      fautes: ["Elles c'est perdues en route.", "Ils c'est trompés de date.", "Il dit qu'elle c'est trompée."],
+      justes: ["Elles se sont perdues en route.", "Elle, c'est perdu d'avance.", "Pour elle c'est fini."],
+    },
+  },
+  {
+    id: "virgule_de_le_infinitif",
+    titre: "« de le conservé » pour « conserver »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ppas-infinitif",
+    exemples: {
+      fautes: ["Merci de le conservé."],
+      justes: ["Merci de le conserver.", "Il parle du blessé."],
+    },
+  },
+  {
+    id: "virgule_rez_de_chaussee",
+    titre: "« rez de chaussé »",
+    famille: "orthographe",
+    moteur: "phrase",
+    fiche: "orthographe",
+    exemples: {
+      fautes: ["Il habite au rez de chaussé.", "Le rez-de-chaussé est inondé."],
+      justes: ["Il habite au rez-de-chaussée."],
+    },
+  },
+  {
     id: "virgule_lettre_oubliee",
     titre: "« à l'heur », « Suit à votre lettre », « ver 20h »",
     famille: "grammaire",
