@@ -292,7 +292,7 @@ REGLES_PHRASE.push(
     fiche: "gn",
     exemples: {
       fautes: ["Il a nettoyé tout la maison.", "Il a vu toutes les camions."],
-      justes: ["Ils viennent tous le lundi.", "Tout la gêne en ce moment.", "On exportait avant tout la porcelaine.", "Nous sommes tous des fleurs.", "Elle est toute la journée dehors."],
+      justes: ["Ils viennent tous le lundi.", "Tout la gêne en ce moment.", "On exportait avant tout la porcelaine.", "Nous sommes tous des fleurs.", "La mobilisation de tous est utile.", "Elle est toute la journée dehors."],
     },
   },
   {
@@ -369,7 +369,7 @@ REGLES_PHRASE.push(
     fiche: "ppas-infinitif",
     exemples: {
       fautes: ["Vous pouvez commencer à préparé le dossier.", "Je vais tout recopié au propre.", "Tu pourrais m'aider à installez le wifi ?"],
-      justes: ["Le film est quant à lui considéré comme un classique.", "Il profite du vide du pouvoir engendré par la crise.", "Vous allez vous amuser."],
+      justes: ["Le film est quant à lui considéré comme un classique.", "Il profite du vide du pouvoir engendré par la crise.", "Le chien à couché dehors.", "Vous allez vous amuser."],
     },
   },
   {
@@ -401,7 +401,7 @@ REGLES_PHRASE.push(
     moteur: "phrase",
     fiche: "ces-ses-cest",
     exemples: {
-      fautes: ["Un peu stressant, mai ça va.", "Il est rangé dan le placard."],
+      fautes: ["Un peu stressant, mai ça va.", "Je veux bien venir, mai ma mère refuse.", "Il est rangé dan le placard."],
       justes: ["Il part en mai, je crois.", "Le 8 mai, on ne travaille pas."],
     },
   },
@@ -456,7 +456,7 @@ REGLES_PHRASE.push(
     moteur: "phrase",
     fiche: "ces-ses-cest",
     exemples: {
-      fautes: ["Il a répondu à mais questions.", "Je sais que tu es fatigué, mes reste encore un peu."],
+      fautes: ["Il a répondu à mais questions.", "Mais voisins font du bruit.", "Je sais que tu es fatigué, mes reste encore un peu."],
       justes: ["Il a répondu à mes questions.", "Il est fatigué, mais il reste."],
     },
   },
@@ -524,6 +524,50 @@ REGLES_PHRASE.push(
     exemples: {
       fautes: ["Ça faite longtemps.", "La mise à jours est prête.", "Il est toujours en retards."],
       justes: ["La ligne roule en trains de type D.", "Tout est à jour."],
+    },
+  },
+  {
+    id: "virgule_ses_cest_2",
+    titre: "« ces bon », « ses n'importe quoi », « elle ces trompée »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "ces-ses-cest",
+    exemples: {
+      fautes: ["Ces vraiment trop gentil.", "Franchement, ses n'importe quoi.", "Elle ces vite rendu compte du problème."],
+      justes: ["Ces très bons amis sont partis.", "Il aime ses enfants, ses trois petits chats et ses amis."],
+    },
+  },
+  {
+    id: "virgule_lettre_oubliee",
+    titre: "« à l'heur », « Suit à votre lettre », « ver 20h »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "formes-fautives",
+    exemples: {
+      fautes: ["Il est arrivé à l'heur.", "Suit à votre annonce, je postule.", "On se voit ver 20 h."],
+      justes: ["Il la suit de près.", "Il suit la rue."],
+    },
+  },
+  {
+    id: "virgule_lettre_en_trop",
+    titre: "« Bonjours », « devants le jury », « demains »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "formes-fautives",
+    exemples: {
+      fautes: ["Bonjours, je cherche un livre.", "Il attend devants le jury.", "On se voit demains."],
+      justes: ["Il pense aux lendemains.", "Il a pris les devants."],
+    },
+  },
+  {
+    id: "virgule_pret_pres_2",
+    titre: "« je suis déjà près, on y va »",
+    famille: "grammaire",
+    moteur: "phrase",
+    fiche: "paronymes",
+    exemples: {
+      fautes: ["Je suis déjà près, on y va.", "Il a loué une maison prêt de la mer."],
+      justes: ["Il est tout près.", "Un prêt de la banque.", "Il est prêt, on y va."],
     },
   },
   {

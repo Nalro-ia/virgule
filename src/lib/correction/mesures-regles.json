@@ -1262,8 +1262,8 @@
     },
     "virgule_pronom_adjectif": {
       "corpus": {
-        "trouvees": 0,
-        "corrigees": 0,
+        "trouvees": 3,
+        "corrigees": 3,
         "fausses": 0
       },
       "wikipedia": {
@@ -1451,6 +1451,46 @@
       }
     },
     "virgule_locutions": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ses_cest_2": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_lettre_oubliee": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_lettre_en_trop": {
+      "corpus": {
+        "trouvees": 0,
+        "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_pret_pres_2": {
       "corpus": {
         "trouvees": 0,
         "corrigees": 0,

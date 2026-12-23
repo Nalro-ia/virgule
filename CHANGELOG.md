@@ -38,7 +38,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   de voir la suivante dans la même phrase.
 - Fautes du quotidien : « facile à préparé », « mon fils a commencer », « tout le mondes », « la mise à
   jours », « 10 minute », « beaucoup de chose », « un peu stressant, mai ça va », « Léa ma prêté »,
-  « on ce rejoint », « quant tu veux », « S'est l'heure ».
+  « on ce rejoint », « quant tu veux », « S'est l'heure », « Ces vraiment gentil », « Mais voisins »,
+  « Tas vu », « à l'heur », « Suit à votre lettre », « déjà près, on y va ».
 - Accords : « une voiture blanche et cher », « tout la maison », « les voisines se sont trompé », « mes
   camions, je les ai vendue », « les voitures qui sont réparé », « du camion vendue hier », « le voisin a
   réparer le portail ».

@@ -17,7 +17,7 @@ Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
 
 Moteurs :
 - **Règles à motif** (`src/lib/correction/regles-virgule.ts`) : 102 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 57 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 61 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts et accords-modele.ts`) : 3 règles.
@@ -78,6 +78,7 @@ Moteurs :
 | « répondre à mais questions » `virgule_mes_mais` | phrase | Il a répondu à mais questions. | 0 | 0 | 0 |
 | « quant tu veux », « qu'en j'aurai fini » `virgule_quant_quand` | phrase | Je te tiens au courant quant j'aurai fini. | 2 (2 bien corrigées) | 0 | 0 |
 | « s'est une bonne idée » `virgule_sest_cest` | phrase | S'est l'heure de partir. | 0 | 0 | 0 |
+| « ces bon », « ses n'importe quoi », « elle ces trompée » `virgule_ses_cest_2` | phrase | Ces vraiment trop gentil. | 0 | 0 | 0 |
 | « ses dommage », « ces trop bien » pour « c'est » `virgule_ses_cest` | phrase | Cette appli consomme trop, ses dommage. | 0 | 0 | 0 |
 | « elle ses trompée » pour « s'est » `virgule_ses_sest` | phrase | Elle ses vite rendu compte que le colis était perdu. | 1 (1 bien corrigée) | 0 | 0 |
 
@@ -125,7 +126,7 @@ Moteurs :
 | « un certains » pour « un certain » `virgule_un_certain` | regles | Un titre utilisé dans un certains nombre d'Églises. | 2 (2 bien corrigées) | 0 | 0 |
 | « tout la maison », « tous les maisons » `virgule_tout` | phrase | Il a nettoyé tout la maison. | 0 | 0 | 1 |
 | Deux adjectifs reliés par « et » (« une voiture blanche et cher ») `virgule_adjectifs_et` | phrase | Il a une voiture blanche et cher. | 0 | 0 | 0 |
-| « elle est trop petit » : adjectif après un pronom `virgule_pronom_adjectif` | phrase | J'aime la voiture, mais elle est trop gris. | 0 | 0 | 0 |
+| « elle est trop petit » : adjectif après un pronom `virgule_pronom_adjectif` | phrase | J'aime la voiture, mais elle est trop gris. | 3 (3 bien corrigées) | 0 | 0 |
 | « il parle du camion vendue hier » `virgule_nom_suivi` | phrase | Il parle du camion vendue hier par Paul. | 0 | 0 | 1 |
 | « tout le mondes », « la formations » `virgule_nom_singulier` | phrase | Salut tout le mondes. | 0 | 0 | 6 |
 | « touts », « supers contents » `virgule_touts` | phrase | Merci à touts les participants. | 0 | 0 | 0 |
@@ -224,6 +225,7 @@ Moteurs :
 | « censé » et « sensé » `virgule_sense` | regles | Votre analyse est tout à fait censée. | 3 (3 bien corrigées) | 0 | 0 |
 | « quoique » pour « quoi que » (quelle que soit la chose) `virgule_quoi_que` | regles | Quoique vous décidiez en réunion, prévenez-moi. | 2 (2 bien corrigées) | 0 | 0 |
 | « sitôt » pour « si tôt » (de si bonne heure) `virgule_sitot` | regles | Je ne pensais pas te voir arriver sitôt à la gare. | 4 (4 bien corrigées) | 0 | 0 |
+| « je suis déjà près, on y va » `virgule_pret_pres_2` | phrase | Je suis déjà près, on y va. | 0 | 0 | 0 |
 
 ## Couleurs composées, nu, possible, ci-joint
 
@@ -250,6 +252,8 @@ Moteurs :
 | « du par » pour « dû par » `virgule_du_par` | regles | Le montant du par le client est élevé. | 2 (2 bien corrigées) | 0 | 0 |
 | « pied nu » pour « pieds nus » `virgule_pieds_nus` | regles | Les gamins jouent pied nu dans la cour. | 3 (3 bien corrigées) | 0 | 0 |
 | « de votre par » pour « de votre part » `virgule_de_ma_part` | regles | Une réponse favorable de votre par. | 2 (2 bien corrigées) | 0 | 0 |
+| « à l'heur », « Suit à votre lettre », « ver 20h » `virgule_lettre_oubliee` | phrase | Il est arrivé à l'heur. | 0 | 0 | 0 |
+| « Bonjours », « devants le jury », « demains » `virgule_lettre_en_trop` | phrase | Bonjours, je cherche un livre. | 0 | 0 | 0 |
 
 ## Participe passé avec être
 
@@ -393,4 +397,4 @@ Moteurs :
 Ces règles n'ont trouvé aucune faute des corpus : elles viennent souvent du banc de
 Wikipédia. Il leur manque des cas dans `tests/corpus` pour les surveiller.
 
-`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_pronom_adjectif`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_nom_singulier`, `virgule_touts`, `virgule_ma_participe`, `virgule_mes_mais`, `virgule_sest_cest`, `virgule_etre_infinitif`, `virgule_locutions`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.
+`virgule_faut_subjonctif`, `virgule_fin_du_mois`, `virgule_lettre_seule`, `virgule_tas`, `virgule_tu_et`, `virgule_je_sais`, `virgule_mon_m_ont`, `virgule_ppas_nous`, `virgule_tout`, `virgule_adjectifs_et`, `virgule_ppas_pronominal`, `virgule_nom_suivi`, `virgule_nom_singulier`, `virgule_touts`, `virgule_ma_participe`, `virgule_mes_mais`, `virgule_sest_cest`, `virgule_etre_infinitif`, `virgule_locutions`, `virgule_ses_cest_2`, `virgule_lettre_oubliee`, `virgule_lettre_en_trop`, `virgule_pret_pres_2`, `virgule_la_l_as`, `virgule_ses_cest`, `virgule_il_on`.
