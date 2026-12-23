@@ -316,6 +316,14 @@ const AUTRES: EntreeCatalogue[] = [
     fiche: "gn",
     exemples: { fautes: ["Ce problème peut se résoudre de deux manière.", "Le romancier, né à Lyon et décédée à Paris, a écrit vingt livres."], justes: ["Ce problème peut se résoudre de deux manières."] },
   },
+  {
+    id: "modele_verbes",
+    titre: "Forme du verbe que le modèle de langue juge improbable dans la phrase",
+    famille: "conjugaison",
+    moteur: "modele",
+    fiche: SELON_LE_MOT,
+    exemples: { fautes: ["Les ouvriers, venus de loin, travaille la nuit.", "Le groupe sortit en 1995 son premier disque, enregistrer à Londres."], justes: ["Les ouvriers, venus de loin, travaillent la nuit."] },
+  },
 ];
 
 export const CATALOGUE: EntreeCatalogue[] = [

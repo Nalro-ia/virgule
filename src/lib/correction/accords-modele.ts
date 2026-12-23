@@ -13,7 +13,10 @@
 // contente »), et un seuil plus haut là où singulier et pluriel sont souvent permis tous les
 // deux (« arcs de cercle(s) »).
 //
-// Seuils mesurés le 22 décembre 2026 (docs/DEVELOPPEMENT.md).
+// Même méthode pour les verbes : singulier ou pluriel (« ils propose »), et formes que l'on
+// confond (« crée » et « créé », « sortit » et « sorti », « utiliser » et « utilisé »).
+//
+// Seuils mesurés les 22 et 23 décembre 2026 (docs/DEVELOPPEMENT.md).
 
 import type { Signalement } from "./signalement.ts";
 
@@ -22,7 +25,7 @@ export interface Candidat {
   debut: number;
   /** Le mot écrit, puis ses autres formes. */
   mots: string[];
-  /** Accords possibles de chaque mot : adjectif (bits 0 à 3), nom (bits 4 à 7). */
+  /** Accords possibles de chaque mot : adjectif (bits 0 à 3), nom (bits 4 à 7) ; ou forme verbale (bits 8 à 11). */
   traits: number[];
 }
 
@@ -49,6 +52,10 @@ export type Verificateur = (questions: QuestionAccord[]) => Promise<(ReponseAcco
 const SEUIL_ENTIER = [2, 1.5];
 const SEUIL_DECOUPE = [2.5, 2];
 const SEUIL_LIBRE = [4, 3.5];
+const SEUIL_VERBE = [2, 1.5];
+const SEUIL_VERBE_DECOUPE = [2.5, 2.5];
+/** Part minimale des formes verbales comparées parmi les mots attendus. */
+const PART_MIN_VERBE = 0.05;
 /** Part minimale des mots accordables parmi ceux que le modèle attend à cette place. */
 const PART_MIN = 0.3;
 
@@ -70,9 +77,14 @@ const NOM_PROPRE_ETRE = new RegExp(
   `(?<!${L})[A-ZÉÈÀ][\\p{L}\\p{N}_-]+\\s+(?:n['’])?(?:est|était|fut|sera|serait|a été|avait été|devient|reste|sont)\\s+(?:${L}+ment\\s+|${L}{2,5}\\s+)?$`,
   "u",
 );
+/** « Une foule de détails restai(en)t » : le verbe suit le nom collectif ou son complément. */
+const COLLECTIF =
+  /(?<![\p{L}\p{N}])(?:foule|majorité|minorité|multitude|quantité|infinité|série|suite|ensemble|groupe|partie|moitié|tiers|quart|nombre|dizaine|douzaine|vingtaine|trentaine|centaine|milliers?|poignée|totalité|reste|sorte|type|espèce|équipe|bande|troupe|tas|flot|masse|couple|paire|pour cent|%)\s+(?:de|des|du|d['’])/iu;
 const IGNORES = new Set(["partie", "aura", "auras", "auront"]);
 
-const enNom = (traits: number) => traits >> 4;
+const enNom = (traits: number) => (traits >> 4) & 15;
+/** La question porte sur une forme verbale (bits 8 à 11), et non sur un accord. */
+const verbal = (c: Candidat) => c.traits[0] >> 8 !== 0;
 const genres = (traits: number) => {
   const accords = traits & 15 || enNom(traits);
   return (accords & 5 ? 1 : 0) | (accords & 10 ? 2 : 0);
@@ -80,6 +92,7 @@ const genres = (traits: number) => {
 
 /** Faut-il interroger le modèle sur ce mot ? */
 export function aVerifier(phrase: string, c: Candidat): boolean {
+  if (verbal(c)) return true;
   return !IGNORES.has(c.mots[0]) && !APRES_AVOIR_OU_PRONOMINAL.test(phrase.slice(0, c.debut));
 }
 
@@ -90,6 +103,13 @@ export function formeProposee(phrase: string, c: Candidat, r: ReponseAccord | nu
   const i = meilleure(0);
   if (i !== meilleure(1)) return null;
   const [surMot, surAccord, part] = r.formes[i];
+  if (verbal(c)) {
+    // Bits 2 et 3 (participe, infinitif) absents des deux côtés : seul le nombre change.
+    const nombre = !(((c.traits[0] | c.traits[i + 1]) >> 8) & 12);
+    if (part < PART_MIN_VERBE || (nombre && COLLECTIF.test(phrase.slice(0, c.debut)))) return null;
+    const [seuilMot, seuilForme] = r.entier ? SEUIL_VERBE : SEUIL_VERBE_DECOUPE;
+    return surMot >= seuilMot && surAccord >= seuilForme ? c.mots[i + 1] : null;
+  }
   if (part < PART_MIN) return null;
   const avant = phrase.slice(0, c.debut);
   const nom = enNom(c.traits[0]) !== 0;
@@ -139,7 +159,7 @@ export class SourceAccords {
       const trouves = await this.chercher(nouvelles);
       nouvelles.forEach((p, i) => this.candidats.set(p, trouves[i].filter((c) => aVerifier(p, c))));
     }
-    const cle = (p: string, c: Candidat) => `${c.debut}\u0000${p}`;
+    const cle = (p: string, c: Candidat) => `${c.debut}${verbal(c) ? "v" : ""}\u0000${p}`;
     const aFaire = [...new Set(liste.map((p) => p.texte))]
       .flatMap((p) => (this.candidats.get(p) ?? []).map((c) => ({ p, c, k: cle(p, c) })))
       .filter(({ k }) => !this.connus.has(k));
@@ -147,7 +167,7 @@ export class SourceAccords {
       liste.flatMap((p) =>
         (this.candidats.get(p.texte) ?? []).flatMap((c) => {
           const forme = this.connus.get(cle(p.texte, c));
-          return forme ? [signaler(p.debut + c.debut, c.mots[0], forme)] : [];
+          return forme ? [signaler(p.debut + c.debut, c.mots[0], forme, verbal(c))] : [];
         }),
       );
     let montres = 0;
@@ -181,13 +201,15 @@ export class SourceAccords {
   }
 }
 
-function signaler(debut: number, ecrit: string, forme: string): Signalement {
+function signaler(debut: number, ecrit: string, forme: string, verbe: boolean): Signalement {
+  const nature: Pick<Signalement, "famille" | "regle"> = verbe
+    ? { famille: "conjugaison", regle: "modele_verbes" }
+    : { famille: "grammaire", regle: "modele_accords" };
   return {
     debut,
     fin: debut + ecrit.length,
-    famille: "grammaire",
-    regle: "modele_accords",
-    message: `Accord à vérifier : dans cette phrase, « ${forme} » convient bien mieux que « ${ecrit} ».`,
+    ...nature,
+    message: `${verbe ? "Forme du verbe" : "Accord"} à vérifier : dans cette phrase, « ${forme} » convient bien mieux que « ${ecrit} ».`,
     suggestions: [forme],
     lien: "",
     sources: ["modele"],

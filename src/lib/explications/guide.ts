@@ -362,6 +362,9 @@ const PAR_ID = new Map(GUIDE.map((f) => [f.id, f]));
 /** Correspondances règle de Grammalecte (ou mot signalé) → fiche, de la plus précise à la plus générale. */
 const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
   { fiche: "negation", regle: /neg_ne_manquant/ },
+  // Verbes vérifiés par le modèle de langue (« ils a » n'est pas une confusion a/à).
+  { fiche: "ppas-infinitif", regle: /^modele_verbes$/, extrait: /(é|ée|és|ées|er|ez)$/i },
+  { fiche: "conj-sujet", regle: /^modele_verbes$/ },
   // Homophones repérés par le mot fautif, quelle que soit la règle.
   { fiche: "a-a", extrait: /^[aà]$/i },
   { fiche: "ou-ou", extrait: /^o[uù]$/i },

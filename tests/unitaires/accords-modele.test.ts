@@ -27,8 +27,8 @@ test("mots à vérifier et leurs autres formes", () => {
   const c = candidat("Bailleul est une ville situé au nord.", "situé");
   assert.deepEqual([...c.mots].sort(), ["situé", "située", "situées", "situés"]);
   assert.equal(c.debut, 23);
-  // Ni mots grammaticaux, ni adverbes, ni noms propres, ni mots inconnus.
-  assert.deepEqual(candidats(["Demain, Paris sera avec nous dans xyzabc."])[0].map((x) => x.mots[0]), []);
+  // Ni mots grammaticaux, ni adverbes, ni noms propres, ni mots inconnus : seul le verbe reste.
+  assert.deepEqual(candidats(["Demain, Paris sera avec nous dans xyzabc."])[0].map((x) => x.mots), [["sera", "seront"]]);
 });
 
 test("les deux réponses doivent concorder nettement", () => {
@@ -110,4 +110,40 @@ test("source : une panne du modèle est rapportée, puis on peut recommencer", a
   await assert.rejects(source.analyser("Un jardin fleuri."), /modèle absent/);
   panne = false;
   assert.deepEqual(await source.analyser("Un jardin fleuri."), []);
+});
+
+const verbe = (phrase: string, mot: string) => candidats([phrase])[0].find((x) => x.mots[0] === mot && x.traits[0] >> 8);
+const proposeVerbe = (phrase: string, mot: string, forme: string, ecart = 6) => {
+  const c = verbe(phrase, mot);
+  assert.ok(c && c.mots.includes(forme), `${forme} parmi ${c?.mots}`);
+  return aVerifier(phrase, c) ? formeProposee(phrase, c, net(c, forme, ecart)) : null;
+};
+
+test("verbes : autre nombre et formes que l'on confond", () => {
+  assert.deepEqual(verbe("Les voisins propose un repas.", "propose")?.mots, ["propose", "proposent", "proposé"]);
+  assert.deepEqual(verbe("Ce sont eux qui a gagné.", "a")?.mots, ["a", "ont"]);
+  for (const f of ["sorti", "sortie", "sortirent"]) assert.ok(verbe("Il est sortit hier.", "sortit")?.mots.includes(f));
+  for (const f of ["enregistré", "enregistrée"]) assert.ok(verbe("Un disque, enregistrer à Londres.", "enregistrer")?.mots.includes(f));
+  assert.ok(verbe("Il a crée une école.", "crée")?.mots.includes("créé"));
+  // Un nom après un déterminant n'est pas un verbe ; un participe garde son accord.
+  assert.equal(verbe("La nuit est calme.", "nuit"), undefined);
+  assert.ok(!verbe("Une ville situé au nord.", "situé")?.mots.includes("située"));
+});
+
+test("verbes : seuils, garde-fou des noms collectifs", () => {
+  const phrase = "Les ouvriers, venus de loin, travaille la nuit.";
+  assert.equal(proposeVerbe(phrase, "travaille", "travaillent"), "travaillent");
+  assert.equal(proposeVerbe(phrase, "travaille", "travaillent", 1.4), null);
+  assert.equal(proposeVerbe("Une foule de détails restait à régler.", "restait", "restaient"), null);
+  assert.equal(proposeVerbe("Une foule de détails rester à régler.", "rester", "resté"), "resté");
+});
+
+test("source : un verbe donne la règle modele_verbes", async () => {
+  const source = new SourceAccords(
+    async (p) => candidats(p),
+    async (qs) => qs.map((q) => (q.mots[0] === "travaille" ? net({ debut: 0, mots: q.mots, traits: q.traits }, "travaillent") : null)),
+  );
+  const [s, ...reste] = await source.analyser("Les ouvriers, venus de loin, travaille la nuit.");
+  assert.equal(reste.length, 0);
+  assert.deepEqual([s.regle, s.famille, s.suggestions, s.confiance], ["modele_verbes", "conjugaison", ["travaillent"], "moyenne"]);
 });

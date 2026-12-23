@@ -1174,6 +1174,11 @@
       "corpus": null,
       "wikipedia": null,
       "note": "WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes."
+    },
+    "modele_verbes": {
+      "corpus": null,
+      "wikipedia": null,
+      "note": "WiCoPaCo (1 500 vraies fautes jamais lues) : 34 fautes de plus, dont 28 avec la correction attendue ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 900 phrases de Wikipédia jamais utilisées : 4 alertes, dont 1 vraie faute."
     }
   }
 }

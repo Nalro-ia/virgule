@@ -81,11 +81,21 @@ const JETONS_MAX_COTE: usize = 200;
 /// Pour un accord, la phrase suffit : un contexte plus court va plus vite.
 const JETONS_MAX_ACCORD: usize = 100;
 
-/// Accords possibles de chaque jeton du modèle : adjectif (bits 0 à 3), nom (bits 4 à 7).
+/// Accords possibles de chaque jeton du modèle : adjectif (bits 0 à 3), nom (bits 4 à 7),
+/// forme verbale (bits 8 à 11), sur deux octets petit-boutistes.
 /// Fichier produit par `node outils/traits-modele.mjs`, lié à la version figée ci-dessus.
 static TRAITS: &[u8] = include_bytes!("../ressources/traits-camembert.bin");
 /// En dessous, l'accord attendu ne justifie jamais une alerte : inutile d'aller plus loin.
 const ACCORD_MIN: f32 = 1.0;
+
+fn traits_vocabulaire() -> Vec<u16> {
+    TRAITS
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&o| u16::from_le_bytes(o))
+        .collect()
+}
 
 struct Moteur {
     // L'environnement d'ONNX Runtime doit vivre aussi longtemps que la session.
@@ -95,6 +105,9 @@ struct Moteur {
     debut: u32,
     fin: u32,
     masque: u32,
+    traits: Vec<u16>,
+    /// Dernière place masquée : l'accord et la forme verbale d'un même mot se suivent.
+    derniere: Option<(Vec<u32>, Vec<u32>, Vec<f32>)>,
 }
 
 /// Modèle chargé en mémoire (environ 200 Mo), ou rien tant qu'il n'a pas servi.
@@ -298,6 +311,8 @@ fn charger(d: &Path) -> Result<Moteur, String> {
         debut,
         fin,
         masque,
+        traits: traits_vocabulaire(),
+        derniere: None,
     })
 }
 
@@ -407,12 +422,28 @@ impl Moteur {
             avant.drain(..avant.len() - JETONS_MAX_ACCORD);
         }
         apres.truncate(JETONS_MAX_ACCORD);
-        let ligne = self.passer(&avant, &[self.masque], &apres)?.remove(0);
+        let ligne = match self.derniere.take() {
+            Some((a, p, ligne)) if a == avant && p == apres => ligne,
+            _ => self.passer(&avant, &[self.masque], &apres)?.remove(0),
+        };
+        let reponse = self.comparer(q, colle, &avant, &apres, &ligne);
+        self.derniere = Some((avant, apres, ligne));
+        reponse
+    }
 
+    /// Les deux écarts de chaque forme, d'après la `ligne` du mot masqué.
+    fn comparer(
+        &mut self,
+        q: &QuestionAccord,
+        colle: bool,
+        avant: &[u32],
+        apres: &[u32],
+        ligne: &[f32],
+    ) -> Result<Option<ReponseAccord>, String> {
         // 1. L'accord attendu à cette place.
         let accords: Vec<(f32, f32)> = q.traits[1..]
             .iter()
-            .map(|&t| ecart_accord(&ligne, TRAITS, q.traits[0], t))
+            .map(|&t| ecart_accord(ligne, &self.traits, q.traits[0], t))
             .collect();
         if accords.iter().all(|a| a.0 < ACCORD_MIN) {
             return Ok(None);
@@ -441,7 +472,7 @@ impl Moteur {
                 if let Entry::Vacant(place) = passages.entry(reste.len()) {
                     let mut milieu = debut.clone();
                     milieu.extend(std::iter::repeat_n(self.masque, reste.len()));
-                    let mut lignes = self.passer(&avant, &milieu, &apres)?;
+                    let mut lignes = self.passer(avant, &milieu, apres)?;
                     place.insert(lignes.split_off(commun));
                 }
                 let lignes = &passages[&reste.len()];
@@ -470,9 +501,9 @@ fn debut_commun(formes: &[Vec<u32>]) -> usize {
 
 /// Écart entre l'accord d'une autre forme et celui du mot écrit, et la probabilité totale des
 /// mots comptés. Un mot à la fois nom et adjectif garde le plus prudent des deux calculs.
-fn ecart_accord(ligne: &[f32], vocabulaire: &[u8], ecrit: u8, autre: u8) -> (f32, f32) {
+fn ecart_accord(ligne: &[f32], vocabulaire: &[u16], ecrit: u16, autre: u16) -> (f32, f32) {
     let mut resultat: Option<(f32, f32)> = None;
-    for decalage in [0, 4] {
+    for decalage in [0, 4, 8] {
         let (e, a) = ((ecrit >> decalage) & 15, (autre >> decalage) & 15);
         let (seul_autre, seul_ecrit) = (a & !e, e & !a);
         if e == 0 || a == 0 || seul_autre == 0 || seul_ecrit == 0 {
@@ -502,7 +533,7 @@ pub struct QuestionAccord {
     apres: String,
     mots: Vec<String>,
     /// Accords possibles de chaque mot, codés comme `TRAITS`.
-    traits: Vec<u8>,
+    traits: Vec<u16>,
 }
 
 #[derive(Serialize)]
@@ -591,6 +622,15 @@ mod tests {
         };
         let r = m.accorder(&q).unwrap().expect("accord");
         assert!(r.formes[0].0 > 2.0 && r.formes[0].1 > 2.0, "{:?}", r.formes);
+        // Forme verbale : « trois circuits effectuer par » → « effectués ».
+        let q = QuestionAccord {
+            avant: "Durant la saison, trois circuits".into(),
+            apres: " par des navettes électriques avaient été mis en place.".into(),
+            mots: vec!["effectuer".into(), "effectués".into()],
+            traits: vec![8 << 8, 4 << 8],
+        };
+        let r = m.accorder(&q).unwrap().expect("forme verbale");
+        assert!(r.formes[0].0 > 2.0 && r.formes[0].1 > 1.5, "{:?}", r.formes);
         if let Ok(f) = std::env::var("ACCORDS_ESSAI") {
             let qs: Vec<QuestionAccord> =
                 serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
@@ -604,7 +644,7 @@ mod tests {
     #[test]
     fn accord_attendu() {
         // Vocabulaire : adjectif ms, adjectif fs, nom ms, adjectif ms ou fs.
-        let voc = [1u8, 2, 1 << 4, 3];
+        let voc = [1u16, 2, 1 << 4, 3];
         let ligne = [0.1f32.ln(), 0.6f32.ln(), 0.2f32.ln(), 0.1f32.ln()];
         let (e, p) = ecart_accord(&ligne, &voc, 1, 2);
         assert!((e - 6f32.ln()).abs() < 1e-3 && (p - 0.7).abs() < 1e-3);
@@ -617,9 +657,11 @@ mod tests {
 
     #[test]
     fn traits_du_vocabulaire() {
-        // Un octet par jeton du modèle figé.
-        assert_eq!(TRAITS.len(), 32_005);
-        assert!(TRAITS.iter().filter(|&&t| t != 0).count() > 10_000);
+        // Une valeur par jeton du modèle figé.
+        let traits = traits_vocabulaire();
+        assert_eq!(traits.len(), 32_005);
+        assert!(traits.iter().filter(|&&t| t & 255 != 0).count() > 10_000);
+        assert!(traits.iter().filter(|&&t| t >> 8 != 0).count() > 4_000);
     }
 
     #[test]

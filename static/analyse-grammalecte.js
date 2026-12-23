@@ -1472,7 +1472,9 @@ var VirguleGrammalecte = (function () {
   // ── Mots à faire vérifier par le modèle de langue (option) ──────────────────
   // Voir src/lib/correction/accords-modele.ts. Un accord est codé sur 4 bits
   // (1 : masc. sing., 2 : fém. sing., 4 : masc. plur., 8 : fém. plur.) ; les traits d'un mot
-  // réunissent ses accords comme adjectif (bits 0 à 3) et comme nom (bits 4 à 7).
+  // réunissent ses accords comme adjectif (bits 0 à 3) et comme nom (bits 4 à 7). Pour un
+  // verbe, les bits 8 à 11 donnent sa forme (1 : 3ᵉ pers. sing., 2 : 3ᵉ pers. plur.,
+  // 4 : participe passé, 8 : infinitif).
 
   const GENRES_NOMBRES = ["ms", "fs", "mp", "fp"];
   const ADJ_OU_PP = /adjectif|participe passé/;
@@ -1512,18 +1514,83 @@ var VirguleGrammalecte = (function () {
     return liste;
   }
 
-  /** Pour chaque phrase, les mots dont l'accord peut être vérifié, avec leurs autres formes. */
+  const TRAITS_VERBE = new Map();
+  const VOISINS_VERBE = new Map();
+
+  const APRES_DETERMINANT = /(?<![\p{L}\p{N}'’-])(?:les?|la|une?|des|du|aux?|ce|cet|cette|ces|[mts](?:on|a|es)|notre|votre|leurs?|nos|vos)\s+$/iu;
+
+  /** Forme d'un verbe : 3ᵉ personne du singulier ou du pluriel, participe passé, infinitif. */
+  function traitsVerbe(mot) {
+    if (!TRAITS_VERBE.has(mot)) {
+      const n = natures(mot);
+      let t = 0;
+      if (!n.some((d) => MOT_GRAMMATICAL.test(d))) {
+        for (const d of n) {
+          if (/^participe passé/.test(d)) t |= 4;
+          else if (/^verbe/.test(d)) t |= (/3ᵉ p\. sg/.test(d) ? 1 : 0) | (/3ᵉ p\. pl/.test(d) ? 2 : 0) | (/infinitif/.test(d) ? 8 : 0);
+        }
+      }
+      TRAITS_VERBE.set(mot, t);
+    }
+    return TRAITS_VERBE.get(mot);
+  }
+
+  const TEMPS_NOMBRE = ["ipre", "iimp", "ipsi", "ifut", "conda", "spre", "simp"];
+  const sansAccents = (m) => m.normalize("NFD").replace(/\p{M}/gu, "");
+  /** Ce qui s'entend : « utiliser » et « utilisé », « sortit » et « sorties » ont la même clé. */
+  const cleSonore = (m, premierGroupe) =>
+    premierGroupe ? m.replace(/(?:ées|ée|és|é|er|ez)$/, "E") : sansAccents(m).replace(/(?:es|[estx])$/, "").replace(/(?:es|[est])$/, "");
+
+  /**
+   * Formes du même verbe que l'on écrit l'une pour l'autre : l'autre nombre au même temps
+   * (« propose », « proposent »), ou une forme qui sonne ou s'écrit presque pareil
+   * (« utiliser », « utilisé » ; « sortit », « sorti » ; « crée », « créé »).
+   */
+  function voisinsVerbe(mot) {
+    if (VOISINS_VERBE.has(mot)) return VOISINS_VERBE.get(mot);
+    const traits = traitsVerbe(mot);
+    const formes = new Set();
+    const lemmes = traits ? new Set(analyserMot(mot).filter((x) => /^(?:verbe|participe)/.test(x.description)).map((x) => x.lemme)) : [];
+    for (const lemme of lemmes) {
+      const c = conjuguer(lemme);
+      if (!c || c.verbe !== lemme) continue;
+      const forme = (cle) => (c.table[cle] || "").replace(/^(?:que? |qu['’])?(?:il |ils )/, "").trim();
+      for (const temps of TEMPS_NOMBRE) {
+        const [sing, plur] = [forme(temps + "3"), forme(temps + "6")];
+        if (mot === sing) formes.add(plur);
+        if (mot === plur) formes.add(sing);
+      }
+      const premierGroupe = /er$/.test(lemme) && lemme !== "aller";
+      for (const f of ["infi", "ppas1", "ppas2", "ppas3", "ppas4", "ipre3", "ipsi3"].map(forme)) {
+        if (cleSonore(f, premierGroupe) === cleSonore(mot, premierGroupe) || sansAccents(f) === sansAccents(mot)) formes.add(f);
+      }
+    }
+    const liste = [...formes].filter((f) => f && traitsVerbe(f) && !(traitsVerbe(f) & traits));
+    if (VOISINS_VERBE.size > 20000) VOISINS_VERBE.clear();
+    VOISINS_VERBE.set(mot, liste);
+    return liste;
+  }
+
+  /**
+   * Pour chaque phrase, les mots dont l'accord ou la forme verbale peut être vérifié, avec
+   * leurs autres formes. Un même mot peut donner les deux questions.
+   */
   function candidatsAccord(phrases) {
     return phrases.map((phrase) =>
-      [...phrase.matchAll(/(?<![\p{L}\p{N}-])(?:(?:qu|[ldnjmtsc])['’])?(\p{Ll}\p{L}{3,})(?![\p{L}\p{N}-])/gu)].flatMap((m) => {
+      [...phrase.matchAll(/(?<![\p{L}\p{N}-])(?:(?:qu|[ldnjmtsc])['’])?(\p{Ll}\p{L}*)(?![\p{L}\p{N}-])/gu)].flatMap((m) => {
         const mot = m[1];
-        const formes = autresFormes(mot);
-        if (!formes.length) return [];
-        const mots = [mot, ...formes];
-        return [{ debut: m.index + m[0].length - mot.length, mots, traits: mots.map(traitsAccord) }];
+        const debut = m.index + m[0].length - mot.length;
+        const questions = [];
+        const accords = mot.length > 3 ? autresFormes(mot) : [];
+        if (accords.length) questions.push({ debut, mots: [mot, ...accords], traits: [mot, ...accords].map(traitsAccord) });
+        // « le groupe », « cette nuit » : un nom après un déterminant n'est pas un verbe.
+        const nom = APRES_DETERMINANT.test(phrase.slice(0, m.index)) && natures(mot).some((d) => /^nom/.test(d));
+        const verbes = nom ? [] : voisinsVerbe(mot);
+        if (verbes.length) questions.push({ debut, mots: [mot, ...verbes], traits: [mot, ...verbes].map((x) => traitsVerbe(x) << 8) });
+        return questions;
       }),
     );
   }
 
-  return { initialiser, definirOptions, analyser, synonymes, conjuguer, analyserMot, candidatsAccord, traitsAccord };
+  return { initialiser, definirOptions, analyser, synonymes, conjuguer, analyserMot, candidatsAccord, traitsAccord, traitsVerbe };
 })();

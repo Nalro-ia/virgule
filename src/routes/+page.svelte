@@ -235,7 +235,7 @@
           .then(async (homophones) => {
             duModele = garder(homophones);
             refondre();
-            if (configuration.reglesIgnorees.has("modele_accords")) return;
+            if (configuration.reglesIgnorees.has("modele_accords") && configuration.reglesIgnorees.has("modele_verbes")) return;
             // Les accords demandent plus de calcul : ils arrivent au fur et à mesure.
             const montrer = (a: Signalement[]) => {
               duModele = garder([...homophones, ...a]);
@@ -681,7 +681,7 @@
       listes.push(await Promise.race([modele.analyser(texteRecu).catch(() => []), delai]));
       // Accords : au plus 2,5 secondes ; ce qui est fait est gardé, la suite viendra à la prochaine demande.
       const limite = Date.now() + 2500;
-      if (!configuration.reglesIgnorees.has("modele_accords")) {
+      if (!configuration.reglesIgnorees.has("modele_accords") || !configuration.reglesIgnorees.has("modele_verbes")) {
         listes.push(await accords.analyser(texteRecu, { perime: () => Date.now() > limite }).catch(() => []));
       }
     }
