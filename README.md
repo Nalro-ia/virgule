@@ -24,10 +24,10 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.8.0**, 23 décembre 2026 : **« Corriger l'évident » attend toutes les
-> vérifications** et laisse de côté ce qui est douteux, les **tournures fautives**
-> (« l'outil que j'ai besoin »), les **mots pris l'un pour l'autre** (« entré par
-> infraction ») et bien plus d'**homophones** (donc/dont, voir/voire, tant/temps). Voir le
+> **État : version 1.9.0**, 24 décembre 2026 : un **modèle de langue plus sûr** (option),
+> qui repère aussi les **mots pris pour un autre** (« élus directement pas l'assemblée » →
+> « par ») et davantage d'**homophones** (c'est/s'est, peu/peut, voir/voire). Il remplace
+> l'ancien tout seul après la mise à jour. Voir le
 > [journal des modifications](CHANGELOG.md) et la [feuille de route](docs/FEUILLE-DE-ROUTE.md)
 > pour la suite.
 >
@@ -111,9 +111,9 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 - **Détection renforcée** : des règles écrites pour Virgule complètent Grammalecte
   (ce/se, où, à, participes des verbes pronominaux…), et un serveur LanguageTool local
   peut s'ajouter en option. Les sources sont fusionnées en une seule liste.
-- **Modèle de langue** (option, 131 Mo) : un petit modèle (CamemBERT) tranche les
-  homophones (et/est, a/à, ou/où, son/sont, on/ont, ce/se, ces/ses) et vérifie les
-  accords et les verbes en lisant toute la phrase. Il tourne sur ta machine, sans Internet une fois téléchargé.
+- **Modèle de langue** (option, 132 Mo) : un petit modèle (CamemBERT) tranche les
+  homophones (et/est, a/à, ou/où, son/sont, on/ont, ce/se, ces/ses, c'est/s'est…), vérifie les
+  accords et les verbes, et repère les mots pris pour un autre en lisant toute la phrase. Il tourne sur ta machine, sans Internet une fois téléchargé.
 - **Dictionnaire personnel**, règles désactivables, raccourci modifiable, pause,
   démarrage avec Windows.
 - **Thème clair ou sombre**, couleur d'accent et taille du texte au choix ; utilisable
@@ -136,10 +136,10 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/progression-sombre.svg">
-<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.8 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 47 % sur 1 500 mots mal employés dans Wikipédia">
+<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.9 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 55 % sur 1 500 mots mal employés dans Wikipédia">
 </picture>
 
-**En bref, pour la version 1.8.0 :**
+**En bref, pour la version 1.9.0 :**
 
 - **99,6 %** des mots mal tapés sont trouvés, et la bonne correction est parmi les trois
   premières 9 fois sur 10.
@@ -157,20 +157,22 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 |---|---|---|---|
 | Virgule 0.2 (moteur Grammalecte seul) | 99,6 % | 36 % | 68 % |
 | Virgule 1.6.0 + modèle de langue | 99,6 % | 43 % | 71 % |
-| Virgule 1.7.0 et 1.8.0 | 99,6 % | 39 % | 69 % |
-| **Virgule 1.7.0 et 1.8.0 + modèle de langue** | **99,6 %** | **47 %** | **73 %** |
+| Virgule 1.7.0 et 1.8.0 + modèle de langue | 99,6 % | 47 % | 73 % |
+| Virgule 1.9.0 | 99,6 % | 39 % | 69 % |
+| **Virgule 1.9.0 + modèle de langue** | **99,6 %** | **55 %** | **77 %** |
 
-« Mal employé » : le mot existe, mais pas à sa place (« une ville situé »). Les règles ajoutées
-dans la 1.8.0 visent des tournures rares dans une encyclopédie : elles ne changent rien à cette
-mesure.
+« Mal employé » : le mot existe, mais pas à sa place (« une ville situé »). Le gain
+de la 1.9.0 vient du nouveau modèle de langue et du repérage des mots pris pour un autre : sur
+1 500 phrases de Wikipédia jamais utilisées, ce repérage ne donne que 4 alertes, dont au moins
+2 vraies fautes.
 
-**Pourquoi 47 % et pas 90 % ?** Nous avons classé 745 corrections que Virgule laisse passer, sur
+**Pourquoi 55 % et pas 90 % ?** Juste avant la 1.9.0, nous avons classé 745 corrections que Virgule laissait passer, sur
 1 500 autres prises dans la moitié que nous avons le droit de lire, et fait relire par une IA 150
 d'entre elles. Environ **4 sur 10 ne sont pas des fautes** qu'un correcteur peut voir :
 retouches de style (« fut » → « est »), variantes admises, faits à connaître (« au nord-est » → « au nord-ouest »).
 Voici ces 745 corrections par type ; les vraies fautes parmi elles sont notre liste de travail :
 
-| Ce que Virgule rate encore | Part des 745 | Exemple |
+| Ce que Virgule ratait avant la 1.9.0 | Part des 745 | Exemple |
 |---|---|---|
 | Accords (genre, nombre) | 34 % | « traversée par deux affluent » |
 | Petits mots confondus ou mal tapés | 23 % | « élus directement pas l'assemblée » |
@@ -179,9 +181,9 @@ Voici ces 745 corrections par type ; les vraies fautes parmi elles sont notre li
 | Temps du verbe (retouches de style) | 7 % | « il fut » → « il est » |
 | Accents et majuscules | 5 % | « À coté, un hangar » |
 
-**Dans la prochaine version**, le modèle de langue vérifiera aussi « peu / peut », « donc /
-dont », « voir / voire », « c'est / s'est »… Sur 385 vraies fautes de ces mots, jamais lues, il
-en trouve 85 %, contre 62 % dans la 1.8.0.
+La 1.9.0 en rattrape une partie, surtout les accords et les petits mots. Le modèle de langue y
+vérifie aussi « peu / peut », « donc / dont », « voir / voire », « c'est / s'est »… Sur 385
+vraies fautes de ces mots, jamais lues, Virgule en trouve 86 %, contre 62 % dans la 1.8.0.
 
 ### Corriger sans abîmer
 
@@ -273,5 +275,7 @@ Le dictionnaire hors ligne, téléchargé à part, est tiré du
 [wiktextract](https://kaikki.org/frwiktionary/)) et de [Lexique 4](https://www.lexique.org)
 (B. New, C. Pallier et al.). Il est diffusé sous licence
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.fr), comme ses sources.
+Le modèle de langue, téléchargé à part, est tiré de
+[CamemBERT](https://huggingface.co/almanach/camembert-base) (Inria, licence MIT).
 La liste de fréquences qui trie les suggestions (`src/lib/correction/frequences.json`), tirée
 de Lexique 4, est sous la même licence.

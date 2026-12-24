@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" role="img" aria-labelledby="t d">
 <title id="t">Fautes trouvées par Virgule, version après version</title>
-<desc id="d">Pièges du français (nos 543 fautes) : 0.2 61.9 %, 1.0 68.7 %, 1.3 90.1 %, 1.4 90.1 %, 1.5 90.2 %, 1.6 97.8 %, 1.7 97.8 %, 1.8 97.8 %. Mots mal employés (1 500 vraies fautes) : 0.2 36.47 %, 1.0 36.47 %, 1.3 36.47 %, 1.4 36.9 %, 1.5 39.7 %, 1.6 42.9 %, 1.7 47.2 %, 1.8 47.2 %.</desc>
+<desc id="d">Pièges du français (nos 543 fautes) : 0.2 61.9 %, 1.0 68.7 %, 1.3 90.1 %, 1.4 90.1 %, 1.5 90.2 %, 1.6 97.8 %, 1.7 97.8 %, 1.8 97.8 %, 1.9 97.8 %. Mots mal employés (1 500 vraies fautes) : 0.2 36.47 %, 1.0 36.47 %, 1.3 36.47 %, 1.4 36.9 %, 1.5 39.7 %, 1.6 42.9 %, 1.7 47.2 %, 1.8 47.2 %, 1.9 55.1 %.</desc>
 <rect width="760" height="380" rx="10" fill="#ffffff"/>
 <text x="20" y="30" fill="#191919" font-size="17" font-weight="700">Fautes trouvées, version après version</text>
 <text x="20" y="50" fill="#666666">Toutes les versions sont mesurées sur les mêmes textes. Modèle de langue activé à partir de la 1.5.</text>
@@ -10,21 +10,22 @@
 <line x1="56" x2="560" y1="138.5" y2="138.5" stroke="#e6e6e6"/><text x="46" y="142.5" text-anchor="end" fill="#666666">75 %</text>
 <line x1="56" x2="560" y1="74" y2="74" stroke="#e6e6e6"/><text x="46" y="78" text-anchor="end" fill="#666666">100 %</text>
 <text x="56" y="356" text-anchor="middle" fill="#666666">0.2</text>
-<text x="128" y="356" text-anchor="middle" fill="#666666">1.0</text>
-<text x="200" y="356" text-anchor="middle" fill="#666666">1.3</text>
-<text x="272" y="356" text-anchor="middle" fill="#666666">1.4</text>
-<text x="344" y="356" text-anchor="middle" fill="#666666">1.5</text>
-<text x="416" y="356" text-anchor="middle" fill="#666666">1.6</text>
-<text x="488" y="356" text-anchor="middle" fill="#666666">1.7</text>
-<text x="560" y="356" text-anchor="middle" fill="#666666">1.8</text>
-<polyline points="56.0,172.3 128.0,154.8 200.0,99.5 272.0,99.5 344.0,99.3 416.0,79.7 488.0,79.7 560.0,79.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="56.0" cy="172.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="128.0" cy="154.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="200.0" cy="99.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="272.0" cy="99.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="344.0" cy="99.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="416.0" cy="79.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="488.0" cy="79.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="560.0" cy="79.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="119" y="356" text-anchor="middle" fill="#666666">1.0</text>
+<text x="182" y="356" text-anchor="middle" fill="#666666">1.3</text>
+<text x="245" y="356" text-anchor="middle" fill="#666666">1.4</text>
+<text x="308" y="356" text-anchor="middle" fill="#666666">1.5</text>
+<text x="371" y="356" text-anchor="middle" fill="#666666">1.6</text>
+<text x="434" y="356" text-anchor="middle" fill="#666666">1.7</text>
+<text x="497" y="356" text-anchor="middle" fill="#666666">1.8</text>
+<text x="560" y="356" text-anchor="middle" fill="#666666">1.9</text>
+<polyline points="56.0,172.3 119.0,154.8 182.0,99.5 245.0,99.5 308.0,99.3 371.0,79.7 434.0,79.7 497.0,79.7 560.0,79.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="172.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="119.0" cy="154.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="182.0" cy="99.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="245.0" cy="99.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="308.0" cy="99.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="371.0" cy="79.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="434.0" cy="79.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="497.0" cy="79.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/><circle cx="560.0" cy="79.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="56" y="159.298" fill="#191919" font-weight="600">62 %</text>
 <text x="576" y="86.676" fill="#191919" font-size="20" font-weight="700">98 %</text>
 <text x="576" y="105.676" fill="#666666">Pièges du français</text><text x="576" y="121.676" fill="#666666">(nos 543 fautes)</text>
-<polyline points="56.0,237.9 128.0,237.9 200.0,237.9 272.0,236.8 344.0,229.6 416.0,221.3 488.0,210.2 560.0,210.2" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="56.0" cy="237.9" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="128.0" cy="237.9" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="200.0" cy="237.9" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="272.0" cy="236.8" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="344.0" cy="229.6" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="416.0" cy="221.3" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="488.0" cy="210.2" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="560.0" cy="210.2" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<polyline points="56.0,237.9 119.0,237.9 182.0,237.9 245.0,236.8 308.0,229.6 371.0,221.3 434.0,210.2 497.0,210.2 560.0,189.8" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="56.0" cy="237.9" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="119.0" cy="237.9" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="182.0" cy="237.9" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="245.0" cy="236.8" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="308.0" cy="229.6" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="371.0" cy="221.3" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="434.0" cy="210.2" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="497.0" cy="210.2" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/><circle cx="560.0" cy="189.8" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
 <text x="56" y="224.90740000000002" fill="#191919" font-weight="600">36 %</text>
-<text x="576" y="217.224" fill="#191919" font-size="20" font-weight="700">47 %</text>
-<text x="576" y="236.224" fill="#666666">Mots mal employés</text><text x="576" y="252.224" fill="#666666">(1 500 vraies fautes)</text>
+<text x="576" y="196.84199999999998" fill="#191919" font-size="20" font-weight="700">55 %</text>
+<text x="576" y="215.84199999999998" fill="#666666">Mots mal employés</text><text x="576" y="231.84199999999998" fill="#666666">(1 500 vraies fautes)</text>
 </svg>

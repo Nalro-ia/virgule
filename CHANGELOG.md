@@ -9,12 +9,13 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.9.0] — 2026-12-24
+
 ### Ajouté
 - Le modèle de langue vérifie d'autres homophones : c'est et s'est, voir et voire, donc et dont,
   peu, peut et peux, tout et tous, par et part, leur et leurs, près et prêt, parti et partie,
   voie et voix, quelque et quelques, cour et cours, mer et mère, fin et faim, pris et prix…
   Une faute qu'il est seul à voir reste « à vérifier », jamais corrigée d'office.
-
 - Mots pris pour un autre : le modèle de langue repère le mot qui étonne dans la phrase et propose
   le mot voisin d'une lettre (« considérée comme nue ébauche » → « une », « élus directement pas
   l'assemblée » → « par »). Toujours « à vérifier », jamais corrigé d'office. Demande le nouveau modèle.
@@ -22,8 +23,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 ### Amélioré
 - Modèle de langue plus sûr (113 Mo) : avec lui et le repérage des mots pris pour un autre,
   Virgule trouve 55 % des mots mal employés de notre test sur Wikipédia, contre 48 % avec l'ancien,
-  pour une lecture de plus par phrase. Si l'option est active, Virgule le télécharge seul après la mise à jour ;
-  l'ancien sert en attendant. Quand la vérification des mises à jour est désactivée, un bouton
+  pour une lecture de plus par phrase. Si l'option est active, Virgule le télécharge seul après
+  la mise à jour ; l'ancien sert en attendant. Quand la vérification des mises à jour est désactivée, un bouton
   le propose dans les réglages.
 
 ## [1.8.0] — 2026-12-23
@@ -598,7 +599,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.8.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/Nalro-IA/virgule/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Nalro-IA/virgule/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Nalro-IA/virgule/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/Nalro-IA/virgule/compare/v1.5.0...v1.6.0
