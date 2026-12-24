@@ -590,7 +590,7 @@ pub async fn modele_comparer(
 mod tests {
     use super::*;
 
-    /// Avec le modèle téléchargé : `MODELE_ESSAI=<dossier> cargo test -- --ignored modele_vrai`.
+    /// Avec le modèle téléchargé : `MODELE_ESSAI=<dossier> cargo test --release -- --ignored modele_vrai`.
     #[test]
     #[ignore]
     fn modele_vrai() {
@@ -604,6 +604,14 @@ mod tests {
         let r = m.repondre(&q).unwrap();
         let (et, est) = (r[0].unwrap(), r[1].unwrap());
         assert!(est - et > 5.0, "et {et}, est {est}");
+        // Mesures : `HOMOPHONES_ESSAI=<questions.json>`, réponses dans `<questions.json>.rust.json`.
+        if let Ok(f) = std::env::var("HOMOPHONES_ESSAI") {
+            let qs: Vec<Question> = serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
+            let t = std::time::Instant::now();
+            let r: Vec<_> = qs.iter().map(|q| m.repondre(q).unwrap()).collect();
+            println!("{} questions en {:?}", qs.len(), t.elapsed());
+            fs::write(format!("{f}.rust.json"), serde_json::to_string(&r).unwrap()).unwrap();
+        }
     }
 
     /// Notes de référence du test (questions et réponses calculées en Python) :

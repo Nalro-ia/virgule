@@ -790,7 +790,7 @@ const AUTRES: EntreeCatalogue[] = [
     famille: "grammaire",
     moteur: "modele",
     fiche: SELON_LE_MOT,
-    exemples: { fautes: ["Le fleuve compte quatorze barrages, dont trois au Canada est onze aux États-Unis."], justes: ["Le fleuve compte quatorze barrages, dont trois au Canada et onze aux États-Unis."] },
+    exemples: { fautes: ["Le fleuve compte quatorze barrages, dont trois au Canada est onze aux États-Unis.", "Cela prend des mois, voir des années."], justes: ["Le fleuve compte quatorze barrages, dont trois au Canada et onze aux États-Unis.", "Cela prend des mois, voire des années."] },
   },
   {
     id: "modele_accords",

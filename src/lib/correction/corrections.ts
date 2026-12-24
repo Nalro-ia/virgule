@@ -15,6 +15,12 @@ export interface Correction {
 const nette = (s: Signalement) => s.confiance === "haute" && !s.prudent && (s.suggestions.length === 1 || s.accord === true);
 
 /**
+ * Homophone vu par le seul modèle à côté d'une faute : il lit la phrase avec cette faute et peut
+ * accuser le mot juste (« Tu es faim » → « fin »). Il n'empêche pas de corriger la vraie faute.
+ */
+const trompeParVoisin = (s: Signalement) => s.regle === "modele_homophones" && s.sources.length === 1;
+
+/**
  * Signalements applicables d'office : correction nette, sans
  * chevauchement ni voisin immédiat. Grammalecte signale souvent les deux mots d'un
  * désaccord, et appliquer les deux suggestions déplacerait la faute au lieu de la
@@ -24,7 +30,7 @@ export function evidentes(signalements: Signalement[]): Signalement[] {
   return signalements.filter(
     (s) =>
       nette(s) &&
-      !signalements.some((autre) => autre !== s && autre.debut <= s.fin + 1 && autre.fin + 1 >= s.debut),
+      !signalements.some((autre) => autre !== s && !(s.sources.length >= 2 && trompeParVoisin(autre)) && autre.debut <= s.fin + 1 && autre.fin + 1 >= s.debut),
   );
 }
 

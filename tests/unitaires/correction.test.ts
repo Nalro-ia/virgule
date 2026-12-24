@@ -275,3 +275,14 @@ test("apostrophe droite ou courbe : une seule et même correction", () => {
   assert.deepEqual(fusionner([[a], [b]], "Elle c’est lavée.")[0].suggestions, ["s’"]);
   assert.deepEqual(fusionner([[b]], "Elle c'est lavée.")[0].suggestions, ["s'"]);
 });
+
+test("un homophone accusé par le seul modèle ne bloque pas la correction voisine", () => {
+  const t = "Tu es faim ?";
+  const base = { famille: "grammaire", message: "", confiance: "haute" } as const;
+  const es = { ...base, debut: 3, fin: 5, regle: "x", suggestions: ["as"], sources: ["grammalecte", "languagetool"] } as unknown as Signalement;
+  const faim = { ...base, debut: 6, fin: 10, regle: "modele_homophones", suggestions: ["fin"], sources: ["modele"], confiance: "moyenne" } as unknown as Signalement;
+  assert.deepEqual(evidentes([es, faim]), [es], t);
+  // Une seule source pour la voisine, ou un avis partagé : on laisse choisir.
+  assert.deepEqual(evidentes([{ ...es, sources: ["grammalecte"] }, faim]), []);
+  assert.deepEqual(evidentes([es, { ...faim, sources: ["languagetool", "modele"] }]), []);
+});

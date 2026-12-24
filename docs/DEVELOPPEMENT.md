@@ -315,7 +315,7 @@ vérifiées. Le mot est masqué et on compare `log P(variante) − log P(écrit)
 ces/ses 16 à 36 %, 0 fausse alerte ; 7 765 homophones de LanguageTool : 31 alertes, toutes
 de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes ;
 WiCoPaCo (310 vraies fautes) : 37 % → 66 %. Environ 40 ms par homophone. Test sur le vrai
-modèle : `MODELE_ESSAI=<dossier> cargo test -- --ignored modele_vrai`.
+modèle : `MODELE_ESSAI=<dossier> cargo test --release -- --ignored modele_vrai`.
 
 Seuil abaissé à 2,5 le 23 décembre 2026 (ces 3,2 ; ses 6 ; ou 2 ; ça 5 ; là 7), et trois paires
 de plus : la/là (seulement là où « là » est possible, pour ne pas interroger le modèle à chaque
@@ -324,6 +324,21 @@ faible que dans un article. Mesures : langage courant (deux corpus), 94 → 194 
 230, dont 51 → 101 sur 116 dans les moitiés aveugles ; 7 688 homophones de Wikipédia, tous seuils
 à 2,5 : 18 alertes, dont 12 sur ces/ses (d'où leurs seuils plus hauts) et 4 vraies fautes ; 648
 homophones des phrases justes de `tests/corpus` : aucune alerte.
+
+Dix-neuf groupes et « c'est / s'est » ajoutés ensuite (non publié ; liste `GROUPES`), au seuil
+commun de 2,5 (1,5 pour « voir »). Un groupe peut avoir trois formes (peu, peut, peux) : la meilleure est proposée.
+Pour « c'est », seule la première lettre est masquée. Mesures avec le vrai code, sur ces seuls
+groupes : fautes de WiCoPaCo, moitié jamais lue, 240 → 329 sur 385 (y compris les fautes de
+groupes écartés), sans mauvaise correction ; sur les 1 500 mots mal employés, 9 fautes de plus
+seulement, car ces fautes y sont rares ; 0 alerte sur les 487 phrases justes de `tests/corpus`
+et les 1 330 textes corrigés du langage courant ; 1 671 mots de Wikipédia : 2 alertes, dont « en
+tous cas » (admis, exclu depuis) et « peu[ven]t » (crochets, exclus depuis). Près d'une autre faute, le modèle peut accuser le mot juste (« Tu es
+faim » → « fin ») : cet avis isolé ne bloque plus la correction voisine si deux sources la
+donnent (`evidentes`, `corrections.ts`). Coût : environ 40 %
+de questions en plus. Écartés : s'y, qu'elle, n'y et « plus tôt » (plusieurs jetons, trop
+d'erreurs), censé/sensé (« sensé » a deux jetons, le modèle ne peut pas répondre en un passage),
+sur/sûr, du/dû, mais/mes, sans/sens (trop fréquents pour le gain). Mesurer :
+`HOMOPHONES_ESSAI=<questions.json>` avec le test `modele_vrai`.
 
 **Accords vérifiés par le modèle.** Même modèle, commande `modele_accords`. Le moteur
 Grammalecte donne les noms, adjectifs et participes de chaque phrase avec leurs autres

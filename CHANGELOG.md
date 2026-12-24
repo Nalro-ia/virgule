@@ -9,6 +9,12 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+- Le modèle de langue vérifie d'autres homophones : c'est et s'est, voir et voire, donc et dont,
+  peu, peut et peux, tout et tous, par et part, leur et leurs, près et prêt, parti et partie,
+  voie et voix, quelque et quelques, cour et cours, mer et mère, fin et faim, pris et prix…
+  Une faute qu'il est seul à voir reste « à vérifier », jamais corrigée d'office.
+
 ## [1.8.0] — 2026-12-23
 
 ### Ajouté
