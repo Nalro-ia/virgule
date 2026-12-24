@@ -19,7 +19,7 @@ export const MOTEURS: Record<Moteur, { nom: string; fichier: string }> = {
   phrase: { nom: "Analyse de la phrase (verbe, sujet)", fichier: "static/analyse-grammalecte.js" },
   style: { nom: "Style", fichier: "src/lib/correction/style.ts" },
   statistique: { nom: "Mémoire statistique (option)", fichier: "src/lib/correction/ngrammes.ts" },
-  modele: { nom: "Modèle de langue (option)", fichier: "src/lib/correction/homophones-modele.ts et accords-modele.ts" },
+  modele: { nom: "Modèle de langue (option)", fichier: "src/lib/correction/homophones-modele.ts, accords-modele.ts et mots-modele.ts" },
 };
 
 /** La fiche dépend du mot signalé (a/à, et/est…) : voir `explication()` dans le guide. */
@@ -791,6 +791,14 @@ const AUTRES: EntreeCatalogue[] = [
     moteur: "modele",
     fiche: SELON_LE_MOT,
     exemples: { fautes: ["Le fleuve compte quatorze barrages, dont trois au Canada est onze aux États-Unis.", "Cela prend des mois, voir des années."], justes: ["Le fleuve compte quatorze barrages, dont trois au Canada et onze aux États-Unis.", "Cela prend des mois, voire des années."] },
+  },
+  {
+    id: "modele_mots",
+    titre: "Mot qui étonne le modèle de langue, à une lettre d'un mot bien plus probable",
+    famille: "orthographe",
+    moteur: "modele",
+    fiche: SELON_LE_MOT,
+    exemples: { fautes: ["Cette page est considérée comme nue ébauche.", "Les conseillers sont élus directement pas l'assemblée."], justes: ["Cette page est considérée comme une ébauche."] },
   },
   {
     id: "modele_accords",

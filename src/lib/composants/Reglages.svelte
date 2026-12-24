@@ -56,10 +56,11 @@
   async function installerModele() {
     erreurModele = "";
     avanceModele = 0;
+    const premiereFois = !infosModele?.installe;
     try {
       await telechargerModele((p) => (avanceModele = p));
       infosModele = await etatModele();
-      if (!configuration.reglages.modele_homophones) await modifier(() => configuration.modifier({ modele_homophones: true }));
+      if (premiereFois && !configuration.reglages.modele_homophones) await modifier(() => configuration.modifier({ modele_homophones: true }));
     } catch (e) {
       erreurModele = e instanceof Error ? e.message : String(e);
     } finally {
@@ -381,13 +382,20 @@
                 checked={r.modele_homophones}
                 onchange={(e) => modifier(() => configuration.modifier({ modele_homophones: e.currentTarget.checked }))}
               />
-              Trancher les homophones (et/est, a/à, ces/ses…) et vérifier les accords et les verbes avec le modèle
+              Trancher les homophones (et/est, a/à, ces/ses…) et vérifier les accords, les verbes et les mots pris pour un autre avec le modèle
             </label>
-            <button class="lien" onclick={retirerModele}>Supprimer le modèle du disque</button>
-          {:else if avanceModele !== null}
+            {#if infosModele.ancien && avanceModele === null}
+              <p class="aide">Un modèle plus sûr est disponible : il trouve plus de fautes d'accord et de verbe, à la même vitesse. {r.verifier_mises_a_jour && r.modele_homophones ? "Virgule le télécharge seul après son démarrage ; l'ancien sert en attendant." : ""}</p>
+              <button class="bouton secondaire" onclick={installerModele}>
+                Mettre à jour le modèle ({Math.round(infosModele.taille_octets / 1_000_000)} Mo)
+              </button>
+            {/if}
+            {#if avanceModele === null}<button class="lien" onclick={retirerModele}>Supprimer le modèle du disque</button>{/if}
+          {/if}
+          {#if avanceModele !== null}
             <p class="aide" role="status">Téléchargement… {Math.round(avanceModele * 100)} %</p>
             <progress max="1" value={avanceModele}></progress>
-          {:else}
+          {:else if !infosModele?.installe}
             <button class="bouton secondaire" disabled={!dansTauri} onclick={installerModele}>
               Télécharger le modèle ({infosModele ? Math.round(infosModele.taille_octets / 1_000_000) : 131} Mo)
             </button>
@@ -396,7 +404,7 @@
           <p class="aide">
             Facultatif. CamemBERT (Inria, licence MIT) lit la phrase et dit quelle orthographe y convient : « Le paracétamol
             et stable » → « est », « de deux manière » → « manières », « les ouvriers, venus de loin, travaille » → « travaillent ». Il ne réécrit rien et tourne sur ce PC, sans Internet
-            une fois téléchargé. Il double presque la détection des homophones. Une faute d'accord ou de verbe qu'il est seul à voir est signalée
+            une fois téléchargé. Il double presque la détection des homophones. Une faute d'accord, de verbe ou de mot (« élus directement pas l'assemblée » → « par ») qu'il est seul à voir est signalée
             « à vérifier », jamais corrigée d'office ; sur un long texte, elles s'affichent au fur et à mesure.
           </p>
         </section>

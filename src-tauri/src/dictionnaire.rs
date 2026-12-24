@@ -107,6 +107,7 @@ pub fn dictionnaire_etat(app: AppHandle) -> Result<InfosModele, String> {
     Ok(InfosModele {
         installe: installe_dans(&dossier(&app)?),
         taille_octets: FICHIER.taille,
+        ancien: false,
     })
 }
 

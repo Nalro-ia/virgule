@@ -4,16 +4,19 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { dansTauri } from "$lib/reglages.svelte.ts";
 import { SourceAccords, type Chercheur, type QuestionAccord, type ReponseAccord } from "./accords-modele.ts";
 import { SourceModele, type Question } from "./homophones-modele.ts";
+import { SourceMots, type Surprise } from "./mots-modele.ts";
 
 export interface InfosModele {
   installe: boolean;
   taille_octets: number;
+  /** Un modèle plus sûr peut remplacer celui du disque. */
+  ancien: boolean;
 }
 
 export type Progression = { etape: "avance"; recu: number; total: number } | { etape: "fin" } | { etape: "erreur"; message: string };
 
 export async function etatModele(): Promise<InfosModele> {
-  if (!dansTauri) return { installe: false, taille_octets: 0 };
+  if (!dansTauri) return { installe: false, taille_octets: 0, ancien: false };
   return invoke("modele_etat");
 }
 
@@ -30,6 +33,11 @@ export function telechargerModele(avance: (part: number) => void): Promise<void>
   });
 }
 
+/** Remplace en arrière-plan un modèle d'une version précédente ; l'ancien sert en attendant. */
+export async function mettreAJourModele(): Promise<void> {
+  if ((await etatModele()).ancien) await telechargerModele(() => {});
+}
+
 export async function supprimerModele(): Promise<void> {
   if (dansTauri) await invoke("modele_supprimer");
 }
@@ -42,6 +50,11 @@ export async function libererModele(): Promise<void> {
 /** Accords vérifiés par le modèle local ; `chercher` donne les mots à vérifier. */
 export function sourceAccords(chercher: Chercheur): SourceAccords {
   return new SourceAccords(chercher, (questions: QuestionAccord[]) => invoke<(ReponseAccord | null)[]>("modele_accords", { questions }));
+}
+
+/** Mots pris pour un autre, repérés par le modèle local. */
+export function sourceMots(): SourceMots {
+  return new SourceMots((phrases: string[]) => invoke<Surprise[][]>("modele_surprises", { phrases }));
 }
 
 /** Homophones tranchés par le modèle local. */

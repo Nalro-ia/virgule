@@ -11,18 +11,20 @@
 //! probabilité de tous les mots masculins singuliers, féminins pluriels, etc. L'interface ne
 //! signale que si les deux concordent (src/lib/correction/accords-modele.ts).
 //!
-//! Le modèle (version ONNX compressée de Xenova/camembert-base, 112 Mo) n'est pas dans
-//! l'installeur : il est téléchargé à la demande depuis Hugging Face, à une version figée,
-//! et vérifié par son empreinte SHA-256 avant d'être utilisé. Le moteur qui le fait tourner,
+//! Le modèle (camembert-base compressé par `outils/modele-camembert.py`, 113 Mo) n'est pas dans
+//! l'installeur : il est téléchargé à la demande, à une version figée, et vérifié par son
+//! empreinte SHA-256 avant d'être utilisé. Le modèle d'avant la 1.9, moins sûr, reste utilisable
+//! tant qu'on ne l'a pas remplacé. Le moteur qui le fait tourner,
 //! ONNX Runtime (Microsoft, licence MIT), vient de même du paquet officiel publié sur PyPI ;
 //! il n'est chargé qu'à la première analyse, si bien que Virgule démarre sans lui.
 
-use std::collections::HashMap;
 use std::collections::hash_map::Entry;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use futures_util::StreamExt;
 use ort::session::Session;
@@ -52,6 +54,10 @@ impl Fichier {
     }
 }
 
+const MODELE: &str = "camembert-virgule.onnx";
+/// Modèle des versions 1.5 à 1.8 (nom, taille) : il calcule toutes les places, sans « positions ».
+const ANCIEN: (&str, u64) = ("model_quantized.onnx", 112_015_087);
+
 const FICHIERS: [Fichier; 3] = [
     Fichier {
         url: "https://huggingface.co/Xenova/camembert-base/resolve/c74ca76d8310cfe6ccf9fc51671716e494a66179/tokenizer.json",
@@ -61,10 +67,10 @@ const FICHIERS: [Fichier; 3] = [
         extraire: None,
     },
     Fichier {
-        url: "https://huggingface.co/Xenova/camembert-base/resolve/c74ca76d8310cfe6ccf9fc51671716e494a66179/onnx/model_quantized.onnx",
-        nom: "model_quantized.onnx",
-        taille: 112_015_087,
-        sha256: "f649e5b16ffa6dc61f67f19e4b80cad53a853b5407a57139cff6741f55820783",
+        url: "https://github.com/Nalro-IA/virgule/releases/download/modele-1/camembert-virgule.onnx",
+        nom: MODELE,
+        taille: 113_068_139,
+        sha256: "6ca93d635dbda7764b676bb2a96e550105b8f2e352c924755f74f1f92562dd81",
         extraire: None,
     },
     Fichier {
@@ -80,6 +86,10 @@ const FICHIERS: [Fichier; 3] = [
 const JETONS_MAX_COTE: usize = 200;
 /// Pour un accord, la phrase suffit : un contexte plus court va plus vite.
 const JETONS_MAX_ACCORD: usize = 100;
+/// Phrase lue d'un coup à la recherche de mots étonnants.
+const JETONS_MAX_PHRASE: usize = 300;
+/// Un mot étonne quand sa log-probabilité, phrase lue telle quelle, passe sous ce seuil (98 %).
+const SURPRISE_MIN: f32 = -0.02;
 
 /// Accords possibles de chaque jeton du modèle : adjectif (bits 0 à 3), nom (bits 4 à 7),
 /// forme verbale (bits 8 à 11), sur deux octets petit-boutistes.
@@ -101,6 +111,8 @@ struct Moteur {
     // L'environnement d'ONNX Runtime doit vivre aussi longtemps que la session.
     _environnement: ort::environment::Environment,
     session: Session,
+    /// Le modèle ne calcule que les places demandées (entrée « positions »).
+    par_places: bool,
     jetons: Tokenizer,
     debut: u32,
     fin: u32,
@@ -121,26 +133,44 @@ fn dossier(app: &AppHandle) -> Result<PathBuf, String> {
         .map_err(|e| format!("Dossier des modèles introuvable : {e}"))
 }
 
-fn installe_dans(d: &Path) -> bool {
-    FICHIERS.iter().all(|f| {
-        fs::metadata(d.join(f.nom))
-            .map(|m| m.len() == f.taille_finale())
-            .unwrap_or(false)
-    })
+fn present(d: &Path, nom: &str, taille: u64) -> bool {
+    fs::metadata(d.join(nom)).is_ok_and(|m| m.len() == taille)
+}
+
+/// Le modèle à charger : le nouveau, sinon l'ancien ; `None` s'il manque un fichier.
+fn modele_dans(d: &Path) -> Option<&'static str> {
+    let la = |f: &Fichier| present(d, f.nom, f.taille_finale());
+    if !FICHIERS.iter().filter(|f| f.nom != MODELE).all(la) {
+        return None;
+    }
+    if FICHIERS.iter().all(la) {
+        return Some(MODELE);
+    }
+    present(d, ANCIEN.0, ANCIEN.1).then_some(ANCIEN.0)
 }
 
 #[derive(Serialize)]
 pub struct InfosModele {
     pub(crate) installe: bool,
+    /// Ce qu'il reste à télécharger, ou la taille totale si rien n'est installé.
     pub(crate) taille_octets: u64,
+    /// Une version plus récente peut remplacer celle du disque.
+    pub(crate) ancien: bool,
 }
 
 /// Le modèle est-il téléchargé ?
 #[tauri::command]
 pub fn modele_etat(app: AppHandle) -> Result<InfosModele, String> {
+    let modele = modele_dans(&dossier(&app)?);
+    let ancien = modele == Some(ANCIEN.0);
     Ok(InfosModele {
-        installe: installe_dans(&dossier(&app)?),
-        taille_octets: FICHIERS.iter().map(|f| f.taille).sum(),
+        installe: modele.is_some(),
+        taille_octets: FICHIERS
+            .iter()
+            .filter(|f| !ancien || f.nom == MODELE)
+            .map(|f| f.taille)
+            .sum(),
+        ancien,
     })
 }
 
@@ -221,9 +251,16 @@ pub(crate) async fn telecharger_fichier(
     })
 }
 
+/// Un seul téléchargement à la fois : la mise à jour automatique et le bouton des réglages
+/// écriraient sinon le même fichier.
+static EN_COURS: AtomicBool = AtomicBool::new(false);
+
 /// Télécharge le modèle ; l'avancement arrive par le canal, terminé par `Fin` ou `Erreur`.
 #[tauri::command]
 pub async fn modele_telecharger(app: AppHandle, canal: Channel<Progression>) -> Result<(), String> {
+    if EN_COURS.swap(true, Ordering::SeqCst) {
+        return Err("Le modèle est déjà en cours de téléchargement.".into());
+    }
     let resultat = async {
         let d = dossier(&app)?;
         fs::create_dir_all(&d).map_err(|e| format!("Création du dossier impossible : {e}"))?;
@@ -234,17 +271,18 @@ pub async fn modele_telecharger(app: AppHandle, canal: Channel<Progression>) -> 
         let total: u64 = FICHIERS.iter().map(|f| f.taille).sum();
         let mut deja = 0;
         for f in &FICHIERS {
-            let present = fs::metadata(d.join(f.nom))
-                .map(|m| m.len() == f.taille_finale())
-                .unwrap_or(false);
-            if !present {
+            if !present(&d, f.nom, f.taille_finale()) {
                 telecharger_fichier(&client, f, &d, deja, total, &canal).await?;
             }
             deja += f.taille;
         }
+        // Le nouveau modèle est là : on oublie l'ancien, en mémoire et sur le disque.
+        *app.state::<EtatModele>().0.lock().unwrap() = None;
+        let _ = fs::remove_file(d.join(ANCIEN.0));
         Ok::<(), String>(())
     }
     .await;
+    EN_COURS.store(false, Ordering::SeqCst);
     let _ = canal.send(match resultat {
         Ok(()) => Progression::Fin,
         Err(message) => Progression::Erreur { message },
@@ -270,9 +308,7 @@ pub fn modele_liberer(etat: State<'_, EtatModele>) {
 }
 
 fn charger(d: &Path) -> Result<Moteur, String> {
-    if !installe_dans(d) {
-        return Err("Le modèle de langue n'est pas téléchargé.".into());
-    }
+    let modele = modele_dans(d).ok_or("Le modèle de langue n'est pas téléchargé.")?;
     let jetons = tokenizers::from_file(d.join("tokenizer.json"))
         .map_err(|e| format!("Découpage du modèle illisible : {e}"))?;
     let id = |t: &str| {
@@ -302,9 +338,10 @@ fn charger(d: &Path) -> Result<Moteur, String> {
         // Sans attente active : un quart de calcul en moins, presque aussi rapide.
         .with_intra_op_spinning(false)
         .map_err(|e| erreur(e.to_string()))?
-        .commit_from_file(d.join("model_quantized.onnx"))
+        .commit_from_file(d.join(modele))
         .map_err(|e| erreur(e.to_string()))?;
     Ok(Moteur {
+        par_places: modele == MODELE,
         _environnement: environnement,
         session,
         jetons,
@@ -382,17 +419,28 @@ impl Moteur {
         let entree = Tensor::from_array(([1usize, n], ids)).map_err(|e| e.to_string())?;
         let attention =
             Tensor::from_array(([1usize, n], vec![1i64; n])).map_err(|e| e.to_string())?;
+        let mut entrees = ort::inputs!["input_ids" => entree, "attention_mask" => attention];
+        if self.par_places {
+            let places: Vec<i64> = (premiere..premiere + milieu.len())
+                .map(|p| p as i64)
+                .collect();
+            let places = Tensor::from_array(([places.len()], places)).map_err(|e| e.to_string())?;
+            entrees.push(("positions".into(), places.into()));
+        }
         let sorties = self
             .session
-            .run(ort::inputs!["input_ids" => entree, "attention_mask" => attention])
+            .run(entrees)
             .map_err(|e| format!("Le modèle a échoué : {e}"))?;
         let (forme, logits) = sorties["logits"]
             .try_extract_tensor::<f32>()
             .map_err(|e| e.to_string())?;
         let vocab = forme[2] as usize;
-        Ok((premiere..premiere + milieu.len())
-            .map(|position| {
-                let ligne = &logits[position * vocab..(position + 1) * vocab];
+        let debut = if self.par_places { 0 } else { premiere };
+        Ok(logits
+            .chunks_exact(vocab)
+            .skip(debut)
+            .take(milieu.len())
+            .map(|ligne| {
                 // Log-softmax de la ligne.
                 let max = ligne.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
                 let somme: f32 = ligne.iter().map(|x| (x - max).exp()).sum();
@@ -429,6 +477,81 @@ impl Moteur {
         let reponse = self.comparer(q, colle, &avant, &apres, &ligne);
         self.derniere = Some((avant, apres, ligne));
         reponse
+    }
+
+    /// Lit la phrase telle quelle, une seule fois, puis masque les seuls mots qui étonnent.
+    fn surprises(&mut self, phrase: &str) -> Result<Vec<Surprise>, String> {
+        if !self.par_places {
+            return Ok(Vec::new());
+        }
+        let mut ids = self.coder(phrase)?;
+        let jetons: Vec<String> = ids
+            .iter()
+            .map(|&i| self.jetons.id_to_token(i).unwrap_or_default().to_string())
+            .collect();
+        // Chaque suite sans espace commence par un seul jeton « ▁… » : on retrouve ainsi sa place.
+        let mut suites = Vec::new();
+        let (mut place, mut dedans) = (0, false);
+        for (i, c) in phrase.char_indices() {
+            let blanc = c.is_whitespace();
+            if !blanc && !dedans {
+                suites.push((place, &phrase[i..]));
+            }
+            dedans = !blanc;
+            place += c.len_utf16();
+        }
+        if jetons.iter().filter(|j| j.starts_with('▁')).count() != suites.len() {
+            return Ok(Vec::new());
+        }
+        ids.truncate(JETONS_MAX_PHRASE);
+        let mut mots = Vec::new();
+        let mut suites = suites.into_iter();
+        for (i, jeton) in jetons.iter().enumerate().take(ids.len()) {
+            let Some(mot) = jeton.strip_prefix('▁') else {
+                continue;
+            };
+            let (debut, reste) = suites.next().unwrap();
+            let entier = !mot.is_empty()
+                && mot.chars().all(char::is_alphabetic)
+                && reste.starts_with(mot)
+                && !reste[mot.len()..].starts_with(char::is_alphanumeric);
+            // Un mot connu du modèle en minuscules (« Se » en début de phrase, pas un nom propre).
+            if entier && self.jeton_en_minuscules(mot).is_some() {
+                mots.push((i, debut, mot.to_string()));
+            }
+        }
+        if mots.is_empty() {
+            return Ok(Vec::new());
+        }
+        let lignes = self.passer(&[], &ids, &[])?;
+        let mut out = Vec::new();
+        for (i, debut, mot) in mots {
+            let ecrit = ids[i] as usize;
+            if lignes[i][ecrit] > SURPRISE_MIN {
+                continue;
+            }
+            let proches: Vec<(String, u32)> = mots_proches(&mot.to_lowercase())
+                .into_iter()
+                .filter_map(|m| self.jeton_en_minuscules(&m).map(|j| (m, j)))
+                .collect();
+            if proches.is_empty() {
+                continue;
+            }
+            let ligne = &self.passer(&ids[..i], &[self.masque], &ids[i + 1..])?[0];
+            let mut formes: Vec<(String, f32)> = proches
+                .into_iter()
+                .map(|(m, j)| (m, ligne[j as usize] - ligne[ecrit]))
+                .collect();
+            formes.sort_by(|a, b| b.1.total_cmp(&a.1));
+            formes.truncate(3);
+            out.push(Surprise { debut, mot, formes });
+        }
+        Ok(out)
+    }
+
+    /// Jeton d'un mot entier du vocabulaire, écrit en minuscules.
+    fn jeton_en_minuscules(&self, mot: &str) -> Option<u32> {
+        self.jetons.token_to_id(&format!("▁{}", mot.to_lowercase()))
     }
 
     /// Les deux écarts de chaque forme, d'après la `ligne` du mot masqué.
@@ -489,6 +612,55 @@ impl Moteur {
                 .collect(),
         }))
     }
+}
+
+/// Mots proches de `mot` : une lettre en plus, en moins, changée, ou deux lettres inversées.
+fn mots_proches(mot: &str) -> HashSet<String> {
+    const LETTRES: &str = "abcdefghijklmnopqrstuvwxyzàâçéèêëîïôùûœ";
+    let l: Vec<char> = mot.chars().collect();
+    let mut out = HashSet::new();
+    for i in 0..=l.len() {
+        let (a, b) = l.split_at(i);
+        let mut ajouter = |milieu: &[char], fin: &[char]| {
+            out.insert(a.iter().chain(milieu).chain(fin).collect::<String>());
+        };
+        for c in LETTRES.chars() {
+            ajouter(&[c], b);
+            if !b.is_empty() {
+                ajouter(&[c], &b[1..]);
+            }
+        }
+        if !b.is_empty() {
+            ajouter(&[], &b[1..]);
+        }
+        if b.len() > 1 {
+            ajouter(&[b[1], b[0]], &b[2..]);
+        }
+    }
+    out.remove(mot);
+    out.remove("");
+    out
+}
+
+/// Un mot qui étonne le modèle, et l'avance des mots proches (logarithme naturel).
+#[derive(Serialize, Debug)]
+pub struct Surprise {
+    /// Position dans la phrase, en unités UTF-16 (celles de JavaScript).
+    debut: usize,
+    mot: String,
+    formes: Vec<(String, f32)>,
+}
+
+/// Mots étonnants de chaque phrase (rien avec l'ancien modèle, trop imprécis pour cela).
+#[tauri::command]
+pub async fn modele_surprises(
+    app: AppHandle,
+    phrases: Vec<String>,
+) -> Result<Vec<Vec<Surprise>>, String> {
+    avec_moteur(app, move |m| {
+        phrases.iter().map(|p| m.surprises(p)).collect()
+    })
+    .await
 }
 
 /// Nombre de premiers jetons communs à toutes les formes (chacune garde au moins un jeton).
@@ -649,6 +821,38 @@ mod tests {
         }
     }
 
+    /// `MODELE_ESSAI=<dossier> SURPRISES_ESSAI=<phrases.json> cargo test --release -- --ignored surprises_vraies`.
+    #[test]
+    #[ignore]
+    fn surprises_vraies() {
+        let d = PathBuf::from(std::env::var("MODELE_ESSAI").expect("MODELE_ESSAI"));
+        let mut m = charger(&d).unwrap();
+        // L'emoji compte pour deux unités UTF-16.
+        let r = m
+            .surprises("😀 Cette page est considérée comme nue ébauche de travail.")
+            .unwrap();
+        let s = r.iter().find(|s| s.mot == "nue").expect("nue");
+        assert_eq!((s.debut, s.formes[0].0.as_str()), (35, "une"), "{r:?}");
+        assert!(s.formes[0].1 > 5.0, "{r:?}");
+        if let Ok(f) = std::env::var("SURPRISES_ESSAI") {
+            let ps: Vec<String> = serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
+            let t = std::time::Instant::now();
+            let r: Vec<_> = ps.iter().map(|p| m.surprises(p).unwrap()).collect();
+            println!("{} phrases en {:?}", ps.len(), t.elapsed());
+            fs::write(format!("{f}.rust.json"), serde_json::to_string(&r).unwrap()).unwrap();
+        }
+    }
+
+    #[test]
+    fn voisins_d_un_mot() {
+        let v = mots_proches("pas");
+        for m in ["par", "as", "pass", "aps", "pays", "pâs"] {
+            assert!(v.contains(m), "{m}");
+        }
+        assert!(!v.contains("pas") && !v.contains("pour"));
+        assert!(!mots_proches("a").contains(""));
+    }
+
     #[test]
     fn accord_attendu() {
         // Vocabulaire : adjectif ms, adjectif fs, nom ms, adjectif ms ou fs.
@@ -679,6 +883,27 @@ mod tests {
                 .iter()
                 .all(|f| f.sha256.len() == 64 && f.taille > 0)
         );
-        assert!(!installe_dans(Path::new("dossier-qui-n-existe-pas")));
+        assert!(modele_dans(Path::new("dossier-qui-n-existe-pas")).is_none());
+        // L'ancien modèle sert encore ; le nouveau passe devant dès qu'il est là.
+        let d = std::env::temp_dir().join(format!("virgule-modele-{}", std::process::id()));
+        fs::create_dir_all(&d).unwrap();
+        let creer = |nom: &str, taille: u64| {
+            fs::File::create(d.join(nom))
+                .unwrap()
+                .set_len(taille)
+                .unwrap()
+        };
+        creer(ANCIEN.0, ANCIEN.1);
+        assert_eq!(modele_dans(&d), None);
+        for f in FICHIERS.iter().filter(|f| f.nom != MODELE) {
+            creer(f.nom, f.taille_finale());
+        }
+        assert_eq!(modele_dans(&d), Some(ANCIEN.0));
+        let f = FICHIERS.iter().find(|f| f.nom == MODELE).unwrap();
+        creer(MODELE, f.taille - 1);
+        assert_eq!(modele_dans(&d), Some(ANCIEN.0));
+        creer(MODELE, f.taille);
+        assert_eq!(modele_dans(&d), Some(MODELE));
+        fs::remove_dir_all(&d).unwrap();
     }
 }

@@ -377,7 +377,7 @@ environ 450 vraies fautes. Pour les 373 accords et verbes ratés, le motif :
 
 - 147 : le modèle ne signale rien (l'écart d'accord est sous `ACCORD_MIN`). 44 de ces mots sont à
   la fois nom et adjectif (« deux affluent ») : `ecart_accord` y garde le plus prudent des deux
-  calculs. C'est la première piste à essayer ;
+  calculs. Essayé : garder la lecture dominante n'en rattrape que 5 (voir plus bas) ;
 - 82 : juste sous les seuils, et 26 nets mais retenus par un garde-fou. Baisser les seuils ne
   paie pas : à 1,2 et 1, 17 fautes de plus, mais les alertes passent de 5 à 10 sur 5 089 mots
   justes de Wikipédia ;
@@ -388,6 +388,48 @@ Pour les petits mots (174), le modèle n'est interrogé que sur les groupes de `
 fautes de frappe qui donnent un autre petit mot (pas / par, an / en, or / ou, ds / des) lui
 échappent. Chiffre corrigé au passage : avec le modèle, 1.7 et 1.8 trouvent 47,2 % des mots mal
 employés de la moitié « test », et non 46,4 % (mesure faite avant le dernier réglage des seuils).
+
+**La compression du modèle coûte cher (24 décembre 2026).** Sur les 1 362 questions d'accord et de
+verbe tirées de ces 1 500 cas (moitié « dev »), même calcul et mêmes seuils :
+
+- modèle compressé actuel : 250 corrections justes, 12 autres ; modèle complet : 365 justes, 7 autres.
+  Les justes que les règles ne voient pas passent de 74 à 138. Sur 1 254 mots de Wikipédia (écrits
+  juste pour la plupart), 1 et 2 alertes : trop peu pour conclure, à refaire sur plus de mots ;
+- la perte vient surtout des activations arrondies à 8 bits. Sur la moitié des questions, compressions
+  simulées avec PyTorch : actuel 120 justes, complet 178, poids seuls en 8 bits 177 (par ligne) ou
+  178 (par blocs de 32), poids en 4 bits 164 ;
+- pistes sans intérêt : retirer de l'accord le début d'un mot coupé (« affluent » + « s »), noter les
+  morceaux l'un après l'autre.
+
+**Nouveau modèle (24 décembre 2026).** `outils/modele-camembert.py` range les poids en 8 bits (une
+échelle par sortie, 113 Mo) ; ONNX Runtime les reconstitue en virgule flottante au chargement, et la
+tête du modèle ne calcule que les places masquées (entrée « positions »). Mesures avec le vrai code,
+mêmes seuils, ancien → nouveau (nouveaux groupes d'homophones compris) :
+
+- moitié « test » : 717 → 767 trouvés sur 1 500 (47,8 → 51,1 %), 664 → 715 bien corrigés ; ensemble
+  avec les pièges, pondérés de même : 73,7 → 75,4 %. Moitié « dev » : 755 → 814 ;
+- alertes sur Wikipédia : accords 5 → 6 sur 5 089, verbes 4 → 5 sur 2 525 (plusieurs sont de vraies
+  fautes) ; homophones ajoutés 0 → 0 ; phrases justes du dépôt 0 → 0 ;
+- i7-6700K, phrase de 41 jetons : 44 → 37 ms ; chargement 0,4 → 1,0 s ; mémoire du processus d'essai
+  670 → 719 Mo, avec une pointe brève à 1,4 Go au chargement ;
+- écartés : `MatMulNBits` en 8 bits (aussi fidèle, mais 55 ms, ou 270 ms selon le réglage).
+
+L'ancien modèle reste utilisable (`ANCIEN` dans `modele.rs`). `mettreAJourModele` le
+remplace en arrière-plan 10 s après le démarrage, si l'option et la vérification des mises à jour
+sont actives ; sinon, un bouton dans les réglages.
+
+**Mots pris pour un autre (24 décembre 2026).** Commande `modele_surprises`, règle `modele_mots`
+(`src/lib/correction/mots-modele.ts`). La phrase est lue une fois sans masque ; un mot étonne si sa
+log-probabilité passe sous -0,02 (moins de 2 mots justes sur 100). Lui seul est ensuite masqué et
+comparé aux mots du vocabulaire à une lettre près (écart 5 ; 6 si seul le pluriel change, et pour
+ces/ses). Mesures avec le vrai code :
+
+- moitié « test » : 767 → 826 trouvés sur 1 500 (55,1 %), 715 → 777 bien corrigés ; ensemble 77,3 %.
+  Moitié « dev », qui a servi au réglage : 814 → 872 ;
+- alertes : 0 sur 487 phrases justes du dépôt, 0 sur 772 du langage courant, 7 sur 1 496 phrases de
+  Wikipédia ayant servi au réglage, 4 sur 1 500 neuves (au moins 2 vraies fautes) ;
+- coût : une lecture par phrase, soit autant qu'un homophone ; dans l'application, 1,1 s pour 624 mots ;
+- écarté : la même recherche pour les mots coupés en morceaux ou après une apostrophe (3 de plus).
 
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.

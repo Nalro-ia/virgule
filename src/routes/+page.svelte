@@ -26,7 +26,7 @@
   import { analyserReglesVirgule } from "$lib/correction/regles-virgule.ts";
   import { accorderSynonyme } from "$lib/correction/accord.ts";
   import { SourceLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
-  import { libererModele, sourceAccords, sourceModele } from "$lib/correction/modele-client.ts";
+  import { libererModele, mettreAJourModele, sourceAccords, sourceModele, sourceMots } from "$lib/correction/modele-client.ts";
   import {
     CONSIGNE_EXPLICATION,
     LANGUES,
@@ -57,6 +57,7 @@
   const grammalecte = new SourceGrammalecte();
   const languagetool = new SourceLanguageTool();
   const modele = sourceModele();
+  const motsModele = sourceMots();
   const accords = sourceAccords((phrases) => grammalecte.candidatsAccord(phrases));
   /** État du module LanguageTool facultatif. */
   let etatLT = $state<"inactif" | "attente" | "pret" | "erreur">("inactif");
@@ -269,7 +270,11 @@
         const garder = (m: Signalement[]) => m.filter((s) => !configuration.reglesIgnorees.has(s.regle));
         lentes.push(modele
           .analyser(instantane)
-          .then(async (homophones) => {
+          .then(async (tranches) => {
+            duModele = garder(tranches);
+            refondre();
+            const etonnants = configuration.reglesIgnorees.has("modele_mots") ? [] : await motsModele.analyser(instantane, () => instantane !== texte);
+            const homophones = [...tranches, ...etonnants];
             duModele = garder(homophones);
             refondre();
             if (configuration.reglesIgnorees.has("modele_accords") && configuration.reglesIgnorees.has("modele_verbes")) return;
@@ -720,8 +725,11 @@
     if (configuration.reglages.modele_homophones && dansTauri) {
       const delai = new Promise<Signalement[]>((ok) => setTimeout(() => ok([]), 8000));
       listes.push(await Promise.race([modele.analyser(texteRecu).catch(() => []), delai]));
-      // Accords : au plus 2,5 secondes ; ce qui est fait est gardé, la suite viendra à la prochaine demande.
+      // Mots étonnants, puis accords : au plus 2,5 secondes ; ce qui est fait est gardé, la suite viendra à la prochaine demande.
       const limite = Date.now() + 2500;
+      if (!configuration.reglesIgnorees.has("modele_mots")) {
+        listes.push(await motsModele.analyser(texteRecu, () => Date.now() > limite).catch(() => []));
+      }
       if (!configuration.reglesIgnorees.has("modele_accords") || !configuration.reglesIgnorees.has("modele_verbes")) {
         listes.push(await accords.analyser(texteRecu, { perime: () => Date.now() > limite }).catch(() => []));
       }
@@ -805,6 +813,9 @@
       await configuration.charger();
       if (!configuration.reglages.assistant_vu) assistantOuvert = true;
       if (dansTauri && configuration.reglages.verifier_mises_a_jour) setTimeout(verifierMiseAJour, 3000);
+      // En cas d'échec (pas d'Internet…), l'ancien modèle continue et on réessaie au prochain démarrage.
+      if (dansTauri && configuration.reglages.verifier_mises_a_jour && configuration.reglages.modele_homophones)
+        setTimeout(() => void mettreAJourModele().catch(() => {}), 10_000);
       if (dansTauri) {
         const i = await invoke<{ erreur_raccourci: string | null; version: string; en_pause: boolean }>("infos");
         version = i.version;

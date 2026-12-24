@@ -6,7 +6,7 @@ import type { InfosModele, Progression } from "$lib/correction/modele-client.ts"
 import { choisirArticles, cle, motsAChercher, type Article } from "./dictionnaire.ts";
 
 export async function etatDictionnaire(): Promise<InfosModele> {
-  if (!dansTauri) return { installe: false, taille_octets: 0 };
+  if (!dansTauri) return { installe: false, taille_octets: 0, ancien: false };
   return invoke("dictionnaire_etat");
 }
 

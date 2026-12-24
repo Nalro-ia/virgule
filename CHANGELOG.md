@@ -15,6 +15,17 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   voie et voix, quelque et quelques, cour et cours, mer et mère, fin et faim, pris et prix…
   Une faute qu'il est seul à voir reste « à vérifier », jamais corrigée d'office.
 
+- Mots pris pour un autre : le modèle de langue repère le mot qui étonne dans la phrase et propose
+  le mot voisin d'une lettre (« considérée comme nue ébauche » → « une », « élus directement pas
+  l'assemblée » → « par »). Toujours « à vérifier », jamais corrigé d'office. Demande le nouveau modèle.
+
+### Amélioré
+- Modèle de langue plus sûr (113 Mo) : avec lui et le repérage des mots pris pour un autre,
+  Virgule trouve 55 % des mots mal employés de notre test sur Wikipédia, contre 48 % avec l'ancien,
+  pour une lecture de plus par phrase. Si l'option est active, Virgule le télécharge seul après la mise à jour ;
+  l'ancien sert en attendant. Quand la vérification des mises à jour est désactivée, un bouton
+  le propose dans les réglages.
+
 ## [1.8.0] — 2026-12-23
 
 ### Ajouté

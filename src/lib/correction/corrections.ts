@@ -15,10 +15,10 @@ export interface Correction {
 const nette = (s: Signalement) => s.confiance === "haute" && !s.prudent && (s.suggestions.length === 1 || s.accord === true);
 
 /**
- * Homophone vu par le seul modèle à côté d'une faute : il lit la phrase avec cette faute et peut
+ * Homophone ou mot étonnant vu par le seul modèle à côté d'une faute : il lit la phrase avec cette faute et peut
  * accuser le mot juste (« Tu es faim » → « fin »). Il n'empêche pas de corriger la vraie faute.
  */
-const trompeParVoisin = (s: Signalement) => s.regle === "modele_homophones" && s.sources.length === 1;
+const trompeParVoisin = (s: Signalement) => (s.regle === "modele_homophones" || s.regle === "modele_mots") && s.sources.length === 1;
 
 /**
  * Signalements applicables d'office : correction nette, sans
