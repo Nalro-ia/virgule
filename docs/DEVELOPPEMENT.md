@@ -369,6 +369,26 @@ les 593 phrases justes des corpus ; 900 phrases de Wikipédia neuves : 4 alertes
 vraie faute. Environ 3 verbes par phrase, 30 ms chacun (60 ms si le PC est occupé) ; quand
 un mot pose les deux questions, le passage du modèle sert deux fois.
 
+**Ce que Virgule rate encore (24 décembre 2026).** 1 500 mots mal employés de la moitié
+« dev » de WiCoPaCo, pris au-delà des corrections déjà lues : 755 trouvés avec le modèle de
+langue, 745 ratés. Sur 150 ratés tirés au hasard et relus une fois (par une IA), 58 ne
+sont pas des fautes vérifiables (style, variantes, faits), soit 39 % (± 8 points). Restent
+environ 450 vraies fautes. Pour les 373 accords et verbes ratés, le motif :
+
+- 147 : le modèle ne signale rien (l'écart d'accord est sous `ACCORD_MIN`). 44 de ces mots sont à
+  la fois nom et adjectif (« deux affluent ») : `ecart_accord` y garde le plus prudent des deux
+  calculs. C'est la première piste à essayer ;
+- 82 : juste sous les seuils, et 26 nets mais retenus par un garde-fou. Baisser les seuils ne
+  paie pas : à 1,2 et 1, 17 fautes de plus, mais les alertes passent de 5 à 10 sur 5 089 mots
+  justes de Wikipédia ;
+- 37 : mot jamais interrogé (« une », « un », « tel », « certaine » n'ont pas de candidat) ;
+- 31 : la bonne forme n'est pas dans les choix ; 14 : participe après « avoir » ou pronominal.
+
+Pour les petits mots (174), le modèle n'est interrogé que sur les groupes de `GROUPES` : les
+fautes de frappe qui donnent un autre petit mot (pas / par, an / en, or / ou, ds / des) lui
+échappent. Chiffre corrigé au passage : avec le modèle, 1.7 et 1.8 trouvent 47,2 % des mots mal
+employés de la moitié « test », et non 46,4 % (mesure faite avant le dernier réglage des seuils).
+
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.
 

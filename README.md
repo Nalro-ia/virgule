@@ -136,7 +136,7 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/progression-sombre.svg">
-<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.8 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 46 % sur 1 500 mots mal employés dans Wikipédia">
+<img src="docs/images/progression-clair.svg" width="760" alt="Fautes trouvées, de la version 0.2 à la 1.8 : de 62 à 98 % sur nos 543 pièges du français, de 36 à 47 % sur 1 500 mots mal employés dans Wikipédia">
 </picture>
 
 **En bref, pour la version 1.8.0 :**
@@ -158,12 +158,30 @@ les [modèles conseillés](docs/MODELES-IA.md) selon ton ordinateur.
 | Virgule 0.2 (moteur Grammalecte seul) | 99,6 % | 36 % | 68 % |
 | Virgule 1.6.0 + modèle de langue | 99,6 % | 43 % | 71 % |
 | Virgule 1.7.0 et 1.8.0 | 99,6 % | 39 % | 69 % |
-| **Virgule 1.7.0 et 1.8.0 + modèle de langue** | **99,6 %** | **46 %** | **73 %** |
+| **Virgule 1.7.0 et 1.8.0 + modèle de langue** | **99,6 %** | **47 %** | **73 %** |
 
-« Mal employé » : le mot existe, mais pas à sa place (« une ville situé »). Une partie de ces
-corrections sont des retouches de style (« fut » → « est ») et non des fautes : aucun
-correcteur ne peut y atteindre 100 %. Les règles ajoutées dans la 1.8.0 visent des tournures
-rares dans une encyclopédie : elles ne changent rien à cette mesure.
+« Mal employé » : le mot existe, mais pas à sa place (« une ville situé »). Les règles ajoutées
+dans la 1.8.0 visent des tournures rares dans une encyclopédie : elles ne changent rien à cette
+mesure.
+
+**Pourquoi 47 % et pas 90 % ?** Nous avons classé 745 corrections que Virgule laisse passer, sur
+1 500 autres prises dans la moitié que nous avons le droit de lire, et fait relire par une IA 150
+d'entre elles. Environ **4 sur 10 ne sont pas des fautes** qu'un correcteur peut voir :
+retouches de style (« fut » → « est »), variantes admises, faits à connaître (« au nord-est » → « au nord-ouest »).
+Voici ces 745 corrections par type ; les vraies fautes parmi elles sont notre liste de travail :
+
+| Ce que Virgule rate encore | Part des 745 | Exemple |
+|---|---|---|
+| Accords (genre, nombre) | 34 % | « traversée par deux affluent » |
+| Petits mots confondus ou mal tapés | 23 % | « élus directement pas l'assemblée » |
+| Verbes (personne ou forme) | 16 % | « trois lignes du métro traverse » |
+| Un mot pris pour un autre | 14 % | « participèrent avec enthousiaste » |
+| Temps du verbe (retouches de style) | 7 % | « il fut » → « il est » |
+| Accents et majuscules | 5 % | « À coté, un hangar » |
+
+**Dans la prochaine version**, le modèle de langue vérifiera aussi « peu / peut », « donc /
+dont », « voir / voire », « c'est / s'est »… Sur 385 vraies fautes de ces mots, jamais lues, il
+en trouve 85 %, contre 62 % dans la 1.8.0.
 
 ### Corriger sans abîmer
 

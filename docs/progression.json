@@ -7,7 +7,7 @@
     { "version": "1.4", "pieges": 90.1, "faussesAlertes": 3, "malEmployes": 36.9, "malEmployesModele": null },
     { "version": "1.5", "pieges": 90.2, "faussesAlertes": 3, "malEmployes": 37.6, "malEmployesModele": 39.7 },
     { "version": "1.6", "pieges": 97.8, "faussesAlertes": 0, "malEmployes": 38.5, "malEmployesModele": 42.9 },
-    { "version": "1.7", "pieges": 97.8, "faussesAlertes": 0, "malEmployes": 38.6, "malEmployesModele": 46.4 },
-    { "version": "1.8", "pieges": 97.8, "faussesAlertes": 0, "malEmployes": 38.6, "malEmployesModele": 46.4 }
+    { "version": "1.7", "pieges": 97.8, "faussesAlertes": 0, "malEmployes": 38.6, "malEmployesModele": 47.2 },
+    { "version": "1.8", "pieges": 97.8, "faussesAlertes": 0, "malEmployes": 38.6, "malEmployesModele": 47.2 }
   ]
 }
