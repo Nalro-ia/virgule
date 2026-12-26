@@ -22,8 +22,8 @@ export default defineConfig(() => ({
         }
       : undefined,
     watch: {
-      // 3. ne pas surveiller `src-tauri`, compilé par Cargo
-      ignored: ["**/src-tauri/**"],
+      // 3. ne pas surveiller `src-tauri`, compilé par Cargo, ni `ressources`, téléchargé
+      ignored: ["**/src-tauri/**", "**/ressources/**"],
     },
   },
 }));

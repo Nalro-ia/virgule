@@ -435,7 +435,7 @@ mod tests {
         assert_eq!(c.get("l' age"), Some(&0));
     }
 
-    /// Avec les vraies données (dossier LT_ESSAI, par exemple E:\\IA\\LanguageTool) :
+    /// Avec les vraies données (dossier LT_ESSAI, par exemple E:\\IA\\Virgule\\ressources\\LanguageTool) :
     /// `LT_ESSAI=... cargo test -- --ignored ngrammes_vraies_donnees`.
     #[test]
     #[ignore]

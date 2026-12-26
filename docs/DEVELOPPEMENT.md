@@ -71,8 +71,15 @@ virgule/
 │   ├── unitaires/           tests de la logique
 │   └── corpus/reference.json  phrases fautives et correctes de référence
 ├── outils/                  scripts : corpus, chargement du moteur sous Node, copie du moteur
+├── ressources/              téléchargements, propres à chaque poste, ignorés par Git
+│   ├── LanguageTool/        serveur (`LanguageTool-6.6`) et n-grammes (`ngrams-fr`)
+│   └── Dictionnaires-sources/  Wiktionnaire, Lexique et `dictionnaire.zip`
 └── docs/                    cahier des charges, feuille de route, bilans, guides
 ```
+
+Tout ce qui est téléchargé pour Virgule va dans `ressources/`, jamais ailleurs sur le
+disque ni dans le dépôt. Virgule trouve seule les n-grammes placés à côté du serveur : dans
+les réglages, il suffit d'indiquer le dossier `ressources/LanguageTool`.
 
 ## Conventions
 
@@ -212,7 +219,7 @@ Le type « ces / ses » donne souvent une phrase encore juste : il est ambigu pa
 **Mémoire statistique.** `src/lib/correction/ngrammes.ts` signale un mot quand une
 variante proche (a/à, ses/ces, singulier/pluriel, é/er…) est beaucoup plus fréquente
 dans le même contexte de 3 mots, d'après les n-grammes français de LanguageTool
-(`ngrams-fr-20150913.zip`, 1,8 Go, 3,2 Go décompressé, hors du dépôt). Mesure de
+(`ngrams-fr-20150913.zip`, 1,8 Go, 3,2 Go décompressé, dans `ressources/LanguageTool/ngrams-fr`, hors du dépôt). Mesure de
 décembre 2026 sur la partie `test` (réglages figés sur `dev`, seuil 6, mot d'origine
 vu au moins 100 000 fois) : 20 fautes de plus sur 1 045 « mots existants », 4 alertes
 sur 2 500 phrases de Wikipédia dont 3 vraies fautes. Couper les suites rares de la
@@ -437,7 +444,7 @@ version correcte dans `correctes` si elle apporte quelque chose.
 ### Dictionnaire hors ligne
 
 `outils/dictionnaire.py` fabrique `dictionnaire.zip` (32 Mo, en 45 s) à partir de deux
-fichiers gardés hors du dépôt ; leurs adresses sont en tête du script :
+fichiers gardés dans `ressources/Dictionnaires-sources`, hors du dépôt ; leurs adresses sont en tête du script :
 
 ```
 python -I -B -X utf8 outils/dictionnaire.py francais.jsonl.gz Lexique4.15.txt dictionnaire.zip

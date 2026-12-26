@@ -12,6 +12,9 @@ vite.config.ts.timestamp-*
 # Textes reçus pour de nouveaux corpus, avant vérification (docs/CORPUS-LANGAGE-COURANT.md)
 /nouveaux-corpus/
 
+# Fichiers téléchargés pour Virgule (LanguageTool, sources du dictionnaire) : trop lourds, jamais dans le dépôt
+/ressources/
+
 # Fichiers propres à chaque poste
 .env
 .env.*
