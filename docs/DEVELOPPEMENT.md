@@ -354,7 +354,7 @@ formes (`candidatsAccord`, `static/analyse-grammalecte.js`) ; le mot est masqué
 (somme des probabilités de tous les mots du vocabulaire portant chaque accord, d'après
 `src-tauri/ressources/traits-camembert.bin`, refait par `node outils/traits-modele.mjs
 <tokenizer.json>`). `src/lib/correction/accords-modele.ts` ne signale que si les deux
-désignent la même forme : seuils 2 et 1,5 (2,5 et 2 pour un mot découpé en plusieurs
+désignent la même forme : seuils 2 et 1,5 (aussi pour un mot découpé en plusieurs
 jetons ; 4 et 3,5 après « de », « à », « sans »… où les deux nombres sont permis), et
 garde-fous (participes après avoir, genre des personnes). Mesures du 22 décembre 2026 :
 WiCoPaCo (1 500 vraies fautes jamais lues) 579 → 615 trouvées (38,6 → 41 %), 35 des 36
@@ -437,6 +437,20 @@ ces/ses). Mesures avec le vrai code :
   Wikipédia ayant servi au réglage, 4 sur 1 500 neuves (au moins 2 vraies fautes) ;
 - coût : une lecture par phrase, soit autant qu'un homophone ; dans l'application, 1,1 s pour 624 mots ;
 - écarté : la même recherche pour les mots coupés en morceaux ou après une apostrophe (3 de plus).
+
+**Seuils des accords revus pour le nouveau modèle (24 décembre 2026).** Mot découpé : 2 et 1,5 au
+lieu de 2,5 et 2 ; part minimale 0,15 au lieu de 0,3 ; un mot nom ou adjectif peut changer de genre
+s'il est collé à un nom (« la lèvre supérieur ») ou de rang (« les derniers pages »), écarts d'au
+moins 3 ; pluriel plus facile après « une série de », « le nombre de » (3 et 2,5).
+
+- moitié « dev » : 872 → 886 trouvés, 14 nouveaux tous bien corrigés ; moitié « test » : 826 → 837
+  (55,8 %), 777 → 788 bien corrigés ; ensemble 77,7 % ;
+- alertes : 0 sur les corpus et sur 776 phrases du langage courant ; 1 200 phrases neuves de
+  Wikipédia (11 772 mots) : 11 → 16, dont 2 des 5 nouvelles sont de vraies fautes ;
+- écarté : baisser le seuil après « de », « en », « à » (10 de plus au test, mais « entrée en
+  fonctions » et « bateaux à aubes » signalés à tort) ; baisser ceux des verbes ou des mots
+  étonnants (plus d'alertes que de fautes) ; tout changement de genre après un article ou « de »
+  (« le poste de déléguée »).
 
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.

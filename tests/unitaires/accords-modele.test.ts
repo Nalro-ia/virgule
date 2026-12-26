@@ -50,6 +50,19 @@ test("garde-fous : participe après avoir, genre des personnes, nombre libre", (
   assert.equal(propose("La maison est contente de venir.", "contente", "contentes"), "contentes");
 });
 
+test("un mot employé comme adjectif peut changer de genre, pas une personne", () => {
+  assert.equal(propose("Dans les derniers pages du livre.", "derniers", "dernières", 3.5), "dernières");
+  assert.equal(propose("Il touche la lèvre supérieur du patient.", "supérieur", "supérieure", 3.5), "supérieure");
+  assert.equal(propose("Il touche la lèvre supérieur du patient.", "supérieur", "supérieure", 2.9), null);
+  assert.equal(propose("Le poste de déléguée du groupe.", "déléguée", "délégué", 9), null);
+  assert.equal(propose("Ici, la déléguée du groupe parle.", "déléguée", "délégué", 9), null);
+});
+
+test("« une série de » demande le pluriel", () => {
+  assert.equal(propose("Il publie une série de poème.", "poème", "poèmes", 3), "poèmes");
+  assert.equal(propose("Il publie une série de poèmes.", "poèmes", "poème", 3), null);
+});
+
 test("phrases et positions", () => {
   const texte = "Un chat dort. Il ronfle !\n\n  Le « chien » aussi";
   assert.deepEqual(phrases(texte).map((p) => p.texte), ["Un chat dort.", "Il ronfle !", "Le « chien » aussi"]);

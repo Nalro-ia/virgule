@@ -138,7 +138,7 @@ Moteurs :
 | Accord de l'adjectif ou du participe avec le nom juste avant (une ville située) `virgule_accord_adjectif` | phrase | Il s'est caché dans une maison construit en 1900. | 1 (1 bien corrigée) | 0 | 4 |
 | Accord que le modèle de langue juge improbable dans la phrase `modele_accords` | modele | Ce problème peut se résoudre de deux manière. | voir note | voir note | voir note |
 
-- `modele_accords` : WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes.
+- `modele_accords` : WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes. Seuils revus le 24 décembre 2026 pour le nouveau modèle : 11 trouvées de plus.
 
 ## Accord du verbe avec son sujet
 

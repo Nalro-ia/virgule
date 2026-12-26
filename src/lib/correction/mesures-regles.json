@@ -2053,7 +2053,7 @@
     "modele_accords": {
       "corpus": null,
       "wikipedia": null,
-      "note": "WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes."
+      "note": "WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes. Seuils revus le 24 décembre 2026 pour le nouveau modèle : 11 trouvées de plus."
     },
     "modele_mots": {
       "corpus": null,

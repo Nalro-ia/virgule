@@ -77,3 +77,7 @@ test("groupe de trois : la meilleure des autres formes est proposée", async () 
   const partiel = new SourceModele(async (qs) => qs.map(() => [-9, null, -0.1]));
   assert.deepEqual((await partiel.analyser("Je peut venir."))[0].suggestions, ["peux"]);
 });
+
+test("le « s long » des vieux livres ne bloque pas la vérification", () => {
+  assert.deepEqual(occurrences("ſa clé, ſont, ceſ ſes : il a la clé et ſ'eſt tu.").map((o) => o.ecrit), ["a", "et"]);
+});

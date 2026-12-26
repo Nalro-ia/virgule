@@ -9,6 +9,13 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Amélioré
+- Le modèle de langue voit plus de fautes d'accord : « les derniers pages », « la lèvre supérieur »,
+  « une série de contrepet ». Un nom de personne (« le poste de déléguée ») garde son genre.
+
+### Corrigé
+- Un texte ancien avec des « s longs » (« ſa ») empêchait le modèle de langue de vérifier le reste.
+
 ## [1.9.0] — 2026-12-24
 
 ### Ajouté

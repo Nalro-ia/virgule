@@ -16,7 +16,7 @@
 // Même méthode pour les verbes : singulier ou pluriel (« ils propose »), et formes que l'on
 // confond (« crée » et « créé », « sortit » et « sorti », « utiliser » et « utilisé »).
 //
-// Seuils mesurés les 22 et 23 décembre 2026 (docs/DEVELOPPEMENT.md).
+// Seuils mesurés du 22 au 24 décembre 2026 (docs/DEVELOPPEMENT.md).
 
 import type { Signalement } from "./signalement.ts";
 
@@ -50,14 +50,17 @@ export type Verificateur = (questions: QuestionAccord[]) => Promise<(ReponseAcco
 
 /** Écarts minimaux, en logarithme naturel : [sur le mot, sur l'accord]. */
 const SEUIL_ENTIER = [2, 1.5];
-const SEUIL_DECOUPE = [2.5, 2];
+const SEUIL_DECOUPE = [2, 1.5];
 const SEUIL_LIBRE = [4, 3.5];
+const SEUIL_APRES_COLLECTIF = [3, 2.5];
 const SEUIL_VERBE = [2, 1.5];
 const SEUIL_VERBE_DECOUPE = [2.5, 2.5];
 /** Part minimale des formes verbales comparées parmi les mots attendus. */
 const PART_MIN_VERBE = 0.05;
 /** Part minimale des mots accordables parmi ceux que le modèle attend à cette place. */
-const PART_MIN = 0.3;
+const PART_MIN = 0.15;
+/** Écart à partir duquel un mot nom ou adjectif, employé comme adjectif, peut changer de genre. */
+const GENRE_NET = 3;
 
 /** Mots envoyés au modèle à la fois : les résultats arrivent au fur et à mesure. */
 const LOT = 8;
@@ -82,7 +85,16 @@ const NOM_PROPRE_ETRE = new RegExp(
 /** « Une foule de détails restai(en)t » : le verbe suit le nom collectif ou son complément. */
 const COLLECTIF =
   /(?<![\p{L}\p{N}])(?:foule|majorité|minorité|multitude|quantité|infinité|série|suite|ensemble|groupe|partie|moitié|tiers|quart|nombre|dizaine|douzaine|vingtaine|trentaine|centaine|milliers?|poignée|totalité|reste|sorte|type|espèce|équipe|bande|troupe|tas|flot|masse|couple|paire|pour cent|%)\s+(?:de|des|du|d['’])/iu;
+/** « Une série de » et « le nombre de » demandent le pluriel. */
+const DEMANDE_PLURIEL = /(?<![\p{L}\p{N}])(?:série|nombre|ensemble|dizaines?|douzaine|vingtaine|trentaine|centaines?|milliers?|multitude|majorité)\s+(?:de\s+|d['’])$/iu;
 const DEGRE = new RegExp(`(?<!${L})(?:est|sont|était|étaient|et|mais)\\s+(?:pas|plus|moins|très|trop|si|assez|aussi)\\s+$`, "iu");
+/** Employé comme adjectif : « les derniers pages »… */
+const RANG = /^(?:premi|derni)(?:er|ère)s?$/i;
+/** … ou collé à un nom (« la lèvre supérieur »), et non « le poste de déléguée », « elle est étudiante ». */
+const APRES_NOM = new RegExp(
+  `(?<!${L})(?!(?:les|des|une|aux|ces|ses|mes|tes|nos|vos|leurs?|cette|cet|mon|ton|son|notre|votre|chaque|quelques?|plusieurs|certaine?s?|tous|toute?s?|autres?|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|avec|sans|pour|par|sur|sous|dans|chez|entre|vers|comme|contre|selon|mais|donc|car|puis|qui|que|dont|elles?|ils|nous|vous|est|sont|était|étaient|fut|furent|sera|seront|être|été|devient|deviennent|devenue?s?|reste|restent|très|plus|moins|aussi|bien|même)\\s)\\p{Ll}{3,}\\s+$`,
+  "u",
+);
 const IGNORES = new Set(["partie", "aura", "auras", "auront"]);
 
 const enNom = (traits: number) => (traits >> 4) & 15;
@@ -118,8 +130,9 @@ export function formeProposee(phrase: string, c: Candidat, r: ReponseAccord | nu
   const avant = phrase.slice(0, c.debut);
   // « l'autre est moins chère » : après un adverbe de degré, c'est un adjectif et non le nom.
   const nom = enNom(c.traits[0]) !== 0 && !((c.traits[0] & 15) && DEGRE.test(avant));
-  if (!(genres(c.traits[0]) & genres(c.traits[i + 1])) && (nom || (PERSONNE.test(avant.slice(-60)) && !SUJET_CHOSE.test(avant)) || NOM_PROPRE_ETRE.test(avant))) return null;
-  const [seuilMot, seuilAccord] = nom && NOMBRE_LIBRE.test(avant) ? SEUIL_LIBRE : r.entier ? SEUIL_ENTIER : SEUIL_DECOUPE;
+  const adjectif = (c.traits[0] & 15) !== 0 && surMot >= GENRE_NET && surAccord >= GENRE_NET && (RANG.test(c.mots[0]) || APRES_NOM.test(avant));
+  if (!(genres(c.traits[0]) & genres(c.traits[i + 1])) && ((nom && !adjectif) || (PERSONNE.test(avant.slice(-60)) && !SUJET_CHOSE.test(avant)) || NOM_PROPRE_ETRE.test(avant))) return null;
+  const [seuilMot, seuilAccord] = nom && NOMBRE_LIBRE.test(avant) ? (DEMANDE_PLURIEL.test(avant) && !((c.traits[i + 1] | (c.traits[i + 1] >> 4)) & 3) ? SEUIL_APRES_COLLECTIF : SEUIL_LIBRE) : r.entier ? SEUIL_ENTIER : SEUIL_DECOUPE;
   return surMot >= seuilMot && surAccord >= seuilAccord ? c.mots[i + 1] : null;
 }
 

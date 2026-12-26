@@ -101,6 +101,8 @@ export function occurrences(texte: string): Occurrence[] {
     const fin = debut + ecrit.length;
     // Tout en majuscules (« ET », un sigle) : rien à dire.
     if (ecrit.length > 1 && ecrit === ecrit.toUpperCase()) continue;
+    // Le « s long » des vieux livres (« ſa clé ») : reconnu comme un s, mais absent des groupes.
+    if (ecrit.includes("ſ")) continue;
     const avantMot = texte.slice(Math.max(0, debut - CONTEXTE), debut);
     // Majuscule au milieu d'une phrase : nom propre, lettre (« le groupe A »).
     if (/^\p{Lu}/u.test(ecrit) && /[\p{L}\p{N},;]\s*$/u.test(avantMot)) continue;
