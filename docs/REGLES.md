@@ -20,7 +20,7 @@ Moteurs :
 - **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 64 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
-- **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts, accords-modele.ts et mots-modele.ts`) : 4 règles.
+- **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts, accords-modele.ts, mots-modele.ts et fautes-modele.ts`) : 7 règles.
 
 ## a ou à
 
@@ -194,6 +194,9 @@ Moteurs :
 |---|---|---|---|---|---|
 | « ne » oublié dans la négation `virgule_ne_oublie` | regles | Y a pas de lait. | 5 (5 bien corrigées) | 0 | 0 |
 | « ne » oublié après un nom sujet (mon frère n'aime pas) `virgule_ne_sujet` | phrase | Mon frère aime pas le poisson. | 1 (1 bien corrigée) | 0 | 0 |
+| « ne » oublié, vu par le modèle de langue `modele_ne` | modele | Il y a plus de réseau depuis ce matin. | voir note | voir note | voir note |
+
+- `modele_ne` : Modèle d'essai n° 23, pas encore publié. 12 alertes sur les textes fautifs du laboratoire ; 10 sur 265 phrases courantes dites justes, où « ne » manque presque toujours ; 1 sur 900 phrases de Wikipédia.
 
 ## Écrire les nombres
 
@@ -425,11 +428,15 @@ Moteurs :
 | Mot moins fréquent qu'une variante proche dans le même contexte `ngrammes` | statistique | Il est partit hier soir. | voir note | voir note | voir note |
 | Homophone que le modèle de langue juge improbable dans la phrase `modele_homophones` | modele | Le fleuve compte quatorze barrages, dont trois au Canada est onze aux États-Unis. | voir note | voir note | voir note |
 | Mot qui étonne le modèle de langue, à une lettre d'un mot bien plus probable `modele_mots` | modele | Cette page est considérée comme nue ébauche. | voir note | voir note | voir note |
+| Mot que le modèle de langue juge fautif, à une ou deux lettres du mot attendu `modele_fautes` | modele | Le marcher sanctionne le possesseur du bien. | voir note | voir note | voir note |
+| Trait d'union, apostrophe, espace ou petit mot que le modèle de langue attend `modele_gestes` | modele | Il est décidé à venger sa belle sœur. | voir note | voir note | voir note |
 | Forme du verbe que le modèle de langue juge improbable dans la phrase `modele_verbes` | modele | Les ouvriers, venus de loin, travaille la nuit. | voir note | voir note | voir note |
 
 - `ngrammes` : WiCoPaCo (partie test) : 20 fautes de plus sur 1 045 mots existants ; 4 alertes sur 2 500 phrases de Wikipédia, dont 3 vraies fautes.
 - `modele_homophones` : WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes. Seuil abaissé de 5 à 2,5 (23 décembre 2026) : langage courant, 94 → 194 fautes trouvées sur 230 ; sur 7 688 homophones de Wikipédia, les nouvelles alertes portent surtout sur ces/ses, gardés à un seuil plus haut.
 - `modele_mots` : WiCoPaCo (1 500 mots mal employés jamais lus) : 59 trouvés de plus (767 → 826), dont 55 avec un autre mot bien choisi ; corpus du projet et langage courant : 0 alerte sur 1 259 phrases justes ; 1 500 phrases de Wikipédia jamais utilisées : 4 alertes, dont au moins 2 vraies fautes.
+- `modele_fautes` : Modèle d'essai n° 23, pas encore publié. Textes courants et historiques du laboratoire : 40 alertes là où aucune autre source ne parlait, dont 35 avec la correction attendue ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 3 alertes.
+- `modele_gestes` : Modèle d'essai n° 23, pas encore publié. Rare : 2 alertes sur les textes fautifs du laboratoire, dont 1 bien corrigée ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 1 alerte.
 - `modele_verbes` : WiCoPaCo (1 500 vraies fautes jamais lues) : 34 fautes de plus, dont 28 avec la correction attendue ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 900 phrases de Wikipédia jamais utilisées : 4 alertes, dont 1 vraie faute.
 
 ## Règles qu'aucun corpus ne met à l'épreuve

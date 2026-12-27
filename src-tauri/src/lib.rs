@@ -440,6 +440,7 @@ pub fn run() {
             modele::modele_comparer,
             modele::modele_accords,
             modele::modele_surprises,
+            modele::modele_fautes,
             dictionnaire::dictionnaire_etat,
             dictionnaire::dictionnaire_telecharger,
             dictionnaire::dictionnaire_supprimer,

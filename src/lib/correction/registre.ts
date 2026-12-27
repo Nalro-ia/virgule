@@ -111,7 +111,7 @@ export function motCourant(mot: string, familier = false): boolean {
 }
 
 /** Tournures parlées : négation sans « ne », « t'as », « c'est abusé ». */
-const REGLES_FAMILIERES = /^(?:g2__neg_|virgule_ne_oublie$|lt_P_V_PAS$|lt_NE_VERBE_RIEN$|lt_BARBARISME_TU$|g3__conf_abusif__)/u;
+const REGLES_FAMILIERES = /^(?:g2__neg_|virgule_ne_oublie$|modele_ne$|lt_P_V_PAS$|lt_NE_VERBE_RIEN$|lt_BARBARISME_TU$|g3__conf_abusif__)/u;
 
 /** Présentation recommandée mais sans faute : virgule devant « mais », « 18 h 30 ». */
 const REGLES_PRESENTATION = /^(?:g0__virg_virgules_manquantes__|lt_(?:VIRG_NON_TROUVEE|PLACE_DE_LA_VIRGULE|VIRGULE_DEBUT_DE_PHRASE|HEURES)$)/u;

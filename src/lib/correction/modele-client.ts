@@ -3,6 +3,7 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { dansTauri } from "$lib/reglages.svelte.ts";
 import { SourceAccords, type Chercheur, type QuestionAccord, type ReponseAccord } from "./accords-modele.ts";
+import { SourceFautes, type Dictionnaire, type FauteModele } from "./fautes-modele.ts";
 import { SourceModele, type Question } from "./homophones-modele.ts";
 import { SourceMots, type Surprise } from "./mots-modele.ts";
 
@@ -55,6 +56,11 @@ export function sourceAccords(chercher: Chercheur): SourceAccords {
 /** Mots pris pour un autre, repérés par le modèle local. */
 export function sourceMots(): SourceMots {
   return new SourceMots((phrases: string[]) => invoke<Surprise[][]>("modele_surprises", { phrases }));
+}
+
+/** Fautes trouvées par le modèle entraîné pour cela ; rien tant que le modèle installé ne sait pas le faire. */
+export function sourceFautes(dictionnaire: Dictionnaire): SourceFautes {
+  return new SourceFautes((phrases: string[]) => invoke<FauteModele[][]>("modele_fautes", { phrases }), dictionnaire);
 }
 
 /** Homophones tranchés par le modèle local. */

@@ -2060,6 +2060,21 @@
       "wikipedia": null,
       "note": "WiCoPaCo (1 500 mots mal employés jamais lus) : 59 trouvés de plus (767 → 826), dont 55 avec un autre mot bien choisi ; corpus du projet et langage courant : 0 alerte sur 1 259 phrases justes ; 1 500 phrases de Wikipédia jamais utilisées : 4 alertes, dont au moins 2 vraies fautes."
     },
+    "modele_fautes": {
+      "corpus": null,
+      "wikipedia": null,
+      "note": "Modèle d'essai n° 23, pas encore publié. Textes courants et historiques du laboratoire : 40 alertes là où aucune autre source ne parlait, dont 35 avec la correction attendue ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 3 alertes."
+    },
+    "modele_gestes": {
+      "corpus": null,
+      "wikipedia": null,
+      "note": "Modèle d'essai n° 23, pas encore publié. Rare : 2 alertes sur les textes fautifs du laboratoire, dont 1 bien corrigée ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 1 alerte."
+    },
+    "modele_ne": {
+      "corpus": null,
+      "wikipedia": null,
+      "note": "Modèle d'essai n° 23, pas encore publié. 12 alertes sur les textes fautifs du laboratoire ; 10 sur 265 phrases courantes dites justes, où « ne » manque presque toujours ; 1 sur 900 phrases de Wikipédia."
+    },
     "modele_verbes": {
       "corpus": null,
       "wikipedia": null,

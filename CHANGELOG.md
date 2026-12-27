@@ -9,7 +9,14 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Ajouté
+- Préparation du prochain modèle de langue, entraîné sur des fautes : mot fautif, trait d'union ou
+  apostrophe oubliés, et « ne » oublié (règle à part, que l'on peut désactiver). Toujours « à vérifier »,
+  jamais corrigé d'office. Sans effet avec le modèle actuel.
+
 ### Amélioré
+- Noms propres : en pleine phrase, un nom inconnu (« Stoyanov », « University Press ») n'est plus
+  souligné, sauf s'il ressemble beaucoup à un nom ou à un mot connu (« Mitterand », « Marseile »).
 - Le modèle de langue voit plus de fautes d'accord : « les derniers pages », « la lèvre supérieur »,
   « une série de contrepet ». Un nom de personne (« le poste de déléguée ») garde son genre.
 

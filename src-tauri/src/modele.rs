@@ -90,6 +90,11 @@ const JETONS_MAX_ACCORD: usize = 100;
 const JETONS_MAX_PHRASE: usize = 300;
 /// Un mot étonne quand sa log-probabilité, phrase lue telle quelle, passe sous ce seuil (98 %).
 const SURPRISE_MIN: f32 = -0.02;
+/// En dessous de ces probabilités, un mot ou un geste ne sera jamais signalé : inutile de l'envoyer.
+const FAUTE_MIN: f32 = 0.2;
+const GESTE_MIN: f32 = 0.05;
+/// Gestes gardés pour un mot, du plus au moins probable.
+const GESTES_MAX: usize = 6;
 
 /// Accords possibles de chaque jeton du modèle : adjectif (bits 0 à 3), nom (bits 4 à 7),
 /// forme verbale (bits 8 à 11), sur deux octets petit-boutistes.
@@ -118,6 +123,9 @@ struct Moteur {
     fin: u32,
     masque: u32,
     traits: Vec<u16>,
+    /// Gestes du modèle entraîné à trouver les fautes (genre, mot), dans l'ordre de sa sortie
+    /// « gestes » ; vide pour un modèle qui n'en a pas.
+    gestes: Vec<(String, String)>,
     /// Dernière place masquée : l'accord et la forme verbale d'un même mot se suivent.
     derniere: Option<(Vec<u32>, Vec<u32>, Vec<f32>)>,
 }
@@ -308,7 +316,13 @@ pub fn modele_liberer(etat: State<'_, EtatModele>) {
 }
 
 fn charger(d: &Path) -> Result<Moteur, String> {
-    let modele = modele_dans(d).ok_or("Le modèle de langue n'est pas téléchargé.")?;
+    ouvrir(
+        d,
+        modele_dans(d).ok_or("Le modèle de langue n'est pas téléchargé.")?,
+    )
+}
+
+fn ouvrir(d: &Path, modele: &str) -> Result<Moteur, String> {
     let jetons = tokenizers::from_file(d.join("tokenizer.json"))
         .map_err(|e| format!("Découpage du modèle illisible : {e}"))?;
     let id = |t: &str| {
@@ -340,8 +354,15 @@ fn charger(d: &Path) -> Result<Moteur, String> {
         .map_err(|e| erreur(e.to_string()))?
         .commit_from_file(d.join(modele))
         .map_err(|e| erreur(e.to_string()))?;
+    let gestes = session
+        .metadata()
+        .ok()
+        .and_then(|m| m.custom("gestes"))
+        .and_then(|g| serde_json::from_str(&g).ok())
+        .unwrap_or_default();
     Ok(Moteur {
         par_places: modele == MODELE,
+        gestes,
         _environnement: environnement,
         session,
         jetons,
@@ -415,37 +436,120 @@ impl Moteur {
             .map(|&i| i as i64)
             .collect();
         let premiere = avant.len() + 1;
+        let par_places = self.par_places;
+        let places = (premiere..premiere + milieu.len())
+            .map(|p| p as i64)
+            .collect();
+        let sorties = self.lancer(ids, places)?;
+        let (forme, logits) = sorties["logits"]
+            .try_extract_tensor::<f32>()
+            .map_err(|e| e.to_string())?;
+        let vocab = forme[2] as usize;
+        let debut = if par_places { 0 } else { premiere };
+        Ok(logits
+            .chunks_exact(vocab)
+            .skip(debut)
+            .take(milieu.len())
+            .map(log_softmax)
+            .collect())
+    }
+
+    /// Exécute le modèle sur ces jetons, pour les seules `places` demandées s'il sait le faire.
+    fn lancer(
+        &mut self,
+        ids: Vec<i64>,
+        places: Vec<i64>,
+    ) -> Result<ort::session::SessionOutputs<'_>, String> {
         let n = ids.len();
         let entree = Tensor::from_array(([1usize, n], ids)).map_err(|e| e.to_string())?;
         let attention =
             Tensor::from_array(([1usize, n], vec![1i64; n])).map_err(|e| e.to_string())?;
         let mut entrees = ort::inputs!["input_ids" => entree, "attention_mask" => attention];
         if self.par_places {
-            let places: Vec<i64> = (premiere..premiere + milieu.len())
-                .map(|p| p as i64)
-                .collect();
             let places = Tensor::from_array(([places.len()], places)).map_err(|e| e.to_string())?;
             entrees.push(("positions".into(), places.into()));
         }
-        let sorties = self
-            .session
+        self.session
             .run(entrees)
-            .map_err(|e| format!("Le modèle a échoué : {e}"))?;
-        let (forme, logits) = sorties["logits"]
-            .try_extract_tensor::<f32>()
-            .map_err(|e| e.to_string())?;
-        let vocab = forme[2] as usize;
-        let debut = if self.par_places { 0 } else { premiere };
-        Ok(logits
-            .chunks_exact(vocab)
-            .skip(debut)
-            .take(milieu.len())
-            .map(|ligne| {
-                // Log-softmax de la ligne.
-                let max = ligne.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
-                let somme: f32 = ligne.iter().map(|x| (x - max).exp()).sum();
-                let norme = max + somme.ln();
-                ligne.iter().map(|x| x - norme).collect()
+            .map_err(|e| format!("Le modèle a échoué : {e}"))
+    }
+
+    /// Lit la phrase une fois ; pour chaque mot douteux, la probabilité d'une faute, le mot que
+    /// le modèle attend et les gestes possibles. Rien si le modèle n'a pas appris à le faire.
+    fn fautes(&mut self, phrase: &str) -> Result<Vec<Faute>, String> {
+        if self.gestes.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut ids = self.coder(phrase)?;
+        let jetons: Vec<_> = ids
+            .iter()
+            .map(|&i| self.jetons.id_to_token(i).unwrap_or_default())
+            .collect();
+        let mut mots = debuts_de_mots(phrase, &jetons);
+        ids.truncate(JETONS_MAX_PHRASE);
+        mots.retain(|m| m.0 < ids.len());
+        if mots.is_empty() {
+            return Ok(Vec::new());
+        }
+        let entree = std::iter::once(&self.debut)
+            .chain(&ids)
+            .chain(std::iter::once(&self.fin))
+            .map(|&i| i as i64)
+            .collect();
+        let places = mots.iter().map(|m| m.0 as i64 + 1).collect();
+        // Copie des noms : la session reste empruntée tant que ses sorties servent.
+        let noms = self.gestes.clone();
+        let sorties = self.lancer(entree, places)?;
+        let lire = |nom: &str| {
+            sorties[nom]
+                .try_extract_tensor::<f32>()
+                .map(|(forme, x)| (forme[2] as usize, x))
+                .map_err(|e| e.to_string())
+        };
+        let (vocab, logits) = lire("logits")?;
+        let (_, fautes) = lire("fautes")?;
+        let (genres, gestes) = lire("gestes")?;
+        let mut trouvees = Vec::new();
+        for (n, (i, debut, mot)) in mots.into_iter().enumerate() {
+            let mut g: Vec<(usize, f32)> = gestes[n * genres..(n + 1) * genres]
+                .iter()
+                .copied()
+                .enumerate()
+                .filter(|&(k, p)| p >= GESTE_MIN && noms[k].0 != "rien")
+                .collect();
+            if fautes[n] < FAUTE_MIN && g.is_empty() {
+                continue;
+            }
+            g.sort_by(|a, b| b.1.total_cmp(&a.1));
+            g.truncate(GESTES_MAX);
+            let ligne = &logits[n * vocab..(n + 1) * vocab];
+            let ecrit = ids[i] as usize;
+            let (mieux, note) = ligne
+                .iter()
+                .copied()
+                .enumerate()
+                .filter(|&(k, _)| k != ecrit)
+                .max_by(|a, b| a.1.total_cmp(&b.1))
+                .unwrap_or((ecrit, ligne[ecrit]));
+            trouvees.push((debut, mot, fautes[n], mieux, note - ligne[ecrit], g));
+        }
+        drop(sorties);
+        Ok(trouvees
+            .into_iter()
+            .map(|(debut, mot, p, mieux, ecart, g)| Faute {
+                debut,
+                mot,
+                p,
+                forme: self
+                    .jetons
+                    .id_to_token(mieux as u32)
+                    .unwrap_or_default()
+                    .replace('▁', ""),
+                ecart,
+                gestes: g
+                    .into_iter()
+                    .map(|(k, p)| (noms[k].0.clone(), noms[k].1.clone(), p))
+                    .collect(),
             })
             .collect())
     }
@@ -614,6 +718,83 @@ impl Moteur {
     }
 }
 
+fn log_softmax(ligne: &[f32]) -> Vec<f32> {
+    let max = ligne.iter().cloned().fold(f32::NEG_INFINITY, f32::max);
+    let somme: f32 = ligne.iter().map(|x| (x - max).exp()).sum();
+    let norme = max + somme.ln();
+    ligne.iter().map(|x| x - norme).collect()
+}
+
+/// Mots (suites de lettres) qui commencent avec un jeton : numéro du jeton, position UTF-16, mot.
+/// Le découpage ne donne pas les positions : on suit le texte jeton par jeton, en repartant à
+/// chaque espace (jeton « ▁… »).
+fn debuts_de_mots(phrase: &str, jetons: &[impl AsRef<str>]) -> Vec<(usize, usize, String)> {
+    let suites: Vec<usize> = phrase
+        .char_indices()
+        .filter(|&(i, c)| {
+            !c.is_whitespace() && !phrase[..i].ends_with(|p: char| !p.is_whitespace())
+        })
+        .map(|(i, _)| i)
+        .collect();
+    if jetons
+        .iter()
+        .filter(|j| j.as_ref().starts_with('▁'))
+        .count()
+        != suites.len()
+    {
+        return Vec::new();
+    }
+    let mut suites = suites.into_iter();
+    let mut mots = Vec::new();
+    let mut ici = None; // octet où commence le jeton, si on le sait
+    for (n, jeton) in jetons.iter().map(AsRef::as_ref).enumerate() {
+        let lettres = match jeton.strip_prefix('▁') {
+            Some(reste) => {
+                ici = suites.next();
+                reste
+            }
+            None => jeton,
+        };
+        let Some(i) = ici.filter(|&i| phrase[i..].starts_with(lettres)) else {
+            ici = None; // caractère récrit par le découpage (« … ») : on attend la suite suivante
+            continue;
+        };
+        if lettres.starts_with(char::is_alphabetic) && !phrase[..i].ends_with(char::is_alphabetic) {
+            let mot = phrase[i..]
+                .chars()
+                .take_while(|c| c.is_alphabetic())
+                .collect();
+            mots.push((n, phrase[..i].encode_utf16().count(), mot));
+        }
+        ici = Some(i + lettres.len());
+    }
+    mots
+}
+
+/// Un mot douteux, lu par le modèle entraîné à trouver les fautes.
+#[derive(Serialize, Debug)]
+pub struct Faute {
+    /// Position dans la phrase, en unités UTF-16 (celles de JavaScript).
+    debut: usize,
+    mot: String,
+    /// Probabilité d'une faute.
+    p: f32,
+    /// Le mot attendu, et son avance sur le mot écrit (logarithme naturel).
+    forme: String,
+    ecart: f32,
+    /// Autres corrections (genre, mot ajouté ou mis, probabilité), de la plus à la moins probable.
+    gestes: Vec<(String, String, f32)>,
+}
+
+/// Mots douteux de chaque phrase (rien avec un modèle qui n'a pas appris à les trouver).
+#[tauri::command]
+pub async fn modele_fautes(
+    app: AppHandle,
+    phrases: Vec<String>,
+) -> Result<Vec<Vec<Faute>>, String> {
+    avec_moteur(app, move |m| phrases.iter().map(|p| m.fautes(p)).collect()).await
+}
+
 /// Mots proches de `mot` : une lettre en plus, en moins, changée, ou deux lettres inversées.
 fn mots_proches(mot: &str) -> HashSet<String> {
     const LETTRES: &str = "abcdefghijklmnopqrstuvwxyzàâçéèêëîïôùûœ";
@@ -767,7 +948,7 @@ mod tests {
     #[ignore]
     fn modele_vrai() {
         let d = PathBuf::from(std::env::var("MODELE_ESSAI").expect("MODELE_ESSAI"));
-        let mut m = charger(&d).unwrap();
+        let mut m = ouvrir(&d, MODELE).unwrap();
         let q = Question {
             avant: "Le paracétamol".into(),
             apres: " stable dans l'eau.".into(),
@@ -793,7 +974,7 @@ mod tests {
     #[ignore]
     fn accords_vrais() {
         let d = PathBuf::from(std::env::var("MODELE_ESSAI").expect("MODELE_ESSAI"));
-        let mut m = charger(&d).unwrap();
+        let mut m = ouvrir(&d, MODELE).unwrap();
         let q = QuestionAccord {
             avant: "La troisième".into(),
             apres: " de la série Lakers-Celtics a attiré du monde.".into(),
@@ -826,7 +1007,7 @@ mod tests {
     #[ignore]
     fn surprises_vraies() {
         let d = PathBuf::from(std::env::var("MODELE_ESSAI").expect("MODELE_ESSAI"));
-        let mut m = charger(&d).unwrap();
+        let mut m = ouvrir(&d, MODELE).unwrap();
         // L'emoji compte pour deux unités UTF-16.
         let r = m
             .surprises("😀 Cette page est considérée comme nue ébauche de travail.")
@@ -841,6 +1022,54 @@ mod tests {
             println!("{} phrases en {:?}", ps.len(), t.elapsed());
             fs::write(format!("{f}.rust.json"), serde_json::to_string(&r).unwrap()).unwrap();
         }
+    }
+
+    /// Modèle à quatre sorties : `MODELE_ESSAI=<dossier> FAUTES_ESSAI=<phrases.json> cargo test --release -- --ignored fautes_vraies`.
+    #[test]
+    #[ignore]
+    fn fautes_vraies() {
+        let d = PathBuf::from(std::env::var("MODELE_ESSAI").expect("MODELE_ESSAI"));
+        let mut m = ouvrir(&d, MODELE).unwrap();
+        let r = m.fautes("😀 Je sais pas ou il habite.").unwrap();
+        let f = r.iter().find(|f| f.mot == "sais").expect("sais");
+        assert_eq!(f.debut, 6, "{r:?}");
+        assert_eq!(
+            (f.gestes[0].0.as_str(), f.gestes[0].1.as_str()),
+            ("ajouter", "ne")
+        );
+        assert!(r.iter().any(|f| f.mot == "ou" && f.forme == "où"), "{r:?}");
+        if let Ok(f) = std::env::var("FAUTES_ESSAI") {
+            let ps: Vec<String> = serde_json::from_str(&fs::read_to_string(&f).unwrap()).unwrap();
+            let t = std::time::Instant::now();
+            let r: Vec<_> = ps.iter().map(|p| m.fautes(p).unwrap()).collect();
+            println!("{} phrases en {:?}", ps.len(), t.elapsed());
+            fs::write(format!("{f}.rust.json"), serde_json::to_string(&r).unwrap()).unwrap();
+        }
+    }
+
+    #[test]
+    fn place_des_mots() {
+        let mots = |p: &str, j: &[&str]| -> Vec<(usize, usize, String)> { debuts_de_mots(p, j) };
+        let m = |n, d, t: &str| (n, d, t.to_string());
+        assert_eq!(
+            mots(
+                "😀 L'ami  est là.",
+                &["▁", "<unk>", "▁L", "'", "ami", "▁est", "▁là", "."]
+            ),
+            [
+                m(2, 3, "L"),
+                m(4, 5, "ami"),
+                m(5, 10, "est"),
+                m(6, 14, "là")
+            ]
+        );
+        // Un mot en plusieurs jetons compte une fois ; après un caractère récrit, on reprend au mot suivant.
+        assert_eq!(
+            mots("ou…bien donc", &["▁o", "u", "...", "bien", "▁donc"]),
+            [m(0, 0, "ou"), m(4, 8, "donc")]
+        );
+        // Découpage inattendu : rien plutôt qu'une position fausse.
+        assert!(mots("un deux", &["▁un"]).is_empty());
     }
 
     #[test]

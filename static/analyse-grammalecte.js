@@ -154,6 +154,7 @@ var VirguleGrammalecte = (function () {
       if (erreurs.some((g) => g.debut < e.nEnd && g.fin > e.nStart)) continue;
       const suggestions = [...suggestionsOrtho(e.sValue)];
       const avant = texte.slice(0, e.nStart);
+      if (nomInconnu(e.sValue, avant, texte.slice(e.nEnd), suggestions)) continue;
       const passeSimple = passeSimpleInvente(e.sValue, suggestions, avant);
       if (passeSimple) suggestions.unshift(passeSimple);
       const abrege = abreviation(e.sValue, avant);
@@ -2254,6 +2255,47 @@ var VirguleGrammalecte = (function () {
       erreurs.push({ debut: j.debut, fin: j.fin, type: "ppas", regle: "virgule_accord_attribut", message: `Accord avec « ${tete} » (${LIBELLES[gn]}) : après le verbe être, le mot s'accorde avec le sujet.`, suggestions: [forme], lien: "" });
     }
     return erreurs;
+  }
+
+  const NOM_CONNU = /nom propre|prénom|patronyme|pays|cité|gentilé/;
+  // Petits mots des titres et des noms étrangers : « House of Blues », « Angela von Moos ».
+  const MOT_ETRANGER = "(?:the|of|and|for|in|to|my|you|a|on|with|is|at|der|die|das|und|von|van|del|di|da|el|san|al)";
+  const ETRANGER_AVANT = new RegExp(`(?:^|[^\\p{L}])${MOT_ETRANGER}\\s+$`, "iu");
+  const ETRANGER_APRES = new RegExp(`^\\s+(?:${MOT_ETRANGER}|e)(?!\\p{L})`, "iu");
+  const plat = (x) => x.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
+
+  const simple = (x) => x.replace(/(.)\1/g, "$1");
+
+  /** Une lettre en plus, en moins, changée, ou deux lettres voisines inversées. */
+  function aUneLettre(a, b) {
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    let j = 0;
+    while (j < Math.min(a.length, b.length) - i && a.at(-1 - j) === b.at(-1 - j)) j++;
+    const x = a.slice(i, a.length - j);
+    const y = b.slice(i, b.length - j);
+    return Math.max(x.length, y.length) === 1 || (x.length === 2 && y.length === 2 && x[0] === y[1] && x[1] === y[0]);
+  }
+
+  /**
+   * En pleine phrase, un mot inconnu à majuscule est presque toujours un nom que le dictionnaire
+   * n'a pas (« Stoyanov », « Cambridge University Press ») : on ne le signale que s'il ressemble
+   * de très près à un nom connu (« Mitterand », « Etats-Unis ») ou, hors d'un titre, à un mot
+   * courant (« la Comission »). Réglé sur 2 968 noms justes et 1 368 vraies corrections de
+   * Wikipédia (docs/DEVELOPPEMENT.md).
+   */
+  function nomInconnu(mot, avant, apres, suggestions) {
+    if (!/^\p{Lu}/u.test(mot) || !/\p{Ll}/u.test(mot) || !/[\p{L}\p{N},;'’%)»-]\s*$/u.test(avant)) return false;
+    const titre =
+      (/\p{Lu}\p{L}*[ '’-]$/u.test(avant) && !/(?:^|[.!?]\s+)\p{L}+ $/u.test(avant)) || /^[ '’-]\p{Lu}/u.test(apres) || ETRANGER_AVANT.test(avant) || ETRANGER_APRES.test(apres);
+    const nu = plat(mot);
+    return !suggestions.some((s) => {
+      const memes = plat(s) === nu;
+      if (memes && s.slice(1) === mot.slice(1)) return true; // « Etienne », « Ecritures »
+      if (!memes && !(mot.length >= 7 && (aUneLettre(nu, plat(s)) || simple(nu) === simple(plat(s))))) return false; // « Méditérannée »
+      if (/^\p{Lu}/u.test(s) && natures(s).some((d) => NOM_CONNU.test(d))) return memes || mot.length >= 8 || !titre;
+      return !titre && mot.length >= (memes ? 4 : 8);
+    });
   }
 
   const LETTRES = "abcdefghijklmnopqrstuvwxyzéèêëàâîïôûùüç";

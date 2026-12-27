@@ -19,7 +19,7 @@ export const MOTEURS: Record<Moteur, { nom: string; fichier: string }> = {
   phrase: { nom: "Analyse de la phrase (verbe, sujet)", fichier: "static/analyse-grammalecte.js" },
   style: { nom: "Style", fichier: "src/lib/correction/style.ts" },
   statistique: { nom: "Mémoire statistique (option)", fichier: "src/lib/correction/ngrammes.ts" },
-  modele: { nom: "Modèle de langue (option)", fichier: "src/lib/correction/homophones-modele.ts, accords-modele.ts et mots-modele.ts" },
+  modele: { nom: "Modèle de langue (option)", fichier: "src/lib/correction/homophones-modele.ts, accords-modele.ts, mots-modele.ts et fautes-modele.ts" },
 };
 
 /** La fiche dépend du mot signalé (a/à, et/est…) : voir `explication()` dans le guide. */
@@ -799,6 +799,30 @@ const AUTRES: EntreeCatalogue[] = [
     moteur: "modele",
     fiche: SELON_LE_MOT,
     exemples: { fautes: ["Cette page est considérée comme nue ébauche.", "Les conseillers sont élus directement pas l'assemblée."], justes: ["Cette page est considérée comme une ébauche."] },
+  },
+  {
+    id: "modele_fautes",
+    titre: "Mot que le modèle de langue juge fautif, à une ou deux lettres du mot attendu",
+    famille: "orthographe",
+    moteur: "modele",
+    fiche: SELON_LE_MOT,
+    exemples: { fautes: ["Le marcher sanctionne le possesseur du bien.", "Elle a était prévenue par son frère."], justes: ["Le marché sanctionne le possesseur du bien."] },
+  },
+  {
+    id: "modele_gestes",
+    titre: "Trait d'union, apostrophe, espace ou petit mot que le modèle de langue attend",
+    famille: "grammaire",
+    moteur: "modele",
+    fiche: SELON_LE_MOT,
+    exemples: { fautes: ["Il est décidé à venger sa belle sœur."], justes: ["Il est décidé à venger sa belle-sœur."] },
+  },
+  {
+    id: "modele_ne",
+    titre: "« ne » oublié, vu par le modèle de langue",
+    famille: "grammaire",
+    moteur: "modele",
+    fiche: "negation",
+    exemples: { fautes: ["Il y a plus de réseau depuis ce matin.", "Il m'a dit de pas m'inquiéter."], justes: ["Il n'y a plus de réseau depuis ce matin.", "Il m'a dit de ne pas m'inquiéter."] },
   },
   {
     id: "modele_accords",

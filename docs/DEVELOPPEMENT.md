@@ -452,6 +452,30 @@ moins 3 ; pluriel plus facile après « une série de », « le nombre de » (3 
   étonnants (plus d'alertes que de fautes) ; tout changement de genre après un article ou « de »
   (« le poste de déléguée »).
 
+**Noms propres inconnus (27 décembre 2026).** `nomInconnu` (`static/analyse-grammalecte.js`) : en
+pleine phrase, un mot inconnu à majuscule n'est plus souligné, sauf s'il a les lettres d'un nom connu
+(accent, lettre doublée) ou en diffère d'une seule lettre dans un mot long, ou s'il est tout près d'un
+mot courant. LanguageTool seul ne le souligne pas non plus (`fusionner`).
+
+- 4 263 phrases justes : 3 182 → 520 mots à majuscule soulignés ; autres mots inchangés (695) ;
+- 900 phrases de Wikipédia : 452 → 211 touchées ; 265 phrases courantes : 13 → 12 ;
+- prix payé, sur 1 500 vraies corrections de noms : 1 024 → 385 soulignées, 345 → 272 bien corrigées.
+
+**Modèle entraîné sur des fautes (27 décembre 2026, essai non publié).** `outils/modele-camembert.py`
+sait ajouter au graphe deux sorties, `fautes` et `gestes` ; la liste des gestes est dans les métadonnées
+du fichier. Commande `modele_fautes`, source `src/lib/correction/fautes-modele.ts`, règles
+`modele_fautes`, `modele_gestes`, `modele_ne`. Sans ces métadonnées (modèle publié), la source se tait.
+Elle se tait aussi là où une autre source a parlé (`DISCRETES` dans `signalement.ts`) : jamais de
+doublon, jamais d'accord entre deux sources, donc jamais de correction d'office.
+
+- seuils : faute 0,8 ; avance du mot proposé 1,5 ; geste 0,2 ;
+- textes courants, moitié lisible (543 fautes) : 88,2 % bien corrigées avec le modèle actuel, 91,3 %
+  avec le n° 23 seul pour tout ;
+- moitié aveugle (563 fautes, une seule mesure) : 81,2 → 87,0 % ; textes justes touchés 22 → 28 sur 252 ;
+- coût : 0,6 à 0,9 s de plus pour 30 phrases, mémoire inchangée (environ 530 Mo) ;
+- données d'entraînement, à citer si le modèle est publié : Wikipédia et `French_GEC` d'Isak Biderre
+  (CC BY-SA 4.0), Tatoeba (CC BY 2.0 FR).
+
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa
 version correcte dans `correctes` si elle apporte quelque chose.
 

@@ -26,7 +26,7 @@
   import { analyserReglesVirgule } from "$lib/correction/regles-virgule.ts";
   import { accorderSynonyme } from "$lib/correction/accord.ts";
   import { SourceLanguageTool, testerLanguageTool } from "$lib/correction/languagetool.ts";
-  import { libererModele, mettreAJourModele, sourceAccords, sourceModele, sourceMots } from "$lib/correction/modele-client.ts";
+  import { libererModele, mettreAJourModele, sourceAccords, sourceFautes, sourceModele, sourceMots } from "$lib/correction/modele-client.ts";
   import {
     CONSIGNE_EXPLICATION,
     LANGUES,
@@ -58,6 +58,8 @@
   const languagetool = new SourceLanguageTool();
   const modele = sourceModele();
   const motsModele = sourceMots();
+  const REGLES_FAUTES = ["modele_fautes", "modele_gestes", "modele_ne"];
+  const fautesModele = sourceFautes((mot) => grammalecte.analyserMot(mot));
   const accords = sourceAccords((phrases) => grammalecte.candidatsAccord(phrases));
   /** État du module LanguageTool facultatif. */
   let etatLT = $state<"inactif" | "attente" | "pret" | "erreur">("inactif");
@@ -275,6 +277,7 @@
             refondre();
             const etonnants = configuration.reglesIgnorees.has("modele_mots") ? [] : await motsModele.analyser(instantane, () => instantane !== texte);
             const homophones = [...tranches, ...etonnants];
+            if (!REGLES_FAUTES.every((r) => configuration.reglesIgnorees.has(r))) homophones.push(...(await fautesModele.analyser(instantane, () => instantane !== texte)));
             duModele = garder(homophones);
             refondre();
             if (configuration.reglesIgnorees.has("modele_accords") && configuration.reglesIgnorees.has("modele_verbes")) return;
@@ -729,6 +732,9 @@
       const limite = Date.now() + 2500;
       if (!configuration.reglesIgnorees.has("modele_mots")) {
         listes.push(await motsModele.analyser(texteRecu, () => Date.now() > limite).catch(() => []));
+      }
+      if (!REGLES_FAUTES.every((r) => configuration.reglesIgnorees.has(r))) {
+        listes.push(await fautesModele.analyser(texteRecu, () => Date.now() > limite).catch(() => []));
       }
       if (!configuration.reglesIgnorees.has("modele_accords") || !configuration.reglesIgnorees.has("modele_verbes")) {
         listes.push(await accords.analyser(texteRecu, { perime: () => Date.now() > limite }).catch(() => []));

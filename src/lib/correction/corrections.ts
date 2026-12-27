@@ -18,7 +18,7 @@ const nette = (s: Signalement) => s.confiance === "haute" && !s.prudent && (s.su
  * Homophone ou mot étonnant vu par le seul modèle à côté d'une faute : il lit la phrase avec cette faute et peut
  * accuser le mot juste (« Tu es faim » → « fin »). Il n'empêche pas de corriger la vraie faute.
  */
-const trompeParVoisin = (s: Signalement) => (s.regle === "modele_homophones" || s.regle === "modele_mots") && s.sources.length === 1;
+const trompeParVoisin = (s: Signalement) => /^modele_(?:homophones|mots|fautes|gestes|ne)$/.test(s.regle) && s.sources.length === 1;
 
 /**
  * Signalements applicables d'office : correction nette, sans

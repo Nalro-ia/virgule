@@ -92,6 +92,13 @@ const RANG_CONFIANCE: Record<Confiance, number> = { basse: 0, moyenne: 1, haute:
 /** Une règle générique (mot inconnu du dictionnaire) cède la place à une règle précise. */
 const generique = (s: Signalement) => s.regle === "ortho";
 
+/** Fautes trouvées par le modèle seul : il se tait dès qu'une autre source a parlé du même passage. */
+const DISCRETES = /^modele_(?:fautes|gestes|ne)$/;
+
+/** Mot à majuscule en pleine phrase, comme dans static/analyse-grammalecte.js (`nomInconnu`). */
+const NOM = /^\p{Lu}.*\p{Ll}/u;
+const EN_PLEINE_PHRASE = /[\p{L}\p{N},;'’%)»-]\s*$/u;
+
 /** Qui vote : la mémoire statistique est un avis indépendant des règles de LanguageTool. */
 const votants = (s: Signalement) => (s.regle === "ngrammes" ? ["ngrammes"] : s.sources);
 
@@ -140,7 +147,13 @@ export function fusionner(listes: Signalement[][], texte?: string, registre: Reg
   const cest = texte === undefined ? [] : listes.flat().filter((s) => /^virgule_ses_(?:cest(?:_2)?|sest)$/.test(s.regle));
   const perime = (s: Signalement) =>
     /^lt_AGREEMENT/.test(s.regle) && cest.some((c) => s.debut > c.fin && /^(?:\s+\p{L}+){0,3}\s+$/u.test(texte!.slice(c.fin, s.debut)));
-  const tous = listes.flatMap((liste, rangSource) => liste.filter((s) => garder(s) && !perime(s)).map((s) => ({ s: memeApostrophe(s, texte), rangSource })));
+  const gardes = listes.map((liste) => liste.filter((s) => garder(s) && !perime(s)));
+  const autres = gardes.flat().filter((s) => !DISCRETES.test(s.regle) && s.famille !== "style");
+  const muet = (s: Signalement) => DISCRETES.test(s.regle) && autres.some((x) => x.debut < s.fin && s.debut < x.fin);
+  // « Ivan Stoyanov » : LanguageTool seul ne sait pas reconnaître un nom ; Grammalecte a déjà fait le tri.
+  const nomJuste = (s: Signalement) =>
+    s.regle === "lt_FR_SPELLING_RULE" && texte !== undefined && NOM.test(texte.slice(s.debut, s.fin)) && EN_PLEINE_PHRASE.test(texte.slice(0, s.debut)) && !autres.some((x) => x !== s && x.debut < s.fin && s.debut < x.fin);
+  const tous = gardes.flatMap((liste, rangSource) => liste.filter((s) => !muet(s) && !nomJuste(s)).map((s) => ({ s: memeApostrophe(s, texte), rangSource })));
   tous.sort((a, b) => a.s.debut - b.s.debut || a.s.fin - b.s.fin);
 
   // Groupes (signalements triés par position) : un signalement rejoint le groupe ouvert s'il a le même passage qu'un membre,
