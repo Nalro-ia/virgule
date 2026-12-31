@@ -54,9 +54,15 @@ impl Fichier {
     }
 }
 
-const MODELE: &str = "camembert-virgule.onnx";
-/// Modèle des versions 1.5 à 1.8 (nom, taille) : il calcule toutes les places, sans « positions ».
-const ANCIEN: (&str, u64) = ("model_quantized.onnx", 112_015_087);
+const MODELE: &str = "camembert-virgule-2.onnx";
+/// Modèle des versions 1.5 à 1.8 : il calcule toutes les places, sans « positions ».
+const PREMIER: &str = "model_quantized.onnx";
+/// Modèles des versions précédentes (nom, taille), du plus récent au plus ancien : ils servent
+/// tant que le nouveau n'est pas téléchargé. `camembert-virgule.onnx` : version 1.9.
+const ANCIENS: [(&str, u64); 2] = [
+    ("camembert-virgule.onnx", 113_068_139),
+    (PREMIER, 112_015_087),
+];
 
 const FICHIERS: [Fichier; 3] = [
     Fichier {
@@ -67,10 +73,10 @@ const FICHIERS: [Fichier; 3] = [
         extraire: None,
     },
     Fichier {
-        url: "https://github.com/Nalro-IA/virgule/releases/download/modele-1/camembert-virgule.onnx",
+        url: "https://github.com/Nalro-IA/virgule/releases/download/modele-2/camembert-virgule-2.onnx",
         nom: MODELE,
-        taille: 113_068_139,
-        sha256: "6ca93d635dbda7764b676bb2a96e550105b8f2e352c924755f74f1f92562dd81",
+        taille: 113_279_016,
+        sha256: "0d795ad58a540546ec5a1156200fe10401e7570939a0e4ae953814b570e4f8aa",
         extraire: None,
     },
     Fichier {
@@ -145,7 +151,7 @@ fn present(d: &Path, nom: &str, taille: u64) -> bool {
     fs::metadata(d.join(nom)).is_ok_and(|m| m.len() == taille)
 }
 
-/// Le modèle à charger : le nouveau, sinon l'ancien ; `None` s'il manque un fichier.
+/// Le modèle à charger : le nouveau, sinon le plus récent des anciens ; `None` s'il manque un fichier.
 fn modele_dans(d: &Path) -> Option<&'static str> {
     let la = |f: &Fichier| present(d, f.nom, f.taille_finale());
     if !FICHIERS.iter().filter(|f| f.nom != MODELE).all(la) {
@@ -154,7 +160,10 @@ fn modele_dans(d: &Path) -> Option<&'static str> {
     if FICHIERS.iter().all(la) {
         return Some(MODELE);
     }
-    present(d, ANCIEN.0, ANCIEN.1).then_some(ANCIEN.0)
+    ANCIENS
+        .iter()
+        .find(|(nom, taille)| present(d, nom, *taille))
+        .map(|(nom, _)| *nom)
 }
 
 #[derive(Serialize)]
@@ -170,7 +179,7 @@ pub struct InfosModele {
 #[tauri::command]
 pub fn modele_etat(app: AppHandle) -> Result<InfosModele, String> {
     let modele = modele_dans(&dossier(&app)?);
-    let ancien = modele == Some(ANCIEN.0);
+    let ancien = modele.is_some_and(|m| m != MODELE);
     Ok(InfosModele {
         installe: modele.is_some(),
         taille_octets: FICHIERS
@@ -284,9 +293,11 @@ pub async fn modele_telecharger(app: AppHandle, canal: Channel<Progression>) -> 
             }
             deja += f.taille;
         }
-        // Le nouveau modèle est là : on oublie l'ancien, en mémoire et sur le disque.
+        // Le nouveau modèle est là : on oublie les anciens, en mémoire et sur le disque.
         *app.state::<EtatModele>().0.lock().unwrap() = None;
-        let _ = fs::remove_file(d.join(ANCIEN.0));
+        for (nom, _) in ANCIENS {
+            let _ = fs::remove_file(d.join(nom));
+        }
         Ok::<(), String>(())
     }
     .await;
@@ -361,7 +372,7 @@ fn ouvrir(d: &Path, modele: &str) -> Result<Moteur, String> {
         .and_then(|g| serde_json::from_str(&g).ok())
         .unwrap_or_default();
     Ok(Moteur {
-        par_places: modele == MODELE,
+        par_places: modele != PREMIER,
         gestes,
         _environnement: environnement,
         session,
@@ -832,7 +843,7 @@ pub struct Surprise {
     formes: Vec<(String, f32)>,
 }
 
-/// Mots étonnants de chaque phrase (rien avec l'ancien modèle, trop imprécis pour cela).
+/// Mots étonnants de chaque phrase (rien avec le premier modèle, trop imprécis pour cela).
 #[tauri::command]
 pub async fn modele_surprises(
     app: AppHandle,
@@ -1113,7 +1124,7 @@ mod tests {
                 .all(|f| f.sha256.len() == 64 && f.taille > 0)
         );
         assert!(modele_dans(Path::new("dossier-qui-n-existe-pas")).is_none());
-        // L'ancien modèle sert encore ; le nouveau passe devant dès qu'il est là.
+        // Un ancien modèle sert encore, le plus récent d'abord ; le nouveau passe devant dès qu'il est là.
         let d = std::env::temp_dir().join(format!("virgule-modele-{}", std::process::id()));
         fs::create_dir_all(&d).unwrap();
         let creer = |nom: &str, taille: u64| {
@@ -1122,15 +1133,18 @@ mod tests {
                 .set_len(taille)
                 .unwrap()
         };
-        creer(ANCIEN.0, ANCIEN.1);
+        let [recent, premier] = ANCIENS;
+        creer(premier.0, premier.1);
         assert_eq!(modele_dans(&d), None);
         for f in FICHIERS.iter().filter(|f| f.nom != MODELE) {
             creer(f.nom, f.taille_finale());
         }
-        assert_eq!(modele_dans(&d), Some(ANCIEN.0));
+        assert_eq!(modele_dans(&d), Some(premier.0));
+        creer(recent.0, recent.1);
+        assert_eq!(modele_dans(&d), Some(recent.0));
         let f = FICHIERS.iter().find(|f| f.nom == MODELE).unwrap();
         creer(MODELE, f.taille - 1);
-        assert_eq!(modele_dans(&d), Some(ANCIEN.0));
+        assert_eq!(modele_dans(&d), Some(recent.0));
         creer(MODELE, f.taille);
         assert_eq!(modele_dans(&d), Some(MODELE));
         fs::remove_dir_all(&d).unwrap();

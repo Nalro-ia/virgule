@@ -7,8 +7,8 @@ identifiant, un exemple de faute, et sa précision mesurée seule (sans les autr
 La liste de référence est `src/lib/correction/catalogue.ts` ; un test refuse une règle
 sans fiche, sans exemples ou sans mesure.
 
-Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
-- **Corpus** : les 666 fautes et 605 phrases correctes de `tests/corpus`.
+Mesure du 2026-12-31 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
+- **Corpus** : les 680 fautes et 611 phrases correctes de `tests/corpus`.
   « Trouvées » : la règle touche la faute ; « bien corrigées » : sa suggestion donne la phrase
   attendue ; « fausses » : alertes sur les phrases correctes.
 - **Wikipédia** : alertes sur 51 255 phrases d'articles (hors du dépôt).
@@ -16,7 +16,7 @@ Mesure du 2026-12-23 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
   avec `--voir`.
 
 Moteurs :
-- **Règles à motif** (`src/lib/correction/regles-virgule.ts, tournures.ts et homophones.ts`) : 137 règles.
+- **Règles à motif** (`src/lib/correction/regles-virgule.ts, tournures.ts et homophones.ts`) : 144 règles.
 - **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 64 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
@@ -32,6 +32,7 @@ Moteurs :
 | « a » pour « à » après un verbe de mouvement `virgule_a_mouvement` | regles | Il est parti a la plage. | 1 (1 bien corrigée) | 0 | 0 |
 | « à bien été » pour « a bien été » `virgule_a_adverbe_participe` | regles | Le matériel à bien été réceptionné. | 3 (3 bien corrigées) | 0 | 0 |
 | « à lieu » pour « a lieu » `virgule_a_lieu` | regles | La commémoration à lieu le 10e jour. | 2 (2 bien corrigées) | 0 | 0 |
+| « il ne reste plus qu'a finir » pour « qu'à » `virgule_plus_qu_a` | regles | Il reste plus qu'a finaliser le devis. | 2 (2 bien corrigées) | 0 | 0 |
 | « elle là dit » pour « l'a dit » `virgule_la_participe` | regles | Elle là dit. | 0 | 0 | 0 |
 | « a » pour « à » quand la phrase a déjà son verbe `virgule_verbe_a` | phrase | Détroit termine la saison de manière catastrophique a la dernière place. | 1 (1 bien corrigée) | 0 | 2 |
 | « à » pour « a » devant un participe (à été, elle à aimé) `virgule_verbe_a_ete` | phrase | Elle à toujours aimé la mer. | 4 (4 bien corrigées) | 0 | 0 |
@@ -160,6 +161,7 @@ Moteurs :
 | « es ce que » pour « est-ce que » `virgule_est_ce_que` | regles | Bonjour, es ce que cette carte marche ? | 2 (2 bien corrigées) | 0 | 0 |
 | « et » pour « est » après un nom sujet `virgule_et_est_sujet` | regles | La mission et profondément liée à la foi. | 1 (1 bien corrigée) | 0 | 0 |
 | « est » pour « et » dans « entre… et… » `virgule_et_entre` | regles | Son altitude varie entre 320 est 790 mètres. | 2 (2 bien corrigées) | 0 | 0 |
+| « comment est ce qu'on fait ? » pour « est-ce » `virgule_est_ce_question` | regles | Comment est ce qu'on fait ? | 2 (2 bien corrigées) | 0 | 0 |
 | « et » pour « est » quand la phrase n'a pas d'autre verbe `virgule_verbe_et` | phrase | Le paracétamol et stable dans l'eau, mais sa stabilité diminue. | 7 (7 bien corrigées) | 0 | 0 |
 | « est » pour « et » quand la proposition a déjà son verbe `virgule_verbe_est` | phrase | Plusieurs pays, notamment les États-Unis, les Pays-Bas, l'Allemagne est le Royaume-Uni. | 1 (1 bien corrigée) | 0 | 0 |
 | « tu et » pour « tu es » `virgule_tu_et` | phrase | Tu et pas venue. | 0 | 0 | 0 |
@@ -196,7 +198,7 @@ Moteurs :
 | « ne » oublié après un nom sujet (mon frère n'aime pas) `virgule_ne_sujet` | phrase | Mon frère aime pas le poisson. | 1 (1 bien corrigée) | 0 | 0 |
 | « ne » oublié, vu par le modèle de langue `modele_ne` | modele | Il y a plus de réseau depuis ce matin. | voir note | voir note | voir note |
 
-- `modele_ne` : Modèle d'essai n° 23, pas encore publié. 12 alertes sur les textes fautifs du laboratoire ; 10 sur 265 phrases courantes dites justes, où « ne » manque presque toujours ; 1 sur 900 phrases de Wikipédia.
+- `modele_ne` : Modèle 2 (n° 23 du laboratoire). 12 alertes sur les textes fautifs du laboratoire ; 10 sur 265 phrases courantes dites justes, où « ne » manque presque toujours ; 1 sur 900 phrases de Wikipédia.
 
 ## Écrire les nombres
 
@@ -236,6 +238,7 @@ Moteurs :
 | « en négligent ce détail » pour « négligeant » `virgule_participe_present` | regles | En négligent ce détail, il a tout perdu. | 0 | 0 | 0 |
 | Mots pris l'un pour l'autre (effraction, différend, recouvré, balade) `virgule_paronymes` | regles | Il a fait une infraction pour entrer dans la maison. | 1 (1 bien corrigée) | 0 | 2 |
 | Le bon mot dans l'expression (coup de poing, tout compte fait, à jeun) `virgule_homophones_locutions` | regles | Je n'ai pas le tant de venir. | 0 | 0 | 0 |
+| « avec impatiente » pour « avec impatience » `virgule_avec_impatience` | regles | J'attends ta réponse avec impatiente. | 2 (2 bien corrigées) | 0 | 0 |
 | « des jours, voir des semaines » pour « voire » `virgule_voire_2` | regles | C'est rare, voir même unique. | 0 | 0 | 0 |
 | « la faim du film », « à la faim du mois » pour « fin » `virgule_faim_fin` | regles | La fin lui donnait mal au ventre. | 0 | 0 | 0 |
 | « partir à la mère », « sa mer travaille » `virgule_mer_mere` | regles | Nous partons à la mère cet été. | 0 | 0 | 0 |
@@ -265,6 +268,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | « n'y » pour « ni » dans ni… ni… `virgule_ni_ny` | regles | Il n'y a ni sel n'y poivre. | 1 (1 bien corrigée) | 0 | 0 |
+| « il ny a plus » pour « il n'y a plus » `virgule_il_ny_a` | regles | Il ny a plus de pain. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## Formes de verbes fautives
 
@@ -275,6 +279,9 @@ Moteurs :
 | « pied nu » pour « pieds nus » `virgule_pieds_nus` | regles | Les gamins jouent pied nu dans la cour. | 3 (3 bien corrigées) | 0 | 0 |
 | « de votre par » pour « de votre part » `virgule_de_ma_part` | regles | Une réponse favorable de votre par. | 2 (2 bien corrigées) | 0 | 0 |
 | Expressions mal écrites (d'ores et déjà, à bon escient, hors pair) `virgule_locutions_figees` | regles | C'est une histoire à dormir de bout. | 0 | 0 | 0 |
+| « ces gens la sont » pour « ces gens-là » `virgule_gens_la` | regles | Ces gens la sont gentils. | 2 (2 bien corrigées) | 0 | 0 |
+| « demain après midi » pour « demain après-midi » `virgule_jour_apres_midi` | regles | Il vient demain après midi. | 2 (2 bien corrigées) | 0 | 0 |
+| « ci joint » pour « ci-joint » `virgule_ci_trait` | regles | Vous trouverez ci joint mon CV. | 2 (2 bien corrigées) | 0 | 0 |
 | « à l'heur », « Suit à votre lettre », « ver 20h » `virgule_lettre_oubliee` | phrase | Il est arrivé à l'heur. | 0 | 0 | 0 |
 | « Bonjours », « devants le jury », « demains » `virgule_lettre_en_trop` | phrase | Bonjours, je cherche un livre. | 0 | 0 | 0 |
 
@@ -435,8 +442,8 @@ Moteurs :
 - `ngrammes` : WiCoPaCo (partie test) : 20 fautes de plus sur 1 045 mots existants ; 4 alertes sur 2 500 phrases de Wikipédia, dont 3 vraies fautes.
 - `modele_homophones` : WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes. Seuil abaissé de 5 à 2,5 (23 décembre 2026) : langage courant, 94 → 194 fautes trouvées sur 230 ; sur 7 688 homophones de Wikipédia, les nouvelles alertes portent surtout sur ces/ses, gardés à un seuil plus haut.
 - `modele_mots` : WiCoPaCo (1 500 mots mal employés jamais lus) : 59 trouvés de plus (767 → 826), dont 55 avec un autre mot bien choisi ; corpus du projet et langage courant : 0 alerte sur 1 259 phrases justes ; 1 500 phrases de Wikipédia jamais utilisées : 4 alertes, dont au moins 2 vraies fautes.
-- `modele_fautes` : Modèle d'essai n° 23, pas encore publié. Textes courants et historiques du laboratoire : 40 alertes là où aucune autre source ne parlait, dont 35 avec la correction attendue ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 3 alertes.
-- `modele_gestes` : Modèle d'essai n° 23, pas encore publié. Rare : 2 alertes sur les textes fautifs du laboratoire, dont 1 bien corrigée ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 1 alerte.
+- `modele_fautes` : Modèle 2 (n° 23 du laboratoire). Textes courants et historiques du laboratoire : 40 alertes là où aucune autre source ne parlait, dont 35 avec la correction attendue ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 3 alertes.
+- `modele_gestes` : Modèle 2 (n° 23 du laboratoire). Rare : 2 alertes sur les textes fautifs du laboratoire, dont 1 bien corrigée ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 1 alerte.
 - `modele_verbes` : WiCoPaCo (1 500 vraies fautes jamais lues) : 34 fautes de plus, dont 28 avec la correction attendue ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 900 phrases de Wikipédia jamais utilisées : 4 alertes, dont 1 vraie faute.
 
 ## Règles qu'aucun corpus ne met à l'épreuve

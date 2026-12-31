@@ -737,6 +737,90 @@
       "phrase": "Votre dossier à déjà été traité.",
       "fragment": "à",
       "correction": "a"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Il ny a plus de lait au frigo.",
+      "fragment": "ny",
+      "correction": "n'y"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Comment est ce qu'on réserve une salle ?",
+      "fragment": "est ce",
+      "correction": "est-ce"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Ces gens la sont arrivés en retard.",
+      "fragment": "gens la",
+      "correction": "gens-là"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Le plombier passe demain après midi.",
+      "fragment": "après midi",
+      "correction": "après-midi"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Il ne reste plus qu'a signer le contrat.",
+      "fragment": "a",
+      "correction": "à"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Nous attendons votre réponse avec impatiente.",
+      "fragment": "impatiente",
+      "correction": "impatience"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Vous trouverez ci joint mon dossier.",
+      "fragment": "ci joint",
+      "correction": "ci-joint"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "On ny comprend rien.",
+      "fragment": "ny",
+      "correction": "n'y"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Pourquoi est ce qu'elle pleure ?",
+      "fragment": "est ce",
+      "correction": "est-ce"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Ce soir la, personne n'est venu.",
+      "fragment": "soir la",
+      "correction": "soir-là"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "La réunion est mardi après midi.",
+      "fragment": "après midi",
+      "correction": "après-midi"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Tu n'as qu'a demander.",
+      "fragment": "a",
+      "correction": "à"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "Les enfants guettent la neige avec impatiente.",
+      "fragment": "impatiente",
+      "correction": "impatience"
+    },
+    {
+      "famille": "langage-courant",
+      "phrase": "La facture ci jointe est à payer.",
+      "fragment": "ci jointe",
+      "correction": "ci-jointe"
     }
   ],
   "correctes": [
@@ -857,6 +941,12 @@
     "Je crois que c'est bien passé.",
     "Il nous somme de répondre.",
     "Les prés du village sont inondés.",
-    "Il cherche à bien faire."
+    "Il cherche à bien faire.",
+    "Ces gens la connaissent depuis longtemps.",
+    "Le comment est ce qui compte.",
+    "Le magasin ouvre après midi.",
+    "Le repas qu'a préparé Léa est prêt.",
+    "Elle est impatiente de partir.",
+    "Ce soir, la lune est pleine."
   ]
 }

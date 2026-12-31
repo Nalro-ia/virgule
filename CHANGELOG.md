@@ -9,10 +9,16 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.10.0] — 2026-12-31
+
 ### Ajouté
-- Préparation du prochain modèle de langue, entraîné sur des fautes : mot fautif, trait d'union ou
-  apostrophe oubliés, et « ne » oublié (règle à part, que l'on peut désactiver). Toujours « à vérifier »,
-  jamais corrigé d'office. Sans effet avec le modèle actuel.
+- Nouveau modèle de langue, entraîné sur des fautes : mot fautif (« le marcher » → « marché »), trait
+  d'union ou apostrophe oubliés, et « ne » oublié (règle à part, que l'on peut désactiver). Toujours
+  « à vérifier », jamais corrigé d'office. Si l'option est active, Virgule le télécharge seul après la
+  mise à jour ; l'ancien sert en attendant.
+- Sept règles : « il ny a plus » (n'y), « comment est ce que » (est-ce), « ces gens la sont » (gens-là),
+  « demain après midi » (après-midi), « il ne reste plus qu'a finir » (qu'à), « avec impatiente »
+  (impatience), « ci joint » (ci-joint).
 
 ### Amélioré
 - Noms propres : en pleine phrase, un nom inconnu (« Stoyanov », « University Press ») n'est plus
@@ -21,6 +27,7 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
   « une série de contrepet ». Un nom de personne (« le poste de déléguée ») garde son genre.
 
 ### Corrigé
+- « Plus qu'a finaliser » était corrigé en « finalisé » au lieu de « qu'à finaliser ».
 - Un texte ancien avec des « s longs » (« ſa ») empêchait le modèle de langue de vérifier le reste.
 
 ## [1.9.0] — 2026-12-24
@@ -613,7 +620,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.9.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/Nalro-IA/virgule/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Nalro-IA/virgule/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Nalro-IA/virgule/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/Nalro-IA/virgule/compare/v1.6.0...v1.7.0

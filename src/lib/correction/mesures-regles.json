@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-31",
   "sources": {
     "corpus": {
-      "fautes": 666,
-      "correctes": 605
+      "fautes": 680,
+      "correctes": 611
     },
     "wikipedia": {
       "phrases": 51255
@@ -1190,6 +1190,76 @@
         "alertes": 0
       }
     },
+    "virgule_il_ny_a": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_est_ce_question": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_gens_la": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_jour_apres_midi": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_plus_qu_a": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_avec_impatience": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_ci_trait": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
     "virgule_donc_ou_dont": {
       "corpus": {
         "trouvees": 0,
@@ -2050,11 +2120,6 @@
       "wikipedia": null,
       "note": "WiCoPaCo : 37 % → 66 % de 310 vraies fautes d'homophones ; 7 765 homophones de LanguageTool : 31 alertes, toutes de vraies fautes ; 37 757 homophones de Wikipédia : 10 alertes dont 7 vraies fautes. Seuil abaissé de 5 à 2,5 (23 décembre 2026) : langage courant, 94 → 194 fautes trouvées sur 230 ; sur 7 688 homophones de Wikipédia, les nouvelles alertes portent surtout sur ces/ses, gardés à un seuil plus haut."
     },
-    "modele_accords": {
-      "corpus": null,
-      "wikipedia": null,
-      "note": "WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes. Seuils revus le 24 décembre 2026 pour le nouveau modèle : 11 trouvées de plus."
-    },
     "modele_mots": {
       "corpus": null,
       "wikipedia": null,
@@ -2063,17 +2128,22 @@
     "modele_fautes": {
       "corpus": null,
       "wikipedia": null,
-      "note": "Modèle d'essai n° 23, pas encore publié. Textes courants et historiques du laboratoire : 40 alertes là où aucune autre source ne parlait, dont 35 avec la correction attendue ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 3 alertes."
+      "note": "Modèle 2 (n° 23 du laboratoire). Textes courants et historiques du laboratoire : 40 alertes là où aucune autre source ne parlait, dont 35 avec la correction attendue ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 3 alertes."
     },
     "modele_gestes": {
       "corpus": null,
       "wikipedia": null,
-      "note": "Modèle d'essai n° 23, pas encore publié. Rare : 2 alertes sur les textes fautifs du laboratoire, dont 1 bien corrigée ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 1 alerte."
+      "note": "Modèle 2 (n° 23 du laboratoire). Rare : 2 alertes sur les textes fautifs du laboratoire, dont 1 bien corrigée ; 265 phrases courantes justes : 0 alerte ; 900 phrases de Wikipédia : 1 alerte."
     },
     "modele_ne": {
       "corpus": null,
       "wikipedia": null,
-      "note": "Modèle d'essai n° 23, pas encore publié. 12 alertes sur les textes fautifs du laboratoire ; 10 sur 265 phrases courantes dites justes, où « ne » manque presque toujours ; 1 sur 900 phrases de Wikipédia."
+      "note": "Modèle 2 (n° 23 du laboratoire). 12 alertes sur les textes fautifs du laboratoire ; 10 sur 265 phrases courantes dites justes, où « ne » manque presque toujours ; 1 sur 900 phrases de Wikipédia."
+    },
+    "modele_accords": {
+      "corpus": null,
+      "wikipedia": null,
+      "note": "WiCoPaCo (1 500 vraies fautes jamais lues) : 579 → 615 trouvées, 35 des 36 nouvelles bien corrigées ; corpus du projet : 0 fausse alerte sur 593 phrases justes ; 800 phrases de Wikipédia jamais utilisées : 5 alertes, dont 2 vraies fautes. Seuils revus le 24 décembre 2026 pour le nouveau modèle : 11 trouvées de plus."
     },
     "modele_verbes": {
       "corpus": null,

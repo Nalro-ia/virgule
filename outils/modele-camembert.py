@@ -4,7 +4,7 @@
 # (SHA-256 cebea6d07c51e2834d1eec76cce1257023c18a3d7b319499e4c835561288512e).
 # Avec un modèle entraîné à trouver les fautes (même réseau, plus les têtes « faute » et « geste ») :
 #   python outils/modele-camembert.py model.onnx sortie.onnx modele.safetensors gestes.json   (pip install safetensors)
-# Le fichier obtenu est publié dans la version « modele-1 » du dépôt ; son empreinte est dans src-tauri/src/modele.rs.
+# Le fichier obtenu est publié à part dans le dépôt (« modele-2 » depuis la version 1.10) ; son empreinte est dans src-tauri/src/modele.rs.
 #
 # Poids rangés en 8 bits (une échelle par sortie), reconstitués en virgule flottante au chargement
 # (ONNX Runtime replie Cast + Mul). La tête ne calcule que les places demandées (« positions »).

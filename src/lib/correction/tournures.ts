@@ -435,4 +435,111 @@ export const REGLES_TOURNURES: RegleListe[] = [
       ["s'est accaparée? (du |de la |de l'|des )", (m) => `a accaparé ${({ "du ": "le ", "de la ": "la ", "des ": "les " })[m[1].toLowerCase()] ?? "l'"}`],
     ],
   ),
+  liste(
+    {
+      id: "virgule_il_ny_a",
+      titre: "« il ny a plus » pour « il n'y a plus »",
+      fiche: "ni-ny",
+      famille: "orthographe",
+      message: "« N'y » s'écrit avec une apostrophe : c'est « ne » suivi de « y » (il n'y a plus de pain).",
+      confiance: "haute",
+      exemples: {
+        fautes: ["Il ny a plus de pain.", "Je ny arrive pas.", "On ny va jamais."],
+        justes: ["Il n'y a plus de pain.", "Il est né à Ny, en Belgique.", "Je vis à NY."],
+      },
+    },
+    [[`(?<=(?:^|[^\\p{L}])${SUJET} )ny(?= \\p{L})`, "n'y"]],
+  ),
+  liste(
+    {
+      id: "virgule_est_ce_question",
+      titre: "« comment est ce qu'on fait ? » pour « est-ce »",
+      fiche: "et-est",
+      famille: "typographie",
+      message: "Dans une question, « est-ce » prend un trait d'union.",
+      confiance: "haute",
+      exemples: {
+        fautes: ["Comment est ce qu'on fait ?", "Pourquoi est ce si long ?", "Qui est ce qui vient ?"],
+        justes: ["Comment est-ce qu'on fait ?", "Le comment est ce qui m'intéresse.", "Le pourquoi est ce que je cherche.", "Celui qui est ce que nous voulons devenir."],
+      },
+    },
+    [["(?<=(?:^|[.!?…:;,«] ?)(?:comment|pourquoi|quand|qui|où|combien|à qui|de qui|avec qui|pour qui) )est ce(?= (?:que|qui|si) |  ?qu')", "est-ce"]],
+  ),
+  liste(
+    {
+      id: "virgule_gens_la",
+      titre: "« ces gens la sont » pour « ces gens-là »",
+      fiche: "formes-fautives",
+      famille: "orthographe",
+      message: "Pour désigner ce dont on parle, on écrit « -là » avec un trait d'union et un accent (ces gens-là, ce jour-là).",
+      confiance: "haute",
+      exemples: {
+        fautes: ["Ces gens la sont gentils.", "Ce jour la, il pleuvait.", "À cette époque la, tout était simple."],
+        justes: ["Ces gens-là sont gentils.", "Ces gens la connaissent bien.", "Ce jour, la pluie tombait.", "Ces gens, la plupart sont partis."],
+      },
+    },
+    [
+      ["(?<=(?:^|[^\\p{L}])ces )(gens|jours|personnes|choses|trucs|types|moments) la(?= *(?:[.,;:!?…]|$)| (?:ne |n'|sont|étaient|seront|ont |avaient|auront))", "$1-là"],
+      ["(?<=(?:^|[^\\p{L}])(?:ce|cette) )(jour|soir|matin|moment|fois|époque|période|nuit|année|semaine|personne|chose|type|truc) la(?= *(?:[.,;:!?…]|$)| (?:ne |n'|est |était |sera |a |avait ))", "$1-là"],
+    ],
+  ),
+  liste(
+    {
+      id: "virgule_jour_apres_midi",
+      titre: "« demain après midi » pour « demain après-midi »",
+      fiche: "formes-fautives",
+      famille: "typographie",
+      message: "Le moment de la journée s'écrit avec un trait d'union : demain après-midi. « Après midi » veut dire « passé midi ».",
+      confiance: "moyenne",
+      exemples: {
+        fautes: ["Il vient demain après midi.", "Le rendez-vous est samedi après midi."],
+        justes: ["Il vient demain après-midi.", "Il viendra après midi.", "Il est passé hier, après midi."],
+      },
+    },
+    [["(?<=(?:hier|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) )après midi", "après-midi"]],
+  ),
+  liste(
+    {
+      id: "virgule_plus_qu_a",
+      titre: "« il ne reste plus qu'a finir » pour « qu'à »",
+      fiche: "a-a",
+      famille: "grammaire",
+      message: "Devant un verbe à l'infinitif, « à » est une préposition et prend un accent (plus qu'à finir).",
+      confiance: "haute",
+      exemples: {
+        fautes: ["Il reste plus qu'a finaliser le devis.", "Il ne reste qu'a signer.", "Tu n'as qu'a lui demander."],
+        justes: ["Il reste plus qu'à finaliser le devis.", "Il gagne plus qu'a gagné son père.", "Le dîner qu'a préparé Paul est bon.", "Le souper qu'a servi le chef."],
+      },
+    },
+    [
+      ["(?<=(?:rest\\p{L}+(?: donc| maintenant| alors)?(?: plus)?|(?:n'ai|n'as|n'a|n'avons|n'avez|n'ont|n'y a|as|avez|y a)(?: plus)?) qu')a ((?:(?:me|te|se|le|la|les|lui|leur|nous|vous|y|en) |[mtsl]')?(?!(?:hier|fier|cher|entier|dernier|premier|papier|clair|noir|pair)(?![\\p{L}]))\\p{Ll}{2,}(?:er|ir|dre|tre|ire))", "à $1"],
+    ],
+  ),
+  liste(
+    {
+      id: "virgule_avec_impatience",
+      titre: "« avec impatiente » pour « avec impatience »",
+      fiche: "paronymes",
+      famille: "orthographe",
+      message: "Après « avec », il faut le nom : avec impatience, avec patience. « Impatiente » est l'adjectif.",
+      confiance: "haute",
+      exemples: {
+        fautes: ["J'attends ta réponse avec impatiente.", "Il écoute avec patiente."],
+        justes: ["J'attends ta réponse avec impatience.", "Elle est impatiente.", "Il parle avec une patiente."],
+      },
+    },
+    [["(?<=avec (?:beaucoup d'|grande |une grande |une certaine |tant d')?)impatientes?", "impatience"], ["(?<=avec (?:beaucoup de |grande )?)patiente", "patience"]],
+  ),
+  liste(
+    {
+      id: "virgule_ci_trait",
+      titre: "« ci joint » pour « ci-joint »",
+      fiche: "formes-fautives",
+      famille: "typographie",
+      message: "« Ci » est toujours relié au mot qui suit par un trait d'union : ci-joint, ci-inclus.",
+      confiance: "haute",
+      exemples: { fautes: ["Vous trouverez ci joint mon CV.", "La facture ci jointe est à régler."], justes: ["Vous trouverez ci-joint mon CV.", "Il a joint sa sœur."] },
+    },
+    [["ci (joint|jointe|joints|jointes|inclus|incluse|incluses)", "ci-$1"]],
+  ),
 ];

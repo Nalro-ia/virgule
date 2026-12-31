@@ -421,7 +421,7 @@ mêmes seuils, ancien → nouveau (nouveaux groupes d'homophones compris) :
   670 → 719 Mo, avec une pointe brève à 1,4 Go au chargement ;
 - écartés : `MatMulNBits` en 8 bits (aussi fidèle, mais 55 ms, ou 270 ms selon le réglage).
 
-L'ancien modèle reste utilisable (`ANCIEN` dans `modele.rs`). `mettreAJourModele` le
+Les anciens modèles restent utilisables (`ANCIENS` dans `modele.rs`). `mettreAJourModele` le
 remplace en arrière-plan 10 s après le démarrage, si l'option et la vérification des mises à jour
 sont actives ; sinon, un bouton dans les réglages.
 
@@ -461,10 +461,10 @@ mot courant. LanguageTool seul ne le souligne pas non plus (`fusionner`).
 - 900 phrases de Wikipédia : 452 → 211 touchées ; 265 phrases courantes : 13 → 12 ;
 - prix payé, sur 1 500 vraies corrections de noms : 1 024 → 385 soulignées, 345 → 272 bien corrigées.
 
-**Modèle entraîné sur des fautes (27 décembre 2026, essai non publié).** `outils/modele-camembert.py`
+**Modèle entraîné sur des fautes (27 décembre 2026, publié avec la 1.10 : `modele-2`).** `outils/modele-camembert.py`
 sait ajouter au graphe deux sorties, `fautes` et `gestes` ; la liste des gestes est dans les métadonnées
 du fichier. Commande `modele_fautes`, source `src/lib/correction/fautes-modele.ts`, règles
-`modele_fautes`, `modele_gestes`, `modele_ne`. Sans ces métadonnées (modèle publié), la source se tait.
+`modele_fautes`, `modele_gestes`, `modele_ne`. Sans ces métadonnées (modèles précédents), la source se tait.
 Elle se tait aussi là où une autre source a parlé (`DISCRETES` dans `signalement.ts`) : jamais de
 doublon, jamais d'accord entre deux sources, donc jamais de correction d'office.
 
@@ -473,7 +473,13 @@ doublon, jamais d'accord entre deux sources, donc jamais de correction d'office.
   avec le n° 23 seul pour tout ;
 - moitié aveugle (563 fautes, une seule mesure) : 81,2 → 87,0 % ; textes justes touchés 22 → 28 sur 252 ;
 - coût : 0,6 à 0,9 s de plus pour 30 phrases, mémoire inchangée (environ 530 Mo) ;
-- données d'entraînement, à citer si le modèle est publié : Wikipédia et `French_GEC` d'Isak Biderre
+- WiCoPaCo, moitié « test », mesure faite une fois pour la 1.10, totaux seulement : 826 (1.9.0) → 913 trouvés
+  sur 1 500 (60,9 %), 777 → 862 bien corrigés. Règles et anciennes sources seules, avec ce modèle : 861 ;
+- un entraînement 16 fois plus long (n° 32, 31 décembre 2026) ne fait pas mieux : 91,2 % à alertes égales ;
+- ces pourcentages ignorent les remarques de typographie. En les comptant (« au jour d'hui », « après midi »),
+  avec les règles de la 1.10, la moitié lisible passe à 90,6 → 93,7 % ; textes justes touchés 35 → 43 sur 265 ;
+- tests avec le vrai modèle : un par un (un seul environnement ONNX par processus) ;
+- données d'entraînement, citées avec le modèle (CC BY-SA 4.0) : Wikipédia et `French_GEC` d'Isak Biderre
   (CC BY-SA 4.0), Tatoeba (CC BY 2.0 FR).
 
 Pour ajouter un cas : une faute réelle et courante, une phrase naturelle, et sa

@@ -147,7 +147,10 @@ export function fusionner(listes: Signalement[][], texte?: string, registre: Reg
   const cest = texte === undefined ? [] : listes.flat().filter((s) => /^virgule_ses_(?:cest(?:_2)?|sest)$/.test(s.regle));
   const perime = (s: Signalement) =>
     /^lt_AGREEMENT/.test(s.regle) && cest.some((c) => s.debut > c.fin && /^(?:\s+\p{L}+){0,3}\s+$/u.test(texte!.slice(c.fin, s.debut)));
-  const gardes = listes.map((liste) => liste.filter((s) => garder(s) && !perime(s)));
+  // « Ces gens la sont gentils » → « gens-là » : « la » n'est pas un pronom, rien ne s'accorde avec lui (« gentille »).
+  const la = texte === undefined ? [] : listes.flat().filter((s) => s.regle === "virgule_gens_la");
+  const fauxPronom = (s: Signalement) => s.regle === "lt_LA_VERBE_ADJ" && la.some((c) => s.debut > c.fin && !/[.!?\n]/.test(texte!.slice(c.fin, s.debut)));
+  const gardes = listes.map((liste) => liste.filter((s) => garder(s) && !perime(s) && !fauxPronom(s)));
   const autres = gardes.flat().filter((s) => !DISCRETES.test(s.regle) && s.famille !== "style");
   const muet = (s: Signalement) => DISCRETES.test(s.regle) && autres.some((x) => x.debut < s.fin && s.debut < x.fin);
   // « Ivan Stoyanov » : LanguageTool seul ne sait pas reconnaître un nom ; Grammalecte a déjà fait le tri.

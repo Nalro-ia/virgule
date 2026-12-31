@@ -269,6 +269,13 @@ test("« ces » devenu « c'est » : le pluriel réclamé ensuite par LanguageTo
   assert.deepEqual(r.map((s) => s.debut), [0, 35]);
 });
 
+test("« ces gens la sont gentils » : LanguageTool n'accorde plus l'adjectif avec « la »", () => {
+  const texte = "Ces gens la sont gentils. Je la trouve gentils.";
+  const la = sig(4, 11, { regle: "virgule_gens_la", suggestions: ["gens-là"] });
+  const adjectif = (debut: number) => sig(debut, debut + 7, { regle: "lt_LA_VERBE_ADJ", suggestions: ["gentille"], sources: ["languagetool"] });
+  assert.deepEqual(fusionner([[la], [adjectif(17), adjectif(39)]], texte).map((s) => s.debut), [4, 39]);
+});
+
 test("apostrophe droite ou courbe : une seule et même correction", () => {
   const a = sig(5, 7, { suggestions: ["s’"], confiance: "haute" });
   const b = sig(5, 7, { suggestions: ["s'"], sources: ["languagetool"], regle: "lt_CE_SE" });
