@@ -821,6 +821,18 @@
       "phrase": "La facture ci jointe est à payer.",
       "fragment": "ci jointe",
       "correction": "ci-jointe"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Tu as vu l'heure ? nous sommes en retard.",
+      "fragment": "nous",
+      "correction": "Nous"
+    },
+    {
+      "famille": "typographie",
+      "phrase": "Le colis est arrivé ! je passe le prendre ce soir.",
+      "fragment": "je",
+      "correction": "Je"
     }
   ],
   "correctes": [
@@ -947,6 +959,9 @@
     "Le magasin ouvre après midi.",
     "Le repas qu'a préparé Léa est prêt.",
     "Elle est impatiente de partir.",
-    "Ce soir, la lune est pleine."
+    "Ce soir, la lune est pleine.",
+    "Quel froid ! murmura le gardien.",
+    "Oh ! il neige.",
+    "Tu restes ? demanda-t-elle."
   ]
 }

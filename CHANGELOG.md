@@ -9,6 +9,14 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+### Corrigé
+- Majuscule oubliée au milieu d'un paragraphe : Virgule ne la voyait qu'après un point. Il la signale
+  aussi après « ! » et « ? » (« Ça va ? j'arrive »), et après un nom propre ou un nombre suivi d'un point.
+  Les minuscules justes restent acceptées (« Viens ! dit-elle », « Ah ! quel dommage »).
+- Quand l'espace manque aussi (« là-haut!j'ai vu »), la correction met l'espace et la majuscule d'un coup.
+- « Il on mangé » : « Ils ont mangé » passe en tête, et non plus « Il ont mangé ». « Elle on dit oui »
+  est signalé (« Elles ont »), à vérifier.
+
 ## [1.10.0] — 2026-12-31
 
 ### Ajouté

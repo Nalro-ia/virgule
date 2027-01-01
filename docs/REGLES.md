@@ -7,8 +7,8 @@ identifiant, un exemple de faute, et sa précision mesurée seule (sans les autr
 La liste de référence est `src/lib/correction/catalogue.ts` ; un test refuse une règle
 sans fiche, sans exemples ou sans mesure.
 
-Mesure du 2026-12-31 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
-- **Corpus** : les 680 fautes et 611 phrases correctes de `tests/corpus`.
+Mesure du 2027-01-01 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`) :
+- **Corpus** : les 682 fautes et 614 phrases correctes de `tests/corpus`.
   « Trouvées » : la règle touche la faute ; « bien corrigées » : sa suggestion donne la phrase
   attendue ; « fausses » : alertes sur les phrases correctes.
 - **Wikipédia** : alertes sur 51 255 phrases d'articles (hors du dépôt).
@@ -17,7 +17,7 @@ Mesure du 2026-12-31 (`node outils/mesurer-regles.mjs --wikipedia <textes.json>`
 
 Moteurs :
 - **Règles à motif** (`src/lib/correction/regles-virgule.ts, tournures.ts et homophones.ts`) : 144 règles.
-- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 64 règles.
+- **Analyse de la phrase (verbe, sujet)** (`static/analyse-grammalecte.js`) : 65 règles.
 - **Style** (`src/lib/correction/style.ts`) : 2 règles.
 - **Mémoire statistique (option)** (`src/lib/correction/ngrammes.ts`) : 1 règle.
 - **Modèle de langue (option)** (`src/lib/correction/homophones-modele.ts, accords-modele.ts, mots-modele.ts et fautes-modele.ts`) : 7 règles.
@@ -418,6 +418,7 @@ Moteurs :
 | Règle | Moteur | Exemple fautif | Corpus : trouvées | Fausses | Wikipédia |
 |---|---|---|---|---|---|
 | Espace manquante après la ponctuation `virgule_espace_apres_point` | regles | Il a dit : « oui ».Puis il est parti. | 2 (1 bien corrigée) | 0 | 2 |
+| Majuscule oubliée après « ! », « ? » ou un point `virgule_majuscule_phrase` | phrase | Comment ça va ? j'espère que tu vas bien. | 2 (2 bien corrigées) | 0 | 0 |
 
 ## Mot inconnu
 

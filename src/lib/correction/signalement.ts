@@ -150,7 +150,13 @@ export function fusionner(listes: Signalement[][], texte?: string, registre: Reg
   // « Ces gens la sont gentils » → « gens-là » : « la » n'est pas un pronom, rien ne s'accorde avec lui (« gentille »).
   const la = texte === undefined ? [] : listes.flat().filter((s) => s.regle === "virgule_gens_la");
   const fauxPronom = (s: Signalement) => s.regle === "lt_LA_VERBE_ADJ" && la.some((c) => s.debut > c.fin && !/[.!?\n]/.test(texte!.slice(c.fin, s.debut)));
-  const gardes = listes.map((liste) => liste.filter((s) => garder(s) && !perime(s) && !fauxPronom(s)));
+  // « Il on mangé » → « Ils ont » : les sources qui ne voient que « on » (modèle, mémoire statistique, LanguageTool) feraient « Il ont ».
+  const ilOn = listes.flat().filter((s) => s.regle === "virgule_il_on");
+  const moitie = (s: Signalement) => ilOn.some((c) => s.debut < c.fin && c.debut < s.fin && (s.debut > c.debut || /^(?:modele_|ngrammes$)/.test(s.regle)));
+  // « va!regarde » : Grammalecte et Virgule corrigent déjà l'espace (et la majuscule) ; LanguageTool referait le même travail.
+  const espaces = listes.flat().filter((s) => /^typo_espace_manquant/.test(s.regle));
+  const espaceVue = (s: Signalement) => s.regle === "lt_ESPACE_APRES_POINT" && espaces.some((c) => s.debut < c.fin && c.debut < s.fin);
+  const gardes = listes.map((liste) => liste.filter((s) => garder(s) && !perime(s) && !fauxPronom(s) && !moitie(s) && !espaceVue(s)));
   const autres = gardes.flat().filter((s) => !DISCRETES.test(s.regle) && s.famille !== "style");
   const muet = (s: Signalement) => DISCRETES.test(s.regle) && autres.some((x) => x.debut < s.fin && s.debut < x.fin);
   // « Ivan Stoyanov » : LanguageTool seul ne sait pas reconnaître un nom ; Grammalecte a déjà fait le tri.

@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "sources": {
     "corpus": {
-      "fautes": 680,
-      "correctes": 611
+      "fautes": 682,
+      "correctes": 614
     },
     "wikipedia": {
       "phrases": 51255
@@ -1984,6 +1984,16 @@
       "corpus": {
         "trouvees": 0,
         "corrigees": 0,
+        "fausses": 0
+      },
+      "wikipedia": {
+        "alertes": 0
+      }
+    },
+    "virgule_majuscule_phrase": {
+      "corpus": {
+        "trouvees": 2,
+        "corrigees": 2,
         "fausses": 0
       },
       "wikipedia": {

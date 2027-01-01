@@ -20,6 +20,10 @@ const nette = (s: Signalement) => s.confiance === "haute" && !s.prudent && (s.su
  */
 const trompeParVoisin = (s: Signalement) => /^modele_(?:homophones|mots|fautes|gestes|ne)$/.test(s.regle) && s.sources.length === 1;
 
+/** Deux retouches de typographie côte à côte (« ! » et la majuscule qui suit) ne se gênent pas. */
+const typographieVoisine = (a: Signalement, b: Signalement) =>
+  a.famille === "typographie" && b.famille === "typographie" && (a.fin <= b.debut || b.fin <= a.debut);
+
 /**
  * Signalements applicables d'office : correction nette, sans
  * chevauchement ni voisin immédiat. Grammalecte signale souvent les deux mots d'un
@@ -30,7 +34,7 @@ export function evidentes(signalements: Signalement[]): Signalement[] {
   return signalements.filter(
     (s) =>
       nette(s) &&
-      !signalements.some((autre) => autre !== s && !(s.sources.length >= 2 && trompeParVoisin(autre)) && autre.debut <= s.fin + 1 && autre.fin + 1 >= s.debut),
+      !signalements.some((autre) => autre !== s && !typographieVoisine(s, autre) && !(s.sources.length >= 2 && trompeParVoisin(autre)) && autre.debut <= s.fin + 1 && autre.fin + 1 >= s.debut),
   );
 }
 

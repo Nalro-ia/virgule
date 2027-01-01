@@ -215,7 +215,100 @@ var VirguleGrammalecte = (function () {
       if (erreurs.some((g) => g.debut < e.fin && g.fin > e.debut) || sansNom.some((g) => /^(?:\s+\p{L}+){0,3}\s+$/u.test(texte.slice(g.fin, e.debut)))) continue;
       erreurs.push(e);
     }
+    majusculesPhrase(texte, erreurs);
     return sansPieges(texte, erreurs).sort((a, b) => a.debut - b.debut || a.fin - b.fin);
+  }
+
+  // ── Majuscule en début de phrase, au milieu d'un paragraphe ─────────────────
+  // Grammalecte ne la réclame qu'après un point suivi d'une espace. Après « ! » et « ? », la
+  // minuscule est parfois juste : incise (« Viens ! dit-elle »), interjection (« Ah ! quel
+  // dommage »), questions en chaîne (« Où ? quand ? comment ? »), nom de marque (« Yahoo! est »).
+
+  const INTERJECTION = /^(?:a+h+|o+h+|e+h+|hé|ô|ha|ho|hi|hélas|hein|tiens|tenez|ouf|aïe|ouïe|bah|ben|bof|chut|hop|hum|hem|euh|fi|hourra|holà|eh bien|hé bien|eh quoi|quoi|mon dieu|grand dieu|dieu|ciel|diable|parbleu|morbleu|pardieu|ma foi|allons|las|pan|boum|paf|vlan|crac|bang|clac|ah (?:ça|oui|non)|oh (?:oui|non|là là))$/iu;
+  const PAROLE = "(?:dis|dit|disent|disait|disaient|dirent|fis|fit|firent|fait|répli\\p{L}+|répond\\p{L}*|demand\\p{L}+|cri\\p{L}+|écri\\p{L}+|exclam\\p{L}+|lanc\\p{L}+|lanç\\p{L}+|murmur\\p{L}+|hurl\\p{L}+|soupir\\p{L}+|souffl\\p{L}+|chuchot\\p{L}+|interrog\\p{L}+|questionn\\p{L}+|ajout\\p{L}+|repr(?:is|it|end|irent|ennent|enait)|poursuiv\\p{L}+|poursuit|continu\\p{L}+|insist\\p{L}+|protest\\p{L}+|grogn\\p{L}+|gromm\\p{L}+|grond\\p{L}+|gémi\\p{L}*|rétorqu\\p{L}+|ripost\\p{L}+|interrompi\\p{L}+|interromp\\p{L}*|enchaîn\\p{L}+|conclu\\p{L}*|pens\\p{L}+|song\\p{L}+|plaisant\\p{L}+|ironis\\p{L}+|ricann\\p{L}+|rugi\\p{L}*|balbuti\\p{L}+|bégay\\p{L}+|articul\\p{L}+|déclar\\p{L}+|observ\\p{L}+|remarqu\\p{L}+|appel\\p{L}+|supplia\\p{L}*|suppli\\p{L}+|implor\\p{L}+|ordonn\\p{L}+|chant\\p{L}+|clam\\p{L}+|scand\\p{L}+|écriv\\p{L}+|écrit|étonn\\p{L}+|inquiét\\p{L}+|inquièt\\p{L}+|indign\\p{L}+|émerveill\\p{L}+|moqu\\p{L}+|enqu[ié]\\p{L}+|coup\\p{L}+|tonn\\p{L}+|gueul\\p{L}+|brail\\p{L}+|aboy\\p{L}+|glapi\\p{L}*|hasard\\p{L}+|risqu\\p{L}+|sangl\\p{L}+|pleur\\p{L}+|ri(?:t|rent)|sourit)";
+  // « dit-elle », « s'écria Paul », « lui demanda le garde », mais pas « dis-moi la vérité ».
+  const INCISE = new RegExp(`^(?:(?:me|te|se|lui|leur|nous|vous|m['’]|t['’]|s['’])\\s?)*(?:(?:a|ai|ont|avait|avaient|est|était|s['’]est|s['’]était)(?:-t)?(?:-(?:je|il|elle|on|ils|elles))? ?)?${PAROLE}(?:(?:-t)?-(?:je|il|elle|on|ils|elles)(?!\\p{L})|\\s+(?:\\p{Lu}|(?:le|la|les|un|une|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|leurs?|ce|cet|cette|ces|quelqu|l['’])))`, "u");
+  /** Sujets et mots d'appel : ils ouvrent une phrase, même après un nom propre. */
+  const OUVRE_PHRASE = /^(?:je|j|tu|il|elle|on|nous|vous|ils|elles|c|ça|cela|comment|pourquoi|merci|bonjour|bonsoir|salut)$/;
+  /** Ils ouvrent une phrase si un verbe suit ; sinon, ce peut être la suite d'un titre (« Ça marche ! le magazine »). */
+  const OUVRE_AVEC_VERBE = /^(?:le|la|les|l|un|une|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leurs?|ce|cet|cette|ces|quel|quels|quelle|quelles|quand|où|que|qu|qui|si|tout|tous|demain|hier|maintenant|aujourd|ici|là|voilà|voici|peut|sinon|ensuite|après|alors|ne|n)$/;
+  const REPONSE = /^(?:oui|non|ok|okay|d|bref|super|parfait|désolée?|bravo|pardon)$/;
+  // « propose », « présente » suivent souvent un titre : seuls les ordres courants comptent, ou une forme en -ez, -ons.
+  const ORDRE = /^(?:regarde|écoute|attends|viens|dis|arrête|va|vas|fais|donne|prends|laisse|sois|appelle|envoie|réponds|imagine|essaie|essaye|oublie|rappelle|reviens|mets|lis|ouvre|ferme|montre|explique|aide|tiens)$/;
+  const ABREGE = /^(?:etc|\p{L}|chap|cf|ex|fig|hab|litt|circ|coll|parag|r[eé]f|étym|suppl|bibl|bibliogr|cit|op|vol|déc|nov|oct|janv|févr|juil|avr|sept|sg|pl|pers|av|apr|env|max|min|tél|art|éd|trad|vs|mme|mlle|dr|pr|st|ste|no|pp)$/iu;
+  const capitale = (mot) => mot[0].toUpperCase() + mot.slice(1);
+
+  /**
+   * Le mot en minuscule placé en `debut`, après la ponctuation `signe`, ouvre-t-il une phrase ?
+   * « sûr », « prudent » (à vérifier) ou `null`.
+   */
+  function ouverture(texte, debut, signe) {
+    const mot = /^\p{Ll}[\p{L}]*/u.exec(texte.slice(debut))?.[0];
+    if (!mot) return null;
+    const avant = texte.slice(0, debut).replace(/[\s.!?]+$/u, "");
+    const dernier = /[\p{L}\p{N}-]+$/u.exec(avant)?.[0];
+    if (!dernier) return null; // parenthèse, guillemet : la phrase continue souvent
+    const suite = texte.slice(debut);
+    if (/^[\p{L}-]*[\p{N}=/_@]|^\p{L}+\.\p{L}/u.test(suite)) return null; // adresse, code
+    if (signe === ".") return ABREGE.test(dernier) ? null : "sûr";
+    const phrase = avant.split(/[.!?…;:«»"“”()[\]\n]/u).pop().trim();
+    if (INTERJECTION.test(phrase.split(",").pop().trim()) || INCISE.test(suite)) return null;
+    const b = mot.toLowerCase();
+    // « Prends-la ! prends-la ! » : un cri répété.
+    if (phrase.toLowerCase().split(/[^\p{L}]+/u)[0] === b && !OUVRE_PHRASE.test(b)) return null;
+    // « Yahoo! est une société », « Who Wants? présente » : un nom de marque ou un titre.
+    if (b === "est" && !/^est(?:-ce|-il|-elle)(?!\p{L})/u.test(suite)) return null;
+    const colle = /[!?]/.test(texte[avant.length]);
+    if (!OUVRE_PHRASE.test(b) && /^\p{Lu}/u.test(dernier) && (colle || phrase !== dernier)) return null;
+    if (REPONSE.test(b) && (b !== "d" || /^d['’]accord(?!\p{L})/iu.test(suite))) return "prudent";
+    const verbe = (x) => jetonsDe(texte).some((j) => j.debut >= x.debut && j.fin <= x.fin && natures(j.b.split("-")[0]).some(conjugue)); // « fais-tu »
+    const aVerbe = verbe({ debut, fin: debut + (/[.!?…]/u.exec(suite)?.index ?? suite.length) });
+    // « … les ont réveillés ! qui présente six cinéastes » : après un titre, un pronom relatif. Seule une question en fait un début.
+    if (/^(?:qui|que|qu|où)$/.test(b) && /[.!?…]/u.exec(suite)?.[0] !== "?") return null;
+    // « Où ? quand ? comment ? » : des questions en chaîne.
+    if (!aVerbe && signe === "?" && /[.!?…]/u.exec(suite)?.[0] === "?") return null;
+    const ordre = ORDRE.test(b) || (/(?:ez|ons)$/.test(b) && natures(b).some(conjugue));
+    const ouvre = OUVRE_PHRASE.test(b) || ordre || b === "est" || (aVerbe && OUVRE_AVEC_VERBE.test(b));
+    if (!ouvre) return null;
+    return aVerbe && verbe({ debut: avant.length - phrase.length, fin: avant.length }) ? "sûr" : "prudent";
+  }
+
+  /** Ajoute les majuscules oubliées, et la met aussi quand l'espace manque (« va!regarde » → « va! Regarde »). */
+  function majusculesPhrase(texte, erreurs) {
+    for (const e of erreurs) {
+      // « là-haut!j'ai » en typographie stricte : l'alerte sur l'apostrophe cache celle sur l'espace.
+      if (/apostrophe_typographique/.test(e.regle) && /[\p{L}\p{N}][!?]$/u.test(texte.slice(0, e.debut)) && e.suggestions.length === 1 && ouverture(texte, e.debut, texte[e.debut - 1])) {
+        Object.assign(e, { type: "typo", regle: "typo_espace_manquant_après2", message: "Il manque une espace, et une majuscule au début de la phrase suivante.", suggestions: [` ${capitale(e.suggestions[0])}`] });
+        continue;
+      }
+      if (!/^typo_espace_manquant_après[23]$/.test(e.regle)) continue;
+      const signe = texte[e.debut - 1];
+      if (!/[.!?]/.test(signe) || !/^\p{Ll}/u.test(texte.slice(e.debut, e.fin))) continue;
+      // « vatican.va », « alt.country » : une adresse ou un nom, pas une nouvelle phrase.
+      if (signe === "." && !/^(?:['’]|\s+\p{L})/u.test(texte.slice(e.fin))) continue;
+      if (!ouverture(texte, e.debut, signe)) continue;
+      const mot = texte.slice(e.debut, e.fin);
+      e.message = "Il manque une espace, et une majuscule au début de la phrase suivante.";
+      e.suggestions = [` ${capitale(mot)}`];
+    }
+    for (const m of texte.matchAll(/([.!?])[ \u00a0\u202f]+(?=(\p{Ll}\p{L}*))/gu)) {
+      const debut = m.index + m[0].length;
+      const fin = debut + m[2].length;
+      // Après un point, Grammalecte s'en charge, sauf après un nom propre ou un nombre.
+      if (m[1] === "." && (texte[m.index - 1] === "." || !OUVRE_PHRASE.test(m[2]))) continue;
+      const voisines = erreurs.filter((g) => g.debut < fin && g.fin > debut);
+      // « j' » → « j’ » (typographie stricte) : la majuscule s'ajoute à la même correction.
+      const apostrophe = voisines.length === 1 && /apostrophe_typographique/.test(voisines[0].regle) && voisines[0].debut === debut && voisines[0].suggestions.length === 1 ? voisines[0] : null;
+      if (voisines.length && !apostrophe) continue;
+      const avis = ouverture(texte, debut, m[1]);
+      if (!avis) continue;
+      if (apostrophe) {
+        erreurs.splice(erreurs.indexOf(apostrophe), 1);
+        erreurs.push({ ...apostrophe, type: "maj", regle: "virgule_majuscule_phrase", message: `Après « ${m[1]} », une nouvelle phrase commence : elle prend une majuscule.`, suggestions: [capitale(apostrophe.suggestions[0])], ...(avis === "sûr" ? {} : { prudent: true }) });
+        continue;
+      }
+      erreurs.push({ debut, fin, type: "maj", regle: "virgule_majuscule_phrase", message: `Après « ${m[1]} », une nouvelle phrase commence : elle prend une majuscule.`, suggestions: [capitale(m[2])], lien: "", ...(avis === "sûr" ? {} : { prudent: true }) });
+    }
   }
 
   /**
@@ -581,6 +674,11 @@ var VirguleGrammalecte = (function () {
       if (t === "on" && /^ils?$/.test(b(i - 1)) && (participeSur(i + 1) || /^(?:dit|fait|mis|pris)$/.test(b(i + 1)))) {
         const forme = /^\p{Lu}/u.test(J[i - 1].t) ? "Ils ont" : "ils ont";
         erreurs.push({ debut: J[i - 1].debut, fin: J[i].fin, type: "conf", regle: "virgule_il_on", message: "Confusion : après « ils », il faut le verbe avoir, « ont » (ils ont dit).", suggestions: [forme], lien: "", portee: 1 + b(i + 1).length });
+        continue;
+      }
+      // « Elle on dit oui » → Elles ont. En tête de phrase seulement (« chez elle on dit oui » est juste).
+      if (t === "on" && b(i - 1) === "elle" && (i === 1 || /^[.!?]$/.test(b(i - 2))) && (participeSur(i + 1) || /^(?:dit|fait|mis|pris)$/.test(b(i + 1)))) {
+        erreurs.push({ debut: J[i - 1].debut, fin: J[i].fin, type: "conf", regle: "virgule_il_on", message: "Confusion : après « elles », il faut le verbe avoir, « ont » (elles ont dit).", suggestions: [/^\p{Lu}/u.test(J[i - 1].t) ? "Elles ont" : "elles ont"], lien: "", prudent: true, portee: 1 + b(i + 1).length });
         continue;
       }
       // « Les guides nous on expliqué » → ont.

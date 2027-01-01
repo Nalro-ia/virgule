@@ -344,7 +344,7 @@ export const GUIDE: FicheGuide[] = [
     id: "espaces",
     titre: "Espaces et ponctuation",
     regle:
-      "En français : pas d'espace avant la virgule et le point, une espace après. Une espace (insécable si possible) avant les deux-points, le point-virgule, le point d'interrogation et le point d'exclamation.",
+      "En français : pas d'espace avant la virgule et le point, une espace après. Une espace (insécable si possible) avant les deux-points, le point-virgule, le point d'interrogation et le point d'exclamation. Après un point, un point d'interrogation ou un point d'exclamation, la phrase suivante commence par une majuscule.",
     correct: ["Bonjour, comment vas-tu ?", "Il dit : oui."],
     fautif: ["Bonjour , comment vas-tu?", "Il dit:oui."],
   },
@@ -397,7 +397,7 @@ const CORRESPONDANCES: { fiche: string; regle?: RegExp; extrait?: RegExp }[] = [
   { fiche: "gn", regle: /gn_/ },
   { fiche: "pleonasme", regle: /pleo/ },
   { fiche: "doublon", regle: /^doublon$/ },
-  { fiche: "espaces", regle: /^typo_|^esp_/ },
+  { fiche: "espaces", regle: /^typo_|^esp_|^majuscule_/ },
   { fiche: "orthographe", regle: /^ortho$/ },
 ];
 

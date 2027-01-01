@@ -648,6 +648,17 @@ REGLES_PHRASE.push(
     },
   },
   {
+    id: "virgule_majuscule_phrase",
+    titre: "Majuscule oubliée après « ! », « ? » ou un point",
+    famille: "typographie",
+    moteur: "phrase",
+    fiche: "espaces",
+    exemples: {
+      fautes: ["Comment ça va ? j'espère que tu vas bien.", "Regarde là-haut ! il y a un oiseau.", "Il est né en 2020. il va bien."],
+      justes: ["Viens ! dit-elle.", "Ah ! quel dommage.", "Tu viens ? demanda Paul.", "Où ? quand ? comment ?", "Yahoo! est une société américaine.", "Comment ça va ? J'espère que tu vas bien."],
+    },
+  },
+  {
     id: "virgule_sa_ca",
     titre: "« sa fait » pour « ça fait »",
     famille: "grammaire",
