@@ -9,6 +9,8 @@ Avant la version 1.0, chaque version mineure (0.x) correspond à une étape de l
 
 ## [Non publié]
 
+## [1.10.1] — 2027-01-01
+
 ### Corrigé
 - Majuscule oubliée au milieu d'un paragraphe : Virgule ne la voyait qu'après un point. Il la signale
   aussi après « ! » et « ? » (« Ça va ? j'arrive »), et après un nom propre ou un nombre suivi d'un point.
@@ -628,7 +630,8 @@ Prototype technique (étape 0). Bilan : [docs/BILAN-ETAPE-0.md](docs/BILAN-ETAPE
 - Banc d'essai du moteur (`outils/essai-grammalecte.cjs`).
 - Cahier des charges, feuille de route et bilan de l'étape 0.
 
-[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.10.0...HEAD
+[Non publié]: https://github.com/Nalro-IA/virgule/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/Nalro-IA/virgule/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/Nalro-IA/virgule/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/Nalro-IA/virgule/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/Nalro-IA/virgule/compare/v1.7.0...v1.8.0

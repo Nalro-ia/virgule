@@ -24,8 +24,9 @@ Local, libre, et épaulé par un modèle d'IA de ton choix.
 Tu sélectionnes un texte dans n'importe quelle application, tu appuies sur
 **Ctrl+Alt+R**, tu corriges, et le texte corrigé remplace la sélection.
 
-> **État : version 1.10.0**, 31 décembre 2026 : un **modèle de langue entraîné sur des fautes**
-> (option), qui trouve plus d'accords, de verbes et de mots mal employés, et le « ne » oublié.
+> **État : version 1.10.1**, 1er janvier 2027 : la majuscule oubliée après « ! » et « ? » est
+> signalée, et « Il on mangé » est bien corrigé (« Ils ont »). La 1.10.0 a apporté un
+> **modèle de langue entraîné sur des fautes** (option), qui trouve plus d'accords, de verbes et de mots mal employés, et le « ne » oublié.
 > Il remplace l'ancien tout seul après la mise à jour. Les noms propres inconnus ne sont plus
 > soulignés. Voir le
 > [journal des modifications](CHANGELOG.md) et la [feuille de route](docs/FEUILLE-DE-ROUTE.md)
